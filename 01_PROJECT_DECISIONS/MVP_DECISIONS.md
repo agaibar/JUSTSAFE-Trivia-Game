@@ -1,0 +1,273 @@
+JUSTSAFE Trivia Game
+MVP_DECISIONS.md
+
+Location: 01_PROJECT_DECISIONS/
+Document purpose: Freeze remaining MVP implementation decisions before development begins.
+
+Version: 1.0
+Status: Approved MVP Decision Baseline
+
+1. Purpose of this document
+
+This document records the final product and implementation decisions that complete the MVP definition phase.
+
+The purpose is to ensure that development starts from a stable foundation, avoiding unnecessary scope expansion and maintaining alignment between:
+
+product vision;
+gameplay experience;
+technical implementation;
+development roadmap.
+
+These decisions are considered the reference baseline for MVP development.
+
+2. Scoring Model Decision
+Decision
+
+The MVP will not use a traditional numerical score as the main gameplay mechanic.
+
+The primary progression mechanism will be the Resilience Kit advancement system.
+
+Rationale
+
+The purpose of JUSTSAFE Trivia Game is not to create a competitive quiz platform.
+
+The game should prioritise:
+
+climate learning;
+understanding;
+resilience awareness;
+positive progression.
+
+A traditional score-based system could shift the focus towards competition rather than learning.
+
+MVP Scoring Approach
+
+The MVP will use:
+
+Resilience Progression
+
+Correct answers contribute to the player's Resilience Kit progress.
+
+Progress is represented through:
+
+category advancement;
+unlocked resilience elements;
+completion achievements.
+Correct Answer Rewards
+
+When a player answers correctly:
+
+The answer is validated.
+Educational feedback is provided.
+Resilience progress increases.
+New resilience elements may be unlocked.
+Incorrect Answers
+
+Incorrect answers:
+
+provide educational feedback;
+do not unlock new resilience elements;
+allow the player to continue learning.
+
+The experience should remain supportive rather than punitive.
+
+Future Possibilities
+
+Future versions may introduce additional scoring mechanisms if required, such as:
+
+personal statistics;
+learning history;
+achievement systems.
+
+These are outside MVP scope.
+
+3. Facilitator Mode MVP Decision
+Decision
+
+Facilitator Mode is included in the MVP, but its scope is intentionally limited.
+
+The MVP will support guided educational sessions without introducing complex management features.
+
+Included MVP Features
+
+Facilitator Mode will include:
+
+Category selection
+
+The facilitator can select the climate topic or resilience area.
+
+Difficulty selection
+
+The facilitator can choose:
+
+Basic;
+Challenge.
+Question presentation
+
+The application displays questions in a format suitable for:
+
+classrooms;
+workshops;
+community sessions;
+shared screens.
+Answer reveal
+
+The facilitator can reveal the correct answer after discussion.
+
+Educational explanation
+
+After revealing the answer, the game provides:
+
+explanation;
+educational context;
+resilience connection.
+Excluded from MVP
+
+The following features are postponed:
+
+facilitator accounts;
+participant registration;
+participant management;
+dashboards;
+session analytics;
+advanced classroom controls;
+collaborative scoring.
+Future Facilitator Enhancements
+
+Possible future developments:
+
+saved facilitator sessions;
+reusable activity templates;
+classroom analytics;
+learning reports;
+LMS integration.
+4. MVP Implementation Strategy Decision
+Decision
+
+Development will follow a vertical slice approach.
+
+The first implementation goal is not to build all features independently, but to validate the complete gameplay experience.
+
+Vertical Slice Definition
+
+The first playable version must demonstrate the complete loop:
+
+Question
+    ↓
+Feedback
+    ↓
+Resilience Progress
+    ↓
+Unlock
+    ↓
+Result
+Initial Scope
+
+The first implementation slice will include:
+
+One category
+
+Development begins with a single climate category.
+
+The selected category should provide enough content diversity to validate:
+
+question interaction;
+feedback;
+progression;
+resilience unlocking.
+Small validated question set
+
+The initial version will use:
+
+a limited number of validated questions;
+representative content;
+correct metadata structure.
+
+The objective is not repository completeness.
+
+Complete gameplay loop
+
+The first slice must demonstrate:
+
+question display;
+answer selection;
+answer validation;
+educational feedback;
+Resilience Kit progression;
+unlocking logic;
+final result experience.
+Expansion Strategy
+
+After successful validation of the vertical slice:
+
+Phase 1
+
+Expand content:
+
+additional questions;
+additional resilience elements.
+Phase 2
+
+Expand gameplay:
+
+all four categories;
+both difficulty levels;
+all MVP game modes.
+Phase 3
+
+Prepare pilot-ready version:
+
+complete validated repository subset;
+Demo 4 adaptation;
+PWA deployment.
+5. Implementation Principles Frozen by this Document
+
+Development must follow these principles:
+
+Prioritise gameplay validation
+
+The first objective is proving that the serious game experience works.
+
+Avoid unnecessary complexity
+
+The MVP will not introduce:
+
+multiplayer;
+rankings;
+backend services;
+user accounts;
+advanced analytics.
+Preserve future extensibility
+
+The MVP architecture should continue allowing:
+
+600+ questions;
+backend integration;
+user accounts;
+LMS integration.
+
+However, these remain outside the first implementation scope.
+
+6. Final MVP Definition
+
+The JUSTSAFE Trivia Game MVP will be:
+
+An accessible Progressive Web serious game where users learn about climate resilience through validated questions, receive educational feedback, and progressively build their Resilience Kit.
+
+The MVP success criterion is not achieving the largest feature set.
+
+The MVP succeeds when it demonstrates a complete, engaging and educational gameplay loop that can later expand into the full JUSTSAFE Trivia Game platform.
+
+# 7. Development Workflow Decision
+
+Development will be performed incrementally with AI-assisted programming tools.
+
+The workflow will follow:
+
+1. Analyse before implementing.
+2. Create small functional increments.
+3. Validate every milestone.
+4. Avoid large untested code generation.
+5. Maintain documentation and code consistency.
+
+Claude Code will be used for implementation assistance, while project documentation remains the source of truth.
