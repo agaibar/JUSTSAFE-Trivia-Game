@@ -26,6 +26,12 @@
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    --color-success: var(--success);
+    --color-success-surface: var(--success-surface);
+    --color-success-border: var(--success-border);
+    --color-learning: var(--learning);
+    --color-learning-surface: var(--learning-surface);
+    --color-learning-border: var(--learning-border);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -73,6 +79,13 @@
     /* Readable default for body and informative text. A future
        large-text mode only needs to override this value. */
     --text-body: 1.125rem;
+    /* Feedback states. Never used alone: always with an icon and a text label. */
+    --success: #17603A;               /* 6.7:1 on its surface */
+    --success-surface: #E6F4EC;
+    --success-border: #2F8F5B;        /* 4.0:1 */
+    --learning: #7A4100;              /* amber, not red: 7.4:1 on its surface */
+    --learning-surface: #FFF3DC;
+    --learning-border: #C07A12;       /* 3.5:1 */
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);

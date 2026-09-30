@@ -1,5 +1,6 @@
 import AnswerOption from '@/components/game/AnswerOption'
 import CategoryBadge from '@/components/game/CategoryBadge'
+import ContentCard from '@/components/game/ContentCard'
 import QuestionPath from '@/components/game/QuestionPath'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import type { Category, Question } from '@/types/question'
@@ -28,11 +29,7 @@ function QuestionView({
     <section aria-labelledby="question-prompt" className="flex flex-col gap-5">
       <QuestionPath current={questionNumber} total={totalQuestions} />
 
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
-        {/* Right side of this row is kept free for a future read-aloud control. */}
-        <div className="flex min-h-11 items-center justify-between gap-3">
-          {category && <CategoryBadge category={category} />}
-        </div>
+      <ContentCard label={category && <CategoryBadge category={category} />}>
         <h1
           id="question-prompt"
           ref={headingRef}
@@ -41,7 +38,7 @@ function QuestionView({
         >
           {question.prompt}
         </h1>
-      </div>
+      </ContentCard>
 
       <p id="answer-instruction" className="font-medium text-muted-foreground">
         Choose one answer

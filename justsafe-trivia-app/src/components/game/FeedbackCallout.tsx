@@ -1,0 +1,34 @@
+import type { ReactNode } from 'react'
+import { CircleCheck, Lightbulb, type LucideIcon } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+type FeedbackVariant = 'correct' | 'learning'
+
+// A wrong answer is a learning moment: amber and a lightbulb, never red or a cross.
+const VARIANTS: Record<FeedbackVariant, { icon: LucideIcon; className: string }> = {
+  correct: {
+    icon: CircleCheck,
+    className: 'border-success-border bg-success-surface text-success',
+  },
+  learning: {
+    icon: Lightbulb,
+    className: 'border-learning-border bg-learning-surface text-learning',
+  },
+}
+
+type FeedbackCalloutProps = {
+  variant: FeedbackVariant
+  children: ReactNode
+}
+
+function FeedbackCallout({ variant, children }: FeedbackCalloutProps) {
+  const { icon: Icon, className } = VARIANTS[variant]
+  return (
+    <div className={cn('flex items-start gap-3 rounded-xl border-2 border-l-8 p-4', className)}>
+      <Icon aria-hidden="true" className="mt-0.5 size-8 shrink-0" />
+      <div className="flex flex-col gap-1">{children}</div>
+    </div>
+  )
+}
+
+export default FeedbackCallout
