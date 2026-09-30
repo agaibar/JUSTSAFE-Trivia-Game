@@ -45,11 +45,11 @@ function ResultView({ categoryProgress, unlockedElements, onPlayAgain, onExit }:
         )}
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Button size="lg" className="h-11 px-6 text-base" onClick={onPlayAgain}>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button size="touch" onClick={onPlayAgain}>
           Play again
         </Button>
-        <Button variant="outline" size="lg" className="h-11 px-6 text-base" onClick={onExit}>
+        <Button variant="outline" size="touch" onClick={onExit}>
           Back to start
         </Button>
       </div>

@@ -59,7 +59,7 @@ function GameScreen({ state, onStart, onAnswer, onContinue, onRestart, onExit }:
         <div role="alert" className="flex flex-col items-start gap-4">
           <p>Sorry, the game could not be loaded.</p>
           <p className="text-sm text-muted-foreground">{state.message}</p>
-          <Button variant="outline" onClick={onExit}>
+          <Button variant="outline" size="touch" onClick={onExit}>
             Back to start
           </Button>
         </div>

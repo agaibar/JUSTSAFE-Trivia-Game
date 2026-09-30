@@ -7,13 +7,14 @@ type AppShellProps = {
 function AppShell({ children }: AppShellProps) {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <header className="border-b border-border">
-        <div className="mx-auto flex w-full max-w-3xl items-center px-4 py-3">
-          <span className="text-lg font-semibold">JUSTSAFE</span>
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex w-full max-w-2xl items-baseline gap-2 px-4 py-3 sm:px-6">
+          <span className="text-xl font-extrabold tracking-wide text-primary">JUSTSAFE</span>
+          <span className="text-base font-semibold text-muted-foreground">Trivia</span>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-8 sm:px-6">
         {children}
       </main>
     </div>

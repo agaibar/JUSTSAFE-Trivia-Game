@@ -46,7 +46,7 @@ function ProgressView({
         </div>
       )}
 
-      <Button size="lg" className="h-11 self-start px-6 text-base" onClick={onContinue}>
+      <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={onContinue}>
         {isLastQuestion ? 'See results' : 'Next question'}
       </Button>
     </section>
