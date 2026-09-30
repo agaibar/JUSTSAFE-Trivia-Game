@@ -81,6 +81,7 @@ function GameScreen({ state, onStart, onAnswer, onContinue, onRestart, onExit }:
         <QuestionView
           key={question.id}
           question={question}
+          category={categories.find((c) => c.id === question.categoryId)}
           questionNumber={session.currentIndex + 1}
           totalQuestions={session.questionIds.length}
           onAnswer={onAnswer}
