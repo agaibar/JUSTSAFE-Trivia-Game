@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ew-kit-01",
+    "categoryId": "extreme-weather",
+    "name": "Extreme Weather Awareness",
+    "represents": "Understanding how heatwaves and floods can affect people and places.",
+    "whyItMatters": "Recognising risks is the first step towards preparing for them.",
+    "contribution": "Helps you notice warnings early and take them seriously.",
+    "unlockAtProgress": 20,
+    "validationStatus": "draft"
+  },
+  {
+    "id": "ew-kit-02",
+    "categoryId": "extreme-weather",
+    "name": "Heat Action Plan",
+    "represents": "Practical actions to stay cool and protect others during hot days.",
+    "whyItMatters": "Simple everyday actions reduce the risk of heat-related illness.",
+    "contribution": "Protects you, your family and your neighbours when temperatures rise.",
+    "unlockAtProgress": 50,
+    "validationStatus": "draft"
+  },
+  {
+    "id": "ew-kit-03",
+    "categoryId": "extreme-weather",
+    "name": "Flood-Ready Household",
+    "represents": "Being prepared at home and knowing how to act safely when floods happen.",
+    "whyItMatters": "Preparation saves lives and makes recovery faster.",
+    "contribution": "Completes your Adaptation Actions area of the Resilience Kit.",
+    "unlockAtProgress": 100,
+    "validationStatus": "draft"
+  }
+]

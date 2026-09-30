@@ -1,0 +1,97 @@
+[
+  {
+    "id": "ew-001",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "During a heatwave, when is it usually safest to do outdoor tasks such as shopping or gardening?",
+    "options": [
+      { "id": "a", "text": "Early in the morning, before it gets hot" },
+      { "id": "b", "text": "Around midday" },
+      { "id": "c", "text": "In the early afternoon" },
+      { "id": "d", "text": "Any time, as long as you carry water" }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The hottest part of the day is usually from late morning to late afternoon. Early morning is cooler, so the body is under less heat stress.",
+      "takeaway": "On hot days, plan errands and physical activity for the early morning or late evening.",
+      "resilienceConnection": "Adapting daily routines to the heat is one of the simplest ways to reduce heat risks."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "ew-002",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Which change helps to keep a city neighbourhood cooler during hot summers?",
+    "options": [
+      { "id": "a", "text": "Replacing grass areas with asphalt car parks" },
+      { "id": "b", "text": "Using dark materials on roofs" },
+      { "id": "c", "text": "Planting trees and creating green spaces" },
+      { "id": "d", "text": "Removing shade structures from squares" }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Asphalt and concrete absorb heat during the day and release it at night, making cities hotter than their surroundings (the urban heat island effect). Trees provide shade and cool the air by releasing water through their leaves.",
+      "takeaway": "Trees, parks and green areas are natural tools that make streets and schools cooler.",
+      "resilienceConnection": "Green spaces help whole communities cope with rising temperatures."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "ew-003",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "How can you help an older neighbour who lives alone during a heatwave?",
+    "options": [
+      { "id": "a", "text": "Wait until they ask for help" },
+      { "id": "b", "text": "Check on them regularly, by phone or with a visit" },
+      { "id": "c", "text": "Advise them to open all windows during the hottest hours" },
+      { "id": "d", "text": "Suggest they avoid drinking water so they do not need to go out" }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Older people may feel heat and thirst less strongly and may be isolated, so warning signs can go unnoticed. Regular contact helps to spot problems early. Windows are best kept closed and shaded during the hottest hours and opened when it is cooler.",
+      "takeaway": "During a heatwave, keep in touch with people who may be at higher risk.",
+      "resilienceConnection": "Caring for each other makes communities stronger when extreme heat arrives."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "ew-004",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "A road ahead is covered by flood water. What is the safest choice?",
+    "options": [
+      { "id": "a", "text": "Drive through slowly" },
+      { "id": "b", "text": "Walk through if the water looks shallow" },
+      { "id": "c", "text": "Follow the car in front of you" },
+      { "id": "d", "text": "Turn around and find another route" }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Flood water is often deeper and faster than it looks. Even shallow moving water can knock a person over, and a little more can move a car. The road underneath may also be damaged.",
+      "takeaway": "Never walk or drive through flood water: turn around and find another way.",
+      "resilienceConnection": "Knowing how to act safely during floods protects lives, including the lives of rescuers."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "ew-005",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is most useful to prepare at home before a possible flood?",
+    "options": [
+      { "id": "a", "text": "An emergency bag with documents, medicines, a torch and drinking water" },
+      { "id": "b", "text": "A list of things to buy once the water arrives" },
+      { "id": "c", "text": "Moving valuables and documents to the basement" },
+      { "id": "d", "text": "Nothing, because warnings always arrive in time" }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Floods can develop quickly and shops or roads may be closed. A ready emergency bag means you can leave safely with what you need. Basements are usually the first places to flood.",
+      "takeaway": "Prepare an emergency bag in advance and keep important items above ground level.",
+      "resilienceConnection": "Preparing before an emergency helps households recover faster afterwards."
+    },
+    "validationStatus": "draft"
+  }
+]

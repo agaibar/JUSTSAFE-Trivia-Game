@@ -1,0 +1,26 @@
+[
+  {
+    "id": "climate-science",
+    "name": "Climate Science",
+    "resilienceArea": "Climate Knowledge",
+    "description": "Understand how the climate system works and why it is changing."
+  },
+  {
+    "id": "extreme-weather",
+    "name": "Extreme Weather",
+    "resilienceArea": "Adaptation Actions",
+    "description": "Learn how to prepare for and respond to heatwaves, floods and other extreme events."
+  },
+  {
+    "id": "climate-justice",
+    "name": "Climate Justice",
+    "resilienceArea": "Inclusive Resilience",
+    "description": "Discover why climate impacts affect people differently and how everyone can be included."
+  },
+  {
+    "id": "disinformation",
+    "name": "Disinformation",
+    "resilienceArea": "Climate Awareness",
+    "description": "Recognise misleading climate information and find trustworthy sources."
+  }
+]
