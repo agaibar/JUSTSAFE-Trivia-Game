@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useDialogReturnFocus } from '@/components/layout/useDialogReturnFocus'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,8 @@ type ScreenDialogProps = {
   onOpenChange: (open: boolean) => void
   title: string
   description?: string
+  // Adds the shared "Done" action at the end of the content (Back stays in the top bar).
+  done?: boolean
   children: ReactNode
 }
 
@@ -16,7 +18,7 @@ type ScreenDialogProps = {
 // How to play and About). Full screen on phones, a centred panel on larger screens.
 // Radix handles the focus trap, Escape, and returning focus to the opener; the game
 // underneath keeps its state, so no router is needed.
-function ScreenDialog({ open, onOpenChange, title, description, children }: ScreenDialogProps) {
+function ScreenDialog({ open, onOpenChange, title, description, done, children }: ScreenDialogProps) {
   const returnFocus = useDialogReturnFocus()
 
   return (
@@ -47,6 +49,18 @@ function ScreenDialog({ open, onOpenChange, title, description, children }: Scre
               </Dialog.Description>
             )}
             {children}
+            {/* In the content flow, not a fixed bar, so it never takes space from
+                Extra large text on small phones. */}
+            {done && (
+              <Button
+                size="touch"
+                className="mt-8 w-full sm:w-auto sm:min-w-48"
+                onClick={() => onOpenChange(false)}
+              >
+                <Check aria-hidden="true" />
+                Done
+              </Button>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

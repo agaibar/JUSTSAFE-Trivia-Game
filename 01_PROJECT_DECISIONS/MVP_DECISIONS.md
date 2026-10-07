@@ -287,6 +287,7 @@ Decision
 - The PWA is confirmed as the primary implementation target; it is no longer an open decision.
 - The deviation will be reported in the next periodic report (outside the scope of this repository).
 - The architecture stays packageable for Android/iOS distribution if the consortium later requires it; no native or app-store infrastructure is added now.
+- PWA technical completeness (web app manifest and icons, installability, offline behaviour / service worker) is not yet implemented; it is a later technical task, to be addressed before the final technical review and tested on pilot devices.
 - Partner communication is handled by the IBER project lead; development decisions with an impact on partners (e.g. UNIZA, UAEGEAN, Demo 4 pilots, co-designed content, deployment/testing) are flagged to the project lead.
 
 Status: Confirmed.

@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech } from '@/accessibility/speech'
 import GameMenu from '@/components/game/GameMenu'
+import WelcomeMenu from '@/components/game/WelcomeMenu'
+import AboutPanel from '@/components/info/AboutPanel'
+import HowToPlayPanel from '@/components/info/HowToPlayPanel'
 import AppShell from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import FeedbackView from '@/components/views/FeedbackView'
@@ -25,11 +28,14 @@ const MVP_SESSION_CONFIG: SessionConfig = {
 function App() {
   const { state, start, dispatch, exit } = useGameSession()
   const { settings, isPanelOpen, setPanelOpen } = useAccessibility()
+  // One menu at a time: the Welcome menu outside a round, the pause menu inside it.
   const [isMenuOpen, setMenuOpen] = useState(false)
+  // Information panels, opened from either menu and stacked over it.
+  const [infoPanel, setInfoPanel] = useState<'how-to-play' | 'about' | null>(null)
 
   // Opening the menu or Accessibility interrupts any reading. When the last dialog
   // closes, the current screen may read again from the beginning (see useAutoRead).
-  const dialogOpen = isMenuOpen || isPanelOpen
+  const dialogOpen = isMenuOpen || isPanelOpen || infoPanel !== null
   const wasDialogOpen = useRef(false)
   useEffect(() => {
     if (dialogOpen) speech.interrupt()
@@ -39,12 +45,13 @@ function App() {
 
   // An active round is where the game menu applies (not Welcome, not Result).
   const inRound = state.status === 'playing' && state.session.phase !== 'completed'
+  const onWelcome = state.status === 'idle'
   // Pause model: any dialog over an active round pauses it (the modal blocks the
-  // game). A future timer derives isPaused = inRound && (isMenuOpen || isPanelOpen);
-  // the engine stays unaware.
+  // game). A future timer derives isPaused = inRound && dialogOpen; the engine stays
+  // unaware.
 
   return (
-    <AppShell onOpenMenu={inRound ? () => setMenuOpen(true) : undefined}>
+    <AppShell onOpenMenu={inRound || onWelcome ? () => setMenuOpen(true) : undefined}>
       <GameScreen
         state={state}
         onStart={() => {
@@ -58,17 +65,31 @@ function App() {
         onRestart={() => dispatch({ type: 'RESTART' })}
         onExit={exit}
       />
+      {onWelcome && (
+        <WelcomeMenu
+          open={isMenuOpen}
+          onOpenChange={setMenuOpen}
+          onOpenHowToPlay={() => setInfoPanel('how-to-play')}
+          onOpenAbout={() => setInfoPanel('about')}
+        />
+      )}
       {inRound && (
         <GameMenu
           open={isMenuOpen}
           onOpenChange={setMenuOpen}
           onOpenAccessibility={() => setPanelOpen(true)}
+          onOpenHowToPlay={() => setInfoPanel('how-to-play')}
           onExit={() => {
             setMenuOpen(false)
             exit()
           }}
         />
       )}
+      <HowToPlayPanel
+        open={infoPanel === 'how-to-play'}
+        onOpenChange={(open) => !open && setInfoPanel(null)}
+      />
+      <AboutPanel open={infoPanel === 'about'} onOpenChange={(open) => !open && setInfoPanel(null)} />
     </AppShell>
   )
 }

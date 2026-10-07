@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, RotateCcw, Square, Volume2 } from 'lucide-react'
+import { RotateCcw, Square, Volume2 } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech } from '@/accessibility/speech'
 import type { SpeechRate, TextSize } from '@/accessibility/settings'
@@ -52,6 +52,7 @@ function AccessibilityPanel() {
       onOpenChange={handleOpenChange}
       title="Accessibility"
       description="Changes apply straight away and are saved on this device."
+      done
     >
       <div className="flex flex-col gap-8">
         <OptionGroup
@@ -108,16 +109,6 @@ function AccessibilityPanel() {
           </p>
         </div>
 
-        {/* Done ends the flow; it stays in the content (not a fixed bar) so it never
-            takes space from Extra large text on small phones. Back stays in the top bar. */}
-        <Button
-          size="touch"
-          className="w-full sm:w-auto sm:min-w-48"
-          onClick={() => handleOpenChange(false)}
-        >
-          <Check aria-hidden="true" />
-          Done
-        </Button>
       </div>
     </ScreenDialog>
   )

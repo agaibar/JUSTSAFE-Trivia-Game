@@ -1,0 +1,75 @@
+import type { ComponentProps, ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { Dialog } from 'radix-ui'
+import { useDialogReturnFocus } from '@/components/layout/useDialogReturnFocus'
+import { Button } from '@/components/ui/button'
+
+type MenuDialogProps = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  description?: string
+  // Lets an item reference the description (e.g. the exit confirmation).
+  descriptionId?: string
+  children: ReactNode
+}
+
+// Compact centred dialog shared by the Welcome menu and the in-round (pause) menu.
+// Plain buttons in a dialog, not role="menu". A tap outside does nothing: only an
+// explicit choice or Escape closes it (in a round, a stray tap must not resume the game).
+export function MenuDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  descriptionId,
+  children,
+}: MenuDialogProps) {
+  const returnFocus = useDialogReturnFocus()
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/60" />
+        <Dialog.Content
+          {...returnFocus}
+          {...(description ? {} : { 'aria-describedby': undefined })}
+          onPointerDownOutside={(event) => event.preventDefault()}
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xl outline-none sm:p-6"
+        >
+          <div className="flex flex-col gap-1">
+            <Dialog.Title className="text-2xl font-bold">{title}</Dialog.Title>
+            {description && (
+              <Dialog.Description id={descriptionId} className="text-muted-foreground">
+                {description}
+              </Dialog.Description>
+            )}
+          </div>
+          <div className="flex flex-col gap-3">{children}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+type MenuItemProps = ComponentProps<typeof Button> & { icon?: LucideIcon }
+
+// Large, left-aligned, wrapping buttons so labels stay readable at Extra large text.
+export function MenuItem({ icon: Icon, variant = 'outline', children, ...props }: MenuItemProps) {
+  return (
+    <Button
+      variant={variant}
+      size="touch"
+      className="h-auto min-h-14 w-full justify-start gap-3 py-3 text-left whitespace-normal"
+      {...props}
+    >
+      {Icon && <Icon aria-hidden="true" />}
+      {children}
+    </Button>
+  )
+}
+
+// Separates the "leave" choice from the others.
+export function MenuSeparator() {
+  return <div aria-hidden="true" className="my-2 border-t border-border" />
+}

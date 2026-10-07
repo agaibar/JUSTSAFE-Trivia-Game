@@ -1,0 +1,68 @@
+// How to play content as data, used both for the page and for its read-aloud text,
+// so the two never diverge. It describes only what the current game supports; a
+// future game mode adds its own short section to SECTIONS.
+import { Backpack, Lightbulb, MessageCircleQuestion, TrendingUp, type LucideIcon } from 'lucide-react'
+
+export const TITLE = 'How to play'
+
+export const INTRO =
+  'JUSTSAFE Trivia helps you learn how to stay safe in a changing climate. There are no points to win: every question is a chance to learn.'
+
+export type Step = { title: string; text: string; icon: LucideIcon }
+
+export const STEPS: Step[] = [
+  { title: 'Answer', text: 'Read the question and choose one of the four answers.', icon: MessageCircleQuestion },
+  { title: 'Learn', text: 'See if you were right, the correct answer and what to remember.', icon: Lightbulb },
+  { title: 'See your progress', text: 'Each answer moves your learning forward.', icon: TrendingUp },
+  {
+    title: 'Build your Resilience Kit',
+    text: 'As you progress, you unlock elements of your kit.',
+    icon: Backpack,
+  },
+]
+
+export const CATEGORIES_HEADING = 'The four categories'
+export const CATEGORIES_INTRO =
+  'Questions are grouped into four topics. Each one builds an area of your Resilience Kit.'
+
+export type Section = { id: string; heading: string; paragraphs: string[] }
+
+export const SECTIONS: Section[] = [
+  {
+    id: 'kit',
+    heading: 'Your Resilience Kit',
+    paragraphs: [
+      'Your kit collects practical knowledge and actions that help you prepare for climate risks. Each element you unlock shows something you have learned.',
+    ],
+  },
+  {
+    id: 'accessibility',
+    heading: 'Listen and Accessibility',
+    paragraphs: [
+      'Press Listen to hear a question, or what to remember after you answer.',
+      'Accessibility, at the top of every screen, lets you make text larger, turn on high contrast, or have questions read aloud automatically.',
+    ],
+  },
+  {
+    id: 'menu',
+    heading: 'The menu',
+    paragraphs: [
+      'During a round, Menu pauses the game. From there you can continue, open Accessibility, read these instructions or leave the round.',
+    ],
+  },
+]
+
+// Natural reading order of the page.
+export function howToPlaySpeech(categoryNames: string[]): string[] {
+  const list =
+    categoryNames.length > 1
+      ? `${categoryNames.slice(0, -1).join(', ')} and ${categoryNames.at(-1)}`
+      : categoryNames.join('')
+  return [
+    `${TITLE}.`,
+    INTRO,
+    ...STEPS.map((step, index) => `Step ${index + 1}. ${step.title}. ${step.text}`),
+    `${CATEGORIES_HEADING}: ${list}. ${CATEGORIES_INTRO}`,
+    ...SECTIONS.flatMap((section) => [`${section.heading}.`, ...section.paragraphs]),
+  ]
+}

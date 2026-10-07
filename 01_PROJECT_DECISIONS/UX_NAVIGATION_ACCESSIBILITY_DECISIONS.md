@@ -29,7 +29,7 @@ Decision: A "Menu" button next to Accessibility, with contents depending on cont
 - Active round: Continue, Accessibility, How to play, Exit to Welcome (with confirmation).
 - Result: no Menu; "Play again" and "Back to start" cover navigation.
 Reason: One stable control whose content follows the situation (main menu vs pause menu), with no empty features.
-Status: Approved. Game menu implemented in Phase 5b (Question, Feedback and Progress screens) with Continue, Accessibility and Exit to Welcome. How to play joins the game menu, and the Menu button appears on Welcome, in Phase 5d when that content exists — no provisional items before then.
+Status: Approved. Game menu implemented in Phase 5b (Question, Feedback and Progress screens) with Continue, Accessibility and Exit to Welcome. Phase 5d: the Menu button appears on Welcome (How to play, About, Close) and the game menu gains How to play (Continue, Accessibility, How to play, Exit to Welcome). About is not in the in-round menu. Both menus share one compact dialog shell.
 Supersedes: "Menu only during an active round; no Menu on Welcome"; game menu without How to play.
 
 D-NAV-04 — Opening the game menu is the pause
@@ -49,7 +49,7 @@ Status: Approved. Implemented in Phase 5b.
 D-NAV-05 — About and How to play presentation
 Decision: Page-like dialogs, not routes: full screen on phones (top bar with Back + title, scrolling content), a centred ~672px panel with dimmed background on larger screens. Opened from the game menu they stack over it: closing returns to the menu, the round stays paused.
 Reason: Keeps session state without a router; same focus/Escape behaviour as the Accessibility panel.
-Status: Approved. Shared dialog implemented in Phase 5a; pages in Phase 5d.
+Status: Approved. Shared dialog implemented in Phase 5a; pages in Phase 5d (stacked over either menu; Back + Done; focus returns to the menu item; any open panel counts as a dialog for pause and speech).
 
 D-NAV-06 — "Accessibility options" link on Welcome
 Decision: A discreet text link under Start opens the same Accessibility panel.
@@ -108,6 +108,10 @@ Current narration:
 Never narrated automatically: Menu, Accessibility, Back, Continue, Next question, Play again, Back to start or other controls — they remain available through semantic HTML, focus management and screen readers.
 Status: Approved.
 
+D-READ-07 — Information screens and read-aloud (reusable rule)
+Decision: Information screens (How to play, and any future one) expose their relevant content to the shared speech layer through the existing Listen control, with read-aloud text generated from the same content the screen displays. They are dialogs, so they are not read automatically (opening a dialog pauses). No screen gets an isolated speech implementation. About has no Listen for now.
+Status: Approved. Implemented in Phase 5d.
+
 Deferred: a fully guided audio mode (see D-READ-05); voice, language and volume selection; speech keyboard shortcuts; timed-mode interaction (to be designed with the future game modes).
 
 D-READ-05 — Guided / Audio mode (future option, not approved for implementation)
@@ -123,7 +127,14 @@ Status: Flagged to the project lead.
 D-FLOW-01 — Merge Feedback and Progress into one "question completed" state (proposal)
 Proposal: Question → (answer) → the same question screen turns into a Learning/Feedback state (verdict, correct answer, Remember, Why, Building resilience, compact progress / Kit update) → Next question; instead of separate Feedback and Progress screens. Goal: Answer → Learn → See progress → Continue, faster and less fragmented.
 To analyse: length on small screens and with Extra large text, mobile height, how compact the progress / Kit update can be, and the narration order (question + options → result → correct answer → Remember → Why → Building resilience → progress / Kit update). The speech layer already narrates per screen state, so this change does not require speech redesign.
-Status: Next major UX decision after Phase 5c; not approved for implementation.
+Status: Direction approved; to be implemented together with D-FLOW-02 after the Antigravity audit.
+
+D-FLOW-02 — Answer selection and confirmation
+Decision: Default answer interaction is Select answer → (change it freely) → "Confirm answer" → evaluation. No second confirmation step. Used consistently across game modes by default; a future, explicitly fast/timed mode may use immediate answering only as a separate future decision.
+Implementation: together with D-FLOW-01, so the confirmation does not slow the question flow (taps per question stay at three). Target flow: Question → Select → Confirm → Learning/Feedback + progress in the same question flow → Next question. Not to be implemented before the Antigravity audit.
+Reasons: prevents accidental submission (older users, tremor, small touch screens); players can listen or think before committing; native radio-group semantics for keyboard and screen readers; essential for pass-and-play fairness and for Facilitator mode (recording a group's answer).
+Strongest counter-argument (kept on record): the extra "select" concept can feel slower or confusing — a tap that does not visibly "do" anything — unless the selected state and the Confirm action are extremely clear (selected state with border + icon + "Selected" label; Confirm right below the options, explaining "Choose an answer first" instead of being silently disabled; scroll to Confirm at Extra large text). To be validated with older users in the pilots.
+Status: Approved; implementation deferred (with D-FLOW-01, after the Antigravity audit).
 
 D-REWARD-01 — Obtaining a Kit element is a discrete reward event (future principle)
 Principle: In the future Trivia / Resilience Challenge mode, obtaining a new Kit element is a distinct reward event (e.g. RewardUnlocked → reward overlay showing the element, its explanation and the player's Kit with the new element highlighted → player confirms → KitUpdated → next turn), not just a silent counter change. Initially instantaneous; a later animation (element moving into its place in the Kit, grey → colour) can be added without changing game logic. Primarily for Trivia / Challenge, not necessarily short Quiz modes.
@@ -145,11 +156,13 @@ Status: Approved. Implemented in Phase 5a.
 
 D-PAGE-01 — How to play
 Decision: Very short onboarding: 1 Answer, 2 Learn, 3 Build your Resilience Kit, 4 Continue; plus: Accessibility is always available; questions can be read aloud; progress is learning / Resilience Kit progress, not a competitive score. Structured to add short sections per future mode (Basic, Challenge, Facilitator). The Welcome "How it works" card stays as the mini summary.
-Status: Approved. Planned for Phase 5d.
+Implemented (Phase 5d): intro, four steps (Answer, Learn, See your progress, Build your Resilience Kit), the four categories read from content with "Available now" for those that have questions, Resilience Kit, Listen and Accessibility, the menu. Describes only what the MVP supports; future modes are not documented yet. Content kept as data, shared by the page and its read-aloud text.
+Status: Implemented in Phase 5d.
 
 D-PAGE-02 — About
 Decision: Short page: what JUSTSAFE is, what JUSTSAFE Trivia is, link to Task 5.1, basic project information, funding acknowledgement, official website https://www.justsafe-project.eu/, and a "Pilot" label (no semantic version number shown to players).
-Status: Approved. Planned for Phase 5d.
+Implemented (Phase 5d): the game; the JUSTSAFE project (full name, Horizon Europe, focus from the GA keywords); how the game was made (Fundación Ibercivis, Task 5.1, AGORA Quiz from the AGORA project, questions designed with UNIZA and UAEGEAN); website link (new tab); funding block (Horizon Europe · Grant Agreement No. 101215174 and the Art. 17.3 disclaimer verbatim with CINEA); "Pilot version". Only from Welcome.
+Status: Implemented in Phase 5d.
 
 D-FUND-01 — EU funding visibility
 Explicit Grant Agreement obligations (Art. 17.2, 17.3; Grant Agreement 101215174):
@@ -157,7 +170,7 @@ Explicit Grant Agreement obligations (Art. 17.2, 17.3; Grant Agreement 101215174
 - Communication and dissemination activities must include the disclaimer naming the granting authority (CINEA).
 Not specified by the Grant Agreement: where in the app these must appear, and whether the app itself counts as a communication/dissemination activity for Art. 17.3.
 UX recommendation (not an obligation): emblem + funding statement in a small Welcome footer; full disclaimer in About; nothing on gameplay screens.
-Status: Structure approved; exact placement and disclaimer interpretation pending confirmation by project coordination. The official emblem asset will be supplied by the project; it must never be redrawn, recoloured or altered (including in high-contrast mode).
+Status: Structure approved; exact placement and disclaimer interpretation pending confirmation by project coordination. Phase 5d: About shows the funding block and the disclaimer as text; the emblem slot is prepared but empty until the official asset is supplied (required: the official "Funded by the European Union" emblem, horizontal, English, colour for white backgrounds, SVG or PNG ≥ 600 px wide, to be placed at justsafe-trivia-app/src/assets/eu/funded-by-eu-en.svg). No Welcome footer is shown until coordination confirms it. The official emblem asset will be supplied by the project; it must never be redrawn, recoloured or altered (including in high-contrast mode).
 
 6. Scoring
 
