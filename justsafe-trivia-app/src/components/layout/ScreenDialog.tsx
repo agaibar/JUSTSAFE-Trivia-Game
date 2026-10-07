@@ -1,6 +1,7 @@
-import { useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Dialog } from 'radix-ui'
+import { useDialogReturnFocus } from '@/components/layout/useDialogReturnFocus'
 import { Button } from '@/components/ui/button'
 
 type ScreenDialogProps = {
@@ -16,9 +17,7 @@ type ScreenDialogProps = {
 // Radix handles the focus trap, Escape, and returning focus to the opener; the game
 // underneath keeps its state, so no router is needed.
 function ScreenDialog({ open, onOpenChange, title, description, children }: ScreenDialogProps) {
-  // Radix only restores focus to its own Trigger; this panel has several openers
-  // (header, Welcome link, game menu), so remember whichever one was used.
-  const openerRef = useRef<HTMLElement | null>(null)
+  const returnFocus = useDialogReturnFocus()
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -27,13 +26,7 @@ function ScreenDialog({ open, onOpenChange, title, description, children }: Scre
         <Dialog.Content
           // Without a description, opt out explicitly (Radix otherwise warns).
           {...(description ? {} : { 'aria-describedby': undefined })}
-          onOpenAutoFocus={() => {
-            openerRef.current = document.activeElement as HTMLElement | null
-          }}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault()
-            openerRef.current?.focus()
-          }}
+          {...returnFocus}
           className="fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85svh] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-border sm:shadow-xl"
         >
           <div className="flex min-h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 sm:px-6">

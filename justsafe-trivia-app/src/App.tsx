@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
+import GameMenu from '@/components/game/GameMenu'
 import AppShell from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import FeedbackView from '@/components/views/FeedbackView'
@@ -22,9 +24,16 @@ const MVP_SESSION_CONFIG: SessionConfig = {
 function App() {
   const { state, start, dispatch, exit } = useGameSession()
   const { setPanelOpen } = useAccessibility()
+  const [isMenuOpen, setMenuOpen] = useState(false)
+
+  // An active round is where the game menu applies (not Welcome, not Result).
+  const inRound = state.status === 'playing' && state.session.phase !== 'completed'
+  // Pause model: any dialog over an active round pauses it (the modal blocks the
+  // game). A future timer or the speech layer (5c) derives
+  // isPaused = inRound && (isMenuOpen || accessibility panel open); the engine stays unaware.
 
   return (
-    <AppShell>
+    <AppShell onOpenMenu={inRound ? () => setMenuOpen(true) : undefined}>
       <GameScreen
         state={state}
         onStart={() => start(MVP_SESSION_CONFIG)}
@@ -34,6 +43,17 @@ function App() {
         onRestart={() => dispatch({ type: 'RESTART' })}
         onExit={exit}
       />
+      {inRound && (
+        <GameMenu
+          open={isMenuOpen}
+          onOpenChange={setMenuOpen}
+          onOpenAccessibility={() => setPanelOpen(true)}
+          onExit={() => {
+            setMenuOpen(false)
+            exit()
+          }}
+        />
+      )}
     </AppShell>
   )
 }

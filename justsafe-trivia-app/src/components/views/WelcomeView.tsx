@@ -1,5 +1,6 @@
 import { Accessibility, Backpack } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 
 type WelcomeViewProps = {
   onStart: () => void
@@ -9,6 +10,9 @@ type WelcomeViewProps = {
 const STEPS = ['Answer questions', 'Learn from feedback', 'Build your Resilience Kit']
 
 function WelcomeView({ onStart, onOpenAccessibility }: WelcomeViewProps) {
+  // Also lands keyboard and screen-reader users here after leaving a round.
+  const headingRef = useFocusOnMount<HTMLHeadingElement>()
+
   return (
     <section
       aria-labelledby="welcome-title"
@@ -18,7 +22,12 @@ function WelcomeView({ onStart, onOpenAccessibility }: WelcomeViewProps) {
         <span className="grid size-18 place-items-center rounded-2xl bg-primary text-primary-foreground">
           <Backpack aria-hidden="true" className="size-10" />
         </span>
-        <h1 id="welcome-title" className="text-3xl font-bold sm:text-4xl">
+        <h1
+          id="welcome-title"
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-3xl font-bold outline-none sm:text-4xl"
+        >
           JUSTSAFE Trivia Game
         </h1>
         <p className="max-w-prose text-muted-foreground">

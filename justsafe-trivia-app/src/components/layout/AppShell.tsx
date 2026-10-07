@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react'
-import { Accessibility } from 'lucide-react'
+import { Accessibility, Menu } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import AccessibilityPanel from '@/components/accessibility/AccessibilityPanel'
-import { Button } from '@/components/ui/button'
+import HeaderButton from '@/components/layout/HeaderButton'
 
 type AppShellProps = {
   children: ReactNode
+  // Shown only where the Menu has real content (an active round for now).
+  onOpenMenu?: () => void
 }
 
-function AppShell({ children }: AppShellProps) {
+function AppShell({ children, onOpenMenu }: AppShellProps) {
   const { setPanelOpen } = useAccessibility()
 
   return (
@@ -16,25 +18,17 @@ function AppShell({ children }: AppShellProps) {
       <header className="border-b border-border bg-card">
         {/* Brand on the left. On the right: Accessibility, always present, then the
             contextual Menu (Welcome: How to play, About; in a round: Continue,
-            Accessibility, How to play, Exit) once it has real content.
-            The header keeps a fixed type size so it always fits (even at 320px with
-            Extra large text); everything in <main> scales with the text-size setting. */}
-        <div className="mx-auto flex min-h-16 w-full max-w-2xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+            Accessibility, Exit; How to play in 5d) where it has real content.
+            Header text keeps a fixed size; 64px is the minimum height, and the row
+            wraps and grows rather than shrinking labels or targets (D-A11Y-03). */}
+        <div className="mx-auto flex min-h-16 w-full max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-[1.25rem] font-extrabold tracking-wide text-primary">JUSTSAFE</span>
             <span className="text-[1rem] font-semibold text-muted-foreground">Trivia</span>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              aria-haspopup="dialog"
-              onClick={() => setPanelOpen(true)}
-              // Narrow screens: icon above a visible label, so a second control fits.
-              className="h-auto min-h-12 flex-col gap-0.5 px-2 py-1 text-[0.875rem] leading-tight font-semibold sm:flex-row sm:gap-2 sm:px-3 sm:text-[1rem]"
-            >
-              <Accessibility aria-hidden="true" className="size-6" />
-              Accessibility
-            </Button>
+          <div className="ml-auto flex items-center gap-2">
+            <HeaderButton icon={Accessibility} label="Accessibility" onClick={() => setPanelOpen(true)} />
+            {onOpenMenu && <HeaderButton icon={Menu} label="Menu" onClick={onOpenMenu} />}
           </div>
         </div>
       </header>

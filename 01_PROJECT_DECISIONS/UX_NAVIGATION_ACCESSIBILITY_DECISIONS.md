@@ -29,12 +29,22 @@ Decision: A "Menu" button next to Accessibility, with contents depending on cont
 - Active round: Continue, Accessibility, How to play, Exit to Welcome (with confirmation).
 - Result: no Menu; "Play again" and "Back to start" cover navigation.
 Reason: One stable control whose content follows the situation (main menu vs pause menu), with no empty features.
-Status: Approved. Planned for Phase 5b.
+Status: Approved. Game menu implemented in Phase 5b (Question, Feedback and Progress screens) with Continue, Accessibility and Exit to Welcome. How to play joins the game menu, and the Menu button appears on Welcome, in Phase 5d when that content exists — no provisional items before then.
 Supersedes: "Menu only during an active round; no Menu on Welcome"; game menu without How to play.
 
 D-NAV-04 — Opening the game menu is the pause
-Decision: No separate "Pause" item. The menu is a modal dialog (focus trap, Escape = Continue, focus returns to the Menu button). Opening it stops speech; Continue never restarts speech. Menu open/closed state lives in the application layer so a future timed mode can pause its timer.
-Status: Approved. Planned for Phase 5b.
+Decision: No separate "Pause" item. The menu is a compact centred modal dialog titled "Game paused" (with an explanatory description), built from plain buttons — not role="menu". Focus starts on Continue and is trapped; Escape closes only the topmost layer; focus returns to the element that opened the dialog. Any dialog over an active round (menu or Accessibility panel) pauses it. Menu open/closed state lives in App, so a future timer or the speech layer derives isPaused from it; the game engine stays unaware. Opening the menu or Accessibility will stop speech (5c); Continue and closing dialogs never restart speech or trigger automatic reading.
+Status: Approved. Implemented in Phase 5b (speech part in 5c).
+
+D-NAV-07 — Exit confirmation
+Decision: "Exit to Welcome" switches the same dialog to a confirmation step: "Leave this round?" — "You will return to the Welcome screen. Your answers and the Resilience Kit elements unlocked in this round are not saved." Focus goes to Cancel (safe choice). Cancel or Escape return to the menu options; "Leave round" ends the round and shows Welcome with focus on its heading. Not styled as a red/danger action: separation, position and wording carry the meaning.
+Basis: verified in code — exit() returns the app to idle and discards the session (answers, current question, unlocked kit elements); nothing is persisted, and the next Start creates a new session.
+Status: Approved. Implemented in Phase 5b.
+
+D-NAV-08 — Tapping outside the paused menu does not resume the game
+Decision: Only Continue or Escape close the game menu; a pointer tap on the dimmed background does nothing.
+Reason: An accidental tap (common for older users and on small phones) must not silently resume a paused round, which matters even more for future timed modes.
+Status: Approved. Implemented in Phase 5b.
 
 D-NAV-05 — About and How to play presentation
 Decision: Page-like dialogs, not routes: full screen on phones (top bar with Back + title, scrolling content), a centred ~672px panel with dimmed background on larger screens. Opened from the game menu they stack over it: closing returns to the menu, the round stays paused.
@@ -58,9 +68,8 @@ Decision: Settings are independent from game/session state, saved locally (versi
 Status: Approved. Implemented in Phase 5a.
 
 D-A11Y-03 — Text size scales content, not app chrome
-Decision: The text-size setting scales all text in the screen content and panels. The header bar and the dialog title bar keep a fixed type size so they always fit at 320px.
-Reason: At 320px with Extra large text the header overflowed; header controls are already large touch targets with visible labels.
-Status: Implemented in Phase 5a — pending product-owner confirmation.
+Decision: The text-size setting scales all text in the screen content and panels. The header bar and the dialog title bar keep a consistent (fixed) type size. 64px is the minimum header height at standard text, not a fixed height: the header wraps and grows (e.g. controls move to a second row at 320px) rather than shrinking labels or touch targets. Header labels are 16px at every width, with targets of at least 48px. Accessibility takes precedence over an exact header height.
+Status: Approved with this clarification (Phase 5b review); verified at 320/375/desktop with standard and Extra large text.
 
 D-A11Y-05 — Accessibility panel actions
 Decision: "Back" in the top bar (navigation); "Reset accessibility settings" as a secondary action in its own block with a short explanation; "Done" as the primary action at the end of the panel, closing it and returning to the previous screen. No "Save" (changes already apply and persist immediately) and no "Exit" ("Exit" is reserved for leaving a round, in the Game Menu). Done stays in the normal content flow, not a fixed bottom bar, so it never takes space from Extra large text on small phones.
