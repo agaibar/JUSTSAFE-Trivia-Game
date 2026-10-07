@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
+import { speech } from '@/accessibility/speech'
 import GameMenu from '@/components/game/GameMenu'
 import AppShell from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
@@ -23,20 +24,34 @@ const MVP_SESSION_CONFIG: SessionConfig = {
 
 function App() {
   const { state, start, dispatch, exit } = useGameSession()
-  const { setPanelOpen } = useAccessibility()
+  const { settings, isPanelOpen, setPanelOpen } = useAccessibility()
   const [isMenuOpen, setMenuOpen] = useState(false)
+
+  // Opening the menu or Accessibility interrupts any reading. When the last dialog
+  // closes, the current screen may read again from the beginning (see useAutoRead).
+  const dialogOpen = isMenuOpen || isPanelOpen
+  const wasDialogOpen = useRef(false)
+  useEffect(() => {
+    if (dialogOpen) speech.interrupt()
+    else if (wasDialogOpen.current) speech.resume()
+    wasDialogOpen.current = dialogOpen
+  }, [dialogOpen])
 
   // An active round is where the game menu applies (not Welcome, not Result).
   const inRound = state.status === 'playing' && state.session.phase !== 'completed'
   // Pause model: any dialog over an active round pauses it (the modal blocks the
-  // game). A future timer or the speech layer (5c) derives
-  // isPaused = inRound && (isMenuOpen || accessibility panel open); the engine stays unaware.
+  // game). A future timer derives isPaused = inRound && (isMenuOpen || isPanelOpen);
+  // the engine stays unaware.
 
   return (
     <AppShell onOpenMenu={inRound ? () => setMenuOpen(true) : undefined}>
       <GameScreen
         state={state}
-        onStart={() => start(MVP_SESSION_CONFIG)}
+        onStart={() => {
+          // Inside the tap, so iOS allows the first question's automatic reading.
+          if (settings.autoReadQuestions) speech.prime()
+          start(MVP_SESSION_CONFIG)
+        }}
         onOpenAccessibility={() => setPanelOpen(true)}
         onAnswer={(optionId) => dispatch({ type: 'ANSWER', optionId })}
         onContinue={() => dispatch({ type: 'CONTINUE' })}

@@ -1,3 +1,6 @@
+import { questionSpeech } from '@/accessibility/speechText'
+import { useAutoRead } from '@/accessibility/useAutoRead'
+import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerOption from '@/components/game/AnswerOption'
 import CategoryBadge from '@/components/game/CategoryBadge'
 import ContentCard from '@/components/game/ContentCard'
@@ -24,12 +27,18 @@ function QuestionView({
   onAnswer,
 }: QuestionViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
+  const chunks = questionSpeech(question, questionNumber, totalQuestions)
+  // The view remounts for each new question (keyed by id): one reading per question.
+  useAutoRead('question', chunks)
 
   return (
     <section aria-labelledby="question-prompt" className="flex flex-col gap-5">
       <QuestionPath current={questionNumber} total={totalQuestions} />
 
-      <ContentCard label={category && <CategoryBadge category={category} />}>
+      <ContentCard
+        label={category && <CategoryBadge category={category} />}
+        action={<ListenButton source="question" chunks={chunks} what="the question" />}
+      >
         <h1
           id="question-prompt"
           ref={headingRef}

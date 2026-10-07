@@ -1,4 +1,7 @@
 import { Backpack } from 'lucide-react'
+import { feedbackSpeech, rememberSpeech } from '@/accessibility/speechText'
+import { useAutoRead } from '@/accessibility/useAutoRead'
+import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerOption, { type AnswerResult } from '@/components/game/AnswerOption'
 import ContentCard from '@/components/game/ContentCard'
 import FeedbackCallout from '@/components/game/FeedbackCallout'
@@ -22,6 +25,9 @@ function FeedbackView({ question, answer, onContinue }: FeedbackViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const selectedIndex = question.options.findIndex((o) => o.id === answer.selectedOptionId)
   const correctIndex = question.options.findIndex((o) => o.id === question.correctOptionId)
+  const verdict = answer.isCorrect ? 'Correct!' : 'Not quite.'
+  // Automatic reading continues through the feedback; Continue (leaving) stops it.
+  useAutoRead('feedback', feedbackSpeech(question, answer, verdict))
 
   // Only the answers that matter: the player's, plus the correct one if different.
   const recap: RecapItem[] = answer.isCorrect
@@ -40,7 +46,7 @@ function FeedbackView({ question, answer, onContinue }: FeedbackViewProps) {
           tabIndex={-1}
           className="text-2xl font-bold outline-none sm:text-3xl"
         >
-          {answer.isCorrect ? 'Correct!' : 'Not quite.'}
+          {verdict}
         </h1>
         <p className="font-medium">
           {answer.isCorrect ? 'Well done.' : 'Here is what to remember.'}
@@ -64,6 +70,13 @@ function FeedbackView({ question, answer, onContinue }: FeedbackViewProps) {
           <h2 className="text-base font-bold tracking-wider text-muted-foreground uppercase">
             Remember
           </h2>
+        }
+        action={
+          <ListenButton
+            source="remember"
+            chunks={rememberSpeech(question)}
+            what="what to remember and why"
+          />
         }
       >
         <p className="text-xl leading-snug font-semibold sm:text-2xl">

@@ -1,7 +1,9 @@
-import { useState } from 'react'
-import { Check, RotateCcw } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, RotateCcw, Square, Volume2 } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
-import type { TextSize } from '@/accessibility/settings'
+import { speech } from '@/accessibility/speech'
+import type { SpeechRate, TextSize } from '@/accessibility/settings'
+import { useSpeech } from '@/accessibility/useSpeech'
 import OptionGroup, { type Option } from '@/components/accessibility/OptionGroup'
 import ScreenDialog from '@/components/layout/ScreenDialog'
 import { Button } from '@/components/ui/button'
@@ -17,6 +19,13 @@ const ON_OFF_OPTIONS: Option<'off' | 'on'>[] = [
   { value: 'off', label: 'Off' },
   { value: 'on', label: 'On' },
 ]
+
+const SPEECH_RATE_OPTIONS: Option<SpeechRate>[] = [
+  { value: 'slower', label: 'Slower' },
+  { value: 'normal', label: 'Normal' },
+]
+
+const SAMPLE = ['This is how questions are read aloud.', 'Option A: an example answer.']
 
 function Preview({ size }: { size: string }) {
   return (
@@ -68,9 +77,18 @@ function AccessibilityPanel() {
         />
 
         {/* Reset is secondary and sits in its own block, so it is not mistaken for Done. */}
+        <ReadingSection
+          autoRead={settings.autoReadQuestions}
+          rate={settings.speechRate}
+          onChange={(patch) => {
+            setStatus('')
+            updateSettings(patch)
+          }}
+        />
+
         <div className="flex flex-col items-start gap-3 border-t border-border pt-6">
           <p id="reset-hint" className="text-base text-muted-foreground">
-            Restores the default text size and contrast.
+            Restores all accessibility settings to their defaults.
           </p>
           <Button
             variant="outline"
@@ -102,6 +120,64 @@ function AccessibilityPanel() {
         </Button>
       </div>
     </ScreenDialog>
+  )
+}
+
+type ReadingSectionProps = {
+  autoRead: boolean
+  rate: SpeechRate
+  onChange: (patch: { autoReadQuestions?: boolean; speechRate?: SpeechRate }) => void
+}
+
+// Read-aloud settings. When the device has no usable speech, the section stays and
+// says so, instead of offering controls that would do nothing.
+function ReadingSection({ autoRead, rate, onChange }: ReadingSectionProps) {
+  const { state, speak, stop, supported } = useSpeech()
+  const trying = state.speaking && state.source === 'try'
+
+  // Closing the panel ends the sample.
+  useEffect(() => () => speech.stop('try'), [])
+
+  return (
+    <section aria-labelledby="reading-title" className="flex flex-col gap-6">
+      <h3 id="reading-title" className="text-xl font-bold">
+        Reading aloud
+      </h3>
+      {supported ? (
+        <>
+          <OptionGroup
+            legend="Read questions automatically"
+            hint="Reads each new question and its answers aloud, then the feedback, your progress and, at the end, your round result. If you use a screen reader (such as NVDA, VoiceOver or TalkBack), keep this off."
+            options={ON_OFF_OPTIONS}
+            value={autoRead ? 'on' : 'off'}
+            onChange={(value) => onChange({ autoReadQuestions: value === 'on' })}
+          />
+          <div className="flex flex-col items-start gap-2">
+            <OptionGroup
+              legend="Reading speed"
+              options={SPEECH_RATE_OPTIONS}
+              value={rate}
+              onChange={(speechRate) => onChange({ speechRate })}
+            />
+            {/* Secondary: just a quick way to hear the chosen speed. */}
+            <button
+              type="button"
+              onClick={() => (trying ? stop() : speak('try', SAMPLE))}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md px-1 text-base font-semibold text-primary underline underline-offset-4 hover:no-underline"
+            >
+              {trying ? (
+                <Square aria-hidden="true" className="size-4 fill-current" />
+              ) : (
+                <Volume2 aria-hidden="true" className="size-5" />
+              )}
+              {trying ? 'Stop' : 'Try reading'}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="text-muted-foreground">Read-aloud is not available in this browser.</p>
+      )}
+    </section>
   )
 }
 

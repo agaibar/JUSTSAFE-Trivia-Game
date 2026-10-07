@@ -33,7 +33,7 @@ Status: Approved. Game menu implemented in Phase 5b (Question, Feedback and Prog
 Supersedes: "Menu only during an active round; no Menu on Welcome"; game menu without How to play.
 
 D-NAV-04 — Opening the game menu is the pause
-Decision: No separate "Pause" item. The menu is a compact centred modal dialog titled "Game paused" (with an explanatory description), built from plain buttons — not role="menu". Focus starts on Continue and is trapped; Escape closes only the topmost layer; focus returns to the element that opened the dialog. Any dialog over an active round (menu or Accessibility panel) pauses it. Menu open/closed state lives in App, so a future timer or the speech layer derives isPaused from it; the game engine stays unaware. Opening the menu or Accessibility will stop speech (5c); Continue and closing dialogs never restart speech or trigger automatic reading.
+Decision: No separate "Pause" item. The menu is a compact centred modal dialog titled "Game paused" (with an explanatory description), built from plain buttons — not role="menu". Focus starts on Continue and is trapped; Escape closes only the topmost layer; focus returns to the element that opened the dialog. Any dialog over an active round (menu or Accessibility panel) pauses it. Menu open/closed state lives in App, so a future timer or the speech layer derives isPaused from it; the game engine stays unaware. Opening the menu or Accessibility stops speech. Closing dialogs only restarts automatic reading as defined in D-READ-02 (superseded here: "closing dialogs never restarts speech").
 Status: Approved. Implemented in Phase 5b (speech part in 5c).
 
 D-NAV-07 — Exit confirmation
@@ -82,22 +82,52 @@ Status: Approved (deferred).
 3. Read aloud
 
 D-READ-01 — Listen control on the question card
-Decision: Visible "Listen" button (speaker icon + text) in the reserved top-right of the question card. Pressing again restarts from the beginning; shows "Stop" while reading. Not hidden in the Accessibility panel. Same control later on the Feedback "Remember" card.
-Status: Approved. Planned for Phase 5c.
+Decision: One toggle button (speaker icon + visible "Listen") in the reserved top-right of the question card and of the Feedback "Remember" card. "Listen" always starts from the beginning; while that content is being read (manually or automatically) it shows "Stop"; pressing Listen again restarts from the beginning. No separate "Restart" button. Not rendered when speech is unavailable. Not hidden in the Accessibility panel.
+Status: Approved. Implemented in Phase 5c.
 
 D-READ-02 — Automatic reading
-Decision: "Read questions automatically", Off by default, described as for people who benefit from spoken reading but do not use a screen reader. Reads each newly displayed question once; not on re-render, not after closing the menu; answering or opening the menu stops speech. No screen-reader detection.
+Decision: "Read questions automatically", Off by default, described as for people who benefit from spoken reading but do not use a screen reader. It accompanies the whole educational cycle of a question: the question and its options when it appears, then — after the player answers — the feedback (verdict; the correct answer — "The answer is …" when right, "The correct answer is …" when wrong, never a repetition of the player's choice; Remember; Why; Building resilience), then the Progress screen (progress per area; the newly unlocked Resilience Kit element by name and why it matters — or the encouragement line; "Your Resilience Kit: X of Y collected"), and at the end of the round the Result screen ("Round complete", "Your Resilience Kit", progress, "X of Y collected", the collected elements by name — or the encouragement line). Locked elements are never listed one by one. It narrates educational content only, never interface controls (Menu, Accessibility, Back, Continue…), which stay accessible through semantics, focus and screen readers. Each screen is read once when it appears; never on re-render or after closing the menu or Accessibility; switching it on mid-question takes effect from the next question. Answering, Continue, opening the menu or opening Accessibility stops speech. When the last dialog (Menu or Accessibility, including nested) closes over an educational screen, the automatic-reading setting at that moment decides: On = read the current screen again from the beginning, once, at the current speed; Off = silence. What was toggled while the dialog was open does not matter (ON→ON, ON→OFF→ON and OFF→ON reread; ON→OFF and OFF→OFF stay silent). Never on re-renders, never two readings at once. The player can always answer or continue without waiting for the reading. No screen-reader detection.
+Revisions (Phase 5c reviews): extended from question-only to the full question → feedback → progress → result cycle; feedback narrates the correct answer instead of the player's choice; after closing dialogs, the setting at close decides whether the screen is read again from the beginning (supersedes both "closing a dialog never restarts speech" and the intermediate rule "only if a reading was interrupted"). The visible label stays "Read questions automatically"; its description now mentions the feedback.
 Reason: Avoid a second voice for NVDA / VoiceOver / TalkBack users.
-Status: Approved. Planned for Phase 5c.
+Status: Approved. Implemented in Phase 5c.
 
 D-READ-03 — What is read
-Decision: "Question X of Y", the prompt, then "Option A … Option D". Manual and automatic reading use the same generated text, derived from existing question content. No audio fields in the content model.
-Status: Approved. Planned for Phase 5c.
+Decision: Question: "Question X of Y", the prompt, then "Option A … Option D". Remember card: "Remember: <key message>", then "Why: <explanation>". Manual and automatic reading use the same generated text, derived from existing question content and independent of game modes and the Resilience Kit. No audio fields in the content model.
+Status: Approved. Implemented in Phase 5c.
 
 D-READ-04 — Speech architecture
-Decision: One shared speech controller around the browser Speech Synthesis API (replaceable provider), outside the game engine; only one reading active at a time.
-Status: Approved. Planned for Phase 5c.
-Deferred: automatic reading of Feedback; "Read this screen" on Progress and Result.
+Decision: One shared speech controller (src/accessibility/speech.ts) with a replaceable provider — browser Speech Synthesis now, a native engine possible if the PWA is later packaged — outside the game engine; only one reading active at a time. Text is read in short chunks (some engines cut long utterances). Settings: Reading speed Slower (0.5) / Normal (1.0), applied to every reading (Listen, automatic reading, Try reading), plus a secondary "Try reading" sample. When speech is unavailable, the Accessibility panel keeps a "Reading aloud" section saying "Read-aloud is not available in this browser." The controller's speaking state is what a future timer will observe; no timer logic exists yet.
+Status: Approved. Implemented in Phase 5c.
+D-READ-06 — Narration principle for every screen and game state (reusable rule)
+Decision: Automatic reading narrates the meaningful educational / game-state content of each screen in a natural, logical order — not every visible UI element. Every future screen or game state (including future game modes) must define its narration when it is designed.
+Current narration:
+- Question: "Question X of Y", the prompt, options A–D.
+- Feedback: verdict ("Correct!" / "Not quite."), the correct answer ("The answer is …" / "The correct answer is …"; never "Your answer" nor the player's wrong choice), Remember, Why, Building resilience.
+- Progress: title, progress per area, then either "You've unlocked <element> for your Resilience Kit. <why it matters>" or the encouragement line, then "Your Resilience Kit: X of Y collected." Locked elements are not listed.
+- Result: "Round complete.", "Your Resilience Kit.", progress, "X of Y collected.", the collected elements by name (or the encouragement line).
+Never narrated automatically: Menu, Accessibility, Back, Continue, Next question, Play again, Back to start or other controls — they remain available through semantic HTML, focus management and screen readers.
+Status: Approved.
+
+Deferred: a fully guided audio mode (see D-READ-05); voice, language and volume selection; speech keyboard shortcuts; timed-mode interaction (to be designed with the future game modes).
+
+D-READ-05 — Guided / Audio mode (future option, not approved for implementation)
+Current model kept: system screen readers handle navigation and controls; JUSTSAFE automatic reading narrates educational content. A dedicated self-voicing "Guided / Audio mode" (spoken navigation, states and available actions) is a possible future option, to be considered only if pilot evidence shows a group of players with little or no vision who do not use a screen reader, and designed and tested with those users.
+Status: Analysed; deferred.
+
+D-PILOT-01 — Read-aloud on pilot devices (coordination point, not a product decision)
+Note: Speech quality and availability depend on the voices installed on each device and browser (notably iOS, and Slovak/Greek voices once translations exist). Testing read-aloud on the actual Demo 4 pilot devices is a deployment/pilot coordination point with the partners concerned (e.g. UNIZA, UAEGEAN), in line with the Project Officer's request to keep partners informed about the PWA development. Partner communication is decided and handled by the IBER project lead.
+Status: Flagged to the project lead.
+
+3b. Pending game-flow decisions (recorded, not implemented)
+
+D-FLOW-01 — Merge Feedback and Progress into one "question completed" state (proposal)
+Proposal: Question → (answer) → the same question screen turns into a Learning/Feedback state (verdict, correct answer, Remember, Why, Building resilience, compact progress / Kit update) → Next question; instead of separate Feedback and Progress screens. Goal: Answer → Learn → See progress → Continue, faster and less fragmented.
+To analyse: length on small screens and with Extra large text, mobile height, how compact the progress / Kit update can be, and the narration order (question + options → result → correct answer → Remember → Why → Building resilience → progress / Kit update). The speech layer already narrates per screen state, so this change does not require speech redesign.
+Status: Next major UX decision after Phase 5c; not approved for implementation.
+
+D-REWARD-01 — Obtaining a Kit element is a discrete reward event (future principle)
+Principle: In the future Trivia / Resilience Challenge mode, obtaining a new Kit element is a distinct reward event (e.g. RewardUnlocked → reward overlay showing the element, its explanation and the player's Kit with the new element highlighted → player confirms → KitUpdated → next turn), not just a silent counter change. Initially instantaneous; a later animation (element moving into its place in the Kit, grey → colour) can be added without changing game logic. Primarily for Trivia / Challenge, not necessarily short Quiz modes.
+Status: Future principle; not approved for implementation.
 
 4. Visual language
 
