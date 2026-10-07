@@ -271,3 +271,22 @@ The workflow will follow:
 5. Maintain documentation and code consistency.
 
 Claude Code will be used for implementation assistance, while project documentation remains the source of truth.
+
+# 8. PWA Implementation Approach — Project Officer Clarification (addendum, 2026-10-07)
+
+Context
+
+The Grant Agreement (Annex 1, Task 5.1) describes the app as developed "for Android and iOS systems". The MVP is implemented as a Progressive Web App (see §4).
+
+Clarification received
+
+Through the project coordinator, the Project Officer stated that the PWA approach is not a significant change to Annex 1 and only needs to be included as a deviation in the next periodic report. The coordinator also asked to consider whether JUSTSAFE partners involved need to be informed about the PWA development.
+
+Decision
+
+- The PWA is confirmed as the primary implementation target; it is no longer an open decision.
+- The deviation will be reported in the next periodic report (outside the scope of this repository).
+- The architecture stays packageable for Android/iOS distribution if the consortium later requires it; no native or app-store infrastructure is added now.
+- Partner communication is handled by the IBER project lead; development decisions with an impact on partners (e.g. UNIZA, UAEGEAN, Demo 4 pilots, co-designed content, deployment/testing) are flagged to the project lead.
+
+Status: Confirmed.
