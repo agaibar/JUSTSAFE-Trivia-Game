@@ -35,6 +35,12 @@ function App() {
 
   // Opening the menu or Accessibility interrupts any reading. When the last dialog
   // closes, the current screen may read again from the beginning (see useAutoRead).
+  // Contextual tab title (helps screen-reader and multi-tab users).
+  const screenTitle = pageTitle(state)
+  useEffect(() => {
+    document.title = screenTitle ? `${screenTitle} – JUSTSAFE Trivia` : 'JUSTSAFE Trivia'
+  }, [screenTitle])
+
   const dialogOpen = isMenuOpen || isPanelOpen || infoPanel !== null
   const wasDialogOpen = useRef(false)
   useEffect(() => {
@@ -92,6 +98,22 @@ function App() {
       <AboutPanel open={infoPanel === 'about'} onOpenChange={(open) => !open && setInfoPanel(null)} />
     </AppShell>
   )
+}
+
+function pageTitle(state: GameState): string | null {
+  if (state.status !== 'playing') return null
+  const { session } = state
+  const position = `Question ${session.currentIndex + 1} of ${session.questionIds.length}`
+  switch (session.phase) {
+    case 'question':
+      return position
+    case 'feedback':
+      return `Feedback · ${position}`
+    case 'progress':
+      return 'Your Resilience Progress'
+    case 'completed':
+      return 'Round complete'
+  }
 }
 
 type GameScreenProps = {

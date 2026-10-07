@@ -28,7 +28,7 @@ function WelcomeView({ onStart, onOpenAccessibility }: WelcomeViewProps) {
           tabIndex={-1}
           className="text-3xl font-bold outline-none sm:text-4xl"
         >
-          JUSTSAFE Trivia Game
+          JUSTSAFE Trivia
         </h1>
         <p className="max-w-prose text-muted-foreground">
           Answer climate questions, learn how to stay safe, and build your Resilience Kit.

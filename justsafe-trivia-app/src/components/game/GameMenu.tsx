@@ -47,7 +47,7 @@ function GameMenu({ open, onOpenChange, onOpenAccessibility, onOpenHowToPlay, on
         open={open}
         onOpenChange={handleOpenChange}
         title="Leave this round?"
-        description="You will return to the Welcome screen. Your answers and the Resilience Kit elements unlocked in this round are not saved."
+        description="You will return to the start screen. Your answers and the Resilience Kit elements unlocked in this round are not saved."
         descriptionId="game-menu-description"
       >
         <MenuItem
@@ -84,7 +84,7 @@ function GameMenu({ open, onOpenChange, onOpenAccessibility, onOpenHowToPlay, on
       </MenuItem>
       <MenuSeparator />
       <MenuItem ref={exitRef} icon={LogOut} onClick={() => goTo('confirm-exit')}>
-        Exit to Welcome
+        Leave round
       </MenuItem>
     </MenuDialog>
   )

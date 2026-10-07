@@ -41,6 +41,15 @@ Decision: "Exit to Welcome" switches the same dialog to a confirmation step: "Le
 Basis: verified in code — exit() returns the app to idle and discards the session (answers, current question, unlocked kit elements); nothing is persisted, and the next Start creates a new session.
 Status: Approved. Implemented in Phase 5b.
 
+D-NAV-09 — Product name and navigation labels (quality review Q1–Q2)
+Decision: One product name everywhere: "JUSTSAFE Trivia" (start-screen heading, browser tab, header, About). "Welcome" is an internal screen name and is never shown to players. Leaving labels: in-round menu item "Leave round", confirmation "Leave this round?" / "Leave round", confirmation text "You will return to the start screen…"; Result keeps "Back to start".
+Status: Approved. Implemented after Phase 5d (quality review).
+Supersedes: "JUSTSAFE Trivia Game"; menu label "Exit to Welcome" (D-NAV-03/07 wording).
+
+D-NAV-10 — Contextual browser-tab title (quality review Q4)
+Decision: The tab title follows the screen: "Question X of Y – JUSTSAFE Trivia", "Feedback · Question X of Y – …", "Your Resilience Progress – …", "Round complete – …"; "JUSTSAFE Trivia" elsewhere.
+Status: Approved. Implemented after Phase 5d.
+
 D-NAV-08 — Tapping outside the paused menu does not resume the game
 Decision: Only Continue or Escape close the game menu; a pointer tap on the dimmed background does nothing.
 Reason: An accidental tap (common for older users and on small phones) must not silently resume a paused round, which matters even more for future timed modes.
@@ -70,6 +79,7 @@ Status: Approved. Implemented in Phase 5a.
 D-A11Y-03 — Text size scales content, not app chrome
 Decision: The text-size setting scales all text in the screen content and panels. The header bar and the dialog title bar keep a consistent (fixed) type size. 64px is the minimum header height at standard text, not a fixed height: the header wraps and grows (e.g. controls move to a second row at 320px) rather than shrinking labels or touch targets. Header labels are 16px at every width, with targets of at least 48px. Accessibility takes precedence over an exact header height.
 Status: Approved with this clarification (Phase 5b review); verified at 320/375/desktop with standard and Extra large text.
+Refinement (quality review Q3): on narrow screens the brand wraps first ("Trivia" under "JUSTSAFE") and the header's side padding is 12px below 360px, so the header stays one row at 320px (74px) without changing labels or touch targets; if a device's fonts still do not fit, the row wraps to two lines rather than overflowing.
 
 D-A11Y-05 — Accessibility panel actions
 Decision: "Back" in the top bar (navigation); "Reset accessibility settings" as a secondary action in its own block with a short explanation; "Done" as the primary action at the end of the panel, closing it and returning to the previous screen. No "Save" (changes already apply and persist immediately) and no "Exit" ("Exit" is reserved for leaving a round, in the Game Menu). Done stays in the normal content flow, not a fixed bottom bar, so it never takes space from Extra large text on small phones.
@@ -127,14 +137,14 @@ Status: Flagged to the project lead.
 D-FLOW-01 — Merge Feedback and Progress into one "question completed" state (proposal)
 Proposal: Question → (answer) → the same question screen turns into a Learning/Feedback state (verdict, correct answer, Remember, Why, Building resilience, compact progress / Kit update) → Next question; instead of separate Feedback and Progress screens. Goal: Answer → Learn → See progress → Continue, faster and less fragmented.
 To analyse: length on small screens and with Extra large text, mobile height, how compact the progress / Kit update can be, and the narration order (question + options → result → correct answer → Remember → Why → Building resilience → progress / Kit update). The speech layer already narrates per screen state, so this change does not require speech redesign.
-Status: Direction approved; to be implemented together with D-FLOW-02 after the Antigravity audit.
+Status: Direction approved; to be designed and implemented together with D-FLOW-02 BEFORE the Antigravity audit (product-owner decision after the quality review, superseding "after the audit"). Detailed design pending approval.
 
 D-FLOW-02 — Answer selection and confirmation
 Decision: Default answer interaction is Select answer → (change it freely) → "Confirm answer" → evaluation. No second confirmation step. Used consistently across game modes by default; a future, explicitly fast/timed mode may use immediate answering only as a separate future decision.
-Implementation: together with D-FLOW-01, so the confirmation does not slow the question flow (taps per question stay at three). Target flow: Question → Select → Confirm → Learning/Feedback + progress in the same question flow → Next question. Not to be implemented before the Antigravity audit.
+Implementation: together with D-FLOW-01, so the confirmation does not slow the question flow. Target flow: Question → Select → Confirm → Learning/Feedback + progress in the same question flow → Next question. Timing revised after the quality review: implemented before the Antigravity audit, together with D-FLOW-01.
 Reasons: prevents accidental submission (older users, tremor, small touch screens); players can listen or think before committing; native radio-group semantics for keyboard and screen readers; essential for pass-and-play fairness and for Facilitator mode (recording a group's answer).
 Strongest counter-argument (kept on record): the extra "select" concept can feel slower or confusing — a tap that does not visibly "do" anything — unless the selected state and the Confirm action are extremely clear (selected state with border + icon + "Selected" label; Confirm right below the options, explaining "Choose an answer first" instead of being silently disabled; scroll to Confirm at Extra large text). To be validated with older users in the pilots.
-Status: Approved; implementation deferred (with D-FLOW-01, after the Antigravity audit).
+Status: Approved; implementation with D-FLOW-01, before the Antigravity audit.
 
 D-REWARD-01 — Obtaining a Kit element is a discrete reward event (future principle)
 Principle: In the future Trivia / Resilience Challenge mode, obtaining a new Kit element is a distinct reward event (e.g. RewardUnlocked → reward overlay showing the element, its explanation and the player's Kit with the new element highlighted → player confirms → KitUpdated → next turn), not just a silent counter change. Initially instantaneous; a later animation (element moving into its place in the Kit, grey → colour) can be added without changing game logic. Primarily for Trivia / Challenge, not necessarily short Quiz modes.
