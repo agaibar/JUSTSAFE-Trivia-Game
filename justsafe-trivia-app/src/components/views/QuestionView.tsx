@@ -43,7 +43,8 @@ function QuestionView({
       <p id="answer-instruction" className="font-medium text-muted-foreground">
         Choose one answer
       </p>
-      <ul aria-describedby="answer-instruction" className="grid gap-3 md:auto-rows-fr md:grid-cols-2">
+      <ul aria-describedby="answer-instruction" // Two columns only fit at the standard text size.
+        className="grid gap-3 md:standard-text:auto-rows-fr md:standard-text:grid-cols-2">
         {question.options.map((option, index) => (
           <li key={option.id}>
             <AnswerOption letter={LETTERS[index]} onSelect={() => onAnswer(option.id)}>

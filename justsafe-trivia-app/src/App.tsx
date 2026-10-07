@@ -1,3 +1,4 @@
+import { useAccessibility } from '@/accessibility/accessibilityContext'
 import AppShell from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import FeedbackView from '@/components/views/FeedbackView'
@@ -20,12 +21,14 @@ const MVP_SESSION_CONFIG: SessionConfig = {
 
 function App() {
   const { state, start, dispatch, exit } = useGameSession()
+  const { setPanelOpen } = useAccessibility()
 
   return (
     <AppShell>
       <GameScreen
         state={state}
         onStart={() => start(MVP_SESSION_CONFIG)}
+        onOpenAccessibility={() => setPanelOpen(true)}
         onAnswer={(optionId) => dispatch({ type: 'ANSWER', optionId })}
         onContinue={() => dispatch({ type: 'CONTINUE' })}
         onRestart={() => dispatch({ type: 'RESTART' })}
@@ -38,16 +41,25 @@ function App() {
 type GameScreenProps = {
   state: GameState
   onStart: () => void
+  onOpenAccessibility: () => void
   onAnswer: (optionId: string) => void
   onContinue: () => void
   onRestart: () => void
   onExit: () => void
 }
 
-function GameScreen({ state, onStart, onAnswer, onContinue, onRestart, onExit }: GameScreenProps) {
+function GameScreen({
+  state,
+  onStart,
+  onOpenAccessibility,
+  onAnswer,
+  onContinue,
+  onRestart,
+  onExit,
+}: GameScreenProps) {
   switch (state.status) {
     case 'idle':
-      return <WelcomeView onStart={onStart} />
+      return <WelcomeView onStart={onStart} onOpenAccessibility={onOpenAccessibility} />
     case 'loading':
       return (
         <p role="status" className="text-muted-foreground">
@@ -98,6 +110,8 @@ function GameScreen({ state, onStart, onAnswer, onContinue, onRestart, onExit }:
       return (
         <ProgressView
           categoryProgress={categoryProgress}
+          kitElements={content.elements}
+          unlockedIds={session.unlockedElementIds}
           newlyUnlocked={content.elements.filter((e) =>
             session.lastNewlyUnlockedIds.includes(e.id),
           )}
@@ -109,9 +123,8 @@ function GameScreen({ state, onStart, onAnswer, onContinue, onRestart, onExit }:
       return (
         <ResultView
           categoryProgress={categoryProgress}
-          unlockedElements={content.elements.filter((e) =>
-            session.unlockedElementIds.includes(e.id),
-          )}
+          kitElements={content.elements}
+          unlockedIds={session.unlockedElementIds}
           onPlayAgain={onRestart}
           onExit={onExit}
         />

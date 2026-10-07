@@ -12,7 +12,8 @@ function Progress({
       data-slot="progress"
       value={value}
       className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
+        // The border (--input, 4.5:1) keeps the track visible even at 0%.
+        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full border border-input bg-muted",
         className
       )}
       {...props}

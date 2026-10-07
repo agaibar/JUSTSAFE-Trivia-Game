@@ -1,13 +1,14 @@
-import { Backpack } from 'lucide-react'
+import { Accessibility, Backpack } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 type WelcomeViewProps = {
   onStart: () => void
+  onOpenAccessibility: () => void
 }
 
 const STEPS = ['Answer questions', 'Learn from feedback', 'Build your Resilience Kit']
 
-function WelcomeView({ onStart }: WelcomeViewProps) {
+function WelcomeView({ onStart, onOpenAccessibility }: WelcomeViewProps) {
   return (
     <section
       aria-labelledby="welcome-title"
@@ -42,9 +43,22 @@ function WelcomeView({ onStart }: WelcomeViewProps) {
         </ol>
       </div>
 
-      <Button size="touch" className="w-full sm:w-auto sm:min-w-48" onClick={onStart}>
-        Start
-      </Button>
+      <div className="flex w-full flex-col items-center gap-3">
+        <Button size="touch" className="w-full sm:w-auto sm:min-w-48" onClick={onStart}>
+          Start
+        </Button>
+        {/* Secondary entry to the same panel as the header button: discoverable
+            right before playing, without competing with Start. */}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={onOpenAccessibility}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-base font-semibold text-primary underline underline-offset-4 hover:no-underline"
+        >
+          <Accessibility aria-hidden="true" className="size-5" />
+          Accessibility options
+        </button>
+      </div>
     </section>
   )
 }

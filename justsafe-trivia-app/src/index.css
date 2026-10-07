@@ -4,6 +4,20 @@
 @import "@fontsource-variable/noto-sans";
 
 @custom-variant dark (&:is(.dark *));
+/* Layouts that only fit at the standard text size (see data-text-size below). */
+@custom-variant standard-text (&:where([data-text-size='standard'] *));
+
+/* Text-size setting: scales type only, not spacing, like a phone's text-size
+   option. --text-scale is set on <html> by the accessibility layer. */
+@theme {
+    --text-sm: calc(0.875rem * var(--text-scale));
+    --text-base: calc(1rem * var(--text-scale));
+    --text-lg: calc(1.125rem * var(--text-scale));
+    --text-xl: calc(1.25rem * var(--text-scale));
+    --text-2xl: calc(1.5rem * var(--text-scale));
+    --text-3xl: calc(1.875rem * var(--text-scale));
+    --text-4xl: calc(2.25rem * var(--text-scale));
+}
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -32,6 +46,10 @@
     --color-learning: var(--learning);
     --color-learning-surface: var(--learning-surface);
     --color-learning-border: var(--learning-border);
+    --color-reward: var(--reward);
+    --color-reward-foreground: var(--reward-foreground);
+    --color-reward-surface: var(--reward-surface);
+    --color-reward-border: var(--reward-border);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -78,14 +96,21 @@
     --ring: #1D4ED8;                  /* focus outline, 6.7:1 */
     /* Readable default for body and informative text. A future
        large-text mode only needs to override this value. */
-    --text-body: 1.125rem;
+    --text-scale: 1;
+    --text-body: calc(1.125rem * var(--text-scale));
     /* Feedback states. Never used alone: always with an icon and a text label. */
     --success: #17603A;               /* 6.7:1 on its surface */
     --success-surface: #E6F4EC;
     --success-border: #2F8F5B;        /* 4.0:1 */
-    --learning: #7A4100;              /* amber, not red: 7.4:1 on its surface */
-    --learning-surface: #FFF3DC;
-    --learning-border: #C07A12;       /* 3.5:1 */
+    --learning: #7A3800;              /* amber-orange (hue 28°), not red: 7.4:1 on its surface */
+    --learning-surface: #FFE8D0;
+    --learning-border: #C8640A;       /* 3.4:1 on its surface, 4.0:1 on white */
+    /* Earned Resilience Kit elements: sun/gold, kept apart from the amber
+       learning state. Always paired with an icon and a text label. */
+    --reward: #F5C400;                /* sun fill; ink on it 9.4:1 */
+    --reward-foreground: #5E4C00;     /* gold text, 7.8:1 on its surface */
+    --reward-surface: #FFF8D1;
+    --reward-border: #A88600;         /* 3.2:1 on its surface */
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -100,6 +125,37 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+}
+
+:root[data-text-size='large'] {
+    --text-scale: 1.2;
+}
+
+:root[data-text-size='extra-large'] {
+    --text-scale: 1.4;
+}
+
+/* High contrast: pure ink on white, every border visible, darker state colours.
+   The EU emblem and other official assets must never be recoloured here. */
+:root[data-contrast='high'] {
+    --background: #FFFFFF;
+    --foreground: #000000;
+    --card-foreground: #000000;
+    --primary: #00393E;               /* white on it 13:1 */
+    --secondary: #FFFFFF;
+    --secondary-foreground: #000000;
+    --muted: #FFFFFF;
+    --muted-foreground: #1B2530;      /* 15:1 */
+    --accent: #FFFFFF;
+    --border: #1B2530;
+    --input: #000000;
+    --ring: #0033CC;
+    --success: #0B4A2A;
+    --success-border: #0B4A2A;
+    --learning: #5C3100;
+    --learning-border: #7A4100;
+    --reward-foreground: #3D3100;
+    --reward-border: #5E4C00;
 }
 
 .dark {
@@ -152,4 +208,14 @@
   html {
     @apply font-sans;
     }
+}
+
+/* No dedicated setting yet: follow the operating-system preference. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

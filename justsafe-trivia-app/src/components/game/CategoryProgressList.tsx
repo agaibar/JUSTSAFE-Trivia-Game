@@ -19,14 +19,15 @@ function CategoryProgressList({ items }: CategoryProgressListProps) {
         const rounded = Math.round(progress)
         return (
           <li key={category.id} className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-4">
-              <span id={labelId} className="font-medium">
-                {category.resilienceArea}
-                <span className="text-muted-foreground"> · {category.name}</span>
+            {/* Area and category on their own lines, so neither breaks mid-name. */}
+            <div className="flex items-end justify-between gap-4">
+              <span id={labelId} className="flex flex-col">
+                <span className="font-medium">{category.resilienceArea}</span>
+                <span className="text-base text-muted-foreground">{category.name}</span>
               </span>
-              <span className="text-sm text-muted-foreground">{rounded}%</span>
+              <span className="text-base font-medium text-muted-foreground">{rounded}%</span>
             </div>
-            <Progress value={rounded} aria-labelledby={labelId} className="h-2" />
+            <Progress value={rounded} aria-labelledby={labelId} className="h-3" />
           </li>
         )
       })}

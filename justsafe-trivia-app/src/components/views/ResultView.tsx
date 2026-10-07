@@ -1,49 +1,52 @@
 import CategoryProgressList, { type CategoryProgress } from '@/components/game/CategoryProgressList'
+import KitStrip from '@/components/game/KitStrip'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import type { ResilienceElement } from '@/types/resilienceKit'
 
 type ResultViewProps = {
   categoryProgress: CategoryProgress[]
-  unlockedElements: ResilienceElement[]
+  kitElements: ResilienceElement[]
+  unlockedIds: string[]
   onPlayAgain: () => void
   onExit: () => void
 }
 
-function ResultView({ categoryProgress, unlockedElements, onPlayAgain, onExit }: ResultViewProps) {
+function ResultView({
+  categoryProgress,
+  kitElements,
+  unlockedIds,
+  onPlayAgain,
+  onExit,
+}: ResultViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
+  const hasUnlocked = kitElements.some((e) => unlockedIds.includes(e.id))
 
   return (
     <section aria-labelledby="result-title" className="flex flex-col gap-6">
-      <h1
-        id="result-title"
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-2xl font-semibold outline-none sm:text-3xl"
-      >
-        Session complete
-      </h1>
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-bold tracking-wider text-muted-foreground uppercase">
+          Round complete
+        </p>
+        <h1
+          id="result-title"
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-2xl font-semibold outline-none sm:text-3xl"
+        >
+          Your Resilience Kit
+        </h1>
+      </div>
 
       <CategoryProgressList items={categoryProgress} />
 
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Your Resilience Kit</h2>
-        {unlockedElements.length > 0 ? (
-          <ul className="flex flex-col gap-3">
-            {unlockedElements.map((element) => (
-              <li key={element.id} className="rounded-lg border border-border p-4">
-                <p className="font-semibold">{element.name}</p>
-                <p className="text-muted-foreground">{element.contribution}</p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted-foreground">
-            No elements unlocked yet. Every question is a chance to learn: try again to start
-            building your kit.
-          </p>
-        )}
-      </div>
+      {!hasUnlocked && (
+        <p className="text-muted-foreground">
+          Every question is a chance to learn. Play again to start building your kit.
+        </p>
+      )}
+
+      <KitStrip elements={kitElements} unlockedIds={unlockedIds} variant="detailed" title={null} />
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button size="touch" onClick={onPlayAgain}>

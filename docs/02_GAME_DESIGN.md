@@ -394,6 +394,8 @@ It should not create excessive competition.
 
 5.2 Score components
 
+MVP note (2026-10-07): per MVP_DECISIONS.md §2 and 01_PROJECT_DECISIONS/UX_NAVIGATION_ACCESSIBILITY_DECISIONS.md (D-SCORE-01), the MVP does not show a competitive numerical score. The components below are expressed only as learning and Resilience Kit progress (progress bar, unlocked elements); no points, rankings or streaks are shown to players. Numerical scores remain a possible future extension.
+
 The MVP may include:
 
 Knowledge score

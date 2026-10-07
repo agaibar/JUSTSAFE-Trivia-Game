@@ -1,10 +1,14 @@
 import CategoryProgressList, { type CategoryProgress } from '@/components/game/CategoryProgressList'
+import KitStrip from '@/components/game/KitStrip'
+import UnlockCallout from '@/components/game/UnlockCallout'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import type { ResilienceElement } from '@/types/resilienceKit'
 
 type ProgressViewProps = {
   categoryProgress: CategoryProgress[]
+  kitElements: ResilienceElement[]
+  unlockedIds: string[]
   newlyUnlocked: ResilienceElement[]
   isLastQuestion: boolean
   onContinue: () => void
@@ -12,6 +16,8 @@ type ProgressViewProps = {
 
 function ProgressView({
   categoryProgress,
+  kitElements,
+  unlockedIds,
   newlyUnlocked,
   isLastQuestion,
   onContinue,
@@ -31,20 +37,19 @@ function ProgressView({
 
       <CategoryProgressList items={categoryProgress} />
 
-      {newlyUnlocked.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">New in your Resilience Kit</h2>
-          <ul className="flex flex-col gap-3">
-            {newlyUnlocked.map((element) => (
-              <li key={element.id} className="rounded-lg border border-border p-4">
-                <p className="font-semibold">{element.name}</p>
-                <p className="text-muted-foreground">{element.represents}</p>
-                <p className="mt-2">{element.whyItMatters}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {newlyUnlocked.length > 0 ? (
+        <UnlockCallout elements={newlyUnlocked} />
+      ) : (
+        <p className="text-muted-foreground">
+          Every answer adds to what you know. Keep learning to grow your kit.
+        </p>
       )}
+
+      <KitStrip
+        elements={kitElements}
+        unlockedIds={unlockedIds}
+        newIds={newlyUnlocked.map((e) => e.id)}
+      />
 
       <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={onContinue}>
         {isLastQuestion ? 'See results' : 'Next question'}
