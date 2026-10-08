@@ -1,29 +1,36 @@
 import { useId, useState } from 'react'
 import { Info } from 'lucide-react'
+import { questionSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerOption from '@/components/game/AnswerOption'
 import { Button } from '@/components/ui/button'
 import type { Question } from '@/types/question'
 
 type AnswerChoicesProps = {
   question: Question
-  // The question's read-aloud text, read automatically while the player chooses.
-  chunks: string[]
+  questionNumber: number
+  totalQuestions: number
   onConfirm: (optionId: string) => void
 }
 
 // Letters follow display order, independent of the option ids in content.
 const LETTERS = ['A', 'B', 'C', 'D']
 
+// Says that choosing is not answering: only Confirm answers.
+const INSTRUCTION = 'Choose one answer, then press Confirm answer.'
+
 // Select → (change freely) → Confirm answer (D-FLOW-02). The selection is interface
 // state only: the game engine sees the answer when it is confirmed.
-function AnswerChoices({ question, chunks, onConfirm }: AnswerChoicesProps) {
+function AnswerChoices({ question, questionNumber, totalQuestions, onConfirm }: AnswerChoicesProps) {
   const name = useId()
+  const instructionId = `${name}-instruction`
+  const chunks = questionSpeech(question, questionNumber, totalQuestions, INSTRUCTION)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
   // Mounted only while the answer is open: confirming stops the question's reading
-  // and the learning state starts its own.
+  // (automatic or Listen) and the learning state starts its own.
   useAutoRead('question', chunks)
 
   const confirm = () => {
@@ -33,8 +40,17 @@ function AnswerChoices({ question, chunks, onConfirm }: AnswerChoicesProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 font-medium text-muted-foreground">Choose one answer</legend>
+      {/* Listen sits right before the options it reads. The minimum width scales with
+          the text size: with larger text Listen moves below rather than squeezing the
+          instruction into a narrow column. */}
+      <div className="flex flex-wrap items-center gap-3">
+        <p id={instructionId} className="min-w-[9em] flex-1 font-medium text-muted-foreground">
+          {INSTRUCTION}
+        </p>
+        <ListenButton source="question" chunks={chunks} what="the question" />
+      </div>
+
+      <fieldset aria-labelledby={instructionId} className="flex flex-col gap-3">
         {/* Two columns only fit at the standard text size. */}
         <div className="grid gap-3 md:standard-text:auto-rows-fr md:standard-text:grid-cols-2">
           {question.options.map((option, index) => (

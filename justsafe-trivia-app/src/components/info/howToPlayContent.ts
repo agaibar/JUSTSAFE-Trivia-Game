@@ -43,7 +43,7 @@ export const SECTIONS: Section[] = [
     id: 'accessibility',
     heading: 'Listen and Accessibility',
     paragraphs: [
-      'Press Listen to hear a question, or what to remember after you answer.',
+      'Press Listen to hear a question, or the result and what to learn after you confirm your answer.',
       'Accessibility, at the top of every screen, lets you make text larger, turn on high contrast, or have questions read aloud automatically.',
     ],
   },

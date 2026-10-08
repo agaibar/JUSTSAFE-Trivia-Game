@@ -22,6 +22,12 @@ describe('spoken text', () => {
     ])
   })
 
+  it('adds the answering instruction on the first question of a round only', () => {
+    const instruction = 'Choose one answer, then press Confirm answer.'
+    expect(questionSpeech(makeQuestion('q1'), 1, 5, instruction).at(-1)).toBe(instruction)
+    expect(questionSpeech(makeQuestion('q2'), 2, 5, instruction)).not.toContain(instruction)
+  })
+
   it('reads the key message, then the Why explanation', () => {
     const question = makeQuestion('q1')
     question.feedback = { takeaway: 'Plan ahead.', explanation: 'Because.', resilienceConnection: 'x' }
@@ -70,10 +76,14 @@ describe('spoken text', () => {
     ])
   })
 
-  it('kit update: only the status when nothing new was unlocked', () => {
-    expect(kitUpdateSpeech({ newlyUnlocked: [], collected: 0, total: 3 })).toEqual([
-      'Your Resilience Kit: 0 of 3 collected.',
-    ])
+  it('kit update: nothing when the kit did not change', () => {
+    expect(kitUpdateSpeech({ newlyUnlocked: [], collected: 1, total: 3 })).toEqual([])
+    const question = makeQuestion('q1')
+    const wrong = { questionId: 'q1', selectedOptionId: WRONG, isCorrect: false }
+    const kit = { newlyUnlocked: [], collected: 1, total: 3 }
+    expect(learningSpeech(question, wrong, 'Not quite.', kit)).toEqual(
+      feedbackSpeech(question, wrong, 'Not quite.'),
+    )
   })
 
   it('result: label, title, progress, count, then collected elements by name only', () => {

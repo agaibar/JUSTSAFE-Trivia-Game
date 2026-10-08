@@ -8,12 +8,20 @@ import type { ResilienceElement } from '@/types/resilienceKit'
 // Letters follow display order, as on the question screen.
 const LETTERS = ['A', 'B', 'C', 'D']
 
-// Everything needed to answer without seeing the screen.
-export function questionSpeech(question: Question, number: number, total: number): string[] {
+// Everything needed to answer without seeing the screen. The answering instruction
+// (wording owned by the interface) is read on the first question of a round only,
+// so it is not repeated before every question.
+export function questionSpeech(
+  question: Question,
+  number: number,
+  total: number,
+  instruction?: string,
+): string[] {
   return [
     `Question ${number} of ${total}.`,
     question.prompt,
     ...question.options.map((option, index) => `Option ${LETTERS[index]}: ${option.text}`),
+    ...(number === 1 && instruction ? [instruction] : []),
   ]
 }
 
@@ -79,8 +87,10 @@ export type KitUpdate = {
 }
 
 // What the answer changed in the Resilience Kit: a new element by name (and why it
-// matters), then the kit status. Locked elements are not listed.
+// matters), then the kit status. Nothing when the kit did not change, so an unchanged
+// status is not repeated after every answer. Locked elements are not listed.
 export function kitUpdateSpeech(kit: KitUpdate): string[] {
+  if (kit.newlyUnlocked.length === 0) return []
   return [
     ...kit.newlyUnlocked.map((e) => `New for your kit: ${e.name}. ${e.whyItMatters}`),
     `Your Resilience Kit: ${kit.collected} of ${kit.total} collected.`,

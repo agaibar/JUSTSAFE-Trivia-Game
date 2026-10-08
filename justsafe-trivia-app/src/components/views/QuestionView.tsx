@@ -1,5 +1,4 @@
-import { questionSpeech, type KitUpdate } from '@/accessibility/speechText'
-import ListenButton from '@/components/accessibility/ListenButton'
+import type { KitUpdate } from '@/accessibility/speechText'
 import AnswerChoices from '@/components/game/AnswerChoices'
 import CategoryBadge from '@/components/game/CategoryBadge'
 import ContentCard from '@/components/game/ContentCard'
@@ -40,20 +39,12 @@ function QuestionView({
   onNext,
 }: QuestionViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
-  const chunks = questionSpeech(question, questionNumber, totalQuestions)
 
   return (
     <section aria-labelledby="question-prompt" className="flex flex-col gap-5">
       <QuestionPath current={questionNumber} total={totalQuestions} />
 
-      <ContentCard
-        label={category && <CategoryBadge category={category} />}
-        // After Confirm, Listen moves to the learning state; removing this one stops
-        // the question's reading.
-        action={
-          !confirmed && <ListenButton source="question" chunks={chunks} what="the question" />
-        }
-      >
+      <ContentCard label={category && <CategoryBadge category={category} />}>
         <h1
           id="question-prompt"
           ref={headingRef}
@@ -77,7 +68,12 @@ function QuestionView({
           onNext={onNext}
         />
       ) : (
-        <AnswerChoices question={question} chunks={chunks} onConfirm={onAnswer} />
+        <AnswerChoices
+          question={question}
+          questionNumber={questionNumber}
+          totalQuestions={totalQuestions}
+          onConfirm={onAnswer}
+        />
       )}
     </section>
   )

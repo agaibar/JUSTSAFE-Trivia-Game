@@ -138,7 +138,7 @@ function ReadingSection({ autoRead, rate, onChange }: ReadingSectionProps) {
         <>
           <OptionGroup
             legend="Read questions automatically"
-            hint="Reads each new question and its answers aloud, then the feedback, your progress and, at the end, your round result. If you use a screen reader (such as NVDA, VoiceOver or TalkBack), keep this off."
+            hint="Reads each new question and its answers aloud; after you confirm an answer, the result, what to learn and your Resilience Kit; and at the end, your round result. If you use a screen reader (such as NVDA, VoiceOver or TalkBack), keep this off."
             options={ON_OFF_OPTIONS}
             value={autoRead ? 'on' : 'off'}
             onChange={(value) => onChange({ autoReadQuestions: value === 'on' })}

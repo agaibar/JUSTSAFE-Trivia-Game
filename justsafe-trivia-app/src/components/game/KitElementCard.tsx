@@ -5,22 +5,18 @@ import type { ResilienceElement } from '@/types/resilienceKit'
 type KitElementCardProps = {
   element: ResilienceElement
   unlocked: boolean
-  // Unlocked by the last answer.
-  isNew?: boolean
-  // Detailed cards (result screen) also say what an unlocked element gives you.
-  detailed?: boolean
 }
 
 // One Resilience Kit element. State is always spelled out ("Locked" / "Unlocked"):
 // amber and the icon only reinforce it. Unlock thresholds are never shown.
-function KitElementCard({ element, unlocked, isNew = false, detailed = false }: KitElementCardProps) {
+// An unlocked element also says what it gives you.
+function KitElementCard({ element, unlocked }: KitElementCardProps) {
   const Icon = unlocked ? Award : Lock
 
   return (
     <div
       className={cn(
         'flex h-full items-center gap-3 rounded-xl border-2 p-3',
-        !detailed && 'sm:standard-text:flex-col sm:standard-text:items-start',
         unlocked
           ? 'border-reward-border bg-reward-surface'
           : 'border-dashed border-input bg-muted text-muted-foreground',
@@ -44,13 +40,8 @@ function KitElementCard({ element, unlocked, isNew = false, detailed = false }: 
         </span>
         <span className="flex flex-wrap gap-1.5">
           <StatePill unlocked={unlocked} />
-          {isNew && (
-            <span className="rounded-full border border-reward-border bg-reward px-2 text-sm font-bold text-foreground">
-              New
-            </span>
-          )}
         </span>
-        {detailed && unlocked && <span className="text-base">{element.contribution}</span>}
+        {unlocked && <span className="text-base">{element.contribution}</span>}
       </span>
     </div>
   )

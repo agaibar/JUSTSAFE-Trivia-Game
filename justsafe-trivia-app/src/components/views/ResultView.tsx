@@ -63,7 +63,7 @@ function ResultView({
         <p className="text-muted-foreground">{ENCOURAGEMENT}</p>
       )}
 
-      <KitStrip elements={kitElements} unlockedIds={unlockedIds} variant="detailed" title={null} />
+      <KitStrip elements={kitElements} unlockedIds={unlockedIds} />
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button size="touch" onClick={onPlayAgain}>

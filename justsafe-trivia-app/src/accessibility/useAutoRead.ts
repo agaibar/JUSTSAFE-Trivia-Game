@@ -3,7 +3,7 @@ import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech, SPEECH_RATES } from '@/accessibility/speech'
 import { useSpeech } from '@/accessibility/useSpeech'
 
-// Automatic reading of a screen's educational content (question, feedback, progress).
+// Automatic reading of a screen's educational content (question, learning state, result).
 // - Reads once when the screen appears; never on re-render.
 // - The setting is captured when the screen appears, so switching it on takes effect
 //   from the next screen.
