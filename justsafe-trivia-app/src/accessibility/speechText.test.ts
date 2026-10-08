@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   feedbackSpeech,
-  progressSpeech,
+  kitUpdateSpeech,
+  learningSpeech,
   questionSpeech,
   rememberSpeech,
   resultSpeech,
@@ -55,28 +56,23 @@ describe('spoken text', () => {
     resilienceArea: 'Adaptation Actions',
     description: '',
   }
-  const base = {
-    title: 'Your Resilience Progress',
-    categories: [{ category, progress: 19.6 }],
-    encouragement: 'Keep learning.',
-    collected: 1,
-    total: 3,
-  }
+  const base = { categories: [{ category, progress: 19.6 }] }
 
-  it('reads progress, the newly unlocked kit element and the kit status', () => {
+  it('learning state: feedback, then the new kit element and the kit status', () => {
+    const question = makeQuestion('q1')
+    question.feedback = { takeaway: 'Plan.', explanation: 'Because.', resilienceConnection: 'Adapt.' }
+    const right = { questionId: 'q1', selectedOptionId: CORRECT, isCorrect: true }
     const element = { ...makeElement('e1', 20), name: 'Heat Plan', whyItMatters: 'It helps.' }
-    expect(progressSpeech({ ...base, newlyUnlocked: [element] })).toEqual([
-      'Your Resilience Progress.',
-      'Adaptation Actions, Extreme Weather: 20 percent.',
-      "You've unlocked Heat Plan for your Resilience Kit. It helps.",
+    expect(learningSpeech(question, right, 'Correct!', { newlyUnlocked: [element], collected: 1, total: 3 })).toEqual([
+      ...feedbackSpeech(question, right, 'Correct!'),
+      'New for your kit: Heat Plan. It helps.',
       'Your Resilience Kit: 1 of 3 collected.',
     ])
   })
 
-  it('reads the encouragement, then the kit status, when nothing new was unlocked', () => {
-    expect(progressSpeech({ ...base, newlyUnlocked: [] }).slice(2)).toEqual([
-      'Keep learning.',
-      'Your Resilience Kit: 1 of 3 collected.',
+  it('kit update: only the status when nothing new was unlocked', () => {
+    expect(kitUpdateSpeech({ newlyUnlocked: [], collected: 0, total: 3 })).toEqual([
+      'Your Resilience Kit: 0 of 3 collected.',
     ])
   })
 

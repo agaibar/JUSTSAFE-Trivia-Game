@@ -1,0 +1,126 @@
+import { useEffect, useRef } from 'react'
+import { Backpack } from 'lucide-react'
+import { learningSpeech, type KitUpdate } from '@/accessibility/speechText'
+import { useAutoRead } from '@/accessibility/useAutoRead'
+import ListenButton from '@/components/accessibility/ListenButton'
+import AnswerOption, { type AnswerResult } from '@/components/game/AnswerOption'
+import ContentCard from '@/components/game/ContentCard'
+import FeedbackCallout from '@/components/game/FeedbackCallout'
+import KitStatus from '@/components/game/KitStatus'
+import { Button } from '@/components/ui/button'
+import type { AnswerRecord } from '@/types/game'
+import type { Question } from '@/types/question'
+
+type LearningPanelProps = {
+  question: Question
+  answer: AnswerRecord
+  kit: KitUpdate
+  isLastQuestion: boolean
+  onNext: () => void
+}
+
+// Letters follow display order, as on the question screen.
+const LETTERS = ['A', 'B', 'C', 'D']
+
+type RecapItem = { index: number; result: AnswerResult }
+
+// The question screen after "Confirm answer" (D-FLOW-01): what happened, the correct
+// answer, what to remember and why, how it builds resilience, and the kit update.
+function LearningPanel({ question, answer, kit, isLastQuestion, onNext }: LearningPanelProps) {
+  const sectionRef = useRef<HTMLElement>(null)
+  const verdictRef = useRef<HTMLHeadingElement>(null)
+  const recapRef = useRef<HTMLUListElement>(null)
+  const selectedIndex = question.options.findIndex((o) => o.id === answer.selectedOptionId)
+  const correctIndex = question.options.findIndex((o) => o.id === question.correctOptionId)
+  const verdict = answer.isCorrect ? 'Correct!' : 'Not quite.'
+  const chunks = learningSpeech(question, answer, verdict, kit)
+  // Mounted on Confirm: one automatic reading of the learning state; Next stops it.
+  useAutoRead('feedback', chunks)
+
+  // Tell keyboard and screen-reader users the answer was evaluated: focus the verdict.
+  // Keep the question in view when the result (verdict and answers) still fits below
+  // it; otherwise bring the verdict to the top, so the result needs no scrolling.
+  useEffect(() => {
+    const [section, verdictEl, recap] = [sectionRef.current, verdictRef.current, recapRef.current]
+    if (!section || !verdictEl || !recap) return
+    verdictEl.focus({ preventScroll: true })
+    if (recap.getBoundingClientRect().bottom + window.scrollY <= window.innerHeight) {
+      window.scrollTo({ top: 0 })
+    } else {
+      section.scrollIntoView({ block: 'start' })
+    }
+  }, [])
+
+  // Only the answers that matter: the player's, plus the correct one if different.
+  const recap: RecapItem[] = answer.isCorrect
+    ? [{ index: selectedIndex, result: { tone: 'correct', label: 'Your answer' } }]
+    : [
+        { index: selectedIndex, result: { tone: 'learning', label: 'Your answer' } },
+        { index: correctIndex, result: { tone: 'correct', label: 'Correct answer' } },
+      ]
+
+  return (
+    <section ref={sectionRef} aria-labelledby="verdict" className="flex scroll-mt-4 flex-col gap-5">
+      <FeedbackCallout variant={answer.isCorrect ? 'correct' : 'learning'}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2
+            id="verdict"
+            ref={verdictRef}
+            tabIndex={-1}
+            className="text-2xl font-bold outline-none sm:text-3xl"
+          >
+            {verdict}
+          </h2>
+          <div className="ml-auto">
+            <ListenButton source="feedback" chunks={chunks} what="the result and what to learn" />
+          </div>
+        </div>
+      </FeedbackCallout>
+
+      <ul ref={recapRef} className="flex flex-col gap-3">
+        {recap
+          .filter((item) => item.index >= 0)
+          .map(({ index, result }) => (
+            <li key={index}>
+              <AnswerOption letter={LETTERS[index]} result={result}>
+                {question.options[index].text}
+              </AnswerOption>
+            </li>
+          ))}
+      </ul>
+
+      {/* The key message and its explanation read as one unit. */}
+      <ContentCard
+        label={
+          <h2 className="text-base font-bold tracking-wider text-muted-foreground uppercase">
+            Remember
+          </h2>
+        }
+      >
+        <p className="text-xl leading-snug font-semibold sm:text-2xl">
+          {question.feedback.takeaway}
+        </p>
+        <div className="flex flex-col gap-1">
+          <h3 className="text-lg font-semibold">Why</h3>
+          <p>{question.feedback.explanation}</p>
+        </div>
+      </ContentCard>
+
+      {/* How this builds resilience, then what it added to the kit. */}
+      <div className="flex flex-col gap-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <Backpack aria-hidden="true" className="size-5 text-primary" />
+          Building resilience
+        </h2>
+        <p>{question.feedback.resilienceConnection}</p>
+        <KitStatus {...kit} />
+      </div>
+
+      <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={onNext}>
+        {isLastQuestion ? 'See results' : 'Next question'}
+      </Button>
+    </section>
+  )
+}
+
+export default LearningPanel

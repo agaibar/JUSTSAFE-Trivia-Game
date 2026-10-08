@@ -36,35 +36,6 @@ function categoriesSpeech(categories: CategoryProgressInput): string[] {
   )
 }
 
-function collectedSpeech(collected: number, total: number): string {
-  return `Your Resilience Kit: ${collected} of ${total} collected.`
-}
-
-type ProgressSpeechInput = {
-  title: string
-  categories: CategoryProgressInput
-  newlyUnlocked: ResilienceElement[]
-  // Shown instead of an unlock when nothing new was unlocked.
-  encouragement: string
-  collected: number
-  total: number
-}
-
-// What changed as a result of the answer: progress, the new kit element by name (and
-// why it matters), kit status. Locked elements are not listed.
-export function progressSpeech(input: ProgressSpeechInput): string[] {
-  return [
-    `${input.title}.`,
-    ...categoriesSpeech(input.categories),
-    ...(input.newlyUnlocked.length > 0
-      ? input.newlyUnlocked.map(
-          (e) => `You've unlocked ${e.name} for your Resilience Kit. ${e.whyItMatters}`,
-        )
-      : [input.encouragement]),
-    collectedSpeech(input.collected, input.total),
-  ]
-}
-
 type ResultSpeechInput = {
   label: string
   title: string
@@ -99,4 +70,29 @@ export function feedbackSpeech(question: Question, answer: AnswerRecord, verdict
     ...rememberSpeech(question),
     `Building resilience: ${question.feedback.resilienceConnection}`,
   ]
+}
+
+export type KitUpdate = {
+  newlyUnlocked: ResilienceElement[]
+  collected: number
+  total: number
+}
+
+// What the answer changed in the Resilience Kit: a new element by name (and why it
+// matters), then the kit status. Locked elements are not listed.
+export function kitUpdateSpeech(kit: KitUpdate): string[] {
+  return [
+    ...kit.newlyUnlocked.map((e) => `New for your kit: ${e.name}. ${e.whyItMatters}`),
+    `Your Resilience Kit: ${kit.collected} of ${kit.total} collected.`,
+  ]
+}
+
+// The learning state after "Confirm answer", in screen order: feedback, then the kit.
+export function learningSpeech(
+  question: Question,
+  answer: AnswerRecord,
+  verdict: string,
+  kit: KitUpdate,
+): string[] {
+  return [...feedbackSpeech(question, answer, verdict), ...kitUpdateSpeech(kit)]
 }

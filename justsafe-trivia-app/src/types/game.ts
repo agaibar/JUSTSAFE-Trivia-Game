@@ -3,8 +3,11 @@ import type { ResilienceElement } from '@/types/resilienceKit'
 
 export type GameMode = 'quiz' | 'challenge' | 'facilitator'
 
-// Question → Feedback → Progress → Question | Completed
-export type GamePhase = 'question' | 'feedback' | 'progress' | 'completed'
+// Question → Feedback → Question | Completed
+// 'question': the answer is not committed yet (choosing an option is interface state).
+// 'feedback': the answer is committed and evaluated; the interface shows what to learn
+// and what changed in the Resilience Kit (lastNewlyUnlockedIds).
+export type GamePhase = 'question' | 'feedback' | 'completed'
 
 // Session size and selected categories are configuration, not domain limits.
 export interface SessionConfig {
@@ -37,6 +40,7 @@ export interface GameSession {
 }
 
 export type GameAction =
+  // Commits the answer: sent on "Confirm answer", never on selection.
   | { type: 'ANSWER'; optionId: string }
   | { type: 'CONTINUE' }
   | { type: 'RESTART' }

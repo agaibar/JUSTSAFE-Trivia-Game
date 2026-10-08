@@ -32,7 +32,6 @@ function play(optionIds: string[], c = content, session = newSession(optionIds.l
     optionIds.flatMap((optionId): GameAction[] => [
       { type: 'ANSWER', optionId },
       { type: 'CONTINUE' },
-      { type: 'CONTINUE' },
     ]),
     c,
   )
@@ -135,31 +134,37 @@ describe('transition: ANSWER', () => {
 })
 
 describe('transition: CONTINUE', () => {
-  it('moves from feedback to progress', () => {
-    const s = run(newSession(), [{ type: 'ANSWER', optionId: CORRECT }, { type: 'CONTINUE' }])
-    expect(s.phase).toBe('progress')
+  it('keeps the newly unlocked elements visible during feedback', () => {
+    const s = transition(newSession(), { type: 'ANSWER', optionId: CORRECT }, content)
+    expect(s.phase).toBe('feedback')
     expect(s.lastNewlyUnlockedIds).toEqual(['e20'])
   })
 
-  it('moves from progress to the next question and clears the last unlocks', () => {
-    const s = run(newSession(), [
-      { type: 'ANSWER', optionId: CORRECT },
-      { type: 'CONTINUE' },
-      { type: 'CONTINUE' },
-    ])
+  it('moves from feedback straight to the next question and clears the last unlocks', () => {
+    const s = run(newSession(), [{ type: 'ANSWER', optionId: CORRECT }, { type: 'CONTINUE' }])
     expect(s.phase).toBe('question')
     expect(s.currentIndex).toBe(1)
     expect(getCurrentQuestion(s, content)?.id).toBe('q2')
     expect(s.lastNewlyUnlockedIds).toEqual([])
   })
 
-  it('completes the session after the last question', () => {
-    const s = run(newSession(1), [
-      { type: 'ANSWER', optionId: CORRECT },
-      { type: 'CONTINUE' },
-    ])
+  it('completes the session from the feedback of the last question', () => {
+    const s = transition(newSession(1), { type: 'ANSWER', optionId: CORRECT }, content)
+    expect(s.phase).toBe('feedback')
     expect(isLastQuestion(s)).toBe(true)
     expect(transition(s, { type: 'CONTINUE' }, content).phase).toBe('completed')
+  })
+
+  it('never passes through a separate progress phase', () => {
+    let s = newSession()
+    const phases = new Set<string>([s.phase])
+    while (s.phase !== 'completed') {
+      const action: GameAction =
+        s.phase === 'question' ? { type: 'ANSWER', optionId: CORRECT } : { type: 'CONTINUE' }
+      s = transition(s, action, content)
+      phases.add(s.phase)
+    }
+    expect([...phases]).toEqual(['question', 'feedback', 'completed'])
   })
 
   it('is ignored in the question and completed phases', () => {
@@ -232,7 +237,7 @@ describe('full MVP loop (5 questions, 3 kit elements)', () => {
     for (let i = 0; i < 5; i++) {
       s = transition(s, { type: 'ANSWER', optionId: CORRECT }, content)
       unlockedPerQuestion.push(s.lastNewlyUnlockedIds)
-      s = run(s, [{ type: 'CONTINUE' }, { type: 'CONTINUE' }])
+      s = transition(s, { type: 'CONTINUE' }, content)
     }
     // 20% → e20, 40% → none, 60% → e50, 80% → none, 100% → e100
     expect(unlockedPerQuestion).toEqual([['e20'], [], ['e50'], [], ['e100']])

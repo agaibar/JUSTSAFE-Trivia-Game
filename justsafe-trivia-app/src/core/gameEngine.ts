@@ -86,8 +86,6 @@ function answer(session: GameSession, optionId: string, content: SessionContent)
 function advance(session: GameSession): GameSession {
   switch (session.phase) {
     case 'feedback':
-      return { ...session, phase: 'progress' }
-    case 'progress':
       if (isLastQuestion(session)) return { ...session, phase: 'completed' }
       return {
         ...session,

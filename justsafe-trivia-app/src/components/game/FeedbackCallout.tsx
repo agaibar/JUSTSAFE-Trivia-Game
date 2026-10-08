@@ -26,7 +26,7 @@ function FeedbackCallout({ variant, children }: FeedbackCalloutProps) {
   return (
     <div className={cn('flex items-start gap-3 rounded-xl border-2 border-l-8 p-4', className)}>
       <Icon aria-hidden="true" className="mt-0.5 size-8 shrink-0" />
-      <div className="flex flex-col gap-1">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">{children}</div>
     </div>
   )
 }

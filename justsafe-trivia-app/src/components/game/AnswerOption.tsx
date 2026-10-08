@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Check } from 'lucide-react'
+import { Check, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export type AnswerResult = {
@@ -7,25 +7,35 @@ export type AnswerResult = {
   label: string
 }
 
+// Choice mode: one native radio of the answer group. Selecting is not answering.
+export type AnswerChoice = {
+  name: string
+  checked: boolean
+  onChange: () => void
+}
+
 type AnswerOptionProps = {
   letter: string
   children: ReactNode
-  // Interactive mode: the tile is a button.
-  onSelect?: () => void
+  // Choice mode (before "Confirm answer"): the tile is a radio.
+  choice?: AnswerChoice
   // Result mode (feedback recap): a static tile with a text label.
   result?: AnswerResult
 }
 
-// One answer tile. The letter helps group play ("I think B") and a future
-// read-aloud ("Option A: …"); screen readers hear it as part of the name.
-function AnswerOption({ letter, children, onSelect, result }: AnswerOptionProps) {
+// One answer tile. The letter helps group play ("I think B") and read-aloud
+// ("Option A: …"); screen readers hear it as part of the name.
+function AnswerOption({ letter, children, choice, result }: AnswerOptionProps) {
+  const selected = choice?.checked ?? false
   const content = (
     <>
       <span
         aria-hidden="true"
         className={cn(
           'grid size-10 shrink-0 place-items-center rounded-lg border-2 text-lg font-bold transition-colors',
+          !result && selected && 'border-primary bg-primary text-primary-foreground',
           !result &&
+            !selected &&
             'border-input bg-secondary group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground',
           result?.tone === 'correct' && 'border-success-border bg-card text-success',
           result?.tone === 'learning' && 'border-learning-border bg-card text-learning',
@@ -43,6 +53,13 @@ function AnswerOption({ letter, children, onSelect, result }: AnswerOptionProps)
           >
             {result.tone === 'correct' && <Check aria-hidden="true" className="size-5" />}
             {result.label}
+          </span>
+        )}
+        {/* The radio's checked state is what assistive technology announces. */}
+        {selected && (
+          <span aria-hidden="true" className="inline-flex items-center gap-1 text-base font-bold text-primary">
+            <CircleCheck className="size-5" />
+            Selected
           </span>
         )}
         <span>
@@ -71,17 +88,27 @@ function AnswerOption({ letter, children, onSelect, result }: AnswerOptionProps)
     )
   }
 
+  // Selected: thicker primary outline, filled letter, check icon and "Selected" text,
+  // so the choice never depends on colour alone.
   return (
-    <button
-      type="button"
-      onClick={onSelect}
+    <label
       className={cn(
         base,
-        'group border-input bg-card text-card-foreground transition-colors hover:border-primary hover:bg-primary/5 active:translate-y-px',
+        'group cursor-pointer text-card-foreground transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+        selected
+          ? 'border-primary bg-primary/10 ring-2 ring-primary'
+          : 'border-input bg-card hover:border-primary hover:bg-primary/5',
       )}
     >
+      <input
+        type="radio"
+        name={choice?.name}
+        checked={selected}
+        onChange={choice?.onChange}
+        className="sr-only"
+      />
       {content}
-    </button>
+    </label>
   )
 }
 

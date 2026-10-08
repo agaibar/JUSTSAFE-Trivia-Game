@@ -11,7 +11,11 @@ export const INTRO =
 export type Step = { title: string; text: string; icon: LucideIcon }
 
 export const STEPS: Step[] = [
-  { title: 'Answer', text: 'Read the question and choose one of the four answers.', icon: MessageCircleQuestion },
+  {
+    title: 'Answer',
+    text: 'Read the question, choose one of the four answers, then press Confirm answer. You can change your choice until you confirm.',
+    icon: MessageCircleQuestion,
+  },
   { title: 'Learn', text: 'See if you were right, the correct answer and what to remember.', icon: Lightbulb },
   { title: 'See your progress', text: 'Each answer moves your learning forward.', icon: TrendingUp },
   {

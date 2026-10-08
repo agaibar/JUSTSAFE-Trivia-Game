@@ -7,8 +7,6 @@ import AboutPanel from '@/components/info/AboutPanel'
 import HowToPlayPanel from '@/components/info/HowToPlayPanel'
 import AppShell from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
-import FeedbackView from '@/components/views/FeedbackView'
-import ProgressView from '@/components/views/ProgressView'
 import QuestionView from '@/components/views/QuestionView'
 import ResultView from '@/components/views/ResultView'
 import WelcomeView from '@/components/views/WelcomeView'
@@ -109,8 +107,6 @@ function pageTitle(state: GameState): string | null {
       return position
     case 'feedback':
       return `Feedback · ${position}`
-    case 'progress':
-      return 'Your Resilience Progress'
     case 'completed':
       return 'Round complete'
   }
@@ -163,40 +159,38 @@ function GameScreen({
   }))
 
   switch (session.phase) {
-    case 'question': {
+    case 'question':
+    case 'feedback': {
       const question = getCurrentQuestion(session, content)
       if (!question) return null
+      const answer = session.phase === 'feedback' ? getLastAnswer(session) : undefined
       return (
-        // key remounts the view so focus moves to each new question.
+        // key remounts the view so focus and reading start over for each new question.
+        // Confirming keeps the same view: the question turns into its learning state.
         <QuestionView
           key={question.id}
           question={question}
           category={categories.find((c) => c.id === question.categoryId)}
           questionNumber={session.currentIndex + 1}
           totalQuestions={session.questionIds.length}
+          confirmed={
+            answer && {
+              answer,
+              kit: {
+                newlyUnlocked: content.elements.filter((e) =>
+                  session.lastNewlyUnlockedIds.includes(e.id),
+                ),
+                collected: session.unlockedElementIds.length,
+                total: content.elements.length,
+              },
+              isLastQuestion: isLastQuestion(session),
+            }
+          }
           onAnswer={onAnswer}
+          onNext={onContinue}
         />
       )
     }
-    case 'feedback': {
-      const question = getCurrentQuestion(session, content)
-      const answer = getLastAnswer(session)
-      if (!question || !answer) return null
-      return <FeedbackView question={question} answer={answer} onContinue={onContinue} />
-    }
-    case 'progress':
-      return (
-        <ProgressView
-          categoryProgress={categoryProgress}
-          kitElements={content.elements}
-          unlockedIds={session.unlockedElementIds}
-          newlyUnlocked={content.elements.filter((e) =>
-            session.lastNewlyUnlockedIds.includes(e.id),
-          )}
-          isLastQuestion={isLastQuestion(session)}
-          onContinue={onContinue}
-        />
-      )
     case 'completed':
       return (
         <ResultView
