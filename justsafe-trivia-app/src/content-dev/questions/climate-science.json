@@ -1,0 +1,312 @@
+[
+  {
+    "id": "mock-cs-b1",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is the main cause of the current rise in global temperatures?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Burning fossil fuels such as coal, oil and gas"
+      },
+      {
+        "id": "b",
+        "text": "Changes in the distance between the Earth and the Sun"
+      },
+      {
+        "id": "c",
+        "text": "Volcanic eruptions"
+      },
+      {
+        "id": "d",
+        "text": "The natural cycle of the seasons"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Burning fossil fuels releases carbon dioxide, which traps heat in the atmosphere. Natural factors cannot explain the warming observed in recent decades.",
+      "takeaway": "Human activities, mainly burning fossil fuels, are warming the planet.",
+      "resilienceConnection": "Understanding the cause of warming helps communities choose effective responses."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-b2",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which gas released by human activities contributes most to global warming?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Oxygen"
+      },
+      {
+        "id": "b",
+        "text": "Carbon dioxide"
+      },
+      {
+        "id": "c",
+        "text": "Nitrogen"
+      },
+      {
+        "id": "d",
+        "text": "Helium"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Carbon dioxide stays in the atmosphere for a long time and is released in large amounts by energy, transport and industry.",
+      "takeaway": "Carbon dioxide is the main greenhouse gas emitted by people.",
+      "resilienceConnection": "Knowing where emissions come from helps identify where change matters most."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-b3",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is the difference between weather and climate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "There is no difference"
+      },
+      {
+        "id": "b",
+        "text": "Weather only refers to rain"
+      },
+      {
+        "id": "c",
+        "text": "Weather is day-to-day conditions; climate is the average over many years"
+      },
+      {
+        "id": "d",
+        "text": "Climate only refers to temperature"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Weather changes from hour to hour, while climate describes the typical conditions of a place over decades.",
+      "takeaway": "Weather is what you get today; climate is what you can expect over time.",
+      "resilienceConnection": "Planning for climate means preparing for the conditions a place will face in the future."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-b4",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What does the greenhouse effect do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It cools the planet at night"
+      },
+      {
+        "id": "b",
+        "text": "It only happens inside greenhouses"
+      },
+      {
+        "id": "c",
+        "text": "It removes pollution from the air"
+      },
+      {
+        "id": "d",
+        "text": "It keeps some of the Sun's heat near the Earth's surface"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Greenhouse gases let sunlight in and trap part of the heat. More of these gases means more heat is kept, and the planet warms.",
+      "takeaway": "More greenhouse gases trap more heat and warm the planet.",
+      "resilienceConnection": "Reducing emissions limits how much adaptation will be needed in the future."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-b5",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Why are melting glaciers a concern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They contribute to rising sea levels and reduce water supplies"
+      },
+      {
+        "id": "b",
+        "text": "They make winters colder everywhere"
+      },
+      {
+        "id": "c",
+        "text": "They increase the amount of ice on land"
+      },
+      {
+        "id": "d",
+        "text": "They have no effect on people"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Melting land ice adds water to the oceans, and many regions depend on glaciers for drinking water and farming.",
+      "takeaway": "Melting ice raises sea levels and threatens water supplies.",
+      "resilienceConnection": "Coastal and mountain communities can prepare for changes in water and sea level."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-c1",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "Which of these is a feedback that can speed up warming?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More clouds reflecting sunlight"
+      },
+      {
+        "id": "b",
+        "text": "Melting ice exposing darker surfaces that absorb more heat"
+      },
+      {
+        "id": "c",
+        "text": "Plants growing faster in spring"
+      },
+      {
+        "id": "d",
+        "text": "Snow reflecting more light"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Ice reflects sunlight. When it melts, darker ocean or land absorbs more heat, which causes more melting.",
+      "takeaway": "Some changes reinforce warming, making it harder to stop.",
+      "resilienceConnection": "Acting early avoids feedbacks that make impacts larger and harder to manage."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-c2",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "Why does a warmer atmosphere often lead to heavier rainfall?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Warm air is lighter and falls faster"
+      },
+      {
+        "id": "b",
+        "text": "Warm air contains less water"
+      },
+      {
+        "id": "c",
+        "text": "Warm air can hold more water vapour"
+      },
+      {
+        "id": "d",
+        "text": "Rain only happens in warm places"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "For each degree of warming, the air can hold about 7% more water vapour, which can fall as more intense rain.",
+      "takeaway": "Warmer air can release more water at once, causing heavier downpours.",
+      "resilienceConnection": "Drainage and flood planning should expect more intense rainfall."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-c3",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "What happens when the ocean absorbs more carbon dioxide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The ocean becomes colder"
+      },
+      {
+        "id": "b",
+        "text": "The ocean produces more oxygen for people"
+      },
+      {
+        "id": "c",
+        "text": "Sea levels fall"
+      },
+      {
+        "id": "d",
+        "text": "The water becomes more acidic, affecting marine life"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Carbon dioxide dissolves in seawater and forms acid, which makes it harder for shells and corals to grow.",
+      "takeaway": "Ocean acidification harms marine life that many communities depend on.",
+      "resilienceConnection": "Protecting marine ecosystems supports food security and coastal livelihoods."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-c4",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "Which statement about the 1.5 °C goal is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It refers to limiting global warming compared with pre-industrial levels"
+      },
+      {
+        "id": "b",
+        "text": "It refers to the temperature of a single summer"
+      },
+      {
+        "id": "c",
+        "text": "It is the maximum temperature in any city"
+      },
+      {
+        "id": "d",
+        "text": "It means warming has already stopped"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The Paris Agreement aims to limit long-term global warming to well below 2 °C, pursuing 1.5 °C, compared with the late 19th century.",
+      "takeaway": "1.5 °C is a long-term global average limit, not a daily temperature.",
+      "resilienceConnection": "Every fraction of a degree avoided reduces risks for people and places."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cs-c5",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "Why do scientists use climate models?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To predict the exact weather on a specific day years ahead"
+      },
+      {
+        "id": "b",
+        "text": "To explore how the climate may change under different scenarios"
+      },
+      {
+        "id": "c",
+        "text": "To measure today's temperature"
+      },
+      {
+        "id": "d",
+        "text": "To replace all observations"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Models combine physics and observations to explore possible futures depending on emissions and other choices.",
+      "takeaway": "Models show possible futures, which depend on the choices we make.",
+      "resilienceConnection": "Scenarios help communities plan for a range of possible conditions."
+    },
+    "validationStatus": "mock"
+  }
+]

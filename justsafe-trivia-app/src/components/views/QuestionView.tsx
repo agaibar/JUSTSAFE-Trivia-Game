@@ -1,6 +1,7 @@
-import type { KitUpdate } from '@/accessibility/speechText'
+import { UserRound } from 'lucide-react'
 import AnswerChoices from '@/components/game/AnswerChoices'
 import CategoryBadge from '@/components/game/CategoryBadge'
+import type { KitRewardContent } from '@/components/game/KitReward'
 import ContentCard from '@/components/game/ContentCard'
 import LearningPanel from '@/components/game/LearningPanel'
 import QuestionPath from '@/components/game/QuestionPath'
@@ -12,7 +13,8 @@ import type { Category, Question } from '@/types/question'
 // Present once the answer is confirmed: the screen turns into its learning state.
 export type ConfirmedAnswer = {
   answer: AnswerRecord
-  kit: KitUpdate
+  // Kit reward earned by this answer, if any.
+  reward?: KitRewardContent
   isLastQuestion: boolean
 }
 
@@ -21,6 +23,12 @@ type QuestionViewProps = {
   category?: Category
   questionNumber: number
   totalQuestions: number
+  // Multiplayer: whose turn it is, e.g. "Ana's turn". Absent for one player.
+  turnLabel?: string
+  // Learning progress so far, e.g. "3 correct of 5 questions" (absent before the
+  // first answer). Updated after each resolved question; never read after every
+  // question, so the round is not slowed down.
+  progress?: string
   confirmed?: ConfirmedAnswer
   onAnswer: (optionId: string) => void
   onNext: () => void
@@ -34,6 +42,8 @@ function QuestionView({
   category,
   questionNumber,
   totalQuestions,
+  turnLabel,
+  progress,
   confirmed,
   onAnswer,
   onNext,
@@ -42,7 +52,19 @@ function QuestionView({
 
   return (
     <section aria-labelledby="question-prompt" className="flex flex-col gap-5">
-      <QuestionPath current={questionNumber} total={totalQuestions} />
+      {turnLabel && (
+        <p className="flex items-center gap-2 rounded-xl border-2 border-primary bg-primary/10 px-4 py-2 text-xl font-bold">
+          <UserRound aria-hidden="true" className="size-6 shrink-0 text-primary" />
+          {turnLabel}
+        </p>
+      )}
+      <div className="flex flex-col gap-1">
+        <QuestionPath current={questionNumber} total={totalQuestions} />
+        {/* After Confirm the updated line moves under the result. */}
+        {progress && !confirmed && (
+          <p className="text-right text-base text-muted-foreground">{progress}</p>
+        )}
+      </div>
 
       <ContentCard label={category && <CategoryBadge category={category} />}>
         <h1
@@ -55,6 +77,8 @@ function QuestionView({
             confirmed ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl',
           )}
         >
+          {/* Focus lands here: screen readers also hear whose turn it is. */}
+          {turnLabel && <span className="sr-only">{turnLabel}. </span>}
           {question.prompt}
         </h1>
       </ContentCard>
@@ -63,7 +87,8 @@ function QuestionView({
         <LearningPanel
           question={question}
           answer={confirmed.answer}
-          kit={confirmed.kit}
+          reward={confirmed.reward}
+          progress={progress}
           isLastQuestion={confirmed.isLastQuestion}
           onNext={onNext}
         />
@@ -72,6 +97,7 @@ function QuestionView({
           question={question}
           questionNumber={questionNumber}
           totalQuestions={totalQuestions}
+          intro={turnLabel && `${turnLabel}.`}
           onConfirm={onAnswer}
         />
       )}

@@ -1,15 +1,16 @@
-import { Accessibility, Backpack } from 'lucide-react'
+import { Accessibility, Backpack, User, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 
 type WelcomeViewProps = {
-  onStart: () => void
+  onSinglePlayer: () => void
+  onMultiplayer: () => void
   onOpenAccessibility: () => void
 }
 
 const STEPS = ['Answer questions', 'Learn from feedback', 'Build your Resilience Kit']
 
-function WelcomeView({ onStart, onOpenAccessibility }: WelcomeViewProps) {
+function WelcomeView({ onSinglePlayer, onMultiplayer, onOpenAccessibility }: WelcomeViewProps) {
   // Also lands keyboard and screen-reader users here after leaving a round.
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
 
@@ -53,9 +54,22 @@ function WelcomeView({ onStart, onOpenAccessibility }: WelcomeViewProps) {
       </div>
 
       <div className="flex w-full flex-col items-center gap-3">
-        <Button size="touch" className="w-full sm:w-auto sm:min-w-48" onClick={onStart}>
-          Start
-        </Button>
+        {/* The two ways to play. Multiplayer leads to options that are not available yet. */}
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <Button size="touch" className="w-full gap-2 sm:w-auto sm:min-w-48" onClick={onSinglePlayer}>
+            <User aria-hidden="true" className="size-5" />
+            Single Player
+          </Button>
+          <Button
+            size="touch"
+            variant="outline"
+            className="w-full gap-2 sm:w-auto sm:min-w-48"
+            onClick={onMultiplayer}
+          >
+            <Users aria-hidden="true" className="size-5" />
+            Multiplayer
+          </Button>
+        </div>
         {/* Secondary entry to the same panel as the header button: discoverable
             right before playing, without competing with Start. */}
         <button

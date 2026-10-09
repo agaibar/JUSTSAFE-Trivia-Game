@@ -4,9 +4,11 @@ import {
   categoryIdFromPath,
   getAvailableCategories,
   getCategories,
+  isDevelopmentContent,
+  loadQuestionBank,
   loadSessionContent,
 } from '@/services/contentService'
-import { validateDataset } from '@/services/contentValidation'
+import { validateDataset, validateQuestionFile } from '@/services/contentValidation'
 import type { GameAction, SessionConfig } from '@/types/game'
 
 function byCategory(files: Record<string, unknown>): Record<string, unknown> {
@@ -70,5 +72,31 @@ describe('full loop on real content', () => {
 
     expect(session.phase).toBe('completed')
     expect(session.unlockedElementIds).toEqual(['ew-kit-01', 'ew-kit-02', 'ew-kit-03'])
+  })
+})
+
+// Development / mock content (src/content-dev): valid, complete and never mixed with real content.
+describe('development mock content', () => {
+  it('passes the same validation as real questions', () => {
+    const files = byCategory(import.meta.glob('../content-dev/questions/*.json', { eager: true, import: 'default' }))
+    expect(Object.entries(files).flatMap(([id, file]) => validateQuestionFile(file, id))).toEqual([])
+  })
+
+  it('is the question bank in development: 40 mock questions, 5 per category and difficulty', async () => {
+    expect(isDevelopmentContent).toBe(true)
+    const bank = await loadQuestionBank()
+    expect(bank).toHaveLength(40)
+    expect(bank.every((q) => q.validationStatus === 'mock')).toBe(true)
+    for (const categoryId of ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation']) {
+      for (const difficulty of ['basic', 'challenge']) {
+        expect(bank.filter((q) => q.categoryId === categoryId && q.difficulty === difficulty)).toHaveLength(5)
+      }
+    }
+    expect(new Set(bank.map((q) => q.correctOptionId))).toEqual(new Set(['a', 'b', 'c', 'd']))
+  })
+
+  it('never appears in the real content', () => {
+    const real = Object.values(import.meta.glob('../content/questions/*.json', { eager: true, import: 'default' }))
+    expect((real as { validationStatus: string }[][]).flat().some((q) => q.validationStatus === 'mock')).toBe(false)
   })
 })

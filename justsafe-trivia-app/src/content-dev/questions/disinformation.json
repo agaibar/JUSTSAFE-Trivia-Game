@@ -1,0 +1,312 @@
+[
+  {
+    "id": "mock-di-b1",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a good first step when you see a surprising climate claim online?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Check who published it and whether reliable sources agree"
+      },
+      {
+        "id": "b",
+        "text": "Share it immediately"
+      },
+      {
+        "id": "c",
+        "text": "Believe it if it has many likes"
+      },
+      {
+        "id": "d",
+        "text": "Ignore all climate information"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Checking the source and comparing with trustworthy organisations helps you spot false or misleading claims.",
+      "takeaway": "Check the source before you believe or share.",
+      "resilienceConnection": "Reliable information helps people make good decisions in emergencies."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-b2",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which source is usually more reliable for climate information?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An anonymous post without sources"
+      },
+      {
+        "id": "b",
+        "text": "A national weather or scientific agency"
+      },
+      {
+        "id": "c",
+        "text": "A message forwarded many times"
+      },
+      {
+        "id": "d",
+        "text": "An advertisement for a product"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Scientific agencies base their information on data and review, and explain their methods.",
+      "takeaway": "Prefer sources that show evidence and are accountable.",
+      "resilienceConnection": "Trusted sources help communities act on accurate warnings."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-b3",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What can be a sign that a headline is misleading?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It cites several studies"
+      },
+      {
+        "id": "b",
+        "text": "It is written in a calm tone"
+      },
+      {
+        "id": "c",
+        "text": "It uses exaggerated or emotional language to make you react"
+      },
+      {
+        "id": "d",
+        "text": "It includes a date and an author"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Content designed to provoke strong emotions often spreads fast but may distort the facts.",
+      "takeaway": "Strong emotions are a reason to check twice.",
+      "resilienceConnection": "Calm, accurate information helps people respond well to risks."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-b4",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Does a cold winter day prove that the planet is not warming?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, one cold day cancels warming"
+      },
+      {
+        "id": "b",
+        "text": "Yes, if it snows in your town"
+      },
+      {
+        "id": "c",
+        "text": "No, because cold days only happen in winter"
+      },
+      {
+        "id": "d",
+        "text": "No, climate is about long-term averages, not one day"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Single weather events do not show long-term trends. Global records show clear warming over decades.",
+      "takeaway": "One day of weather does not disprove a long-term trend.",
+      "resilienceConnection": "Understanding trends helps people prepare for the future, not just today."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-b5",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Why is it important not to share unverified emergency information?",
+    "options": [
+      {
+        "id": "a",
+        "text": "False alerts can cause panic or wrong decisions"
+      },
+      {
+        "id": "b",
+        "text": "Sharing is always helpful"
+      },
+      {
+        "id": "c",
+        "text": "Nobody reads shared messages"
+      },
+      {
+        "id": "d",
+        "text": "It makes official warnings faster"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "During emergencies, wrong information can send people to dangerous places or delay the right action.",
+      "takeaway": "In emergencies, share only verified information.",
+      "resilienceConnection": "Responsible sharing supports safe and coordinated responses."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-c1",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What is cherry-picking in climate debates?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Choosing the most reliable studies"
+      },
+      {
+        "id": "b",
+        "text": "Selecting only the data that supports a claim and ignoring the rest"
+      },
+      {
+        "id": "c",
+        "text": "Comparing many sources"
+      },
+      {
+        "id": "d",
+        "text": "Reading the full report"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Cherry-picking presents a small part of the evidence as if it were the whole picture.",
+      "takeaway": "Look at the whole picture, not selected pieces.",
+      "resilienceConnection": "Seeing the full evidence leads to better decisions about risks."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-c2",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What does a scientific consensus on climate change mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every scientist agrees on every detail"
+      },
+      {
+        "id": "b",
+        "text": "Scientists voted on the climate"
+      },
+      {
+        "id": "c",
+        "text": "Most experts agree, based on many lines of evidence, that humans are causing warming"
+      },
+      {
+        "id": "d",
+        "text": "There is no debate in science"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Consensus means the main conclusion is supported by overwhelming evidence, while details continue to be studied.",
+      "takeaway": "Broad agreement among experts reflects strong evidence.",
+      "resilienceConnection": "Recognising consensus helps people trust the basis for action."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-c3",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Which technique is often used to create doubt about climate science?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Publishing peer-reviewed research"
+      },
+      {
+        "id": "b",
+        "text": "Sharing data openly"
+      },
+      {
+        "id": "c",
+        "text": "Correcting errors publicly"
+      },
+      {
+        "id": "d",
+        "text": "Presenting fringe opinions as equal to the evidence"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Giving equal space to a small minority view can make the public think scientists are divided when they are not.",
+      "takeaway": "False balance can make settled evidence look uncertain.",
+      "resilienceConnection": "Clear communication of evidence supports informed community choices."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-c4",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What is a deepfake?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Manipulated video or audio that makes someone appear to say or do something they did not"
+      },
+      {
+        "id": "b",
+        "text": "A very detailed weather map"
+      },
+      {
+        "id": "c",
+        "text": "A type of scientific report"
+      },
+      {
+        "id": "d",
+        "text": "A deep-sea temperature measurement"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Deepfakes use artificial intelligence to create realistic but false content, which can be used to spread misinformation.",
+      "takeaway": "Realistic videos can be fake: check the source.",
+      "resilienceConnection": "Media literacy protects communities from manipulation."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-di-c5",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Why can misleading claims about green products be a problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They always help the climate"
+      },
+      {
+        "id": "b",
+        "text": "They can make people believe they are helping when the impact is small or false"
+      },
+      {
+        "id": "c",
+        "text": "They reduce prices"
+      },
+      {
+        "id": "d",
+        "text": "They are always illegal and rare"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Greenwashing exaggerates environmental benefits, which can mislead choices and delay real action.",
+      "takeaway": "Look for evidence behind environmental claims.",
+      "resilienceConnection": "Informed choices help direct effort to measures that really work."
+    },
+    "validationStatus": "mock"
+  }
+]

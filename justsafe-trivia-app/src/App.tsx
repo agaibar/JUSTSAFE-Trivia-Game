@@ -6,39 +6,42 @@ import WelcomeMenu from '@/components/game/WelcomeMenu'
 import AboutPanel from '@/components/info/AboutPanel'
 import HowToPlayPanel from '@/components/info/HowToPlayPanel'
 import AppShell from '@/components/layout/AppShell'
+import { progressText, rewardLines, turnLabel } from '@/components/quiz/quizText'
 import { Button } from '@/components/ui/button'
+import MultiplayerView from '@/components/views/MultiplayerView'
 import QuestionView from '@/components/views/QuestionView'
-import ResultView from '@/components/views/ResultView'
+import QuizResultView from '@/components/views/QuizResultView'
+import QuizSetupView from '@/components/views/QuizSetupView'
 import WelcomeView from '@/components/views/WelcomeView'
-import { getCurrentQuestion, getLastAnswer, isLastQuestion } from '@/core/gameEngine'
-import { calculateCategoryProgress } from '@/core/resilienceKit'
-import { useGameSession, type GameState } from '@/hooks/useGameSession'
-import type { SessionConfig } from '@/types/game'
+import { getCurrentQuizQuestion, getCurrentTurn, isLastTurn } from '@/core/quiz/quizEngine'
+import { kitPieces, playerScore, rewardForLastAnswer } from '@/core/quiz/quizProgress'
+import type { Random } from '@/core/random'
+import { useQuizSession, type QuizState } from '@/hooks/useQuizSession'
+import { isDevelopmentContent } from '@/services/contentService'
 
-// MVP vertical slice: one category, one short session. Future modes and category
-// selection only need to produce a different SessionConfig.
-const MVP_SESSION_CONFIG: SessionConfig = {
-  mode: 'quiz',
-  categoryIds: ['extreme-weather'],
-  questionCount: 5,
-}
-
+// Home (Single Player / Multiplayer) → Single Player set-up → Quiz → Result.
+// Multiplayer only shows what is coming; it has no behaviour yet. The previous
+// single-category flow (useGameSession, gameEngine, ResultView) is kept in the code,
+// unreachable, until a dedicated cleanup removes it.
 function App() {
-  const { state, start, dispatch, exit } = useGameSession()
+  const quiz = useQuizSession()
+  const { state } = quiz
   const { settings, isPanelOpen, setPanelOpen } = useAccessibility()
   // One menu at a time: the Welcome menu outside a round, the pause menu inside it.
   const [isMenuOpen, setMenuOpen] = useState(false)
   // Information panels, opened from either menu and stacked over it.
   const [infoPanel, setInfoPanel] = useState<'how-to-play' | 'about' | null>(null)
+  // Outside a game: the home screen or the (not yet available) Multiplayer screen.
+  const [homeScreen, setHomeScreen] = useState<'home' | 'multiplayer'>('home')
 
-  // Opening the menu or Accessibility interrupts any reading. When the last dialog
-  // closes, the current screen may read again from the beginning (see useAutoRead).
   // Contextual tab title (helps screen-reader and multi-tab users).
-  const screenTitle = pageTitle(state)
+  const screenTitle = state.status === 'idle' && homeScreen === 'multiplayer' ? 'Multiplayer' : pageTitle(state)
   useEffect(() => {
     document.title = screenTitle ? `${screenTitle} – JUSTSAFE Trivia` : 'JUSTSAFE Trivia'
   }, [screenTitle])
 
+  // Opening the menu or Accessibility interrupts any reading. When the last dialog
+  // closes, the current screen may read again from the beginning (see useAutoRead).
   const dialogOpen = isMenuOpen || isPanelOpen || infoPanel !== null
   const wasDialogOpen = useRef(false)
   useEffect(() => {
@@ -47,27 +50,40 @@ function App() {
     wasDialogOpen.current = dialogOpen
   }, [dialogOpen])
 
-  // An active round is where the game menu applies (not Welcome, not Result).
+  // An active round is where the game menu applies (not Welcome, set-up or the end).
   const inRound = state.status === 'playing' && state.session.phase !== 'completed'
   const onWelcome = state.status === 'idle'
   // Pause model: any dialog over an active round pauses it (the modal blocks the
-  // game). A future timer derives isPaused = inRound && dialogOpen; the engine stays
+  // game). A future timer derives isPaused = inRound && dialogOpen; the rules stay
   // unaware.
 
   return (
     <AppShell onOpenMenu={inRound || onWelcome ? () => setMenuOpen(true) : undefined}>
       <GameScreen
         state={state}
-        onStart={() => {
+        lastConfig={quiz.lastConfig}
+        random={quiz.random}
+        homeScreen={homeScreen}
+        onPlayQuiz={quiz.openSetup}
+        onHomeScreen={setHomeScreen}
+        onOpenAccessibility={() => setPanelOpen(true)}
+        onStart={(config) => {
           // Inside the tap, so iOS allows the first question's automatic reading.
           if (settings.autoReadQuestions) speech.prime()
-          start(MVP_SESSION_CONFIG)
+          quiz.start(config)
         }}
-        onOpenAccessibility={() => setPanelOpen(true)}
-        onAnswer={(optionId) => dispatch({ type: 'ANSWER', optionId })}
-        onContinue={() => dispatch({ type: 'CONTINUE' })}
-        onRestart={() => dispatch({ type: 'RESTART' })}
-        onExit={exit}
+        onAnswer={(optionId) => quiz.dispatch({ type: 'ANSWER', optionId })}
+        onContinue={() => quiz.dispatch({ type: 'CONTINUE' })}
+        onPlayAgain={() => {
+          if (state.status !== 'playing') return
+          if (settings.autoReadQuestions) speech.prime()
+          quiz.start(state.session.config)
+        }}
+        onBackToSetup={quiz.backToSetup}
+        onExit={() => {
+          setHomeScreen('home')
+          quiz.exit()
+        }}
       />
       {onWelcome && (
         <WelcomeMenu
@@ -85,7 +101,7 @@ function App() {
           onOpenHowToPlay={() => setInfoPanel('how-to-play')}
           onExit={() => {
             setMenuOpen(false)
-            exit()
+            quiz.exit()
           }}
         />
       )}
@@ -98,42 +114,59 @@ function App() {
   )
 }
 
-function pageTitle(state: GameState): string | null {
+function pageTitle(state: QuizState): string | null {
+  if (state.status === 'setup') return 'Single Player'
   if (state.status !== 'playing') return null
   const { session } = state
-  const position = `Question ${session.currentIndex + 1} of ${session.questionIds.length}`
-  switch (session.phase) {
-    case 'question':
-      return position
-    case 'feedback':
-      return `Feedback · ${position}`
-    case 'completed':
-      return 'Round complete'
-  }
+  if (session.phase === 'completed') return 'Round complete'
+  const turn = getCurrentTurn(session)
+  const position = `Question ${turn.questionNumber} of ${session.config.questionsPerPlayer}`
+  const who = session.config.players.length > 1 ? `${turn.player.name} · ` : ''
+  return session.phase === 'feedback' ? `Feedback · ${who}${position}` : `${who}${position}`
 }
 
 type GameScreenProps = {
-  state: GameState
-  onStart: () => void
+  state: QuizState
+  lastConfig: Parameters<typeof QuizSetupView>[0]['initialConfig']
+  random: Random
+  homeScreen: 'home' | 'multiplayer'
+  onPlayQuiz: () => void
+  onHomeScreen: (screen: 'home' | 'multiplayer') => void
   onOpenAccessibility: () => void
+  onStart: Parameters<typeof QuizSetupView>[0]['onStart']
   onAnswer: (optionId: string) => void
   onContinue: () => void
-  onRestart: () => void
+  onPlayAgain: () => void
+  onBackToSetup: () => void
   onExit: () => void
 }
 
 function GameScreen({
   state,
-  onStart,
+  lastConfig,
+  random,
+  homeScreen,
+  onPlayQuiz,
+  onHomeScreen,
   onOpenAccessibility,
+  onStart,
   onAnswer,
   onContinue,
-  onRestart,
+  onPlayAgain,
+  onBackToSetup,
   onExit,
 }: GameScreenProps) {
   switch (state.status) {
     case 'idle':
-      return <WelcomeView onStart={onStart} onOpenAccessibility={onOpenAccessibility} />
+      return homeScreen === 'multiplayer' ? (
+        <MultiplayerView onBack={() => onHomeScreen('home')} />
+      ) : (
+        <WelcomeView
+          onSinglePlayer={onPlayQuiz}
+          onMultiplayer={() => onHomeScreen('multiplayer')}
+          onOpenAccessibility={onOpenAccessibility}
+        />
+      )
     case 'loading':
       return (
         <p role="status" className="text-muted-foreground">
@@ -150,58 +183,68 @@ function GameScreen({
           </Button>
         </div>
       )
-  }
-
-  const { session, content, categories } = state
-  const categoryProgress = categories.map((category) => ({
-    category,
-    progress: calculateCategoryProgress(session, content.questions, category.id),
-  }))
-
-  switch (session.phase) {
-    case 'question':
-    case 'feedback': {
-      const question = getCurrentQuestion(session, content)
-      if (!question) return null
-      const answer = session.phase === 'feedback' ? getLastAnswer(session) : undefined
+    case 'setup':
       return (
-        // key remounts the view so focus and reading start over for each new question.
-        // Confirming keeps the same view: the question turns into its learning state.
-        <QuestionView
-          key={question.id}
-          question={question}
-          category={categories.find((c) => c.id === question.categoryId)}
-          questionNumber={session.currentIndex + 1}
-          totalQuestions={session.questionIds.length}
-          confirmed={
-            answer && {
-              answer,
-              kit: {
-                newlyUnlocked: content.elements.filter((e) =>
-                  session.lastNewlyUnlockedIds.includes(e.id),
-                ),
-                collected: session.unlockedElementIds.length,
-                total: content.elements.length,
-              },
-              isLastQuestion: isLastQuestion(session),
-            }
-          }
-          onAnswer={onAnswer}
-          onNext={onContinue}
-        />
-      )
-    }
-    case 'completed':
-      return (
-        <ResultView
-          categoryProgress={categoryProgress}
-          kitElements={content.elements}
-          unlockedIds={session.unlockedElementIds}
-          onPlayAgain={onRestart}
-          onExit={onExit}
+        <QuizSetupView
+          categories={state.categories}
+          bank={state.bank}
+          initialConfig={lastConfig}
+          developmentContent={isDevelopmentContent}
+          onStart={onStart}
+          onBack={onExit}
         />
       )
   }
+
+  const { session, bank, categories } = state
+  if (session.phase === 'completed') {
+    // Single player for now: the result of the only player.
+    const player = session.config.players[0]
+    return (
+      <QuizResultView
+        key={session.answers.length}
+        score={playerScore(session, player.id)}
+        pieces={kitPieces(session, bank, player.id, categories.map((c) => c.id))}
+        categories={categories}
+        random={random}
+        onPlayAgain={onPlayAgain}
+        onChangeSettings={onBackToSetup}
+        onExit={onExit}
+      />
+    )
+  }
+
+  const question = getCurrentQuizQuestion(session, bank)
+  if (!question) return null
+  const turn = getCurrentTurn(session)
+  const answer = session.phase === 'feedback' ? session.answers.at(-1) : undefined
+  const score = playerScore(session, turn.player.id)
+  // Correct answer → progress on (or completion of) this category's Kit piece.
+  const piece = answer && rewardForLastAnswer(session, bank, turn.player.id)
+  const pieceCategory = piece && categories.find((c) => c.id === piece.categoryId)
+  const reward =
+    piece && pieceCategory
+      ? {
+          ...rewardLines({ ...piece, name: pieceCategory.name, area: pieceCategory.resilienceArea }),
+          complete: piece.state === 'complete',
+        }
+      : undefined
+  return (
+    // key remounts the view so focus and reading start over for each turn.
+    // Confirming keeps the same view: the question turns into its learning state.
+    <QuestionView
+      key={`${session.turnIndex}-${question.id}`}
+      question={question}
+      category={categories.find((c) => c.id === question.categoryId)}
+      questionNumber={turn.questionNumber}
+      totalQuestions={session.config.questionsPerPlayer}
+      turnLabel={session.config.players.length > 1 ? turnLabel(turn.player.name) : undefined}
+      progress={score.answered > 0 ? progressText(score) : undefined}
+      confirmed={answer && { answer, reward, isLastQuestion: isLastTurn(session) }}
+      onAnswer={onAnswer}
+      onNext={onContinue}
+    />
+  )
 }
 
 export default App

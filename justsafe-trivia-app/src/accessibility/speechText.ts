@@ -74,35 +74,20 @@ export function feedbackSpeech(question: Question, answer: AnswerRecord, verdict
   const correct = optionSpeech(question, question.correctOptionId)
   return [
     verdict,
-    answer.isCorrect ? `The answer is ${correct}` : `The correct answer is ${correct}`,
+    // After a correct answer the player has just chosen it: no need to repeat it.
+    ...(answer.isCorrect ? [] : [`The correct answer is ${correct}`]),
     ...rememberSpeech(question),
     `Building resilience: ${question.feedback.resilienceConnection}`,
   ]
 }
 
-export type KitUpdate = {
-  newlyUnlocked: ResilienceElement[]
-  collected: number
-  total: number
-}
-
-// What the answer changed in the Resilience Kit: a new element by name (and why it
-// matters), then the kit status. Nothing when the kit did not change, so an unchanged
-// status is not repeated after every answer. Locked elements are not listed.
-export function kitUpdateSpeech(kit: KitUpdate): string[] {
-  if (kit.newlyUnlocked.length === 0) return []
-  return [
-    ...kit.newlyUnlocked.map((e) => `New for your kit: ${e.name}. ${e.whyItMatters}`),
-    `Your Resilience Kit: ${kit.collected} of ${kit.total} collected.`,
-  ]
-}
-
-// The learning state after "Confirm answer", in screen order: feedback, then the kit.
+// The learning state after "Confirm answer", in screen order: feedback, then the Kit
+// reward lines when the answer earned one (games without a Kit pass nothing).
 export function learningSpeech(
   question: Question,
   answer: AnswerRecord,
   verdict: string,
-  kit: KitUpdate,
+  reward: string[] = [],
 ): string[] {
-  return [...feedbackSpeech(question, answer, verdict), ...kitUpdateSpeech(kit)]
+  return [...feedbackSpeech(question, answer, verdict), ...reward]
 }

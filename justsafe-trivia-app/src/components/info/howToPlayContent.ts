@@ -20,7 +20,7 @@ export const STEPS: Step[] = [
   { title: 'See your progress', text: 'Each answer moves your learning forward.', icon: TrendingUp },
   {
     title: 'Build your Resilience Kit',
-    text: 'As you progress, you unlock elements of your kit.',
+    text: 'Your kit has four pieces, one for each category. Correct answers build them.',
     icon: Backpack,
   },
 ]
@@ -36,7 +36,7 @@ export const SECTIONS: Section[] = [
     id: 'kit',
     heading: 'Your Resilience Kit',
     paragraphs: [
-      'Your kit collects practical knowledge and actions that help you prepare for climate risks. Each element you unlock shows something you have learned.',
+      'Your kit collects practical knowledge that helps you prepare for climate risks. It has four pieces, one for each category. Each correct answer builds the piece of its category; answer all the questions of a category correctly to complete its piece.',
     ],
   },
   {

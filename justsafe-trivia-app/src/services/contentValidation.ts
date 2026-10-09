@@ -10,7 +10,7 @@ const CATEGORY_IDS: Record<CategoryId, true> = {
   disinformation: true,
 }
 const DIFFICULTIES: Record<Difficulty, true> = { basic: true, challenge: true }
-const VALIDATION_STATUSES: Record<ValidationStatus, true> = { draft: true, validated: true }
+const VALIDATION_STATUSES: Record<ValidationStatus, true> = { draft: true, validated: true, mock: true }
 
 const OPTION_COUNT = 4
 

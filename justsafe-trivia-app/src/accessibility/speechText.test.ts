@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   feedbackSpeech,
-  kitUpdateSpeech,
   learningSpeech,
   questionSpeech,
   rememberSpeech,
@@ -34,7 +33,7 @@ describe('spoken text', () => {
     expect(rememberSpeech(question)).toEqual(['Remember: Plan ahead.', 'Why: Because.'])
   })
 
-  it('feedback: verdict and the correct answer, never the player\'s choice, then learning', () => {
+  it('feedback: the correct answer only after a wrong answer, never the player\'s choice', () => {
     const question = makeQuestion('q1')
     question.feedback = { takeaway: 'Plan.', explanation: 'Because.', resilienceConnection: 'Adapt.' }
     const wrong = { questionId: 'q1', selectedOptionId: WRONG, isCorrect: false }
@@ -46,9 +45,9 @@ describe('spoken text', () => {
       'Building resilience: Adapt.',
     ])
     const right = { questionId: 'q1', selectedOptionId: CORRECT, isCorrect: true }
+    // After a correct answer the chosen answer is not repeated.
     expect(feedbackSpeech(question, right, 'Correct!')).toEqual([
       'Correct!',
-      'The answer is Option A: Option A',
       'Remember: Plan.',
       'Why: Because.',
       'Building resilience: Adapt.',
@@ -64,26 +63,16 @@ describe('spoken text', () => {
   }
   const base = { categories: [{ category, progress: 19.6 }] }
 
-  it('learning state: feedback, then the new kit element and the kit status', () => {
+  it('learning state: feedback, then the Kit reward when there is one', () => {
     const question = makeQuestion('q1')
     question.feedback = { takeaway: 'Plan.', explanation: 'Because.', resilienceConnection: 'Adapt.' }
     const right = { questionId: 'q1', selectedOptionId: CORRECT, isCorrect: true }
-    const element = { ...makeElement('e1', 20), name: 'Heat Plan', whyItMatters: 'It helps.' }
-    expect(learningSpeech(question, right, 'Correct!', { newlyUnlocked: [element], collected: 1, total: 3 })).toEqual([
+    expect(learningSpeech(question, right, 'Correct!', ['Nice!', '1 correct of 2.'])).toEqual([
       ...feedbackSpeech(question, right, 'Correct!'),
-      'New for your kit: Heat Plan. It helps.',
-      'Your Resilience Kit: 1 of 3 collected.',
+      'Nice!',
+      '1 correct of 2.',
     ])
-  })
-
-  it('kit update: nothing when the kit did not change', () => {
-    expect(kitUpdateSpeech({ newlyUnlocked: [], collected: 1, total: 3 })).toEqual([])
-    const question = makeQuestion('q1')
-    const wrong = { questionId: 'q1', selectedOptionId: WRONG, isCorrect: false }
-    const kit = { newlyUnlocked: [], collected: 1, total: 3 }
-    expect(learningSpeech(question, wrong, 'Not quite.', kit)).toEqual(
-      feedbackSpeech(question, wrong, 'Not quite.'),
-    )
+    expect(learningSpeech(question, right, 'Correct!')).toEqual(feedbackSpeech(question, right, 'Correct!'))
   })
 
   it('result: label, title, progress, count, then collected elements by name only', () => {

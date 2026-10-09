@@ -1,0 +1,312 @@
+[
+  {
+    "id": "mock-cj-b1",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Why does climate change affect some people more than others?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Some people live in places or conditions that are more exposed"
+      },
+      {
+        "id": "b",
+        "text": "Climate change only affects rich countries"
+      },
+      {
+        "id": "c",
+        "text": "Everyone is affected in exactly the same way"
+      },
+      {
+        "id": "d",
+        "text": "It only affects people who travel"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Where people live, their health, income and housing all influence how much climate impacts affect them.",
+      "takeaway": "Climate impacts are not equal: exposure and resources make a difference.",
+      "resilienceConnection": "Recognising unequal risks helps direct support to those who need it most."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-b2",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Which households often find it harder to cope with extreme heat?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Households with air conditioning and gardens"
+      },
+      {
+        "id": "b",
+        "text": "Low-income households in poorly insulated homes"
+      },
+      {
+        "id": "c",
+        "text": "Households on holiday"
+      },
+      {
+        "id": "d",
+        "text": "Households with many trees around"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Poor insulation and limited money for cooling make heat harder to cope with, especially for older or ill people.",
+      "takeaway": "Housing and income shape how people experience heat.",
+      "resilienceConnection": "Better housing and targeted support reduce inequality in climate risks."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-b3",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What does a fair climate response consider?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the cost of measures"
+      },
+      {
+        "id": "b",
+        "text": "Only the opinion of experts"
+      },
+      {
+        "id": "c",
+        "text": "The needs of the people most affected"
+      },
+      {
+        "id": "d",
+        "text": "Only what is easiest to do"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Fair responses include the people most exposed in decisions and make sure measures do not leave them behind.",
+      "takeaway": "Fair climate action includes those most affected.",
+      "resilienceConnection": "Inclusive decisions build trust and stronger communities."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-b4",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Why is it important to include young people in climate decisions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They will not be affected"
+      },
+      {
+        "id": "b",
+        "text": "They make all decisions alone"
+      },
+      {
+        "id": "c",
+        "text": "Climate decisions only affect older people"
+      },
+      {
+        "id": "d",
+        "text": "They will live longest with the consequences"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Decisions made today shape the climate young people will live with for decades.",
+      "takeaway": "Young people have a stake in today's climate decisions.",
+      "resilienceConnection": "Listening to young people strengthens long-term planning."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-b5",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "How can neighbours support each other during extreme weather?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By checking on people who may need help"
+      },
+      {
+        "id": "b",
+        "text": "By staying away from each other"
+      },
+      {
+        "id": "c",
+        "text": "By ignoring official warnings"
+      },
+      {
+        "id": "d",
+        "text": "By keeping information to themselves"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Simple contact, sharing information and offering help can protect people who are isolated or vulnerable.",
+      "takeaway": "Looking out for each other saves lives during emergencies.",
+      "resilienceConnection": "Strong social ties are a key part of community resilience."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-c1",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What is meant by climate vulnerability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The temperature of a region"
+      },
+      {
+        "id": "b",
+        "text": "How likely people are to be harmed and how able they are to cope"
+      },
+      {
+        "id": "c",
+        "text": "The amount of rain in a year"
+      },
+      {
+        "id": "d",
+        "text": "The number of climate laws"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Vulnerability combines exposure to hazards with sensitivity and the ability to adapt and recover.",
+      "takeaway": "Vulnerability depends on exposure and the capacity to cope.",
+      "resilienceConnection": "Reducing vulnerability is as important as reducing hazards."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-c2",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Why can some adaptation measures increase inequality?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adaptation is always free"
+      },
+      {
+        "id": "b",
+        "text": "Everyone benefits equally from every measure"
+      },
+      {
+        "id": "c",
+        "text": "Benefits may go to some areas while costs fall on others"
+      },
+      {
+        "id": "d",
+        "text": "Adaptation stops climate change"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Protecting one area from floods can push water elsewhere, and new green areas can raise rents and displace residents.",
+      "takeaway": "Adaptation should be checked for who benefits and who pays.",
+      "resilienceConnection": "Fair adaptation looks at side effects on different groups."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-c3",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Which statement about historical emissions is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All countries have emitted the same amount"
+      },
+      {
+        "id": "b",
+        "text": "Emissions do not matter after one year"
+      },
+      {
+        "id": "c",
+        "text": "Only recent emissions matter"
+      },
+      {
+        "id": "d",
+        "text": "Some countries have emitted much more over time than others"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Industrialised countries have released a large share of past emissions, which is why responsibility and support are discussed internationally.",
+      "takeaway": "Responsibility for climate change is not equally shared.",
+      "resilienceConnection": "Fairness between countries affects how support and action are organised."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-c4",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What is a just transition?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Moving to a low-carbon economy while protecting workers and communities"
+      },
+      {
+        "id": "b",
+        "text": "Stopping all industry immediately"
+      },
+      {
+        "id": "c",
+        "text": "Changing jobs without any support"
+      },
+      {
+        "id": "d",
+        "text": "Moving people away from cities"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "A just transition plans the change to cleaner energy so that affected workers and regions get training, support and new opportunities.",
+      "takeaway": "Climate action should not leave workers and regions behind.",
+      "resilienceConnection": "Support during change makes climate action more widely accepted."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-cj-c5",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Why are people with disabilities often at higher risk during climate emergencies?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are never exposed to hazards"
+      },
+      {
+        "id": "b",
+        "text": "Warnings and evacuations are not always designed for their needs"
+      },
+      {
+        "id": "c",
+        "text": "They live only in safe areas"
+      },
+      {
+        "id": "d",
+        "text": "Emergencies do not affect daily routines"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Inaccessible alerts, transport or shelters can make it harder to act quickly and safely.",
+      "takeaway": "Emergency plans must be accessible to everyone.",
+      "resilienceConnection": "Accessible information and services make the whole community safer."
+    },
+    "validationStatus": "mock"
+  }
+]

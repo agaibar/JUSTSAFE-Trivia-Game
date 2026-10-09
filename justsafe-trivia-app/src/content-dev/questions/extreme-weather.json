@@ -1,0 +1,312 @@
+[
+  {
+    "id": "mock-ew-b1",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is the safest thing to do when a heat warning is issued?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stay in cool places and drink water regularly"
+      },
+      {
+        "id": "b",
+        "text": "Do intense exercise at midday"
+      },
+      {
+        "id": "c",
+        "text": "Close all windows during the night"
+      },
+      {
+        "id": "d",
+        "text": "Wait until you feel thirsty to drink"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "During heatwaves the body can overheat quickly. Staying cool, avoiding effort in the hottest hours and drinking regularly reduce the risk.",
+      "takeaway": "Stay cool, rest in the hottest hours and drink water regularly.",
+      "resilienceConnection": "Following heat warnings protects you and people at risk around you."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-b2",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Which group is especially at risk during a heatwave?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Young adults who exercise"
+      },
+      {
+        "id": "b",
+        "text": "Older people living alone"
+      },
+      {
+        "id": "c",
+        "text": "People in air-conditioned offices"
+      },
+      {
+        "id": "d",
+        "text": "Tourists in the mountains"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Older people may feel thirst and heat less strongly and may be isolated, so heat can affect them before they notice.",
+      "takeaway": "Check on older neighbours and relatives during heatwaves.",
+      "resilienceConnection": "Community care makes everyone safer in extreme heat."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-b3",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What should you do if your area receives a flood warning?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Go to the basement"
+      },
+      {
+        "id": "b",
+        "text": "Drive through flooded streets to leave quickly"
+      },
+      {
+        "id": "c",
+        "text": "Move to higher ground and follow official instructions"
+      },
+      {
+        "id": "d",
+        "text": "Wait to see if the water arrives"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Flood water can rise quickly. Higher ground and official guidance keep you safe; basements and flooded roads are dangerous.",
+      "takeaway": "Move to higher ground and follow official advice.",
+      "resilienceConnection": "Knowing evacuation routes in advance saves time when it matters."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-b4",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is useful to keep in an emergency bag?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only a phone charger"
+      },
+      {
+        "id": "b",
+        "text": "Decorations and souvenirs"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, shops will be open"
+      },
+      {
+        "id": "d",
+        "text": "Water, medicines, documents and a torch"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "In an emergency, shops and services may close. A ready bag lets you leave quickly with essentials.",
+      "takeaway": "Prepare an emergency bag before you need it.",
+      "resilienceConnection": "Household preparation speeds up recovery after extreme events."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-b5",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "How can you keep a home cooler during a heatwave?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Close blinds during the day and ventilate at night"
+      },
+      {
+        "id": "b",
+        "text": "Open windows during the hottest hours"
+      },
+      {
+        "id": "c",
+        "text": "Turn on the oven to dry the air"
+      },
+      {
+        "id": "d",
+        "text": "Leave lights on all day"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Blocking sunlight during the day and letting cooler air in at night keeps indoor temperatures lower.",
+      "takeaway": "Shade in the day, ventilate at night.",
+      "resilienceConnection": "Simple changes at home reduce heat risks for everyone living there."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-c1",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Why are cities often hotter than the surrounding countryside?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cities are closer to the Sun"
+      },
+      {
+        "id": "b",
+        "text": "Asphalt and buildings absorb heat and release it at night"
+      },
+      {
+        "id": "c",
+        "text": "Cities have more rain"
+      },
+      {
+        "id": "d",
+        "text": "There is more wind in cities"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Hard surfaces store heat and there is less vegetation to cool the air. This is called the urban heat island effect.",
+      "takeaway": "Hard surfaces and few trees make cities hotter.",
+      "resilienceConnection": "More trees and green spaces make neighbourhoods more resilient to heat."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-c2",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "What makes flash floods particularly dangerous?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They only happen in winter"
+      },
+      {
+        "id": "b",
+        "text": "They always give several days of warning"
+      },
+      {
+        "id": "c",
+        "text": "They can happen within minutes of intense rain"
+      },
+      {
+        "id": "d",
+        "text": "They only affect rivers far from towns"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Very intense rainfall can overwhelm drains and small streams in minutes, leaving little time to react.",
+      "takeaway": "Flash floods can arrive with almost no warning.",
+      "resilienceConnection": "Warning systems and knowing safe routes reduce risks from sudden floods."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-c3",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Which measure helps reduce the impact of drought on a community?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Using more water during dry periods"
+      },
+      {
+        "id": "b",
+        "text": "Building more car parks"
+      },
+      {
+        "id": "c",
+        "text": "Removing trees from parks"
+      },
+      {
+        "id": "d",
+        "text": "Storing water and reducing waste in advance"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Planning water storage and reducing waste before a drought makes supplies last longer when rain is scarce.",
+      "takeaway": "Saving and storing water before droughts makes communities more resilient.",
+      "resilienceConnection": "Water planning protects health, farming and nature during dry periods."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-c4",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Why do heatwaves increase the risk of wildfires?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Heat dries out vegetation, which then burns more easily"
+      },
+      {
+        "id": "b",
+        "text": "Heat makes trees grow faster"
+      },
+      {
+        "id": "c",
+        "text": "Heat increases rainfall"
+      },
+      {
+        "id": "d",
+        "text": "Heat stops the wind completely"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "High temperatures and low humidity dry out plants, so a small spark can start a fire that spreads quickly.",
+      "takeaway": "Hot, dry conditions turn vegetation into fuel.",
+      "resilienceConnection": "Fire prevention and clear warnings protect people living near forests."
+    },
+    "validationStatus": "mock"
+  },
+  {
+    "id": "mock-ew-c5",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "What is an early warning system?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A system that stops extreme weather"
+      },
+      {
+        "id": "b",
+        "text": "A way to detect hazards and alert people in time to act"
+      },
+      {
+        "id": "c",
+        "text": "An insurance policy"
+      },
+      {
+        "id": "d",
+        "text": "A weather app that only shows today's temperature"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Early warning systems combine forecasts, monitoring and communication so people can act before a hazard arrives.",
+      "takeaway": "Early warnings only work if people receive and act on them.",
+      "resilienceConnection": "Knowing how alerts reach you is part of being prepared."
+    },
+    "validationStatus": "mock"
+  }
+]

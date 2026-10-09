@@ -11,6 +11,8 @@ type AnswerChoicesProps = {
   question: Question
   questionNumber: number
   totalQuestions: number
+  // Read before the question, e.g. whose turn it is.
+  intro?: string
   onConfirm: (optionId: string) => void
 }
 
@@ -22,10 +24,19 @@ const INSTRUCTION = 'Choose one answer, then press Confirm answer.'
 
 // Select → (change freely) → Confirm answer (D-FLOW-02). The selection is interface
 // state only: the game engine sees the answer when it is confirmed.
-function AnswerChoices({ question, questionNumber, totalQuestions, onConfirm }: AnswerChoicesProps) {
+function AnswerChoices({
+  question,
+  questionNumber,
+  totalQuestions,
+  intro,
+  onConfirm,
+}: AnswerChoicesProps) {
   const name = useId()
   const instructionId = `${name}-instruction`
-  const chunks = questionSpeech(question, questionNumber, totalQuestions, INSTRUCTION)
+  const chunks = [
+    ...(intro ? [intro] : []),
+    ...questionSpeech(question, questionNumber, totalQuestions, INSTRUCTION),
+  ]
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)

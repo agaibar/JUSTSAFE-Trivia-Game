@@ -17,7 +17,8 @@ export interface Category {
 export type Difficulty = 'basic' | 'challenge'
 
 // Seed content stays 'draft' until partner validation (UAEGEAN / UNIZA).
-export type ValidationStatus = 'draft' | 'validated'
+// 'mock' marks artificial development content (src/content-dev), never shipped.
+export type ValidationStatus = 'draft' | 'validated' | 'mock'
 
 export interface AnswerOption {
   id: string

@@ -1,0 +1,90 @@
+// Quiz rules: turns, answers and the end of the game. Pure: content and randomness
+// are passed in, so the same logic can later run on a host or a server.
+import { planQuizQuestions } from '@/core/quiz/questionPlan'
+import type { Random } from '@/core/random'
+import type { Question } from '@/types/question'
+import type { Player, QuizAction, QuizConfig, QuizSession } from '@/types/quiz'
+
+export function createQuizSession(
+  config: QuizConfig,
+  questions: Question[],
+  random: Random,
+): QuizSession {
+  return {
+    config,
+    questionIdsByPlayer: planQuizQuestions(questions, config, random),
+    turnIndex: 0,
+    phase: 'question',
+    answers: [],
+  }
+}
+
+export type QuizTurn = {
+  player: Player
+  // 1-based position of this question within the player's own questions.
+  questionNumber: number
+  questionId: string
+}
+
+// Local turn order: round-robin (P1 Q1 → P2 Q1 → … → P1 Q2 → …).
+export function getCurrentTurn(session: QuizSession): QuizTurn {
+  const { players } = session.config
+  const player = players[session.turnIndex % players.length]
+  const round = Math.floor(session.turnIndex / players.length)
+  return {
+    player,
+    questionNumber: round + 1,
+    questionId: session.questionIdsByPlayer[player.id][round],
+  }
+}
+
+export function getTotalTurns(session: QuizSession): number {
+  return session.config.players.length * session.config.questionsPerPlayer
+}
+
+export function isLastTurn(session: QuizSession): boolean {
+  return session.turnIndex >= getTotalTurns(session) - 1
+}
+
+export function getCurrentQuizQuestion(
+  session: QuizSession,
+  questions: Question[],
+): Question | undefined {
+  const { questionId } = getCurrentTurn(session)
+  return questions.find((q) => q.id === questionId)
+}
+
+// The only way to change a session. Actions that do not apply to the current phase
+// (e.g. a double tap) are ignored and return the same session.
+export function quizTransition(
+  session: QuizSession,
+  action: QuizAction,
+  questions: Question[],
+): QuizSession {
+  switch (action.type) {
+    case 'ANSWER': {
+      if (session.phase !== 'question') return session
+      const question = getCurrentQuizQuestion(session, questions)
+      if (!question || !question.options.some((o) => o.id === action.optionId)) return session
+      return {
+        ...session,
+        phase: 'feedback',
+        answers: [
+          ...session.answers,
+          {
+            playerId: getCurrentTurn(session).player.id,
+            questionId: question.id,
+            categoryId: question.categoryId,
+            selectedOptionId: action.optionId,
+            isCorrect: question.correctOptionId === action.optionId,
+          },
+        ],
+      }
+    }
+    case 'CONTINUE': {
+      if (session.phase !== 'feedback') return session
+      if (isLastTurn(session)) return { ...session, phase: 'completed' }
+      return { ...session, phase: 'question', turnIndex: session.turnIndex + 1 }
+    }
+  }
+}

@@ -12,6 +12,14 @@ import type { ResilienceElement } from '@/types/resilienceKit'
 
 type Loader = () => Promise<unknown>
 
+// Development server: artificial practice questions (src/content-dev) for building and
+// testing the game modes. The condition is fixed at build time, so a production
+// build contains no mock content. Replacing either set never touches game logic.
+export const isDevelopmentContent = import.meta.env.DEV
+const bankLoaders = isDevelopmentContent
+  ? import.meta.glob('../content-dev/questions/*.json', { import: 'default' })
+  : import.meta.glob('../content/questions/*.json', { import: 'default' })
+
 // One JSON file per category, loaded only when a session needs it.
 const questionLoaders = byCategory(
   import.meta.glob('../content/questions/*.json', { import: 'default' }),
@@ -44,6 +52,34 @@ export async function getCategories(): Promise<Category[]> {
 export async function getAvailableCategories(): Promise<Category[]> {
   const categories = await getCategories()
   return categories.filter((c) => c.id in questionLoaders && c.id in elementLoaders)
+}
+
+type ContentItem = { id: string; validationStatus: string }
+
+// Loads, validates and flattens every file of the active source. Mock and real
+// content never mix.
+async function loadAll<T extends ContentItem>(
+  loaders: Record<string, Loader>,
+  validate: (data: unknown, categoryId: string) => string[],
+): Promise<T[]> {
+  const files = await Promise.all(
+    Object.entries(loaders).map(async ([path, load]) => {
+      const data = await load()
+      assertValid(validate(data, categoryIdFromPath(path)))
+      const items = data as T[]
+      const misplaced = items.filter((i) => (i.validationStatus === 'mock') !== isDevelopmentContent)
+      if (misplaced.length > 0) {
+        throw new Error(`Mock and real content mixed: ${misplaced.map((i) => i.id).join(', ')}`)
+      }
+      return items
+    }),
+  )
+  return files.flat()
+}
+
+// Every question of the active source (Quiz).
+export function loadQuestionBank(): Promise<Question[]> {
+  return loadAll<Question>(bankLoaders, validateQuestionFile)
 }
 
 export async function loadSessionContent(categoryIds: CategoryId[]): Promise<SessionContent> {
