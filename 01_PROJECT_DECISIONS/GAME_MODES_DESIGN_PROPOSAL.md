@@ -21,7 +21,7 @@ The current MVP (one category, 5 questions, three Extreme Weather elements unloc
 - **Facilitator**: placement OPEN (§1.2). It may become a mode, a role, a layer or a set-up / session option.
 - Players (1–4) are a set-up option of each game. No separate Competitive mode, no separate "Complete the Kit" mode. Configuration options are never turned into "modes".
 
-### 1.2 Where Facilitator belongs — OPEN (analysis)
+### 1.2 Where Facilitator belongs — analysis (superseded by §1.4: Facilitator is a role of Multiple Devices)
 
 Context: today several people on one device means one person physically operates the browser, so a facilitator who operates the game while a group answers is useful. In the future (§1.3) a host may create a room that players join from their own devices.
 
@@ -40,6 +40,47 @@ Recommendation (PROPOSED, not decided): C as the conceptual and data model, with
 - Requires a backend and realtime layer: room / session state, player identity, synchronisation, join / rejoin, disconnects, host controls; and personal data / GDPR considerations, especially with school users (flag to the project lead before any commitment; it is on the MVP exclusion list).
 - Not implemented now. The Quiz state model must not make it unnecessarily difficult (§9).
 
+### 1.4 Product structure: Single / Multiplayer and the Facilitator role — DECIDED direction, FUTURE implementation (2026-10-09)
+Supersedes §1.1–§1.2 for the home screen and for Facilitator. Not implemented; recorded so the architecture does not contradict it.
+
+```
+HOME
+├── Single Player
+│   └── Game setup
+│       ├── Game mode: Quiz / Trivia
+│       └── game-specific configuration
+└── Multiplayer
+    ├── One Device
+    │   └── Game setup
+    └── Multiple Devices
+        └── Game setup
+            └── Facilitator: OFF / ON
+```
+
+- **Single Player**: choose the game mode (Quiz · Trivia; Express later). Unavailable modes may appear disabled ("Coming soon"). Each mode has its own configuration.
+- **Multiplayer → One Device**: several players or teams share one screen and answer one after another (small groups, a class or residence looking at one projected screen). No facilitator role.
+- **Multiplayer → Multiple Devices**: one person creates the game and shares a QR code / code / link; players or teams join from their own phones, tablets or computers in the browser. The game starts when the required players are ready.
+- **Facilitator is not a game mode.** It is an option that only exists in Multiple Devices:
+  - **OFF**: a normal multi-device game.
+  - **ON**, with an extra setting for the facilitator's role:
+    1. **Facilitator only** (default concept): the facilitator does not play (teacher, monitor, researcher…). With 4 teams there are 5 devices: 4 players + 1 facilitator. The facilitator screen can be the control / projection screen and can show the game state and, later, participation and progress.
+    2. **Facilitator + Player**: the facilitator also plays; their device is both their player screen and the facilitation interface.
+  - In both cases the facilitator has **no advantage** over the players.
+- **Round results rule (all multi-device games, with or without facilitator)**: during a round each player / team answers on their own device; aggregated round results are not shown while anyone is still answering; when everyone has answered (or the timer ends, if there is one) the round result is revealed to everyone at the same time, including who answered what. The facilitator sees nothing earlier than the players. The exact presentation (projection, each team's answer, percentages…) is designed when Multiple Devices is implemented.
+- **Classroom scenario**: the teacher creates a Multiple Devices game; the system generates a QR / code / link; students or teams join from their browsers; the teacher's facilitator device is connected to the projector and can show the question, participation status and, once everybody has answered, the round results.
+- **Platform**: web / PWA; modern browsers including Chrome, Safari and Firefox; no native iOS / Android apps at this stage.
+- **Order**: Single Player Quiz first, then Trivia; Multiplayer (One Device, Multiple Devices) and the Facilitator role are designed and implemented later.
+- Current app (2026-10-09, end of day): Home with **Single Player** and **Multiplayer**. Single Player → set-up page with "Game mode": Quiz (available) and **Classic** (shown, "Coming soon") → Quiz → Result. Multiplayer → One device and Multiple devices, both shown as "Coming soon" with no behaviour. In Single Player, "Classic" is the name currently used for the future Trivia game (naming to confirm with the team).
+
+Open questions for Multiple Devices (to settle when it is designed):
+1. Minimum players to start; who decides that the game starts (creator / facilitator).
+2. Without a timer, what happens if a player never answers (a "reveal now" control for the creator / facilitator? a fixed limit?).
+3. Joining late, leaving and reconnecting during a game.
+4. In Facilitator + Player, which facilitation controls remain available without breaking the no-advantage rule.
+5. Players vs teams: names, team size, one device per team.
+6. Identity and personal data (GDPR, schools): nicknames only, no accounts; flag to the project lead before any commitment (backend, rooms).
+7. Whether Multiple Devices Quiz uses the same questions for everybody in a round (needed for the reveal rule) — see the architecture note §9.
+
 ---
 
 ## 2. Implementation order — DECIDED
@@ -54,10 +95,16 @@ During Quiz, the shared foundations (§9) are designed for Trivia and future mul
 
 ## 3. Quiz — specification for implementation
 
-### 3.1 Concept — DECIDED
-- Quiz is about learning progress. No Kit-completion mechanic. Kit / category icons are thematic visual references, mainly in Result.
-- No winners, rankings or competitive scoring in this MVP. Three things are kept apart: learning progress (shown), multiplayer comparison (per-player cards on Result, unsorted), competitive scoring (not designed, not built).
-- Consequence: Quiz loses the current in-round reward moment ("New for your kit"); Result must carry the sense of achievement.
+### 3.1 Concept — DECIDED (revised 2026-10-09)
+- Quiz is about learning progress, expressed as "X correct of Y questions" overall and per category.
+- Resilience Kit in Quiz — DECIDED 2026-10-09 (product owner): FOUR CATEGORIES = FOUR KIT PIECES, never more. Each piece is its category's result: correct answers ÷ that category's questions in the round (0/2, 1/2, 2/2; 0/4 … 4/4; any number of questions). No separate elements, no unlock thresholds, no "X of 12 collected"; the previous 12-element / 20-50-100 % prototype mechanism is not used in Quiz.
+  - Piece states: 0 correct = not started (grey, locked); some correct = in progress (gold); 100 % = complete. Shown with text, icon and border, never colour alone.
+  - During the round: after a correct answer only, a short gold block below the learning content — "Nice! You've made progress on your <category> Kit piece." with "<n> correct of <m> — it builds your <resilience area>"; when the answer completes the category: "<category> Kit piece complete!" No reward after a wrong answer; no Kit inventory during the round.
+  - Result: one section, "Your Resilience Kit", always with the FOUR pieces (one per JUSTSAFE category, random order), each with its result and one of four states: Not in this game (category not selected) · Not started (selected, 0 correct) · In progress · Complete. "You've mastered this category and completed its Kit piece." only on the Result, only at 100 % and only when the category had at least 3 questions (a complete 1/1 or 2/2 is simply "Complete"); during the round the completion reward says "<category> Kit piece complete!" without "mastered".
+  - Single-player learning achievement, not a score or victory condition. Piece names pending validation with the partners: the category name and its resilience area are used for now.
+  - Trivia may later have a richer reward mechanism (not built).
+- No winners, rankings or competitive scoring in this MVP. Learning progress (shown), multiplayer comparison (per-player cards on Result, unsorted), competitive scoring (not designed, not built) are kept apart.
+- Single player for now (§1.4): the set-up has no players section; the game keeps a players[] list with one player.
 
 ### 3.2 Set-up screen — DECIDED
 One page, sections in this order, defaults allow pressing Start without configuring anything:
@@ -247,6 +294,19 @@ Built for Quiz, designed so Trivia and future multiplayer / online play do not r
 
 Not now: Trivia, die / wheel, Facilitator, online play (backend, rooms, QR, synchronisation), persistence / profiles, repetition avoidance across games, rankings / winners, translations.
 
+### 9.1 Architecture check against Multiple Devices and the Facilitator role (2026-10-09)
+Result: no blocker; no refactor now. Already compatible:
+- players[] from day one; answers recorded per player with question, category, selected option and correctness — enough to reveal "who answered what" at the end of a round;
+- progress, category results and the four Kit pieces derived per player from the answers;
+- plain, serialisable state and injected randomness (the rules could later run on a host or server);
+- question planning in its own pure step; set-up configuration as typed data without any facilitator or session field yet, so roles can be added without touching the game rules;
+- the facilitator is not a player, so they are never in players[]; Facilitator + Player is a player with an extra role.
+
+Two known, local changes for when Multiple Devices is implemented (both in src/core/quiz, with tests; not worth doing before then):
+1. Answering model. Today the Quiz is turn-based: the ANSWER action has no player id (the player is the one whose turn it is) and one answer moves the question to its learning state. Multiple Devices needs simultaneous rounds: ANSWER carries the player id, a round collects one answer per player, and the round result is revealed when all have answered or the timer ends (§1.4). Single Player and One Device then become rounds with one active player.
+2. Question planning policy. Today every player gets different questions (right for One Device, where later players would otherwise see the learning content in advance), and the shortage rule multiplies demand by the players. Multiple Devices needs the same question for everybody in a round. This becomes a planning option, with its own shortage rule.
+Also later: the per-device view (§9.7) must hide round results until the reveal, for the facilitator too.
+
 ---
 
 ## 10. Audits — DECIDED working rule
@@ -289,6 +349,10 @@ D-QUIZ-01 — Quiz set-up screen, options and defaults (§3.2) (DECIDED; default
 D-QUIZ-02 — Live game summary with "N questions each", total and live duration estimate (DECIDED).
 D-QUIZ-03 — Questions per player, round-robin turns, different questions per player, equal distribution (DECIDED).
 D-QUIZ-04 — Quiz progress as "X correct of Y questions", text only, learning progress not Kit (DECIDED).
+D-QUIZ-09 — Quiz Resilience Kit: four pieces, one per category; piece progress = the category result; states not started / in progress / complete; short reward after a correct answer; four pieces on Result (DECIDED 2026-10-09, product owner; supersedes the 12-element model in Quiz).
+D-ENTRY-01 — Home structure Single Player / Multiplayer (One Device / Multiple Devices) (DECIDED direction; FUTURE implementation).
+D-FAC-03 — Facilitator is not a game mode: OFF / ON option of Multiple Devices only; ON = "Facilitator only" (does not play; control / projection screen) or "Facilitator + Player"; no advantage over players (DECIDED direction; FUTURE).
+D-MP-01 — Multiple Devices round rule: results revealed to everyone at the same time once all players have answered or the timer ends; nobody, including the facilitator, sees aggregated results earlier (DECIDED direction; FUTURE).
 D-QUIZ-05 — Live multiplayer progress, unsorted, not a leaderboard (DECIDED; placement PROPOSED).
 D-QUIZ-06 — Timer No timer / 30 / 60 / 90 with single resolution model and pauses (DECIDED; needs D-SCORE-01 revision).
 D-QUIZ-07 — Shortage blocks Start with a message in the summary (DECIDED).
