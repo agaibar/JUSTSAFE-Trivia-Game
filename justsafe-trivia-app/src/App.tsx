@@ -16,6 +16,7 @@ import QuizResultView from '@/components/views/QuizResultView'
 import QuizSetupView from '@/components/views/QuizSetupView'
 import WelcomeView from '@/components/views/WelcomeView'
 import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from '@/core/quiz/quizEngine'
+import { getCurrentPlayer } from '@/core/trivia/triviaEngine'
 import { kitPieces, playerScore, rewardForLastAnswer } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
 import { useQuizSession, type QuizState } from '@/hooks/useQuizSession'
@@ -80,7 +81,11 @@ function App() {
   // unaware.
 
   return (
-    <AppShell onOpenMenu={inRound || onWelcome ? () => setMenuOpen(true) : undefined}>
+    <AppShell
+      onOpenMenu={inRound || onWelcome ? () => setMenuOpen(true) : undefined}
+      // Trivia is a full-screen game (also for projection); the Quiz keeps its column.
+      wide={trivia.state.status === 'playing'}
+    >
       {trivia.state.status === 'playing' ? (
         <TriviaGame
           session={trivia.state.session}
@@ -189,19 +194,24 @@ function pageTitle(state: QuizState, variant: SetupVariant): string | null {
   return session.phase === 'feedback' ? `Feedback · ${who}${position}` : `${who}${position}`
 }
 
+// As in the Quiz: on One device the active player's name comes first, and the question
+// number is the player's own.
 function triviaPageTitle(session: TriviaSession): string {
-  const question = `Question ${session.turnIndex + 1}`
+  const player = getCurrentPlayer(session)
+  const who = session.config.players.length > 1 ? `${player.name} · ` : ''
+  const answered = session.answers.filter((a) => a.playerId === player.id).length
+  const question = `Question ${answered + (session.phase === 'question' ? 1 : 0)}`
   switch (session.phase) {
     case 'roll':
-      return 'Roll the die'
+      return `${who}Roll the die`
     case 'rolled':
-      return 'Die result'
+      return `${who}Die result`
     case 'choose':
-      return 'Choose a category'
+      return `${who}Choose a category`
     case 'question':
-      return question
+      return `${who}${question}`
     case 'feedback':
-      return `Feedback · ${question}`
+      return `Feedback · ${who}${question}`
     case 'completed':
       return 'Resilience Kit complete'
   }
@@ -280,7 +290,7 @@ function GameScreen({
           developmentContent={isDevelopmentContent}
           variant={setupVariant}
           onStart={onStart}
-          onStartTrivia={setupVariant === 'single' ? onStartTrivia : undefined}
+          onStartTrivia={onStartTrivia}
           // Single Player is one level below Home; One device is below Multiplayer.
           onBack={setupVariant === 'single' ? onExit : onBackToMultiplayer}
           onBackToStart={setupVariant === 'one-device' ? onExit : undefined}

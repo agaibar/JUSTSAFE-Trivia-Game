@@ -12,7 +12,12 @@ import {
   QUIZ_DESCRIPTION,
   summaryLines,
 } from '@/components/quiz/quizText'
-import { TRIVIA_DESCRIPTION, triviaAvailabilityMessage, triviaSummaryLines } from '@/components/trivia/triviaText'
+import {
+  TRIVIA_DESCRIPTION,
+  TRIVIA_DESCRIPTION_ONE_DEVICE,
+  triviaAvailabilityMessage,
+  triviaSummaryLines,
+} from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
 import { estimateQuizMinutes } from '@/core/quiz/duration'
 import { checkQuizAvailability } from '@/core/quiz/questionPlan'
@@ -39,7 +44,6 @@ type QuizSetupViewProps = {
   // The same Quiz either way: only the players section differs.
   variant: 'single' | 'one-device'
   onStart: (config: QuizConfig) => void
-  // Single Player only (Trivia is not available on One device yet).
   onStartTrivia?: (config: TriviaConfig) => void
   // Back one level (Home for Single Player, Multiplayer for One device).
   onBack: () => void
@@ -52,12 +56,10 @@ const MULTIPLAYER_COUNTS = Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => Str
 
 type GameMode = 'quiz' | 'trivia'
 
-// Trivia is available in Single Player; on One device it is shown as coming soon.
-const gameModes = (multiplayer: boolean) => [
+// Both games are available in Single Player and on One device.
+const GAME_MODES = [
   { value: 'quiz' as const, label: 'Quiz' },
-  multiplayer
-    ? { value: 'trivia' as const, label: 'Trivia', disabled: true, note: 'Coming soon' }
-    : { value: 'trivia' as const, label: 'Trivia' },
+  { value: 'trivia' as const, label: 'Trivia' },
 ]
 
 // One page, in sections, like the Accessibility panel. Defaults allow starting
@@ -108,21 +110,27 @@ function QuizSetupView({
     }),
     [names, playerCount, questionsPerPlayer, categoryIds, difficulty],
   )
-  // Trivia: one player, every category, only the difficulty to choose.
+  // Trivia: the same players as the Quiz (one, or 2–4 on One device), every category,
+  // only the difficulty to choose.
   const triviaConfig: TriviaConfig = useMemo(
     () => ({
-      players: [{ id: 'p1', name: defaultPlayerName(1) }],
+      players: config.players,
       categoryIds: categories.map((c) => c.id),
       difficulty,
       partsPerPiece: DEFAULT_PARTS_PER_PIECE,
     }),
-    [categories, difficulty],
+    [config.players, categories, difficulty],
   )
 
   const availability = trivia ? checkTriviaAvailability(bank, triviaConfig) : checkQuizAvailability(bank, config)
   const problem = trivia ? triviaAvailabilityMessage(availability) : availabilityMessage(availability)
   const summary = trivia
-    ? triviaSummaryLines({ difficulty, totalCategories: categories.length, partsPerPiece: DEFAULT_PARTS_PER_PIECE })
+    ? triviaSummaryLines({
+        players: playerCount,
+        difficulty,
+        totalCategories: categories.length,
+        partsPerPiece: DEFAULT_PARTS_PER_PIECE,
+      })
     : summaryLines({
         mode: 'Quiz',
         players: playerCount,
@@ -169,11 +177,13 @@ function QuizSetupView({
       <div className="flex flex-col gap-2">
         <OptionGroup
           legend="Game mode"
-          options={gameModes(multiplayer)}
+          options={GAME_MODES}
           value={mode}
           onChange={setMode}
         />
-        <p className="text-base text-muted-foreground">{trivia ? TRIVIA_DESCRIPTION : QUIZ_DESCRIPTION}</p>
+        <p className="text-base text-muted-foreground">
+          {trivia ? (multiplayer ? TRIVIA_DESCRIPTION_ONE_DEVICE : TRIVIA_DESCRIPTION) : QUIZ_DESCRIPTION}
+        </p>
       </div>
 
       {multiplayer && (

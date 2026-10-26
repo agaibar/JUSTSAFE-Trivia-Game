@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest'
 import {
   answerVerdict,
   categoryDetailsText,
+  kitPartsText,
   kitPieceLabel,
+  playerKitLabel,
   pieceProgressText,
+  playersResultSpeech,
   questionsShownText,
-  rolledDetail,
-  rolledTitle,
+  rolledHeading,
+  rolledSpeech,
   shortPieceProgress,
   triviaResultSpeech,
   triviaRewardLines,
@@ -15,11 +18,31 @@ import {
 } from '@/components/trivia/triviaText'
 
 describe('die result as text', () => {
-  it('names the category, or says the player can choose', () => {
-    expect(rolledTitle('Climate Justice')).toBe('You rolled: Climate Justice')
-    expect(rolledDetail('Climate Justice')).toBe('Your next question is about Climate Justice.')
-    expect(rolledTitle(null)).toBe('You rolled: Choose')
-    expect(rolledDetail(null)).toBe('You can choose the category of your next question.')
+  it('shows the category, or the instruction to choose one, said once', () => {
+    expect(rolledHeading('Climate Justice')).toBe('Climate Justice')
+    expect(rolledSpeech('Climate Justice')).toBe('You rolled: Climate Justice.')
+    expect(rolledHeading(null)).toBe('Choose a category')
+    expect(rolledSpeech(null)).toBe('You rolled Choose: choose a category.')
+  })
+})
+
+describe('One device result', () => {
+  it('celebrates the first Kit, then reads every player in setup order (no ranking)', () => {
+    expect(
+      playersResultSpeech({
+        firstName: 'Luis',
+        players: [
+          { name: 'Ana', complete: false, parts: 5, totalParts: 8 },
+          { name: 'Luis', complete: true, parts: 8, totalParts: 8 },
+        ],
+      }),
+    ).toEqual([
+      'Trivia complete.',
+      'Luis was the first to complete the Resilience Kit!',
+      "Congratulations everyone! You've learned a lot!",
+      'Ana: 5 of 8 Kit parts.',
+      'Luis: Resilience Kit complete.',
+    ])
   })
 })
 
@@ -34,10 +57,19 @@ describe('Kit piece progress on the choice screen', () => {
 
 describe('Trivia set-up summary', () => {
   it('names the game, the difficulty and the categories; the detail states the objective', () => {
-    expect(triviaSummaryLines({ difficulty: 'both', totalCategories: 4, partsPerPiece: 2 })).toEqual({
+    expect(triviaSummaryLines({ players: 1, difficulty: 'both', totalCategories: 4, partsPerPiece: 2 })).toEqual({
       main: 'Trivia · Basic + Challenge · All 4 categories',
       detail: 'Complete your Resilience Kit: 2 correct answers in each category',
     })
+  })
+
+  it('One device: names the players; each builds their own Kit', () => {
+    expect(triviaSummaryLines({ players: 3, difficulty: 'basic', totalCategories: 4, partsPerPiece: 2 })).toEqual({
+      main: 'Trivia · 3 players · Basic · All 4 categories',
+      detail: 'Each player builds their own Resilience Kit: 2 correct answers in each category',
+    })
+    expect(playerKitLabel('Ana')).toBe("Ana's Resilience Kit")
+    expect(kitPartsText(3, 8)).toBe('3 of 8 Kit parts')
   })
 
   it('explains a missing category by pointing to the difficulty (the only option)', () => {

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { CheckCircle2, Info } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import {
   CHOOSE_BUTTON,
@@ -18,6 +19,9 @@ import type { Category, CategoryId } from '@/types/question'
 type TriviaChooseViewProps = {
   // The categories of this game, each with the player's current Kit piece.
   options: { category: Category; piece: TriviaPiece }[]
+  // One device: whose turn it is, e.g. "Ana's turn" (heading and reading). Absent for one
+  // player.
+  turnLabel?: string
   onConfirm: (categoryId: CategoryId) => void
 }
 
@@ -25,17 +29,18 @@ type TriviaChooseViewProps = {
 // selection (as with answers). Native radios keep keyboard and screen-reader
 // behaviour standard; each tile shows the Kit progress so the choice is informed.
 // Only the categories passed in can be chosen (the engine refuses any other).
-function TriviaChooseView({ options, onConfirm }: TriviaChooseViewProps) {
+function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const name = useId()
   const hintId = `${name}-hint`
   const [selectedId, setSelectedId] = useState<CategoryId | null>(null)
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
-  useAutoRead('choose', [
-    `${CHOOSE_TITLE}.`,
-    ...options.map(({ category, piece }) => `${category.name}: ${pieceProgressText(piece)}.`),
-  ])
+  // In screen order: the heading, then each category with its Kit progress. (The turn was
+  // read before the roll, so automatic reading does not repeat it; Listen includes it.)
+  const categoryChunks = options.map(({ category, piece }) => `${category.name}: ${pieceProgressText(piece)}.`)
+  useAutoRead('choose', [`${CHOOSE_TITLE}.`, ...categoryChunks])
+  const listenChunks = [...(turnLabel ? [`${turnLabel}.`] : []), `${CHOOSE_TITLE}.`, ...categoryChunks]
 
   const confirm = () => {
     if (selectedId) onConfirm(selectedId)
@@ -46,14 +51,20 @@ function TriviaChooseView({ options, onConfirm }: TriviaChooseViewProps) {
     <section aria-labelledby="choose-title" className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <h1 id="choose-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
+          {turnLabel && <span className="sr-only">{turnLabel}. </span>}
           {CHOOSE_TITLE}
         </h1>
-        <p id={hintId} className="text-muted-foreground">
-          {CHOOSE_HINT}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p id={hintId} className="min-w-[9em] flex-1 text-muted-foreground">
+            {CHOOSE_HINT}
+          </p>
+          <ListenButton source="choose" chunks={listenChunks} what="the categories" />
+        </div>
       </div>
 
-      <fieldset aria-labelledby="choose-title" aria-describedby={hintId} className="flex min-w-0 flex-col gap-3">
+      <fieldset aria-describedby={hintId} className="flex min-w-0 flex-col gap-3">
+        {/* The group's name for screen readers; the visible heading above says the same. */}
+        <legend className="sr-only">{CHOOSE_TITLE}</legend>
         {/* minmax(0, 1fr): tiles may shrink, so the page never scrolls sideways. */}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {options.map(({ category, piece }) => {

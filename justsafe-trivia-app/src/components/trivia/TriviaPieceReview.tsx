@@ -9,11 +9,13 @@ import {
   FILTER_INCORRECT,
   FILTER_LEGEND,
   NO_INCORRECT,
+  NO_QUESTIONS,
+  pieceProgressText,
   questionLabel,
   questionsShownText,
   YOUR_ANSWER_LABEL,
 } from '@/components/trivia/triviaText'
-import type { TriviaCategoryStats } from '@/core/trivia/triviaProgress'
+import type { TriviaCategoryStats, TriviaPiece, TriviaPieceState } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
 import type { Category } from '@/types/question'
 import './trivia.css'
@@ -31,12 +33,15 @@ export type TriviaReviewItem = {
 
 type TriviaPieceReviewProps = {
   category: Category
-  // One player's figures and questions in this category (the same component serves each
-  // player of a multiplayer result).
+  // One player's piece, figures and questions in this category (the same component
+  // serves each player of a One device result, where a piece may be unfinished).
+  piece: TriviaPiece
   stats: TriviaCategoryStats
   questions: TriviaReviewItem[]
   // Position in the Kit, for the staggered entrance.
   index: number
+  // h3 on the Single Player result; h4 inside a player's card (One device).
+  headingLevel?: 3 | 4
   // Controlled by the list: one piece open at a time.
   open: boolean
   onToggle: () => void
@@ -44,13 +49,44 @@ type TriviaPieceReviewProps = {
 
 type Filter = 'all' | 'incorrect'
 
-// A complete Kit piece on the result, and the entry to its questions: the piece is an
-// accordion button (inside a heading, so screen readers can jump between pieces); the
-// questions are rendered only while it is open, so a long game never builds them all.
-function TriviaPieceReview({ category, stats, questions, index, open, onToggle }: TriviaPieceReviewProps) {
+// The piece's state on the result: gold marks a reward only. Complete: tick + "Complete";
+// otherwise its parts ("1 of 2 parts", "0 of 2 parts") — never colour alone.
+const PIECE_STYLES: Record<TriviaPieceState, { accent: string; badge: string; status: string }> = {
+  complete: {
+    accent: 'border-l-reward-border',
+    badge: 'border-reward-border bg-reward text-foreground',
+    status: 'text-reward-foreground',
+  },
+  'in-progress': {
+    accent: 'border-l-reward-border',
+    badge: 'border-reward-border bg-reward-surface text-reward-foreground',
+    status: 'text-reward-foreground',
+  },
+  locked: {
+    accent: 'border-l-input',
+    badge: 'border-dashed border-input bg-muted text-muted-foreground',
+    status: 'text-muted-foreground',
+  },
+}
+
+// A Kit piece on the result, and the entry to its questions: the piece is an accordion
+// button (inside a heading, so screen readers can jump between pieces); the questions are
+// rendered only while it is open, so a long game never builds them all.
+function TriviaPieceReview({
+  category,
+  piece,
+  stats,
+  questions,
+  index,
+  headingLevel = 3,
+  open,
+  onToggle,
+}: TriviaPieceReviewProps) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h4'
   const panelId = useId()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
+  const style = PIECE_STYLES[piece.state]
 
   // Opening this piece may close a longer one above it: keep this piece in view (the
   // focus stays on its button).
@@ -61,9 +97,9 @@ function TriviaPieceReview({ category, stats, questions, index, open, onToggle }
   return (
     <li
       style={{ '--i': index } as CSSProperties}
-      className="trivia-piece-in flex flex-col rounded-xl border-2 border-l-8 border-border border-l-reward-border bg-card"
+      className={cn('trivia-piece-in flex flex-col rounded-xl border-2 border-l-8 border-border bg-card', style.accent)}
     >
-      <h3>
+      <Heading>
         <button
           ref={buttonRef}
           type="button"
@@ -74,16 +110,16 @@ function TriviaPieceReview({ category, stats, questions, index, open, onToggle }
         >
           <span
             aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-lg border-2 border-reward-border bg-reward text-foreground"
+            className={cn('grid size-11 shrink-0 place-items-center rounded-lg border-2', style.badge)}
           >
             <Icon className="size-6" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-semibold [overflow-wrap:anywhere]">{category.name}</span>
-            {/* Complete is said by the tick and the word, not by the gold alone. */}
-            <span className="inline-flex items-center gap-1 font-semibold text-reward-foreground">
-              <CircleCheckBig aria-hidden="true" className="size-4 shrink-0" />
-              Complete
+            {/* The state is said by the tick and the words, not by the gold alone. */}
+            <span className={cn('inline-flex items-center gap-1 font-semibold', style.status)}>
+              {piece.state === 'complete' && <CircleCheckBig aria-hidden="true" className="size-4 shrink-0" />}
+              {pieceProgressText(piece)}
             </span>
           </span>
           <ChevronDown
@@ -91,7 +127,7 @@ function TriviaPieceReview({ category, stats, questions, index, open, onToggle }
             className={cn('size-5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')}
           />
         </button>
-      </h3>
+      </Heading>
       {open && (
         <div id={panelId} className="border-t border-border p-3">
           <PieceQuestions stats={stats} questions={questions} />
@@ -108,6 +144,9 @@ function PieceQuestions({ stats, questions }: Pick<TriviaPieceReviewProps, 'stat
   const [filtered, setFiltered] = useState(false)
   const name = useId()
   const shown = filter === 'all' ? questions : questions.filter((q) => !q.isCorrect)
+
+  // One device: a player may not have played this category at all.
+  if (questions.length === 0) return <p className="text-base text-muted-foreground">{NO_QUESTIONS}</p>
 
   return (
     <div className="flex flex-col gap-3">

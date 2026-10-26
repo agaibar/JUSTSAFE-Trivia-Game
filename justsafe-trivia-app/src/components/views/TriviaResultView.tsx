@@ -14,7 +14,7 @@ import {
   triviaResultSpeech,
 } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
-import type { TriviaCategoryStats } from '@/core/trivia/triviaProgress'
+import type { TriviaCategoryStats, TriviaPiece } from '@/core/trivia/triviaProgress'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import type { Category, CategoryId } from '@/types/question'
 import '@/components/trivia/trivia.css'
@@ -22,7 +22,7 @@ import '@/components/trivia/trivia.css'
 type TriviaResultViewProps = {
   // Every piece is complete at the end of a Trivia game. Each comes with its category's
   // figures and questions, shown only when the piece is opened.
-  pieces: { category: Category; stats: TriviaCategoryStats; questions: TriviaReviewItem[] }[]
+  pieces: { category: Category; piece: TriviaPiece; stats: TriviaCategoryStats; questions: TriviaReviewItem[] }[]
   questionsPlayed: number
   onPlayAgain: () => void
   onExit: () => void
@@ -43,7 +43,7 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
   useAutoRead('result', chunks)
 
   return (
-    <section aria-labelledby="trivia-result-title" className="flex flex-col gap-8">
+    <section aria-labelledby="trivia-result-title" className="mx-auto flex w-full max-w-3xl flex-col gap-8">
       <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-border bg-card px-4 py-6 text-center">
         <span
           aria-hidden="true"
@@ -77,10 +77,11 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
         </div>
         {/* One column: an opened piece shows its questions at full width below it. */}
         <ul className="flex flex-col gap-3">
-          {pieces.map(({ category, stats, questions }, i) => (
+          {pieces.map(({ category, piece, stats, questions }, i) => (
             <TriviaPieceReview
               key={category.id}
               category={category}
+              piece={piece}
               stats={stats}
               questions={questions}
               index={i}

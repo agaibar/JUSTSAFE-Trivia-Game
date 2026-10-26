@@ -14,15 +14,27 @@ const DIFFICULTY_SUMMARY: Record<QuizDifficulty, string> = {
 // Short description of the game mode on the set-up page.
 export const TRIVIA_DESCRIPTION =
   'Roll the die, answer a question from that category and build your Resilience Kit. The game ends when your Kit is complete.'
+// One device: the turn rule is part of the game, so it is said before playing.
+export const TRIVIA_DESCRIPTION_ONE_DEVICE =
+  'Take turns rolling the die. A correct answer lets you roll again; a wrong answer passes the turn. The game ends when a player completes their Resilience Kit.'
 
-type SummaryInput = { difficulty: QuizDifficulty; totalCategories: number; partsPerPiece: number }
+type SummaryInput = { players: number; difficulty: QuizDifficulty; totalCategories: number; partsPerPiece: number }
 
-// "Trivia · Basic · All 4 categories" / "Complete your Resilience Kit: 2 correct answers in each category"
-// No duration: a Trivia game lasts until the Kit is complete.
+// One player:  "Trivia · Basic · All 4 categories" / "Complete your Resilience Kit: 2 correct answers in each category"
+// Multiplayer: "Trivia · 3 players · Basic · All 4 categories" / "Each player builds their own Resilience Kit: …"
+// No duration: a Trivia game lasts until a Kit is complete.
 export function triviaSummaryLines(input: SummaryInput): { main: string; detail: string } {
+  const several = input.players > 1
   return {
-    main: ['Trivia', DIFFICULTY_SUMMARY[input.difficulty], `All ${input.totalCategories} categories`].join(' · '),
-    detail: `Complete your Resilience Kit: ${input.partsPerPiece} correct answers in each category`,
+    main: [
+      'Trivia',
+      ...(several ? [`${input.players} players`] : []),
+      DIFFICULTY_SUMMARY[input.difficulty],
+      `All ${input.totalCategories} categories`,
+    ].join(' · '),
+    detail: several
+      ? `Each player builds their own Resilience Kit: ${input.partsPerPiece} correct answers in each category`
+      : `Complete your Resilience Kit: ${input.partsPerPiece} correct answers in each category`,
   }
 }
 
@@ -34,25 +46,24 @@ export function triviaAvailabilityMessage(availability: QuizAvailability): strin
 
 // --- Die ---
 
-export const ROLL_TITLE = 'Roll the die'
+// A game screen, not an explanation: before the roll the heading says whose turn it is
+// (One device: "Ana's turn", from turnLabel) and the button says "Roll".
+export const YOUR_TURN_TITLE = 'Your turn'
+// One device: shown and said before the roll when a correct answer kept the turn.
+export const ROLL_AGAIN_ANNOUNCEMENT = 'Correct! Roll again.'
+export const ROLL_BUTTON = 'Roll'
 // While the die spins (the result is not shown or read until it stops).
-export const ROLLING_TITLE = 'Rolling the die…'
-export const ROLL_HINT = 'The die shows a category, or lets you choose one.'
-export const ROLL_BUTTON = 'Roll the die'
+export const ROLLING_TITLE = 'Rolling…'
 export const CONTINUE_BUTTON = 'Continue'
 export const CHOOSE_FACE_LABEL = 'Choose'
 
-// The die result, as text: the heading of the result screen (focused, so screen
-// readers hear it) and the start of its automatic reading.
-export function rolledTitle(categoryName: string | null): string {
-  return categoryName ? `You rolled: ${categoryName}` : `You rolled: ${CHOOSE_FACE_LABEL}`
-}
-
-export function rolledDetail(categoryName: string | null): string {
-  return categoryName
-    ? `Your next question is about ${categoryName}.`
-    : 'You can choose the category of your next question.'
-}
+// The die result: a small "You rolled" over the category in large type, or the
+// instruction to choose one. Said once, in one heading (screen readers hear "You rolled:
+// Climate Justice").
+export const ROLLED_LABEL = 'You rolled'
+export const rolledHeading = (categoryName: string | null) => categoryName ?? 'Choose a category'
+export const rolledSpeech = (categoryName: string | null) =>
+  categoryName ? `${ROLLED_LABEL}: ${categoryName}.` : `${ROLLED_LABEL} ${CHOOSE_FACE_LABEL}: choose a category.`
 
 // --- Choose a category ---
 
@@ -69,6 +80,11 @@ export function pieceProgressText({ parts, partsPerPiece, state }: TriviaPiece):
 // --- Resilience Kit row (always visible during the game) ---
 
 export const KIT_ROW_LABEL = 'Your Resilience Kit'
+// One device: the row shows the active player's Kit, e.g. "Ana's Resilience Kit".
+export const playerKitLabel = (name: string) => `${name}'s Resilience Kit`
+export const PLAYING_NOW = 'Playing now'
+// A player's Kit progress as one figure, e.g. "3 of 8 Kit parts" (One device result).
+export const kitPartsText = (parts: number, total: number) => `${parts} of ${total} Kit parts`
 
 // Compact visible progress: "0/2", "1/2"; a complete piece shows "Complete" where it
 // fits and a tick otherwise (its accessible name always says "Complete").
@@ -80,6 +96,12 @@ export const kitPieceLabel = (name: string, piece: TriviaPiece) => `${name}: ${p
 // --- Question ---
 
 export const NEXT_TURN_BUTTON = 'Next turn'
+// The reward that flies to the Kit (decorative; the learning state says it in words).
+export const REWARD_FLIGHT_PART = '+1 part'
+export const REWARD_FLIGHT_COMPLETE = 'Piece complete!'
+// One device, after a correct answer: the same player keeps the turn. (After a wrong
+// answer the button says whose turn is next: nextTurnLabel in quizText.)
+export const ROLL_AGAIN_BUTTON = 'Roll again'
 
 // The reward in the learning state (shown and read after the feedback), or nothing
 // after a wrong answer. A piece that was already complete is framed positively.
@@ -139,6 +161,37 @@ export function triviaResultSpeech({ questions, pieces }: ResultSpeechInput): st
   ]
 }
 
+// --- One device result: who completed the Kit first, then every player's Kit ---
+
+// A shared, positive ending: the first Kit is celebrated, nobody is ranked.
+export const firstToCompleteText = (name: string) => `${name} was the first to complete the Resilience Kit!`
+export const GROUP_CONGRATULATIONS = "Congratulations everyone! You've learned a lot!"
+export const FIRST_TO_COMPLETE_LABEL = 'First to complete'
+export const PLAYERS_KITS_TITLE = "Everyone's Resilience Kit"
+export const PLAYERS_REVIEW_HINT = "Open a player's questions to review them piece by piece."
+export const KIT_COMPLETE_STATUS = 'Resilience Kit complete'
+export const questionsPlayedText = (count: number) => `${count} ${count === 1 ? 'question' : 'questions'} played`
+// Opens one player's questions (their four pieces, each with its questions).
+export const reviewPlayerButton = (name: string) => `Review ${name}'s questions`
+
+type PlayersResultSpeechInput = {
+  firstName: string
+  players: { name: string; complete: boolean; parts: number; totalParts: number }[]
+}
+
+// Read in screen order: the first Kit, the group message, then each player's Kit in
+// setup order (the questions are closed at first, so they are not read).
+export function playersResultSpeech({ firstName, players }: PlayersResultSpeechInput): string[] {
+  return [
+    `${RESULT_LABEL}.`,
+    firstToCompleteText(firstName),
+    GROUP_CONGRATULATIONS,
+    ...players.map((p) =>
+      p.complete ? `${p.name}: ${KIT_COMPLETE_STATUS}.` : `${p.name}: ${kitPartsText(p.parts, p.totalParts)}.`,
+    ),
+  ]
+}
+
 // --- Question details: each Kit piece on the result opens its category's questions ---
 
 export const REVIEW_HINT = 'Select a piece to review its questions.'
@@ -146,6 +199,7 @@ export const FILTER_LEGEND = 'Show'
 export const FILTER_ALL = 'All'
 export const FILTER_INCORRECT = 'Incorrect only'
 export const NO_INCORRECT = 'No incorrect answers in this category.'
+export const NO_QUESTIONS = 'No questions from this category in this game.'
 // Announced when the filter changes, e.g. "2 questions shown".
 export const questionsShownText = (count: number) => `${count} ${count === 1 ? 'question' : 'questions'} shown`
 export const YOUR_ANSWER_LABEL = 'Your answer'

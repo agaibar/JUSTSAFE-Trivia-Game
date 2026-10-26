@@ -19,13 +19,27 @@ export function createTriviaSession(config: TriviaConfig, questions: Question[])
   if (!checkTriviaAvailability(questions, config).ok) {
     throw new Error('There are no questions for this Trivia configuration.')
   }
-  return { config, turnIndex: 0, phase: 'roll', answers: [] }
+  return { config, turnIndex: 0, playerIndex: 0, phase: 'roll', answers: [] }
 }
 
-// Local turn order: round-robin, one question per turn.
 export function getCurrentPlayer(session: TriviaSession): Player {
-  const { players } = session.config
-  return players[session.turnIndex % players.length]
+  return session.config.players[session.playerIndex]
+}
+
+// Local turn order: a correct answer keeps the turn (the same player rolls again); a
+// wrong answer passes it to the next player, in setup order. Only the wrong answer
+// moves the order on.
+function playerIndexAfter(session: TriviaSession, lastAnswerCorrect: boolean): number {
+  return lastAnswerCorrect ? session.playerIndex : (session.playerIndex + 1) % session.config.players.length
+}
+
+// During the learning state: who plays next (the same player after a correct answer,
+// the next one after a wrong answer), or undefined when this answer ends the game.
+export function getNextPlayer(session: TriviaSession): Player | undefined {
+  const last = session.answers.at(-1)
+  if (session.phase !== 'feedback' || !last) return undefined
+  if (isKitComplete(session, getCurrentPlayer(session).id)) return undefined
+  return session.config.players[playerIndexAfter(session, last.isCorrect)]
 }
 
 export function getCurrentTriviaQuestion(session: TriviaSession, questions: Question[]): Question | undefined {
@@ -93,10 +107,18 @@ export function triviaTransition(
           ? toQuestion(session, roll.categoryId, questions, random)
           : { ...session, phase: 'choose' }
       }
-      if (session.phase !== 'feedback') return session
-      // The game ends when the player who just answered has completed their Kit.
+      const last = session.answers.at(-1)
+      if (session.phase !== 'feedback' || !last) return session
+      // The game ends as soon as the player who just answered has completed their Kit
+      // (no further roll).
       if (isKitComplete(session, getCurrentPlayer(session).id)) return { ...session, phase: 'completed' }
-      return { ...session, phase: 'roll', turn: undefined, turnIndex: session.turnIndex + 1 }
+      return {
+        ...session,
+        phase: 'roll',
+        turn: undefined,
+        turnIndex: session.turnIndex + 1,
+        playerIndex: playerIndexAfter(session, last.isCorrect),
+      }
     }
   }
 }

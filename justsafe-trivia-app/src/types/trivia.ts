@@ -37,8 +37,11 @@ export type TriviaPhase = 'roll' | 'rolled' | 'choose' | 'question' | 'feedback'
 
 export interface TriviaSession {
   config: TriviaConfig
-  // Number of turns played before the current one; whose turn it is follows from it.
+  // Number of questions played before the current one (all players).
   turnIndex: number
+  // Whose turn it is (index in config.players). A correct answer keeps the turn (the
+  // player rolls again); a wrong answer passes it to the next player.
+  playerIndex: number
   phase: TriviaPhase
   // Absent in the 'roll' phase.
   turn?: TriviaTurn

@@ -7,6 +7,7 @@ import {
   checkTriviaAvailability,
   createTriviaSession,
   getCurrentPlayer,
+  getNextPlayer,
   getCurrentTriviaQuestion,
   triviaTransition,
 } from '@/core/trivia/triviaEngine'
@@ -294,5 +295,116 @@ describe('trivia Kit', () => {
       expect(triviaKit(s, 'p1').every((p) => p.parts === 2)).toBe(true)
       expect(questionsPlayed(s, 'p1')).toBe(turns)
     }
+  })
+})
+
+describe('One device: turns and independent Kits', () => {
+  const bank = makeBank(3)
+  const playersOf = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `Player ${i + 1}` }))
+  // One question for the current player: roll `faceIndex`, Continue (choosing on a
+  // "choose" face), answer. Leaves the session in its learning state.
+  function play(s: TriviaSession, faceIndex: number, optionId: string, chosen?: CategoryId): TriviaSession {
+    s = triviaTransition(s, { type: 'ROLL' }, bank, face(faceIndex))
+    s = triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
+    if (chosen) s = triviaTransition(s, { type: 'CHOOSE_CATEGORY', categoryId: chosen }, bank, seededRandom(1))
+    return triviaTransition(s, { type: 'ANSWER', optionId }, bank, seededRandom(1))
+  }
+  const next = (s: TriviaSession) => triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
+  const who = (s: TriviaSession) => getCurrentPlayer(s).id
+  const parts = (s: TriviaSession, playerId: string) => triviaKit(s, playerId).map((p) => p.parts)
+
+  it('2 players: a correct answer keeps the turn (the same player rolls again)', () => {
+    let s = createTriviaSession(makeConfig({ players: playersOf(2) }), bank)
+    s = play(s, 0, CORRECT)
+    expect(getNextPlayer(s)?.id).toBe('p1')
+    s = next(s)
+    expect(s).toMatchObject({ phase: 'roll', playerIndex: 0 })
+    expect(who(s)).toBe('p1')
+  })
+
+  it('several correct answers in a row: still the same player', () => {
+    let s = createTriviaSession(makeConfig({ players: playersOf(2) }), bank)
+    for (const faceIndex of [0, 1, 2]) {
+      s = next(play(s, faceIndex, CORRECT))
+      expect(who(s)).toBe('p1')
+    }
+    expect(s.turnIndex).toBe(3)
+  })
+
+  it('a wrong answer passes the turn to the next player, who keeps it while right', () => {
+    let s = createTriviaSession(makeConfig({ players: playersOf(2) }), bank)
+    s = play(next(play(s, 0, CORRECT)), 1, WRONG)
+    expect(getNextPlayer(s)?.id).toBe('p2')
+    s = next(s)
+    expect(who(s)).toBe('p2')
+    s = play(s, 2, CORRECT)
+    expect(getNextPlayer(s)?.id).toBe('p2')
+    s = next(s)
+    expect(who(s)).toBe('p2')
+    s = next(play(s, 3, WRONG))
+    expect(who(s)).toBe('p1')
+  })
+
+  it('4 players: the order follows setup order and moves only on wrong answers', () => {
+    let s = createTriviaSession(makeConfig({ players: playersOf(4) }), bank)
+    const order: string[] = []
+    // p1 right, p1 wrong, p2 wrong, p3 right, p3 right, p3 wrong, p4 wrong, back to p1.
+    for (const optionId of [CORRECT, WRONG, WRONG, CORRECT, CORRECT, WRONG, WRONG]) {
+      order.push(who(s))
+      s = next(play(s, 0, optionId))
+    }
+    order.push(who(s))
+    expect(order).toEqual(['p1', 'p1', 'p2', 'p3', 'p3', 'p3', 'p4', 'p1'])
+  })
+
+  it('the player who completes their Kit ends the game at once (no further roll)', () => {
+    let s = createTriviaSession(makeConfig({ players: playersOf(3) }), bank)
+    // p1 answers everything right: eight parts, never losing the turn.
+    const faces = [0, 0, 1, 1, 2, 2, 3, 3]
+    for (const faceIndex of faces.slice(0, -1)) s = next(play(s, faceIndex, CORRECT))
+    s = play(s, 3, CORRECT)
+    expect(isKitComplete(s, 'p1')).toBe(true)
+    expect(getNextPlayer(s)).toBeUndefined()
+    s = next(s)
+    expect(s.phase).toBe('completed')
+    expect(who(s)).toBe('p1')
+    expect(questionsPlayed(s, 'p2')).toBe(0)
+  })
+
+  it('each player has their own Kit: a part goes only to the player who answered', () => {
+    let s = createTriviaSession(makeConfig({ players: playersOf(2) }), bank)
+    s = play(s, 0, CORRECT) // p1: Climate Science 1/2
+    expect(triviaRewardForLastAnswer(s, 'p1')).toMatchObject({ kind: 'part' })
+    s = next(play(next(s), 1, WRONG)) // p1 wrong → p2
+    s = play(s, 0, CORRECT) // p2: Climate Science 1/2
+    s = play(next(s), 0, CORRECT) // p2: Climate Science 2/2
+    expect(parts(s, 'p1')).toEqual([1, 0, 0, 0])
+    expect(parts(s, 'p2')).toEqual([2, 0, 0, 0])
+    // The reward of p2's answer does not touch p1, and p1's last reward is unchanged.
+    expect(triviaRewardForLastAnswer(s, 'p2')).toMatchObject({ kind: 'part', pieceCompleted: true })
+    expect(triviaRewardForLastAnswer(s, 'p1')).toEqual({ kind: 'none' })
+  })
+
+  it('a whole 4-player game with random play ends with one complete Kit', () => {
+    const random = seededRandom(11)
+    let s = createTriviaSession(makeConfig({ players: playersOf(4), difficulty: 'both' }), makeBank(1))
+    for (let turns = 0; s.phase !== 'completed' && turns < 2000; turns++) {
+      s = triviaTransition(s, { type: 'ROLL' }, makeBank(1), random)
+      s = triviaTransition(s, { type: 'CONTINUE' }, makeBank(1), random)
+      if (s.phase === 'choose') {
+        const target = triviaKit(s, who(s)).find((p) => p.state !== 'complete')!.categoryId
+        s = triviaTransition(s, { type: 'CHOOSE_CATEGORY', categoryId: target }, makeBank(1), random)
+      }
+      const before = who(s)
+      const optionId = random() < 0.5 ? CORRECT : WRONG
+      s = triviaTransition(s, { type: 'ANSWER', optionId }, makeBank(1), random)
+      s = triviaTransition(s, { type: 'CONTINUE' }, makeBank(1), random)
+      if (s.phase !== 'completed') {
+        const expected = optionId === CORRECT ? before : `p${(Number(before.slice(1)) % 4) + 1}`
+        expect(who(s)).toBe(expected)
+      }
+    }
+    expect(s.phase).toBe('completed')
+    expect(['p1', 'p2', 'p3', 'p4'].filter((id) => isKitComplete(s, id))).toEqual([who(s)])
   })
 })

@@ -7,10 +7,37 @@
 /* --- Die --------------------------------------------------------------------- */
 
 .trivia-die {
-  --die-size: 7.5rem;
+  /* Compact on phones (the players and Kits take room above it), larger on desktops and
+     projected screens, where it is the centre of the game. */
+  --die-size: 6rem;
   width: var(--die-size);
   height: var(--die-size);
   perspective: 40rem;
+}
+
+/* Short phone screens (e.g. 320 × 568): the Roll button must stay in view. */
+@media (max-height: 40rem) {
+  .trivia-die {
+    --die-size: 4.75rem;
+  }
+}
+
+@media (min-width: 40rem) and (min-height: 40.01rem) {
+  .trivia-die {
+    --die-size: 7.5rem;
+  }
+}
+
+@media (min-width: 64rem) and (min-height: 40.01rem) {
+  .trivia-die {
+    --die-size: 9.5rem;
+  }
+}
+
+@media (min-width: 96rem) and (min-height: 50rem) {
+  .trivia-die {
+    --die-size: 12rem;
+  }
 }
 
 /* The roll: a short toss while the cube spins (DIE_ROLL_MS in TriviaDie.tsx). */
@@ -40,9 +67,9 @@
   background: var(--card);
   color: var(--primary);
   backface-visibility: hidden;
-  /* Decorative (the result is given as text): a fixed size keeps the cube square at
-     any text size. */
-  font-size: 0.8rem;
+  /* Decorative (the result is given as text): sized from the die, not the text-size
+     setting, so the cube stays square and the face fits at every die size. */
+  font-size: max(0.6rem, calc(var(--die-size) * 0.105));
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
@@ -55,6 +82,11 @@
 .trivia-die-face[data-face='3'] { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2)); }
 .trivia-die-face[data-face='4'] { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2)); }
 .trivia-die-face[data-face='5'] { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); }
+
+.trivia-die-face svg {
+  width: 36%;
+  height: 36%;
+}
 
 /* The face that came up, once the die has stopped. */
 .trivia-die-face[data-result='true'] {
@@ -105,6 +137,24 @@
 @keyframes trivia-reward-in {
   0% { opacity: 0; transform: translateY(0.75rem) scale(0.97); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Turns ------------------------------------------------------------------------ */
+
+/* One device: the player who takes the turn gets a short teal glow (the highlighted
+   border, background and "Playing now" stay). */
+.trivia-turn-in {
+  animation: trivia-turn-in 900ms ease-out;
+}
+
+@keyframes trivia-turn-in {
+  0% { box-shadow: 0 0 0 0 rgb(11 93 99 / 0.5); }
+  100% { box-shadow: 0 0 0 0.6rem rgb(11 93 99 / 0); }
+}
+
+/* "Roll again" after a correct answer: appears with a small lift. */
+.trivia-roll-again {
+  animation: trivia-reward-in 450ms ease-out;
 }
 
 /* --- Final celebration --------------------------------------------------------- */
