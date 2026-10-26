@@ -1,0 +1,128 @@
+/* Trivia motion: the 3D die, Kit rewards and the final celebration. Plain CSS (no 3D
+   library): transforms and opacity only, so it stays cheap on low-end phones.
+   Reduced motion: the global rule in index.css shortens every animation and
+   transition to an instant, so each element lands directly in its final state (the
+   die shows its result face, rewards appear without movement). */
+
+/* --- Die --------------------------------------------------------------------- */
+
+.trivia-die {
+  --die-size: 7.5rem;
+  width: var(--die-size);
+  height: var(--die-size);
+  perspective: 40rem;
+}
+
+/* The roll: a short toss while the cube spins (DIE_ROLL_MS in TriviaDie.tsx). */
+.trivia-die[data-rolling='true'] {
+  animation: trivia-die-toss 900ms ease-out;
+}
+
+.trivia-die-cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+
+.trivia-die-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 3px solid var(--primary);
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--primary);
+  backface-visibility: hidden;
+  /* Decorative (the result is given as text): a fixed size keeps the cube square at
+     any text size. */
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.trivia-die-face[data-face='0'] { transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2)); }
+.trivia-die-face[data-face='1'] { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2)); }
+.trivia-die-face[data-face='2'] { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2)); }
+.trivia-die-face[data-face='3'] { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2)); }
+.trivia-die-face[data-face='4'] { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2)); }
+.trivia-die-face[data-face='5'] { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); }
+
+/* The face that came up, once the die has stopped. */
+.trivia-die-face[data-result='true'] {
+  border-width: 4px;
+  box-shadow: inset 0 0 0 3px var(--reward);
+}
+
+@keyframes trivia-die-toss {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-1.5rem); }
+  70% { transform: translateY(0.25rem); }
+  100% { transform: translateY(0); }
+}
+
+/* --- Kit rewards --------------------------------------------------------------- */
+
+/* A new part: a short pop of the piece in the Kit row. */
+.trivia-kit-gain {
+  animation: trivia-kit-pop 600ms ease-out;
+}
+
+/* A completed piece: a bigger pop and a golden glow that fades out. */
+.trivia-kit-complete {
+  animation:
+    trivia-kit-pop-big 900ms ease-out,
+    trivia-kit-glow 1400ms ease-out;
+}
+
+@keyframes trivia-kit-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes trivia-kit-pop-big {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.25) rotate(-4deg); }
+  55% { transform: scale(1.1) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes trivia-kit-glow {
+  0% { box-shadow: 0 0 0 0 rgb(245 196 0 / 0.9); }
+  60% { box-shadow: 0 0 0 0.6rem rgb(245 196 0 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(245 196 0 / 0); }
+}
+
+@keyframes trivia-reward-in {
+  0% { opacity: 0; transform: translateY(0.75rem) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Final celebration --------------------------------------------------------- */
+
+.trivia-celebrate {
+  animation: trivia-kit-pop-big 900ms ease-out;
+}
+
+/* Pieces appear one after another (--i is the piece index). */
+.trivia-piece-in {
+  animation: trivia-reward-in 450ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 120ms + 200ms);
+}
+
+/* The global reduced-motion rule shortens durations but not delays: show the pieces
+   at once instead of leaving them hidden during the stagger. */
+@media (prefers-reduced-motion: reduce) {
+  .trivia-piece-in {
+    animation: none;
+  }
+}

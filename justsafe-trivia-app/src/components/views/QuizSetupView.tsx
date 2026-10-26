@@ -12,9 +12,11 @@ import {
   QUIZ_DESCRIPTION,
   summaryLines,
 } from '@/components/quiz/quizText'
+import { TRIVIA_DESCRIPTION, triviaAvailabilityMessage, triviaSummaryLines } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
 import { estimateQuizMinutes } from '@/core/quiz/duration'
 import { checkQuizAvailability } from '@/core/quiz/questionPlan'
+import { checkTriviaAvailability } from '@/core/trivia/triviaEngine'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import type { Category, CategoryId, Question } from '@/types/question'
 import {
@@ -24,6 +26,7 @@ import {
   type QuizConfig,
   type QuizDifficulty,
 } from '@/types/quiz'
+import { DEFAULT_PARTS_PER_PIECE, type TriviaConfig } from '@/types/trivia'
 
 type QuizSetupViewProps = {
   categories: Category[]
@@ -36,6 +39,8 @@ type QuizSetupViewProps = {
   // The same Quiz either way: only the players section differs.
   variant: 'single' | 'one-device'
   onStart: (config: QuizConfig) => void
+  // Single Player only (Trivia is not available on One device yet).
+  onStartTrivia?: (config: TriviaConfig) => void
   // Back one level (Home for Single Player, Multiplayer for One device).
   onBack: () => void
   // One device only: straight back to Home.
@@ -45,10 +50,14 @@ type QuizSetupViewProps = {
 const NAME_MAX_LENGTH = 20
 const MULTIPLAYER_COUNTS = Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => String(i + 2))
 
-// Game mode: only Quiz exists today; Classic is shown so the structure is clear.
-const GAME_MODES = [
-  { value: 'quiz', label: 'Quiz' },
-  { value: 'classic', label: 'Classic', disabled: true, note: 'Coming soon' },
+type GameMode = 'quiz' | 'trivia'
+
+// Trivia is available in Single Player; on One device it is shown as coming soon.
+const gameModes = (multiplayer: boolean) => [
+  { value: 'quiz' as const, label: 'Quiz' },
+  multiplayer
+    ? { value: 'trivia' as const, label: 'Trivia', disabled: true, note: 'Coming soon' }
+    : { value: 'trivia' as const, label: 'Trivia' },
 ]
 
 // One page, in sections, like the Accessibility panel. Defaults allow starting
@@ -60,6 +69,7 @@ function QuizSetupView({
   developmentContent,
   variant,
   onStart,
+  onStartTrivia,
   onBack,
   onBackToStart,
 }: QuizSetupViewProps) {
@@ -67,6 +77,8 @@ function QuizSetupView({
   const problemRef = useRef<HTMLParagraphElement>(null)
   const { settings } = useAccessibility()
   const multiplayer = variant === 'one-device'
+  const [mode, setMode] = useState<GameMode>('quiz')
+  const trivia = mode === 'trivia'
 
   const [playerCount, setPlayerCount] = useState(
     multiplayer ? Math.max(2, initialConfig?.players.length ?? 2) : 1,
@@ -96,22 +108,36 @@ function QuizSetupView({
     }),
     [names, playerCount, questionsPerPlayer, categoryIds, difficulty],
   )
-  const availability = checkQuizAvailability(bank, config)
-  const problem = availabilityMessage(availability)
-  const summary = summaryLines({
-    mode: 'Quiz',
-    players: playerCount,
-    questionsPerPlayer,
-    difficulty,
-    categories: categories.filter((c) => categoryIds.includes(c.id)),
-    totalCategories: categories.length,
-    duration: estimateQuizMinutes(playerCount * questionsPerPlayer, settings.autoReadQuestions),
-  })
+  // Trivia: one player, every category, only the difficulty to choose.
+  const triviaConfig: TriviaConfig = useMemo(
+    () => ({
+      players: [{ id: 'p1', name: defaultPlayerName(1) }],
+      categoryIds: categories.map((c) => c.id),
+      difficulty,
+      partsPerPiece: DEFAULT_PARTS_PER_PIECE,
+    }),
+    [categories, difficulty],
+  )
+
+  const availability = trivia ? checkTriviaAvailability(bank, triviaConfig) : checkQuizAvailability(bank, config)
+  const problem = trivia ? triviaAvailabilityMessage(availability) : availabilityMessage(availability)
+  const summary = trivia
+    ? triviaSummaryLines({ difficulty, totalCategories: categories.length, partsPerPiece: DEFAULT_PARTS_PER_PIECE })
+    : summaryLines({
+        mode: 'Quiz',
+        players: playerCount,
+        questionsPerPlayer,
+        difficulty,
+        categories: categories.filter((c) => categoryIds.includes(c.id)),
+        totalCategories: categories.length,
+        duration: estimateQuizMinutes(playerCount * questionsPerPlayer, settings.autoReadQuestions),
+      })
 
   const start = () => {
-    if (availability.ok) onStart(config)
     // Never silently disabled: take the player to the explanation.
-    else problemRef.current?.focus()
+    if (!availability.ok) problemRef.current?.focus()
+    else if (trivia) onStartTrivia?.(triviaConfig)
+    else onStart(config)
   }
 
   return (
@@ -141,8 +167,13 @@ function QuizSetupView({
       </div>
 
       <div className="flex flex-col gap-2">
-        <OptionGroup legend="Game mode" options={GAME_MODES} value="quiz" onChange={() => {}} />
-        <p className="text-base text-muted-foreground">{QUIZ_DESCRIPTION}</p>
+        <OptionGroup
+          legend="Game mode"
+          options={gameModes(multiplayer)}
+          value={mode}
+          onChange={setMode}
+        />
+        <p className="text-base text-muted-foreground">{trivia ? TRIVIA_DESCRIPTION : QUIZ_DESCRIPTION}</p>
       </div>
 
       {multiplayer && (
@@ -177,20 +208,25 @@ function QuizSetupView({
         </>
       )}
 
-      <OptionGroup
-        legend={multiplayer ? 'Questions per player' : 'Questions'}
-        options={QUESTIONS_PER_PLAYER_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
-        value={String(questionsPerPlayer)}
-        onChange={(value) => setQuestionsPerPlayer(Number(value) as QuestionsPerPlayer)}
-        columns={3}
-      />
+      {/* Trivia lasts until the Kit is complete and always plays every category. */}
+      {!trivia && (
+        <>
+          <OptionGroup
+            legend={multiplayer ? 'Questions per player' : 'Questions'}
+            options={QUESTIONS_PER_PLAYER_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
+            value={String(questionsPerPlayer)}
+            onChange={(value) => setQuestionsPerPlayer(Number(value) as QuestionsPerPlayer)}
+            columns={3}
+          />
 
-      <CategoryChoice
-        categories={categories}
-        selected={categoryIds}
-        onChange={setCategoryIds}
-        error={categoryIds.length === 0 ? problem : null}
-      />
+          <CategoryChoice
+            categories={categories}
+            selected={categoryIds}
+            onChange={setCategoryIds}
+            error={categoryIds.length === 0 ? problem : null}
+          />
+        </>
+      )}
 
       <OptionGroup
         legend="Difficulty"
@@ -220,7 +256,7 @@ function QuizSetupView({
           )}
         </div>
         <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={start}>
-          Start Quiz
+          {trivia ? 'Start Trivia' : 'Start Quiz'}
         </Button>
       </div>
 

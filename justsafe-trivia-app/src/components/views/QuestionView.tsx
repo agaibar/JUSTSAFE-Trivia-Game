@@ -24,7 +24,8 @@ type QuestionViewProps = {
   question: Question
   category?: Category
   questionNumber: number
-  totalQuestions: number
+  // Absent when the game has no fixed length (Trivia: until the Kit is complete).
+  totalQuestions?: number
   // Multiplayer: whose turn it is, e.g. "Ana's turn" — announced to screen readers and
   // read aloud; visually, the players overview marks the active player. Absent for one
   // player.

@@ -207,7 +207,20 @@
     }
   html {
     @apply font-sans;
+    /* Set only while a sticky bar is on screen (the Trivia Kit row), so focused or
+       scrolled-to content is never hidden under it. Unset: no padding. */
+    scroll-padding-top: var(--sticky-top, 0px);
     }
+}
+
+/* A Kit reward that appears with a short slide (opt-in, see KitReward). */
+.kit-reward-appear {
+  animation: kit-reward-appear 500ms ease-out;
+}
+
+@keyframes kit-reward-appear {
+  0% { opacity: 0; transform: translateY(0.75rem) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* No dedicated setting yet: follow the operating-system preference. */

@@ -3,8 +3,11 @@ import { shuffle, type Random } from '@/core/random'
 import type { CategoryId, Question } from '@/types/question'
 import type { QuizConfig } from '@/types/quiz'
 
+// What the question pool and availability depend on; Trivia uses them too.
+type PoolConfig = Pick<QuizConfig, 'categoryIds' | 'difficulty'>
+
 // Questions of the selected categories and difficulty ('both' = Basic + Challenge).
-export function filterQuizPool(questions: Question[], config: QuizConfig): Question[] {
+export function filterQuizPool(questions: Question[], config: PoolConfig): Question[] {
   return questions.filter(
     (q) =>
       config.categoryIds.includes(q.categoryId) &&
@@ -20,7 +23,7 @@ export type QuizAvailability =
 // A game can start whenever every selected category has at least one question for the
 // chosen difficulty. The number of questions never blocks a game: they are repeated
 // when needed (prototype decision, 2026-10-09).
-export function checkQuizAvailability(questions: Question[], config: QuizConfig): QuizAvailability {
+export function checkQuizAvailability(questions: Question[], config: PoolConfig): QuizAvailability {
   if (config.categoryIds.length === 0) return { ok: false, reason: 'no-categories' }
   const pool = filterQuizPool(questions, config)
   const empty = config.categoryIds.some((id) => !pool.some((q) => q.categoryId === id))

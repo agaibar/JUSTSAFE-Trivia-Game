@@ -10,7 +10,8 @@ import type { Question } from '@/types/question'
 type AnswerChoicesProps = {
   question: Question
   questionNumber: number
-  totalQuestions: number
+  // Absent when the game has no fixed length (Trivia).
+  totalQuestions?: number
   // Read before the question, e.g. whose turn it is.
   intro?: string
   onConfirm: (optionId: string) => void

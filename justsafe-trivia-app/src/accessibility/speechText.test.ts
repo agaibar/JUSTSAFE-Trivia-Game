@@ -21,6 +21,10 @@ describe('spoken text', () => {
     ])
   })
 
+  it('reads only the number when the game has no fixed length (Trivia)', () => {
+    expect(questionSpeech(makeQuestion('q1'), 7, undefined)[0]).toBe('Question 7.')
+  })
+
   it('adds the answering instruction on the first question of a round only', () => {
     const instruction = 'Choose one answer, then press Confirm answer.'
     expect(questionSpeech(makeQuestion('q1'), 1, 5, instruction).at(-1)).toBe(instruction)

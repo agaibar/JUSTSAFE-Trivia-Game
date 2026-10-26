@@ -1,0 +1,54 @@
+import type { CategoryId } from '@/types/question'
+import type { Player, QuizAnswer, QuizDifficulty } from '@/types/quiz'
+
+// Trivia: roll the die, answer a question of that category, and build the Resilience
+// Kit until it is complete. Variant Normal only (Express later).
+
+// Each Kit piece is complete after this many correct answers in its category.
+export const DEFAULT_PARTS_PER_PIECE = 2
+
+// Set-up as data. Trivia always plays every JUSTSAFE category (the objective is the
+// whole Kit), so the set-up fills `categoryIds` from the content, not from a choice.
+export interface TriviaConfig {
+  players: Player[]
+  categoryIds: CategoryId[]
+  difficulty: QuizDifficulty
+  partsPerPiece: number
+}
+
+// A category face, or a face that lets the player choose any category.
+export type DieFace = { kind: 'category'; categoryId: CategoryId } | { kind: 'choose' }
+
+// The answer record is the same as in the Quiz.
+export type TriviaAnswer = QuizAnswer
+
+// The current turn, from the roll on.
+export interface TriviaTurn {
+  roll: DieFace
+  // Set by a category face, or by the player's choice after a "choose" face.
+  categoryId?: CategoryId
+  // Drawn as soon as the category is known.
+  questionId?: string
+}
+
+// roll → rolled (the result is shown; Continue) → (choose →) question → feedback →
+// roll (next turn) | completed. Never advanced automatically.
+export type TriviaPhase = 'roll' | 'rolled' | 'choose' | 'question' | 'feedback' | 'completed'
+
+export interface TriviaSession {
+  config: TriviaConfig
+  // Number of turns played before the current one; whose turn it is follows from it.
+  turnIndex: number
+  phase: TriviaPhase
+  // Absent in the 'roll' phase.
+  turn?: TriviaTurn
+  answers: TriviaAnswer[]
+}
+
+export type TriviaAction =
+  | { type: 'ROLL' }
+  // Only after a "choose" face; Confirm in the interface sends it, never selection.
+  | { type: 'CHOOSE_CATEGORY'; categoryId: CategoryId }
+  | { type: 'ANSWER'; optionId: string }
+  // After the die result, and after the learning state.
+  | { type: 'CONTINUE' }

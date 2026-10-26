@@ -10,15 +10,16 @@ const LETTERS = ['A', 'B', 'C', 'D']
 
 // Everything needed to answer without seeing the screen. The answering instruction
 // (wording owned by the interface) is read on the first question of a round only,
-// so it is not repeated before every question.
+// so it is not repeated before every question. Without a total (Trivia: the game lasts
+// until the Kit is complete) only the number is read.
 export function questionSpeech(
   question: Question,
   number: number,
-  total: number,
+  total: number | undefined,
   instruction?: string,
 ): string[] {
   return [
-    `Question ${number} of ${total}.`,
+    total === undefined ? `Question ${number}.` : `Question ${number} of ${total}.`,
     question.prompt,
     ...question.options.map((option, index) => `Option ${LETTERS[index]}: ${option.text}`),
     ...(number === 1 && instruction ? [instruction] : []),

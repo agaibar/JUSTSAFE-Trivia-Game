@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Accessibility, CircleHelp, LogOut, Play } from 'lucide-react'
+import { CircleHelp, LogOut, Play } from 'lucide-react'
+import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
 import { MenuDialog, MenuItem, MenuSeparator } from '@/components/layout/MenuDialog'
 
 type GameMenuProps = {
@@ -76,7 +77,7 @@ function GameMenu({ open, onOpenChange, onOpenAccessibility, onOpenHowToPlay, on
       <MenuItem icon={Play} variant="default" onClick={() => handleOpenChange(false)}>
         Continue
       </MenuItem>
-      <MenuItem icon={Accessibility} aria-haspopup="dialog" onClick={onOpenAccessibility}>
+      <MenuItem icon={AccessibilitySymbol} aria-haspopup="dialog" onClick={onOpenAccessibility}>
         Accessibility
       </MenuItem>
       <MenuItem icon={CircleHelp} aria-haspopup="dialog" onClick={onOpenHowToPlay}>

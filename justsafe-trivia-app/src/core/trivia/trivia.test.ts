@@ -1,0 +1,298 @@
+import { describe, expect, it } from 'vitest'
+import { seededRandom, type Random } from '@/core/random'
+import { CORRECT, makeQuestion, WRONG } from '@/core/testFixtures'
+import { dieFaces, rollDie } from '@/core/trivia/die'
+import { drawTriviaQuestion } from '@/core/trivia/questionDraw'
+import {
+  checkTriviaAvailability,
+  createTriviaSession,
+  getCurrentPlayer,
+  getCurrentTriviaQuestion,
+  triviaTransition,
+} from '@/core/trivia/triviaEngine'
+import {
+  isKitComplete,
+  questionsPlayed,
+  triviaCategoryStats,
+  triviaKit,
+  triviaRewardForLastAnswer,
+} from '@/core/trivia/triviaProgress'
+import type { CategoryId, Difficulty, Question } from '@/types/question'
+import { DEFAULT_PARTS_PER_PIECE, type TriviaAction, type TriviaConfig, type TriviaSession } from '@/types/trivia'
+
+const ALL: CategoryId[] = ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation']
+
+// n generated questions per category and difficulty.
+function makeBank(n: number, categories = ALL): Question[] {
+  return categories.flatMap((categoryId) =>
+    (['basic', 'challenge'] as Difficulty[]).flatMap((difficulty) =>
+      Array.from({ length: n }, (_, i) => ({
+        ...makeQuestion(`${categoryId}-${difficulty}-${i + 1}`, categoryId),
+        difficulty,
+      })),
+    ),
+  )
+}
+
+function makeConfig(overrides: Partial<TriviaConfig> = {}): TriviaConfig {
+  return {
+    players: [{ id: 'p1', name: 'Player 1' }],
+    categoryIds: ALL,
+    difficulty: 'basic',
+    partsPerPiece: DEFAULT_PARTS_PER_PIECE,
+    ...overrides,
+  }
+}
+
+// A random source that lands on die face `index` (of 6) on every call; any question
+// draw that follows takes the same value.
+const face = (index: number): Random => () => (index + 0.5) / 6
+const CHOOSE = 4
+
+describe('die', () => {
+  it('has six faces: one per category and two "choose" faces', () => {
+    const faces = dieFaces(ALL)
+    expect(faces).toHaveLength(6)
+    expect(faces.filter((f) => f.kind === 'choose')).toHaveLength(2)
+    expect(faces.flatMap((f) => (f.kind === 'category' ? [f.categoryId] : []))).toEqual(ALL)
+  })
+
+  it('every face can come up, with about the same frequency', () => {
+    const faces = dieFaces(ALL)
+    const random = seededRandom(42)
+    const counts = new Array(6).fill(0)
+    for (let i = 0; i < 6000; i++) counts[faces.indexOf(rollDie(faces, random))]++
+    for (const count of counts) expect(count).toBeGreaterThan(850)
+    for (const count of counts) expect(count).toBeLessThan(1150)
+  })
+
+  it('a roll is reproducible with the same random source', () => {
+    const faces = dieFaces(ALL)
+    const a = seededRandom(7)
+    const b = seededRandom(7)
+    for (let i = 0; i < 20; i++) expect(rollDie(faces, a)).toEqual(rollDie(faces, b))
+  })
+})
+
+describe('question draw', () => {
+  const bank = makeBank(3)
+
+  it('draws a question of the category and difficulty', () => {
+    const id = drawTriviaQuestion(bank, { difficulty: 'challenge' }, 'disinformation', [], seededRandom(1))
+    expect(bank.find((q) => q.id === id)).toMatchObject({ categoryId: 'disinformation', difficulty: 'challenge' })
+  })
+
+  it('repeats no question until all of the category have been asked, then starts over', () => {
+    const random = seededRandom(3)
+    const asked: string[] = []
+    for (let i = 0; i < 9; i++) {
+      asked.push(drawTriviaQuestion(bank, { difficulty: 'basic' }, 'climate-justice', asked, random)!)
+    }
+    expect(new Set(asked.slice(0, 3)).size).toBe(3)
+    expect(new Set(asked.slice(3, 6)).size).toBe(3)
+    expect(new Set(asked).size).toBe(3)
+  })
+
+  it('has nothing to draw from an empty category', () => {
+    const onlyWeather = makeBank(3, ['extreme-weather'])
+    expect(drawTriviaQuestion(onlyWeather, { difficulty: 'basic' }, 'climate-science', [], seededRandom(1))).toBe(
+      undefined,
+    )
+  })
+})
+
+describe('availability', () => {
+  it('needs at least one question in every category for the difficulty', () => {
+    expect(checkTriviaAvailability(makeBank(1), makeConfig()).ok).toBe(true)
+    const missingOne = makeBank(3, ['climate-science', 'extreme-weather', 'climate-justice'])
+    expect(checkTriviaAvailability(missingOne, makeConfig()).ok).toBe(false)
+    expect(() => createTriviaSession(makeConfig(), missingOne)).toThrow()
+  })
+})
+
+describe('trivia session', () => {
+  const bank = makeBank(3)
+  const act = (s: TriviaSession, action: TriviaAction, random: Random = seededRandom(1)) =>
+    triviaTransition(s, action, bank, random)
+
+  it('starts by rolling the die, with an empty Kit', () => {
+    const s = createTriviaSession(makeConfig(), bank)
+    expect(s.phase).toBe('roll')
+    expect(s.turn).toBeUndefined()
+    expect(triviaKit(s, 'p1').every((p) => p.state === 'locked' && p.parts === 0)).toBe(true)
+  })
+
+  it('shows the die result first and waits for Continue (never automatic)', () => {
+    const s = act(createTriviaSession(makeConfig(), bank), { type: 'ROLL' }, face(2))
+    expect(s.phase).toBe('rolled')
+    expect(s.turn).toEqual({ roll: { kind: 'category', categoryId: 'climate-justice' } })
+    expect(getCurrentTriviaQuestion(s, bank)).toBeUndefined()
+  })
+
+  it('a category face: Continue leads to a question of that category', () => {
+    let s = act(createTriviaSession(makeConfig(), bank), { type: 'ROLL' }, face(2))
+    s = act(s, { type: 'CONTINUE' })
+    expect(s.phase).toBe('question')
+    expect(s.turn).toMatchObject({ roll: { kind: 'category', categoryId: 'climate-justice' }, categoryId: 'climate-justice' })
+    expect(getCurrentTriviaQuestion(s, bank)?.categoryId).toBe('climate-justice')
+  })
+
+  it('a "choose" face: Continue leads to the choice, then the chosen category', () => {
+    let s = act(createTriviaSession(makeConfig(), bank), { type: 'ROLL' }, face(CHOOSE))
+    expect(s).toMatchObject({ phase: 'rolled', turn: { roll: { kind: 'choose' } } })
+    s = act(s, { type: 'CONTINUE' })
+    expect(s.phase).toBe('choose')
+    expect(s.turn).toEqual({ roll: { kind: 'choose' } })
+    expect(getCurrentTriviaQuestion(s, bank)).toBeUndefined()
+
+    s = act(s, { type: 'CHOOSE_CATEGORY', categoryId: 'disinformation' })
+    expect(s.phase).toBe('question')
+    expect(s.turn).toMatchObject({ roll: { kind: 'choose' }, categoryId: 'disinformation' })
+    expect(getCurrentTriviaQuestion(s, bank)?.categoryId).toBe('disinformation')
+  })
+
+  it('ignores actions that do not apply to the current phase', () => {
+    const start = createTriviaSession(makeConfig(), bank)
+    expect(act(start, { type: 'ANSWER', optionId: CORRECT })).toBe(start)
+    expect(act(start, { type: 'CONTINUE' })).toBe(start)
+    expect(act(start, { type: 'CHOOSE_CATEGORY', categoryId: 'disinformation' })).toBe(start)
+
+    const rolled = act(start, { type: 'ROLL' }, face(0))
+    expect(act(rolled, { type: 'ROLL' })).toBe(rolled)
+    expect(act(rolled, { type: 'ANSWER', optionId: CORRECT })).toBe(rolled)
+    expect(act(rolled, { type: 'CHOOSE_CATEGORY', categoryId: 'disinformation' })).toBe(rolled)
+
+    const question = act(rolled, { type: 'CONTINUE' }, face(0))
+    expect(act(question, { type: 'ROLL' })).toBe(question)
+    expect(act(question, { type: 'CONTINUE' })).toBe(question)
+    expect(act(question, { type: 'CHOOSE_CATEGORY', categoryId: 'disinformation' })).toBe(question)
+    expect(act(question, { type: 'ANSWER', optionId: 'not-an-option' })).toBe(question)
+
+    const feedback = act(question, { type: 'ANSWER', optionId: CORRECT })
+    expect(act(feedback, { type: 'ANSWER', optionId: CORRECT })).toBe(feedback)
+
+    const choose = act(act(start, { type: 'ROLL' }, face(CHOOSE)), { type: 'CONTINUE' })
+    expect(act(choose, { type: 'CONTINUE' })).toBe(choose)
+    expect(act(choose, { type: 'ANSWER', optionId: CORRECT })).toBe(choose)
+  })
+
+  it('refuses a category that is not in the game', () => {
+    const config = makeConfig({ categoryIds: ['extreme-weather', 'climate-justice'] })
+    // 2 categories + 2 "choose" faces: index 2 is a "choose" face.
+    let s = triviaTransition(createTriviaSession(config, bank), { type: 'ROLL' }, bank, () => 0.6)
+    s = triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
+    expect(s.phase).toBe('choose')
+    expect(triviaTransition(s, { type: 'CHOOSE_CATEGORY', categoryId: 'disinformation' }, bank, seededRandom(1))).toBe(s)
+  })
+
+  it('records the answer, then the next turn starts with a new roll', () => {
+    let s = act(createTriviaSession(makeConfig(), bank), { type: 'ROLL' }, face(1))
+    s = act(s, { type: 'CONTINUE' })
+    s = act(s, { type: 'ANSWER', optionId: WRONG })
+    expect(s.phase).toBe('feedback')
+    expect(s.answers).toEqual([
+      expect.objectContaining({ playerId: 'p1', categoryId: 'extreme-weather', selectedOptionId: WRONG, isCorrect: false }),
+    ])
+    s = act(s, { type: 'CONTINUE' })
+    expect(s).toMatchObject({ phase: 'roll', turnIndex: 1, turn: undefined })
+    expect(getCurrentPlayer(s).id).toBe('p1')
+  })
+})
+
+describe('trivia Kit', () => {
+  const bank = makeBank(3)
+  // Plays one turn: roll `faceIndex`, Continue (choosing `chosen` on a "choose" face), answer.
+  function turn(s: TriviaSession, faceIndex: number, optionId: string, chosen?: CategoryId): TriviaSession {
+    s = triviaTransition(s, { type: 'ROLL' }, bank, face(faceIndex))
+    s = triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
+    if (chosen) s = triviaTransition(s, { type: 'CHOOSE_CATEGORY', categoryId: chosen }, bank, seededRandom(1))
+    return triviaTransition(s, { type: 'ANSWER', optionId }, bank, seededRandom(1))
+  }
+  const next = (s: TriviaSession) => triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
+  const piece = (s: TriviaSession, categoryId: CategoryId) => triviaKit(s, 'p1').find((p) => p.categoryId === categoryId)
+
+  it('a correct answer adds a part; two parts complete the piece', () => {
+    let s = turn(createTriviaSession(makeConfig(), bank), 0, CORRECT)
+    expect(piece(s, 'climate-science')).toMatchObject({ parts: 1, partsPerPiece: 2, state: 'in-progress' })
+    expect(triviaRewardForLastAnswer(s, 'p1')).toMatchObject({ kind: 'part', pieceCompleted: false, kitCompleted: false })
+
+    s = turn(next(s), 0, CORRECT)
+    expect(piece(s, 'climate-science')).toMatchObject({ parts: 2, state: 'complete' })
+    expect(triviaRewardForLastAnswer(s, 'p1')).toMatchObject({ kind: 'part', pieceCompleted: true, kitCompleted: false })
+  })
+
+  it('a wrong answer adds nothing and removes nothing', () => {
+    let s = turn(createTriviaSession(makeConfig(), bank), 3, CORRECT)
+    s = turn(next(s), 3, WRONG)
+    expect(piece(s, 'disinformation')).toMatchObject({ parts: 1, state: 'in-progress' })
+    expect(triviaRewardForLastAnswer(s, 'p1')).toEqual({ kind: 'none' })
+  })
+
+  it('a completed category is still played normally, without extra parts (Normal)', () => {
+    let s = createTriviaSession(makeConfig(), bank)
+    s = next(turn(s, 2, CORRECT))
+    s = next(turn(s, 2, CORRECT))
+    s = turn(s, CHOOSE, CORRECT, 'climate-justice')
+    expect(s.phase).toBe('feedback')
+    expect(piece(s, 'climate-justice')).toMatchObject({ parts: 2, state: 'complete' })
+    expect(triviaRewardForLastAnswer(s, 'p1')).toMatchObject({ kind: 'already-complete' })
+  })
+
+  it('the game ends after the answer that completes the Kit', () => {
+    let s = createTriviaSession(makeConfig(), bank)
+    const plays: [number, string, CategoryId?][] = [
+      [0, CORRECT],
+      [1, WRONG],
+      [1, CORRECT],
+      [CHOOSE, CORRECT, 'climate-justice'],
+      [0, CORRECT],
+      [2, CORRECT],
+      [3, CORRECT],
+      [3, CORRECT],
+      [CHOOSE + 1, CORRECT, 'extreme-weather'],
+    ]
+    for (const [faceIndex, optionId, chosen] of plays.slice(0, -1)) {
+      s = next(turn(s, faceIndex, optionId, chosen))
+      expect(s.phase).toBe('roll')
+    }
+    s = turn(s, ...plays.at(-1)!)
+    expect(triviaRewardForLastAnswer(s, 'p1')).toMatchObject({ kind: 'part', pieceCompleted: true, kitCompleted: true })
+    expect(isKitComplete(s, 'p1')).toBe(true)
+    // The learning state of the last answer is shown before the game ends.
+    expect(s.phase).toBe('feedback')
+    s = next(s)
+    expect(s.phase).toBe('completed')
+    expect(questionsPlayed(s, 'p1')).toBe(9)
+    // Per category, in configuration order: Extreme Weather had one wrong answer.
+    expect(triviaCategoryStats(s, 'p1')).toEqual([
+      { categoryId: 'climate-science', correct: 2, answered: 2 },
+      { categoryId: 'extreme-weather', correct: 2, answered: 3 },
+      { categoryId: 'climate-justice', correct: 2, answered: 2 },
+      { categoryId: 'disinformation', correct: 2, answered: 2 },
+    ])
+  })
+
+  it('a whole game with random rolls and answers always completes the Kit', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const random = seededRandom(seed)
+      let s = createTriviaSession(makeConfig({ difficulty: 'both' }), makeBank(1))
+      let turns = 0
+      while (s.phase !== 'completed' && turns < 500) {
+        s = triviaTransition(s, { type: 'ROLL' }, makeBank(1), random)
+        s = triviaTransition(s, { type: 'CONTINUE' }, makeBank(1), random)
+        if (s.phase === 'choose') {
+          // Choose the first category whose piece is not complete yet.
+          const target = triviaKit(s, 'p1').find((p) => p.state !== 'complete')!.categoryId
+          s = triviaTransition(s, { type: 'CHOOSE_CATEGORY', categoryId: target }, makeBank(1), random)
+        }
+        const optionId = random() < 0.6 ? CORRECT : WRONG
+        s = triviaTransition(s, { type: 'ANSWER', optionId }, makeBank(1), random)
+        s = triviaTransition(s, { type: 'CONTINUE' }, makeBank(1), random)
+        turns++
+      }
+      expect(s.phase).toBe('completed')
+      expect(triviaKit(s, 'p1').every((p) => p.parts === 2)).toBe(true)
+      expect(questionsPlayed(s, 'p1')).toBe(turns)
+    }
+  })
+})

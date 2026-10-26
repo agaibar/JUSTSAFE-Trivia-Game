@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 91" fill="none">
+  <!-- Accessibility symbol: a vector redrawing of the project's PNG, fitted to it pixel by
+       pixel (same geometry, proportions and colours), with a transparent background. -->
+  <defs>
+    <!-- The ring is interrupted around each hand and foot. -->
+    <mask id="ring-gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="104" height="91">
+      <rect width="104" height="91" fill="#fff" />
+      <circle cx="14.8" cy="38.8" r="8.2" fill="#000" />
+      <circle cx="87.7" cy="38.8" r="8.2" fill="#000" />
+      <circle cx="30.8" cy="80.7" r="8.4" fill="#000" />
+      <circle cx="71.2" cy="80.7" r="8.4" fill="#000" />
+    </mask>
+  </defs>
+  <circle cx="51.3" cy="49.4" r="37.6" stroke="#000" stroke-width="3" mask="url(#ring-gaps)" />
+  <!-- Arms, from hand to hand, and legs. -->
+  <path d="M14.8 38.8 Q51.25 61.2 87.7 38.8" stroke="#000" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M30.8 80.7 L50.8 50 L71.2 80.7" stroke="#000" stroke-width="3.1" stroke-linejoin="round" />
+  <!-- Head, hands and feet. -->
+  <circle cx="51.1" cy="31.1" r="9.8" fill="#009ADA" stroke="#000" stroke-width="3" />
+  <circle cx="14.8" cy="38.8" r="4.8" fill="#009ADA" stroke="#000" stroke-width="3.1" />
+  <circle cx="87.7" cy="38.8" r="4.8" fill="#009ADA" stroke="#000" stroke-width="3.1" />
+  <circle cx="30.8" cy="80.7" r="4.8" fill="#009ADA" stroke="#000" stroke-width="3.1" />
+  <circle cx="71.2" cy="80.7" r="4.8" fill="#009ADA" stroke="#000" stroke-width="3.1" />
+</svg>

@@ -8,6 +8,7 @@ import HowToPlayPanel from '@/components/info/HowToPlayPanel'
 import AppShell from '@/components/layout/AppShell'
 import PlayersOverview from '@/components/quiz/PlayersOverview'
 import { nextTurnLabel, progressText, rewardLines, turnLabel } from '@/components/quiz/quizText'
+import TriviaGame from '@/components/trivia/TriviaGame'
 import { Button } from '@/components/ui/button'
 import MultiplayerView from '@/components/views/MultiplayerView'
 import QuestionView from '@/components/views/QuestionView'
@@ -18,16 +19,21 @@ import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from 
 import { kitPieces, playerScore, rewardForLastAnswer } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
 import { useQuizSession, type QuizState } from '@/hooks/useQuizSession'
+import { useTriviaSession } from '@/hooks/useTriviaSession'
 import { isDevelopmentContent } from '@/services/contentService'
+import type { TriviaSession } from '@/types/trivia'
 
 // Home → Single Player → set-up → Quiz → Result, or Home → Multiplayer → One device →
 // set-up (2–4 players) → the same Quiz with turns → Result per player. Multiple
-// devices is not available yet. The previous
+// devices is not available yet. Single Player → set-up (Game mode: Trivia) → Trivia:
+// while a Trivia game is on, its screens replace the Quiz flow. The previous
 // single-category flow (useGameSession, gameEngine, ResultView) is kept in the code,
 // unreachable, until a dedicated cleanup removes it.
 function App() {
   const quiz = useQuizSession()
   const { state } = quiz
+  const trivia = useTriviaSession()
+  const triviaSession = trivia.state.status === 'playing' ? trivia.state.session : null
   const { settings, isPanelOpen, setPanelOpen } = useAccessibility()
   // One menu at a time: the Welcome menu outside a round, the pause menu inside it.
   const [isMenuOpen, setMenuOpen] = useState(false)
@@ -39,8 +45,11 @@ function App() {
   const [setupVariant, setSetupVariant] = useState<SetupVariant>('single')
 
   // Contextual tab title (helps screen-reader and multi-tab users).
-  const screenTitle =
-    state.status === 'idle' && homeScreen === 'multiplayer' ? 'Multiplayer' : pageTitle(state, setupVariant)
+  const screenTitle = triviaSession
+    ? triviaPageTitle(triviaSession)
+    : state.status === 'idle' && homeScreen === 'multiplayer'
+      ? 'Multiplayer'
+      : pageTitle(state, setupVariant)
   useEffect(() => {
     document.title = screenTitle ? `${screenTitle} – JUSTSAFE Trivia` : 'JUSTSAFE Trivia'
   }, [screenTitle])
@@ -56,48 +65,87 @@ function App() {
   }, [dialogOpen])
 
   // An active round is where the game menu applies (not Welcome, set-up or the end).
-  const inRound = state.status === 'playing' && state.session.phase !== 'completed'
-  const onWelcome = state.status === 'idle'
+  const inRound = triviaSession
+    ? triviaSession.phase !== 'completed'
+    : state.status === 'playing' && state.session.phase !== 'completed'
+  const onWelcome = state.status === 'idle' && trivia.state.status === 'idle'
+  // Leaving Trivia also leaves the set-up it was started from: back to Home.
+  const exitTrivia = () => {
+    trivia.exit()
+    quiz.exit()
+    setHomeScreen('home')
+  }
   // Pause model: any dialog over an active round pauses it (the modal blocks the
   // game). A future timer derives isPaused = inRound && dialogOpen; the rules stay
   // unaware.
 
   return (
     <AppShell onOpenMenu={inRound || onWelcome ? () => setMenuOpen(true) : undefined}>
-      <GameScreen
-        state={state}
-        lastConfig={quiz.lastConfig}
-        random={quiz.random}
-        homeScreen={homeScreen}
-        setupVariant={setupVariant}
-        onPlayQuiz={(variant) => {
-          setSetupVariant(variant)
-          quiz.openSetup()
-        }}
-        onHomeScreen={setHomeScreen}
-        onOpenAccessibility={() => setPanelOpen(true)}
-        onStart={(config) => {
-          // Inside the tap, so iOS allows the first question's automatic reading.
-          if (settings.autoReadQuestions) speech.prime()
-          quiz.start(config)
-        }}
-        onAnswer={(optionId) => quiz.dispatch({ type: 'ANSWER', optionId })}
-        onContinue={() => quiz.dispatch({ type: 'CONTINUE' })}
-        onPlayAgain={() => {
-          if (state.status !== 'playing') return
-          if (settings.autoReadQuestions) speech.prime()
-          quiz.start(state.session.config)
-        }}
-        onBackToSetup={quiz.backToSetup}
-        onExit={() => {
-          setHomeScreen('home')
-          quiz.exit()
-        }}
-        onBackToMultiplayer={() => {
-          setHomeScreen('multiplayer')
-          quiz.exit()
-        }}
-      />
+      {trivia.state.status === 'playing' ? (
+        <TriviaGame
+          session={trivia.state.session}
+          bank={trivia.state.bank}
+          categories={trivia.state.categories}
+          onRoll={() => trivia.dispatch({ type: 'ROLL' })}
+          onContinue={() => trivia.dispatch({ type: 'CONTINUE' })}
+          onChoose={(categoryId) => trivia.dispatch({ type: 'CHOOSE_CATEGORY', categoryId })}
+          onAnswer={(optionId) => trivia.dispatch({ type: 'ANSWER', optionId })}
+          onPlayAgain={() => {
+            if (trivia.state.status !== 'playing') return
+            if (settings.autoReadQuestions) speech.prime()
+            trivia.start(trivia.state.session.config, trivia.state)
+          }}
+          onExit={exitTrivia}
+        />
+      ) : trivia.state.status === 'error' ? (
+        <div role="alert" className="flex flex-col items-start gap-4">
+          <p>Sorry, the game could not be started.</p>
+          <p className="text-sm text-muted-foreground">{trivia.state.message}</p>
+          <Button variant="outline" size="touch" onClick={exitTrivia}>
+            Back to start
+          </Button>
+        </div>
+      ) : (
+        <GameScreen
+          state={state}
+          lastConfig={quiz.lastConfig}
+          random={quiz.random}
+          homeScreen={homeScreen}
+          setupVariant={setupVariant}
+          onPlayQuiz={(variant) => {
+            setSetupVariant(variant)
+            quiz.openSetup()
+          }}
+          onHomeScreen={setHomeScreen}
+          onOpenAccessibility={() => setPanelOpen(true)}
+          onStart={(config) => {
+            // Inside the tap, so iOS allows the first question's automatic reading.
+            if (settings.autoReadQuestions) speech.prime()
+            quiz.start(config)
+          }}
+          onStartTrivia={(config) => {
+            if (state.status !== 'setup') return
+            if (settings.autoReadQuestions) speech.prime()
+            trivia.start(config, state)
+          }}
+          onAnswer={(optionId) => quiz.dispatch({ type: 'ANSWER', optionId })}
+          onContinue={() => quiz.dispatch({ type: 'CONTINUE' })}
+          onPlayAgain={() => {
+            if (state.status !== 'playing') return
+            if (settings.autoReadQuestions) speech.prime()
+            quiz.start(state.session.config)
+          }}
+          onBackToSetup={quiz.backToSetup}
+          onExit={() => {
+            setHomeScreen('home')
+            quiz.exit()
+          }}
+          onBackToMultiplayer={() => {
+            setHomeScreen('multiplayer')
+            quiz.exit()
+          }}
+        />
+      )}
       {onWelcome && (
         <WelcomeMenu
           open={isMenuOpen}
@@ -114,7 +162,8 @@ function App() {
           onOpenHowToPlay={() => setInfoPanel('how-to-play')}
           onExit={() => {
             setMenuOpen(false)
-            quiz.exit()
+            if (triviaSession) exitTrivia()
+            else quiz.exit()
           }}
         />
       )}
@@ -140,6 +189,24 @@ function pageTitle(state: QuizState, variant: SetupVariant): string | null {
   return session.phase === 'feedback' ? `Feedback · ${who}${position}` : `${who}${position}`
 }
 
+function triviaPageTitle(session: TriviaSession): string {
+  const question = `Question ${session.turnIndex + 1}`
+  switch (session.phase) {
+    case 'roll':
+      return 'Roll the die'
+    case 'rolled':
+      return 'Die result'
+    case 'choose':
+      return 'Choose a category'
+    case 'question':
+      return question
+    case 'feedback':
+      return `Feedback · ${question}`
+    case 'completed':
+      return 'Resilience Kit complete'
+  }
+}
+
 type GameScreenProps = {
   state: QuizState
   lastConfig: Parameters<typeof QuizSetupView>[0]['initialConfig']
@@ -150,6 +217,7 @@ type GameScreenProps = {
   onHomeScreen: (screen: 'home' | 'multiplayer') => void
   onOpenAccessibility: () => void
   onStart: Parameters<typeof QuizSetupView>[0]['onStart']
+  onStartTrivia: NonNullable<Parameters<typeof QuizSetupView>[0]['onStartTrivia']>
   onAnswer: (optionId: string) => void
   onContinue: () => void
   onPlayAgain: () => void
@@ -168,6 +236,7 @@ function GameScreen({
   onHomeScreen,
   onOpenAccessibility,
   onStart,
+  onStartTrivia,
   onAnswer,
   onContinue,
   onPlayAgain,
@@ -211,6 +280,7 @@ function GameScreen({
           developmentContent={isDevelopmentContent}
           variant={setupVariant}
           onStart={onStart}
+          onStartTrivia={setupVariant === 'single' ? onStartTrivia : undefined}
           // Single Player is one level below Home; One device is below Multiplayer.
           onBack={setupVariant === 'single' ? onExit : onBackToMultiplayer}
           onBackToStart={setupVariant === 'one-device' ? onExit : undefined}

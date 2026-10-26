@@ -1,4 +1,5 @@
-import { Accessibility, Backpack, User, Users } from 'lucide-react'
+import { Backpack, User, Users } from 'lucide-react'
+import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 
@@ -78,7 +79,7 @@ function WelcomeView({ onSinglePlayer, onMultiplayer, onOpenAccessibility }: Wel
           onClick={onOpenAccessibility}
           className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-base font-semibold text-primary underline underline-offset-4 hover:no-underline"
         >
-          <Accessibility aria-hidden="true" className="size-5" />
+          <AccessibilitySymbol className="size-5" />
           Accessibility options
         </button>
       </div>

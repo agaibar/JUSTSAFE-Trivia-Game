@@ -1,8 +1,9 @@
-import type { LucideIcon } from 'lucide-react'
+import type { ComponentType } from 'react'
 import { Button } from '@/components/ui/button'
 
 type HeaderButtonProps = {
-  icon: LucideIcon
+  // A Lucide icon or any decorative icon component (e.g. AccessibilitySymbol).
+  icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>
   label: string
   onClick: () => void
 }

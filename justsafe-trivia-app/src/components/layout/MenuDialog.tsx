@@ -1,5 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { Dialog } from 'radix-ui'
 import { useDialogReturnFocus } from '@/components/layout/useDialogReturnFocus'
 import { Button } from '@/components/ui/button'
@@ -52,7 +51,10 @@ export function MenuDialog({
   )
 }
 
-type MenuItemProps = ComponentProps<typeof Button> & { icon?: LucideIcon }
+// A Lucide icon or any decorative icon component (e.g. AccessibilitySymbol).
+type MenuItemProps = ComponentProps<typeof Button> & {
+  icon?: ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>
+}
 
 // Large, left-aligned, wrapping buttons so labels stay readable at Extra large text.
 export function MenuItem({ icon: Icon, variant = 'outline', children, ...props }: MenuItemProps) {

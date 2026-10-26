@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Accessibility, Menu } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import AccessibilityPanel from '@/components/accessibility/AccessibilityPanel'
+import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
 import HeaderButton from '@/components/layout/HeaderButton'
 
 type AppShellProps = {
@@ -29,7 +30,7 @@ function AppShell({ children, onOpenMenu }: AppShellProps) {
             <span className="text-[1rem] font-semibold text-muted-foreground">Trivia</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <HeaderButton icon={Accessibility} label="Accessibility" onClick={() => setPanelOpen(true)} />
+            <HeaderButton icon={AccessibilitySymbol} label="Accessibility" onClick={() => setPanelOpen(true)} />
             {onOpenMenu && <HeaderButton icon={Menu} label="Menu" onClick={onOpenMenu} />}
           </div>
         </div>
