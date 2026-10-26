@@ -5,6 +5,7 @@ import {
   createQuizSession,
   getCurrentQuizQuestion,
   getCurrentTurn,
+  getNextTurn,
   getTotalTurns,
   quizTransition,
 } from '@/core/quiz/quizEngine'
@@ -38,7 +39,7 @@ function makeConfig(overrides: Partial<QuizConfig> = {}): QuizConfig {
   }
 }
 
-const players = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `Player ${i + 1}` }))
+const playersOf = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `Player ${i + 1}` }))
 const byId = (bank: Question[]) => new Map(bank.map((q) => [q.id, q]))
 
 describe('random', () => {
@@ -58,7 +59,7 @@ describe('question pool', () => {
   })
 })
 
-describe('availability (shortage rule)', () => {
+describe('availability', () => {
   it('needs at least one category', () => {
     expect(checkQuizAvailability(makeBank(5), makeConfig({ categoryIds: [] }))).toEqual({
       ok: false,
@@ -66,19 +67,22 @@ describe('availability (shortage rule)', () => {
     })
   })
 
-  it('multiplies demand by the players: they never share a question', () => {
+  it('never blocks a game because of the number of questions (they repeat when needed)', () => {
     const bank = makeBank(5)
-    const one = makeConfig({ categoryIds: ['extreme-weather'] })
-    expect(checkQuizAvailability(bank, one).ok).toBe(true)
-    expect(checkQuizAvailability(bank, { ...one, players: players(2) }).ok).toBe(false)
-    expect(checkQuizAvailability(bank, { ...one, players: players(2), difficulty: 'both' }).ok).toBe(true)
+    for (const players of [1, 2, 3, 4]) {
+      for (const questionsPerPlayer of [5, 10, 15] as const) {
+        const config = makeConfig({ players: playersOf(players), questionsPerPlayer, categoryIds: ['extreme-weather'] })
+        expect(checkQuizAvailability(bank, config).ok).toBe(true)
+      }
+    }
   })
 
-  it('accepts the remainder only where a category can give every player one extra', () => {
-    // 5 questions over 4 categories = 2 + 1 + 1 + 1; 4 players need 8 from one category.
-    const bank = makeBank(5)
-    expect(checkQuizAvailability(bank, makeConfig({ players: players(4) })).ok).toBe(false)
-    expect(checkQuizAvailability(makeBank(8), makeConfig({ players: players(4) })).ok).toBe(true)
+  it('only refuses a selected category that has no question at all', () => {
+    const onlyWeather = makeBank(5, ['extreme-weather'])
+    expect(checkQuizAvailability(onlyWeather, makeConfig({ categoryIds: ['climate-science'] }))).toEqual({
+      ok: false,
+      reason: 'not-enough-questions',
+    })
   })
 })
 
@@ -86,7 +90,7 @@ describe('question plan', () => {
   it('splits evenly; the remainder is the same for every player', () => {
     const bank = makeBank(20)
     const lookup = byId(bank)
-    const plan = planQuizQuestions(bank, makeConfig({ questionsPerPlayer: 10, players: players(3) }), seededRandom(1))
+    const plan = planQuizQuestions(bank, makeConfig({ questionsPerPlayer: 10, players: playersOf(3) }), seededRandom(1))
     const counts = Object.values(plan).map((ids) =>
       ALL.map((c) => ids.filter((id) => lookup.get(id)?.categoryId === c).length),
     )
@@ -109,18 +113,37 @@ describe('question plan', () => {
     expect(favoured.size).toBeGreaterThan(1)
   })
 
-  it('gives every player different questions of the chosen difficulty', () => {
+  it('gives every player exactly their questions, of the chosen difficulty', () => {
     const bank = makeBank(10)
     const lookup = byId(bank)
-    const plan = planQuizQuestions(bank, makeConfig({ players: players(4), difficulty: 'challenge' }), seededRandom(3))
-    const all = Object.values(plan).flat()
-    expect(all).toHaveLength(20)
-    expect(new Set(all).size).toBe(20)
-    expect(all.every((id) => lookup.get(id)?.difficulty === 'challenge')).toBe(true)
+    const plan = planQuizQuestions(bank, makeConfig({ players: playersOf(4), difficulty: 'challenge' }), seededRandom(3))
+    expect(Object.values(plan).map((ids) => ids.length)).toEqual([5, 5, 5, 5])
+    expect(Object.values(plan).flat().every((id) => lookup.get(id)?.difficulty === 'challenge')).toBe(true)
   })
 
-  it('refuses a configuration without enough questions', () => {
-    expect(() => planQuizQuestions(makeBank(1), makeConfig(), seededRandom(1))).toThrow()
+  it('repeats questions only when needed: none within a player while the pool allows', () => {
+    const bank = makeBank(5)
+    const enough = planQuizQuestions(bank, makeConfig({ categoryIds: ['disinformation'] }), seededRandom(2)).p1
+    expect(new Set(enough).size).toBe(5)
+    // 15 questions from 5: each question three times.
+    const repeated = planQuizQuestions(
+      bank,
+      makeConfig({ categoryIds: ['disinformation'], questionsPerPlayer: 15 }),
+      seededRandom(2),
+    ).p1
+    expect(repeated).toHaveLength(15)
+    expect(new Set(repeated).size).toBe(5)
+  })
+
+  it('lets players get the same questions (4 players from a 5-question category)', () => {
+    const bank = makeBank(5)
+    const plan = planQuizQuestions(
+      bank,
+      makeConfig({ categoryIds: ['climate-justice'], players: playersOf(4) }),
+      seededRandom(9),
+    )
+    expect(Object.values(plan).every((ids) => ids.length === 5)).toBe(true)
+    expect(new Set(Object.values(plan).flat()).size).toBe(5)
   })
 })
 
@@ -130,7 +153,7 @@ describe('quiz session', () => {
   const next = (s: QuizSession) => quizTransition(s, { type: 'CONTINUE' }, bank)
 
   it('takes turns round-robin: P1 Q1 → P2 Q1 → P3 Q1 → P1 Q2', () => {
-    let s = createQuizSession(makeConfig({ players: players(3) }), bank, seededRandom(5))
+    let s = createQuizSession(makeConfig({ players: playersOf(3) }), bank, seededRandom(5))
     const order: string[] = []
     for (let i = 0; i < 4; i++) {
       const turn = getCurrentTurn(s)
@@ -141,7 +164,7 @@ describe('quiz session', () => {
   })
 
   it('records the answer for the player whose turn it is', () => {
-    let s = createQuizSession(makeConfig({ players: players(2) }), bank, seededRandom(5))
+    let s = createQuizSession(makeConfig({ players: playersOf(2) }), bank, seededRandom(5))
     s = next(answer(s, CORRECT))
     s = answer(s, WRONG)
     expect(s.answers.map((a) => [a.playerId, a.isCorrect])).toEqual([
@@ -160,11 +183,49 @@ describe('quiz session', () => {
   })
 
   it('completes after every player has answered all their questions', () => {
-    let s = createQuizSession(makeConfig({ players: players(2) }), bank, seededRandom(5))
+    let s = createQuizSession(makeConfig({ players: playersOf(2) }), bank, seededRandom(5))
     expect(getTotalTurns(s)).toBe(10)
     for (let i = 0; i < 10; i++) s = next(answer(s))
     expect(s.phase).toBe('completed')
     expect(s.answers).toHaveLength(10)
+  })
+})
+
+describe('One device: several players on the same Quiz', () => {
+  const small = makeBank(5)
+
+  it('4 players × 15 questions with a small bank: every player gets all their turns, round-robin', () => {
+    let s = createQuizSession(makeConfig({ players: playersOf(4), questionsPerPlayer: 15 }), small, seededRandom(6))
+    expect(getTotalTurns(s)).toBe(60)
+    const order: string[] = []
+    while (s.phase !== 'completed') {
+      order.push(getCurrentTurn(s).player.id)
+      s = quizTransition(quizTransition(s, { type: 'ANSWER', optionId: CORRECT }, small), { type: 'CONTINUE' }, small)
+    }
+    expect(order.slice(0, 5)).toEqual(['p1', 'p2', 'p3', 'p4', 'p1'])
+    for (const id of ['p1', 'p2', 'p3', 'p4']) expect(order.filter((p) => p === id)).toHaveLength(15)
+  })
+
+  it('says who plays next, and nobody after the last turn', () => {
+    let s = createQuizSession(makeConfig({ players: playersOf(3), questionsPerPlayer: 5 }), small, seededRandom(6))
+    expect(getNextTurn(s)?.player.id).toBe('p2')
+    while (getNextTurn(s)) {
+      s = quizTransition(quizTransition(s, { type: 'ANSWER', optionId: CORRECT }, small), { type: 'CONTINUE' }, small)
+    }
+    expect(getCurrentTurn(s)).toMatchObject({ player: { id: 'p3' }, questionNumber: 5 })
+  })
+
+  it('keeps each player’s progress and Kit independent', () => {
+    let s = createQuizSession(makeConfig({ players: playersOf(2), questionsPerPlayer: 5 }), small, seededRandom(6))
+    // p1 always right, p2 always wrong.
+    while (s.phase !== 'completed') {
+      const optionId = getCurrentTurn(s).player.id === 'p1' ? CORRECT : WRONG
+      s = quizTransition(quizTransition(s, { type: 'ANSWER', optionId }, small), { type: 'CONTINUE' }, small)
+    }
+    expect(playerScore(s, 'p1')).toEqual({ correct: 5, answered: 5 })
+    expect(playerScore(s, 'p2')).toEqual({ correct: 0, answered: 5 })
+    expect(kitPieces(s, small, 'p1', ALL).every((p) => p.state === 'complete')).toBe(true)
+    expect(kitPieces(s, small, 'p2', ALL).every((p) => p.state === 'locked')).toBe(true)
   })
 })
 

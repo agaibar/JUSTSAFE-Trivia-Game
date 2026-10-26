@@ -19,6 +19,8 @@ type LearningPanelProps = {
   // Learning progress including this answer, e.g. "3 correct of 5 questions".
   progress?: string
   isLastQuestion: boolean
+  // Overrides "Next question", e.g. "Next: Luis's turn" (not on the last question).
+  nextLabel?: string
   onNext: () => void
 }
 
@@ -29,7 +31,15 @@ type RecapItem = { index: number; result: AnswerResult }
 
 // The question screen after "Confirm answer" (D-FLOW-01): what happened, the correct
 // answer, what to remember and why, how it builds resilience, and the Kit reward.
-function LearningPanel({ question, answer, reward, progress, isLastQuestion, onNext }: LearningPanelProps) {
+function LearningPanel({
+  question,
+  answer,
+  reward,
+  progress,
+  isLastQuestion,
+  nextLabel = 'Next question',
+  onNext,
+}: LearningPanelProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const verdictRef = useRef<HTMLHeadingElement>(null)
   const recapRef = useRef<HTMLUListElement>(null)
@@ -121,7 +131,7 @@ function LearningPanel({ question, answer, reward, progress, isLastQuestion, onN
       </div>
 
       <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={onNext}>
-        {isLastQuestion ? 'See results' : 'Next question'}
+        {isLastQuestion ? 'See results' : nextLabel}
       </Button>
     </section>
   )

@@ -1,4 +1,4 @@
-import { UserRound } from 'lucide-react'
+import type { ReactNode } from 'react'
 import AnswerChoices from '@/components/game/AnswerChoices'
 import CategoryBadge from '@/components/game/CategoryBadge'
 import type { KitRewardContent } from '@/components/game/KitReward'
@@ -16,6 +16,8 @@ export type ConfirmedAnswer = {
   // Kit reward earned by this answer, if any.
   reward?: KitRewardContent
   isLastQuestion: boolean
+  // Label of the button to continue, e.g. "Next: Luis's turn" (default "Next question").
+  nextLabel?: string
 }
 
 type QuestionViewProps = {
@@ -23,12 +25,19 @@ type QuestionViewProps = {
   category?: Category
   questionNumber: number
   totalQuestions: number
-  // Multiplayer: whose turn it is, e.g. "Ana's turn". Absent for one player.
+  // Multiplayer: whose turn it is, e.g. "Ana's turn" — announced to screen readers and
+  // read aloud; visually, the players overview marks the active player. Absent for one
+  // player.
   turnLabel?: string
+  // Multiplayer: every player's progress, with the active player highlighted.
+  overview?: ReactNode
   // Learning progress so far, e.g. "3 correct of 5 questions" (absent before the
   // first answer). Updated after each resolved question; never read after every
   // question, so the round is not slowed down.
   progress?: string
+  // One device: the players overview already shows every score, so the progress line
+  // under the question path is left out (the learning state keeps its own).
+  hidePathProgress?: boolean
   confirmed?: ConfirmedAnswer
   onAnswer: (optionId: string) => void
   onNext: () => void
@@ -43,7 +52,9 @@ function QuestionView({
   questionNumber,
   totalQuestions,
   turnLabel,
+  overview,
   progress,
+  hidePathProgress = false,
   confirmed,
   onAnswer,
   onNext,
@@ -52,16 +63,11 @@ function QuestionView({
 
   return (
     <section aria-labelledby="question-prompt" className="flex flex-col gap-5">
-      {turnLabel && (
-        <p className="flex items-center gap-2 rounded-xl border-2 border-primary bg-primary/10 px-4 py-2 text-xl font-bold">
-          <UserRound aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          {turnLabel}
-        </p>
-      )}
+      {overview}
       <div className="flex flex-col gap-1">
         <QuestionPath current={questionNumber} total={totalQuestions} />
         {/* After Confirm the updated line moves under the result. */}
-        {progress && !confirmed && (
+        {progress && !confirmed && !hidePathProgress && (
           <p className="text-right text-base text-muted-foreground">{progress}</p>
         )}
       </div>
@@ -90,6 +96,7 @@ function QuestionView({
           reward={confirmed.reward}
           progress={progress}
           isLastQuestion={confirmed.isLastQuestion}
+          nextLabel={confirmed.nextLabel}
           onNext={onNext}
         />
       ) : (

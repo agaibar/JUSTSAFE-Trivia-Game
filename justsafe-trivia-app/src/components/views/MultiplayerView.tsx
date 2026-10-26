@@ -1,28 +1,16 @@
-import { ArrowLeft, MonitorSmartphone, Smartphone } from 'lucide-react'
+import { ArrowLeft, ChevronRight, MonitorSmartphone, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 
 type MultiplayerViewProps = {
+  onOneDevice: () => void
   onBack: () => void
 }
 
-// Shows where Multiplayer is going, without implementing it. One level below Home: the
-// top Back returns to Home. The options are plain labelled items (not controls), so
-// nothing looks clickable that does nothing.
-const OPTIONS = [
-  {
-    icon: Smartphone,
-    title: 'One device',
-    text: 'Several players or teams share one screen.',
-  },
-  {
-    icon: MonitorSmartphone,
-    title: 'Multiple devices',
-    text: 'Players join from their own phone, tablet or computer.',
-  },
-]
-
-function MultiplayerView({ onBack }: MultiplayerViewProps) {
+// One level below Home: the top Back returns to Home. One device is available;
+// Multiple devices is shown as a plain labelled item (not a control), so nothing looks
+// clickable that does nothing.
+function MultiplayerView({ onOneDevice, onBack }: MultiplayerViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
 
   return (
@@ -40,25 +28,33 @@ function MultiplayerView({ onBack }: MultiplayerViewProps) {
         >
           Multiplayer
         </h1>
-        <p className="text-muted-foreground">Playing together is not available yet.</p>
       </div>
 
       <ul className="flex flex-col gap-3">
-        {OPTIONS.map(({ icon: Icon, title, text }) => (
-          <li
-            key={title}
-            className="flex items-start gap-3 rounded-xl border-2 border-dashed border-input bg-muted p-4 text-muted-foreground"
+        <li>
+          <button
+            type="button"
+            onClick={onOneDevice}
+            className="flex w-full items-start gap-3 rounded-xl border-2 border-primary bg-card p-4 text-left hover:bg-primary/5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <Icon aria-hidden="true" className="mt-0.5 size-6 shrink-0" />
-            <div className="flex min-w-0 flex-col gap-1">
-              <p className="flex flex-wrap items-baseline gap-x-2">
-                <span className="text-lg font-semibold text-foreground">{title}</span>
-                <span className="font-semibold">Coming soon</span>
-              </p>
-              <p>{text}</p>
-            </div>
-          </li>
-        ))}
+            <Smartphone aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-lg font-semibold">One device</span>
+              <span>2–4 players take turns on this device.</span>
+            </span>
+            <ChevronRight aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
+          </button>
+        </li>
+        <li className="flex items-start gap-3 rounded-xl border-2 border-dashed border-input bg-muted p-4 text-muted-foreground">
+          <MonitorSmartphone aria-hidden="true" className="mt-0.5 size-6 shrink-0" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-lg font-semibold text-foreground">Multiple devices</span>
+              <span className="font-semibold">Coming soon</span>
+            </p>
+            <p>Players join from their own phone, tablet or computer.</p>
+          </div>
+        </li>
       </ul>
     </section>
   )

@@ -40,6 +40,13 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    id: 'one-device',
+    heading: 'Multiplayer on one device',
+    paragraphs: [
+      '2 to 4 players take turns on the same device. Each player answers their own questions and builds their own Resilience Kit. At the end, everyone sees their own results.',
+    ],
+  },
+  {
     id: 'accessibility',
     heading: 'Listen and Accessibility',
     paragraphs: [

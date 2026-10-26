@@ -6,21 +6,23 @@ import WelcomeMenu from '@/components/game/WelcomeMenu'
 import AboutPanel from '@/components/info/AboutPanel'
 import HowToPlayPanel from '@/components/info/HowToPlayPanel'
 import AppShell from '@/components/layout/AppShell'
-import { progressText, rewardLines, turnLabel } from '@/components/quiz/quizText'
+import PlayersOverview from '@/components/quiz/PlayersOverview'
+import { nextTurnLabel, progressText, rewardLines, turnLabel } from '@/components/quiz/quizText'
 import { Button } from '@/components/ui/button'
 import MultiplayerView from '@/components/views/MultiplayerView'
 import QuestionView from '@/components/views/QuestionView'
 import QuizResultView from '@/components/views/QuizResultView'
 import QuizSetupView from '@/components/views/QuizSetupView'
 import WelcomeView from '@/components/views/WelcomeView'
-import { getCurrentQuizQuestion, getCurrentTurn, isLastTurn } from '@/core/quiz/quizEngine'
+import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from '@/core/quiz/quizEngine'
 import { kitPieces, playerScore, rewardForLastAnswer } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
 import { useQuizSession, type QuizState } from '@/hooks/useQuizSession'
 import { isDevelopmentContent } from '@/services/contentService'
 
-// Home (Single Player / Multiplayer) → Single Player set-up → Quiz → Result.
-// Multiplayer only shows what is coming; it has no behaviour yet. The previous
+// Home → Single Player → set-up → Quiz → Result, or Home → Multiplayer → One device →
+// set-up (2–4 players) → the same Quiz with turns → Result per player. Multiple
+// devices is not available yet. The previous
 // single-category flow (useGameSession, gameEngine, ResultView) is kept in the code,
 // unreachable, until a dedicated cleanup removes it.
 function App() {
@@ -31,11 +33,14 @@ function App() {
   const [isMenuOpen, setMenuOpen] = useState(false)
   // Information panels, opened from either menu and stacked over it.
   const [infoPanel, setInfoPanel] = useState<'how-to-play' | 'about' | null>(null)
-  // Outside a game: the home screen or the (not yet available) Multiplayer screen.
+  // Outside a game: the home screen or the Multiplayer screen.
   const [homeScreen, setHomeScreen] = useState<'home' | 'multiplayer'>('home')
+  // Which set-up the Quiz uses: Single Player or Multiplayer · One device.
+  const [setupVariant, setSetupVariant] = useState<SetupVariant>('single')
 
   // Contextual tab title (helps screen-reader and multi-tab users).
-  const screenTitle = state.status === 'idle' && homeScreen === 'multiplayer' ? 'Multiplayer' : pageTitle(state)
+  const screenTitle =
+    state.status === 'idle' && homeScreen === 'multiplayer' ? 'Multiplayer' : pageTitle(state, setupVariant)
   useEffect(() => {
     document.title = screenTitle ? `${screenTitle} – JUSTSAFE Trivia` : 'JUSTSAFE Trivia'
   }, [screenTitle])
@@ -64,7 +69,11 @@ function App() {
         lastConfig={quiz.lastConfig}
         random={quiz.random}
         homeScreen={homeScreen}
-        onPlayQuiz={quiz.openSetup}
+        setupVariant={setupVariant}
+        onPlayQuiz={(variant) => {
+          setSetupVariant(variant)
+          quiz.openSetup()
+        }}
         onHomeScreen={setHomeScreen}
         onOpenAccessibility={() => setPanelOpen(true)}
         onStart={(config) => {
@@ -82,6 +91,10 @@ function App() {
         onBackToSetup={quiz.backToSetup}
         onExit={() => {
           setHomeScreen('home')
+          quiz.exit()
+        }}
+        onBackToMultiplayer={() => {
+          setHomeScreen('multiplayer')
           quiz.exit()
         }}
       />
@@ -114,8 +127,10 @@ function App() {
   )
 }
 
-function pageTitle(state: QuizState): string | null {
-  if (state.status === 'setup') return 'Single Player'
+type SetupVariant = 'single' | 'one-device'
+
+function pageTitle(state: QuizState, variant: SetupVariant): string | null {
+  if (state.status === 'setup') return variant === 'single' ? 'Single Player' : 'One device'
   if (state.status !== 'playing') return null
   const { session } = state
   if (session.phase === 'completed') return 'Round complete'
@@ -130,7 +145,8 @@ type GameScreenProps = {
   lastConfig: Parameters<typeof QuizSetupView>[0]['initialConfig']
   random: Random
   homeScreen: 'home' | 'multiplayer'
-  onPlayQuiz: () => void
+  setupVariant: SetupVariant
+  onPlayQuiz: (variant: SetupVariant) => void
   onHomeScreen: (screen: 'home' | 'multiplayer') => void
   onOpenAccessibility: () => void
   onStart: Parameters<typeof QuizSetupView>[0]['onStart']
@@ -139,6 +155,7 @@ type GameScreenProps = {
   onPlayAgain: () => void
   onBackToSetup: () => void
   onExit: () => void
+  onBackToMultiplayer: () => void
 }
 
 function GameScreen({
@@ -146,6 +163,7 @@ function GameScreen({
   lastConfig,
   random,
   homeScreen,
+  setupVariant,
   onPlayQuiz,
   onHomeScreen,
   onOpenAccessibility,
@@ -155,14 +173,15 @@ function GameScreen({
   onPlayAgain,
   onBackToSetup,
   onExit,
+  onBackToMultiplayer,
 }: GameScreenProps) {
   switch (state.status) {
     case 'idle':
       return homeScreen === 'multiplayer' ? (
-        <MultiplayerView onBack={() => onHomeScreen('home')} />
+        <MultiplayerView onOneDevice={() => onPlayQuiz('one-device')} onBack={() => onHomeScreen('home')} />
       ) : (
         <WelcomeView
-          onSinglePlayer={onPlayQuiz}
+          onSinglePlayer={() => onPlayQuiz('single')}
           onMultiplayer={() => onHomeScreen('multiplayer')}
           onOpenAccessibility={onOpenAccessibility}
         />
@@ -190,21 +209,25 @@ function GameScreen({
           bank={state.bank}
           initialConfig={lastConfig}
           developmentContent={isDevelopmentContent}
+          variant={setupVariant}
           onStart={onStart}
-          onBack={onExit}
+          // Single Player is one level below Home; One device is below Multiplayer.
+          onBack={setupVariant === 'single' ? onExit : onBackToMultiplayer}
+          onBackToStart={setupVariant === 'one-device' ? onExit : undefined}
         />
       )
   }
 
   const { session, bank, categories } = state
+  const { players } = session.config
   if (session.phase === 'completed') {
-    // Single player for now: the result of the only player.
-    const player = session.config.players[0]
     return (
       <QuizResultView
-        key={session.answers.length}
-        score={playerScore(session, player.id)}
-        pieces={kitPieces(session, bank, player.id, categories.map((c) => c.id))}
+        players={players.map((player) => ({
+          ...player,
+          score: playerScore(session, player.id),
+          pieces: kitPieces(session, bank, player.id, categories.map((c) => c.id)),
+        }))}
         categories={categories}
         random={random}
         onPlayAgain={onPlayAgain}
@@ -217,6 +240,8 @@ function GameScreen({
   const question = getCurrentQuizQuestion(session, bank)
   if (!question) return null
   const turn = getCurrentTurn(session)
+  const multiplayer = players.length > 1
+  const next = getNextTurn(session)
   const answer = session.phase === 'feedback' ? session.answers.at(-1) : undefined
   const score = playerScore(session, turn.player.id)
   // Correct answer → progress on (or completion of) this category's Kit piece.
@@ -238,9 +263,25 @@ function GameScreen({
       category={categories.find((c) => c.id === question.categoryId)}
       questionNumber={turn.questionNumber}
       totalQuestions={session.config.questionsPerPlayer}
-      turnLabel={session.config.players.length > 1 ? turnLabel(turn.player.name) : undefined}
+      turnLabel={multiplayer ? turnLabel(turn.player.name) : undefined}
+      overview={
+        multiplayer && (
+          <PlayersOverview
+            players={players.map((p) => ({ ...p, score: playerScore(session, p.id) }))}
+            activePlayerId={turn.player.id}
+          />
+        )
+      }
       progress={score.answered > 0 ? progressText(score) : undefined}
-      confirmed={answer && { answer, reward, isLastQuestion: isLastTurn(session) }}
+      hidePathProgress={multiplayer}
+      confirmed={
+        answer && {
+          answer,
+          reward,
+          isLastQuestion: isLastTurn(session),
+          nextLabel: multiplayer && next ? nextTurnLabel(next.player.name) : undefined,
+        }
+      }
       onAnswer={onAnswer}
       onNext={onContinue}
     />

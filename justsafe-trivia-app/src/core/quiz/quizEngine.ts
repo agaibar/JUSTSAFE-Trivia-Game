@@ -38,6 +38,11 @@ export function getCurrentTurn(session: QuizSession): QuizTurn {
   }
 }
 
+// The turn after the current one, if any (e.g. for "Next: Luis's turn").
+export function getNextTurn(session: QuizSession): QuizTurn | undefined {
+  return isLastTurn(session) ? undefined : getCurrentTurn({ ...session, turnIndex: session.turnIndex + 1 })
+}
+
 export function getTotalTurns(session: QuizSession): number {
   return session.config.players.length * session.config.questionsPerPlayer
 }

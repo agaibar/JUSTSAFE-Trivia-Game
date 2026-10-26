@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   availabilityMessage,
   encouragement,
+  multiplayerResultSpeech,
+  nextTurnLabel,
   progressText,
   quizResultSpeech,
   rewardLines,
@@ -70,7 +72,7 @@ describe('live set-up summary', () => {
   it('explains why a configuration cannot start', () => {
     expect(availabilityMessage({ ok: true })).toBeNull()
     expect(availabilityMessage({ ok: false, reason: 'no-categories' })).toBe('Choose at least one category.')
-    expect(availabilityMessage({ ok: false, reason: 'not-enough-questions' })).toMatch(/not enough questions/)
+    expect(availabilityMessage({ ok: false, reason: 'not-enough-questions' })).toMatch(/no questions/)
   })
 
   it('result: encouragement depends on learning, never on ranking', () => {
@@ -112,5 +114,42 @@ describe('live set-up summary', () => {
       'Climate Justice. 1 correct of 2.',
       // Nothing for 0 correct (not started) or not in this game; no summary after.
     ])
+  })
+  it('multiplayer: next turn label and the result per player, in setup order', () => {
+    expect(nextTurnLabel('Luis')).toBe("Next: Luis's turn")
+    expect(
+      multiplayerResultSpeech([
+        {
+          name: 'Ana',
+          score: { correct: 3, answered: 5 },
+          pieces: [
+            { name: 'Disinformation', area: 'Climate Awareness', correct: 2, total: 2, state: 'complete' },
+            { name: 'Extreme Weather', area: 'Adaptation Actions', correct: 0, total: 3, state: 'locked' },
+          ],
+        },
+        {
+          name: 'Luis',
+          score: { correct: 1, answered: 5 },
+          pieces: [{ name: 'Climate Justice', area: 'Inclusive Resilience', correct: 1, total: 2, state: 'in-progress' }],
+        },
+      ]),
+    ).toEqual([
+      'Round complete.',
+      'Ana. 3 correct of 5 questions.',
+      'Disinformation. 2 correct of 2. Complete.',
+      'Luis. 1 correct of 5 questions.',
+      'Climate Justice. 1 correct of 2.',
+    ])
+  })
+  it('result speech names no state except Complete (no "Not started" or "In progress")', () => {
+    const lines = quizResultSpeech({
+      score: { correct: 1, answered: 5 },
+      pieces: [
+        { name: 'Climate Justice', area: 'Inclusive Resilience', correct: 0, total: 2, state: 'locked' },
+        { name: 'Extreme Weather', area: 'Adaptation Actions', correct: 1, total: 3, state: 'in-progress' },
+      ],
+    }).join(' ')
+    expect(lines).not.toMatch(/Not started|In progress/)
+    expect(lines).toContain('Extreme Weather. 1 correct of 3.')
   })
 })

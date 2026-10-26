@@ -20,6 +20,13 @@ const DIFFICULTY_SUMMARY: Record<QuizDifficulty, string> = {
 
 export const defaultPlayerName = (number: number) => `Player ${number}`
 export const turnLabel = (name: string) => `${name}'s turn`
+export const nextTurnLabel = (name: string) => `Next: ${turnLabel(name)}`
+
+// Short description of the selected game mode on the set-up page.
+export const QUIZ_DESCRIPTION =
+  "Answer the questions and learn how you build your Resilience Kit. At the end, you'll see your results by category."
+export const PLAYERS_HINT = 'Players take turns on this device. Each player answers their own questions.'
+export const NO_ANSWERS_YET = 'No questions yet'
 export const progressText = ({ correct, answered }: { correct: number; answered: number }) =>
   `${correct} correct of ${answered} ${answered === 1 ? 'question' : 'questions'}`
 
@@ -68,7 +75,7 @@ export function availabilityMessage(availability: QuizAvailability): string | nu
   if (availability.ok) return null
   return availability.reason === 'no-categories'
     ? 'Choose at least one category.'
-    : 'There are not enough questions for this game. Choose fewer questions per player, more categories or both difficulties.'
+    : 'There are no questions for one of the selected categories at this difficulty. Choose other categories or both difficulties.'
 }
 
 // --- Result ---
@@ -88,12 +95,9 @@ export const categoryResultText = ({ correct, total }: { correct: number; total:
 // --- Resilience Kit: one piece per category (names pending validation with the
 // partners, so the category name and its resilience area are used for now) ---
 
-export const PIECE_STATE_LABELS: Record<PieceState, string> = {
-  'not-in-game': 'Not in this game',
-  locked: 'Not started',
-  'in-progress': 'In progress',
-  complete: 'Complete',
-}
+// The only state label shown on the Result: a piece with 0 or partial progress shows
+// just its score.
+export const COMPLETE_LABEL = 'Complete'
 
 export const MASTERED_MESSAGE = "You've mastered this category and completed its Kit piece."
 
@@ -129,8 +133,19 @@ type ResultSpeechInput = {
 // "Complete" when complete. Nothing is read after the pieces. The screen shows all four.
 function pieceSpeech(p: PieceInput): string[] {
   if (p.state === 'in-progress') return [`${p.name}. ${categoryResultText(p)}.`]
-  if (p.state === 'complete') return [`${p.name}. ${categoryResultText(p)}. ${PIECE_STATE_LABELS.complete}.`]
+  if (p.state === 'complete') return [`${p.name}. ${categoryResultText(p)}. ${COMPLETE_LABEL}.`]
   return []
+}
+
+type PlayerResultInput = { name: string; score: { correct: number; answered: number }; pieces: PieceInput[] }
+
+// Multiplayer result, in screen order: for each player (setup order), their name and
+// total, then their Kit pieces with progress — the same piece wording as Single Player.
+export function multiplayerResultSpeech(players: PlayerResultInput[]): string[] {
+  return [
+    `${RESULT_LABEL}.`,
+    ...players.flatMap((p) => [`${p.name}. ${progressText(p.score)}.`, ...p.pieces.flatMap(pieceSpeech)]),
+  ]
 }
 
 // Read in screen order: what happened, then the Resilience Kit.

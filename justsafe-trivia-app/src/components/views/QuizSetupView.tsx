@@ -3,10 +3,13 @@ import { ArrowLeft, Info } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import OptionGroup from '@/components/accessibility/OptionGroup'
 import CategoryChoice from '@/components/quiz/CategoryChoice'
+import PlayerBadge from '@/components/quiz/PlayerBadge'
 import {
   availabilityMessage,
   defaultPlayerName,
   DIFFICULTY_LABELS,
+  PLAYERS_HINT,
+  QUIZ_DESCRIPTION,
   summaryLines,
 } from '@/components/quiz/quizText'
 import { Button } from '@/components/ui/button'
@@ -15,6 +18,7 @@ import { checkQuizAvailability } from '@/core/quiz/questionPlan'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import type { Category, CategoryId, Question } from '@/types/question'
 import {
+  MAX_PLAYERS,
   QUESTIONS_PER_PLAYER_OPTIONS,
   type QuestionsPerPlayer,
   type QuizConfig,
@@ -28,13 +32,18 @@ type QuizSetupViewProps = {
   initialConfig?: QuizConfig
   // Shown while the development (mock) question set is in use.
   developmentContent: boolean
+  // Single Player (one player) or Multiplayer · One device (2–4 players taking turns).
+  // The same Quiz either way: only the players section differs.
+  variant: 'single' | 'one-device'
   onStart: (config: QuizConfig) => void
+  // Back one level (Home for Single Player, Multiplayer for One device).
   onBack: () => void
+  // One device only: straight back to Home.
+  onBackToStart?: () => void
 }
 
-// Single Player: exactly one player. The game keeps a players[] list, so Multiplayer
-// can later add more without changing the rules.
-const PLAYERS = [{ id: 'p1', name: defaultPlayerName(1) }]
+const NAME_MAX_LENGTH = 20
+const MULTIPLAYER_COUNTS = Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => String(i + 2))
 
 // Game mode: only Quiz exists today; Classic is shown so the structure is clear.
 const GAME_MODES = [
@@ -49,12 +58,23 @@ function QuizSetupView({
   bank,
   initialConfig,
   developmentContent,
+  variant,
   onStart,
   onBack,
+  onBackToStart,
 }: QuizSetupViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const problemRef = useRef<HTMLParagraphElement>(null)
   const { settings } = useAccessibility()
+  const multiplayer = variant === 'one-device'
+
+  const [playerCount, setPlayerCount] = useState(
+    multiplayer ? Math.max(2, initialConfig?.players.length ?? 2) : 1,
+  )
+  // All four names are kept, so lowering and raising the count does not lose them.
+  const [names, setNames] = useState(() =>
+    Array.from({ length: MAX_PLAYERS }, (_, i) => initialConfig?.players[i]?.name ?? defaultPlayerName(i + 1)),
+  )
 
   const [questionsPerPlayer, setQuestionsPerPlayer] = useState<QuestionsPerPlayer>(
     initialConfig?.questionsPerPlayer ?? 5,
@@ -65,19 +85,27 @@ function QuizSetupView({
   const [difficulty, setDifficulty] = useState<QuizDifficulty>(initialConfig?.difficulty ?? 'basic')
 
   const config: QuizConfig = useMemo(
-    () => ({ players: PLAYERS, questionsPerPlayer, categoryIds, difficulty }),
-    [questionsPerPlayer, categoryIds, difficulty],
+    () => ({
+      players: names.slice(0, playerCount).map((name, i) => ({
+        id: `p${i + 1}`,
+        name: name.trim() || defaultPlayerName(i + 1),
+      })),
+      questionsPerPlayer,
+      categoryIds,
+      difficulty,
+    }),
+    [names, playerCount, questionsPerPlayer, categoryIds, difficulty],
   )
   const availability = checkQuizAvailability(bank, config)
   const problem = availabilityMessage(availability)
   const summary = summaryLines({
     mode: 'Quiz',
-    players: PLAYERS.length,
+    players: playerCount,
     questionsPerPlayer,
     difficulty,
     categories: categories.filter((c) => categoryIds.includes(c.id)),
     totalCategories: categories.length,
-    duration: estimateQuizMinutes(PLAYERS.length * questionsPerPlayer, settings.autoReadQuestions),
+    duration: estimateQuizMinutes(playerCount * questionsPerPlayer, settings.autoReadQuestions),
   })
 
   const start = () => {
@@ -99,9 +127,11 @@ function QuizSetupView({
           tabIndex={-1}
           className="text-2xl font-bold outline-none sm:text-3xl"
         >
-          Single Player
+          {multiplayer ? 'One device' : 'Single Player'}
         </h1>
-        <p className="text-muted-foreground">Set up your game.</p>
+        <p className="text-muted-foreground">
+          {multiplayer ? 'Multiplayer · Set up your game.' : 'Set up your game.'}
+        </p>
         {developmentContent && (
           <p className="flex items-start gap-2 rounded-lg border border-dashed border-input px-3 py-2 text-sm text-muted-foreground">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -110,10 +140,45 @@ function QuizSetupView({
         )}
       </div>
 
-      <OptionGroup legend="Game mode" options={GAME_MODES} value="quiz" onChange={() => {}} />
+      <div className="flex flex-col gap-2">
+        <OptionGroup legend="Game mode" options={GAME_MODES} value="quiz" onChange={() => {}} />
+        <p className="text-base text-muted-foreground">{QUIZ_DESCRIPTION}</p>
+      </div>
+
+      {multiplayer && (
+        <>
+          <OptionGroup
+            legend="Players"
+            hint={PLAYERS_HINT}
+            options={MULTIPLAYER_COUNTS.map((value) => ({ value, label: value }))}
+            value={String(playerCount)}
+            onChange={(value) => setPlayerCount(Number(value))}
+            columns={3}
+          />
+          <fieldset className="flex min-w-0 flex-col gap-3">
+            <legend className="text-lg font-semibold">Player names</legend>
+            {names.slice(0, playerCount).map((name, i) => (
+              <label key={i} className="flex flex-col gap-1">
+                <span className="flex items-center gap-2 text-base">
+                  <PlayerBadge number={i + 1} />
+                  {defaultPlayerName(i + 1)} name
+                </span>
+                <input
+                  type="text"
+                  value={name}
+                  maxLength={NAME_MAX_LENGTH}
+                  autoComplete="off"
+                  onChange={(e) => setNames((prev) => prev.map((n, j) => (j === i ? e.target.value : n)))}
+                  className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-2 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                />
+              </label>
+            ))}
+          </fieldset>
+        </>
+      )}
 
       <OptionGroup
-        legend="Questions"
+        legend={multiplayer ? 'Questions per player' : 'Questions'}
         options={QUESTIONS_PER_PLAYER_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
         value={String(questionsPerPlayer)}
         onChange={(value) => setQuestionsPerPlayer(Number(value) as QuestionsPerPlayer)}
@@ -158,6 +223,12 @@ function QuizSetupView({
           Start Quiz
         </Button>
       </div>
+
+      {onBackToStart && (
+        <Button size="touch" variant="outline" className="w-full sm:w-auto sm:self-start" onClick={onBackToStart}>
+          Back to start
+        </Button>
+      )}
     </section>
   )
 }

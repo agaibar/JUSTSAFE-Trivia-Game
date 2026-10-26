@@ -3,12 +3,15 @@ import { Backpack, CircleCheckBig, Lock } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
+import PlayerBadge from '@/components/quiz/PlayerBadge'
 import {
   categoryResultText,
+  COMPLETE_LABEL,
+  defaultPlayerName,
   encouragement,
   isMastered,
   MASTERED_MESSAGE,
-  PIECE_STATE_LABELS,
+  multiplayerResultSpeech,
   progressText,
   quizResultSpeech,
   RESULT_LABEL,
@@ -18,12 +21,19 @@ import type { KitPiece, PieceState, Score } from '@/core/quiz/quizProgress'
 import { shuffle, type Random } from '@/core/random'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
-import type { Category } from '@/types/question'
+import type { Category, CategoryId } from '@/types/question'
 
-type QuizResultViewProps = {
+export type PlayerResult = {
+  id: string
+  name: string
   score: Score
   // Always four: one Kit piece per JUSTSAFE category; each is that category's result.
   pieces: KitPiece[]
+}
+
+type QuizResultViewProps = {
+  // One player (Single Player) or 2–4 (One device), in setup order.
+  players: PlayerResult[]
   categories: Category[]
   random: Random
   onPlayAgain: () => void
@@ -31,14 +41,10 @@ type QuizResultViewProps = {
   onExit: () => void
 }
 
-// Each state differs by text, icon, border and background, never by colour alone.
-// "Not in this game" (not selected) is deliberately quieter than "Not started"
-// (selected, nothing correct yet), which shows a lock.
-const PIECE_STYLES: Record<PieceState, { row: string; badge: string }> = {
-  'not-in-game': {
-    row: 'border-dotted border-input bg-transparent text-muted-foreground',
-    badge: 'border-dotted border-input text-muted-foreground',
-  },
+// Each state differs by icon (a lock for 0 correct), border and background, plus its
+// score and "Complete" when complete — never by colour alone. Categories not in the
+// game are not shown on the Result.
+const PIECE_STYLES: Record<Exclude<PieceState, 'not-in-game'>, { row: string; badge: string }> = {
   locked: {
     row: 'border-dashed border-input bg-muted text-muted-foreground',
     badge: 'border-dashed border-input bg-card',
@@ -53,32 +59,71 @@ const PIECE_STYLES: Record<PieceState, { row: string; badge: string }> = {
   },
 }
 
-// End of a Quiz: learning progress overall, then the Resilience Kit — the four
-// categories, each one Kit piece with its own result.
-function QuizResultView({
-  score,
-  pieces,
-  categories,
-  random,
-  onPlayAgain,
-  onChangeSettings,
-  onExit,
-}: QuizResultViewProps) {
-  const headingRef = useFocusOnMount<HTMLHeadingElement>()
-  // Random order, fixed for this screen, so no category is always shown first.
-  const [ordered] = useState(() =>
-    shuffle(
-      pieces.flatMap((piece) => {
-        const category = categories.find((c) => c.id === piece.categoryId)
-        return category ? [{ ...piece, category }] : []
-      }),
-      random,
-    ),
+type OrderedPiece = KitPiece & { category: Category; state: Exclude<PieceState, 'not-in-game'> }
+
+// One player's Kit pieces, in the given category order. Only the categories of this
+// game are shown; the state is carried by icon, border, background and the score, plus
+// the label "Complete" when the piece is complete (no label for 0 or partial progress).
+function KitPiecesList({ pieces }: { pieces: OrderedPiece[] }) {
+  return (
+    <ul className="flex flex-col gap-3">
+      {pieces.map((p) => {
+        const Icon = p.state === 'locked' ? Lock : (CATEGORY_ICONS[p.category.id] ?? FALLBACK_CATEGORY_ICON)
+        const style = PIECE_STYLES[p.state]
+        return (
+          <li key={p.categoryId} className={cn('flex items-start gap-3 rounded-xl border-2 p-3', style.row)}>
+            <span
+              aria-hidden="true"
+              className={cn('grid size-12 shrink-0 place-items-center rounded-lg border-2', style.badge)}
+            >
+              <Icon className="size-6" />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="font-semibold text-foreground">{p.category.name}</span>
+                <span>{categoryResultText(p)}</span>
+              </div>
+              {p.state === 'complete' && (
+                <span className="inline-flex items-center gap-1 font-semibold">
+                  <CircleCheckBig aria-hidden="true" className="size-4" />
+                  {COMPLETE_LABEL}
+                </span>
+              )}
+              {isMastered(p) && <span className="text-foreground">{MASTERED_MESSAGE}</span>}
+            </div>
+          </li>
+        )
+      })}
+    </ul>
   )
-  const chunks = quizResultSpeech({
-    score,
-    pieces: ordered.map((p) => ({ ...p, name: p.category.name, area: p.category.resilienceArea })),
-  })
+}
+
+// End of a Quiz: learning progress overall, then the Resilience Kit — the four
+// categories, each one Kit piece with its own result. With several players (One
+// device), one card per player in setup order: no ranking.
+function QuizResultView({ players, categories, random, onPlayAgain, onChangeSettings, onExit }: QuizResultViewProps) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>()
+  // Random category order, fixed for this screen and the same for every player, so no
+  // category is always shown first.
+  const [order] = useState<CategoryId[]>(() => shuffle(categories.map((c) => c.id), random))
+  // Categories not selected for this game are left out of the Result.
+  const orderedPieces = (pieces: KitPiece[]): OrderedPiece[] =>
+    order.flatMap((id) => {
+      const piece = pieces.find((p) => p.categoryId === id)
+      const category = categories.find((c) => c.id === id)
+      return piece && category && piece.state !== 'not-in-game'
+        ? [{ ...piece, state: piece.state, category }]
+        : []
+    })
+  const spoken = (pieces: OrderedPiece[]) =>
+    pieces.map((p) => ({ ...p, name: p.category.name, area: p.category.resilienceArea }))
+
+  const single = players.length === 1
+  const chunks = single
+    ? quizResultSpeech({ score: players[0].score, pieces: spoken(orderedPieces(players[0].pieces)) })
+    : multiplayerResultSpeech(
+        players.map((p) => ({ name: p.name, score: p.score, pieces: spoken(orderedPieces(p.pieces)) })),
+      )
   useAutoRead('result', chunks)
 
   return (
@@ -96,46 +141,51 @@ function QuizResultView({
           tabIndex={-1}
           className="text-3xl font-bold outline-none sm:text-4xl"
         >
-          {progressText(score)}
+          {single ? progressText(players[0].score) : 'Results'}
         </h1>
-        <p className="text-lg">{encouragement(score)}</p>
+        {single && <p className="text-lg">{encouragement(players[0].score)}</p>}
       </div>
 
-      <div className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Backpack aria-hidden="true" className="size-5 text-primary" />
-          Your Resilience Kit
-        </h2>
-        <ul className="flex flex-col gap-3">
-          {ordered.map((p) => {
-            const Icon = p.state === 'locked' ? Lock : (CATEGORY_ICONS[p.category.id] ?? FALLBACK_CATEGORY_ICON)
-            const style = PIECE_STYLES[p.state]
+      {single ? (
+        <div className="flex flex-col gap-3">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Backpack aria-hidden="true" className="size-5 text-primary" />
+            Your Resilience Kit
+          </h2>
+          <KitPiecesList pieces={orderedPieces(players[0].pieces)} />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-6">
+          {players.map((player, index) => {
+            const number = index + 1
             return (
-              <li key={p.categoryId} className={cn('flex items-start gap-3 rounded-xl border-2 p-3', style.row)}>
-                <span
-                  aria-hidden="true"
-                  className={cn('grid size-12 shrink-0 place-items-center rounded-lg border-2', style.badge)}
-                >
-                  <Icon className="size-6" />
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span className={cn('font-semibold', p.state !== 'not-in-game' && 'text-foreground')}>
-                      {p.category.name}
-                    </span>
-                    {p.state !== 'not-in-game' && <span>{categoryResultText(p)}</span>}
+              <section
+                key={player.id}
+                aria-labelledby={`result-${player.id}`}
+                className="flex flex-col gap-3 rounded-2xl border-2 border-border bg-card p-4"
+              >
+                <div className="flex items-center gap-3">
+                  <PlayerBadge number={number} active />
+                  <div className="flex min-w-0 flex-col">
+                    <h2 id={`result-${player.id}`} className="text-xl font-bold [overflow-wrap:anywhere]">
+                      {player.name !== defaultPlayerName(number) && (
+                        <span className="sr-only">{defaultPlayerName(number)}: </span>
+                      )}
+                      {player.name}
+                    </h2>
+                    <p className="font-semibold">{progressText(player.score)}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1 font-semibold">
-                    {p.state === 'complete' && <CircleCheckBig aria-hidden="true" className="size-4" />}
-                    {PIECE_STATE_LABELS[p.state]}
-                  </span>
-                  {isMastered(p) && <span className="text-foreground">{MASTERED_MESSAGE}</span>}
                 </div>
-              </li>
+                <h3 className="flex items-center gap-2 font-semibold text-muted-foreground">
+                  <Backpack aria-hidden="true" className="size-5 text-primary" />
+                  Resilience Kit
+                </h3>
+                <KitPiecesList pieces={orderedPieces(player.pieces)} />
+              </section>
             )
           })}
-        </ul>
-      </div>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Button size="touch" onClick={onPlayAgain}>
