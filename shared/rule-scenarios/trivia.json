@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "game": "trivia",
+  "about": "Cases the TypeScript rules (Single Player, One Device) and the Python rules (server, Multiplayer) must answer identically. Each case: rule, input, expected.",
+  "cases": [
+    {
+      "name": "the die has one face per category, then two Choose faces",
+      "rule": "die_faces",
+      "input": { "categoryIds": ["climate-science", "extreme-weather", "climate-justice", "disinformation"] },
+      "expected": [
+        { "kind": "category", "categoryId": "climate-science" },
+        { "kind": "category", "categoryId": "extreme-weather" },
+        { "kind": "category", "categoryId": "climate-justice" },
+        { "kind": "category", "categoryId": "disinformation" },
+        { "kind": "choose" },
+        { "kind": "choose" }
+      ]
+    },
+    {
+      "name": "a random number in [0, 1) picks the face at floor(r × 6): lowest",
+      "rule": "roll_die",
+      "input": { "categoryIds": ["climate-science", "extreme-weather", "climate-justice", "disinformation"], "random": 0 },
+      "expected": { "kind": "category", "categoryId": "climate-science" }
+    },
+    {
+      "name": "roll: second face",
+      "rule": "roll_die",
+      "input": { "categoryIds": ["climate-science", "extreme-weather", "climate-justice", "disinformation"], "random": 0.17 },
+      "expected": { "kind": "category", "categoryId": "extreme-weather" }
+    },
+    {
+      "name": "roll: exactly 0.5 is the fourth face",
+      "rule": "roll_die",
+      "input": { "categoryIds": ["climate-science", "extreme-weather", "climate-justice", "disinformation"], "random": 0.5 },
+      "expected": { "kind": "category", "categoryId": "disinformation" }
+    },
+    {
+      "name": "roll: first Choose face",
+      "rule": "roll_die",
+      "input": { "categoryIds": ["climate-science", "extreme-weather", "climate-justice", "disinformation"], "random": 0.67 },
+      "expected": { "kind": "choose" }
+    },
+    {
+      "name": "roll: highest value is the last Choose face",
+      "rule": "roll_die",
+      "input": { "categoryIds": ["climate-science", "extreme-weather", "climate-justice", "disinformation"], "random": 0.9999 },
+      "expected": { "kind": "choose" }
+    },
+    {
+      "name": "a correct answer keeps the turn",
+      "rule": "next_player",
+      "input": { "current": 0, "playerCount": 3, "lastAnswerCorrect": true },
+      "expected": 0
+    },
+    {
+      "name": "a wrong answer passes the turn to the next player",
+      "rule": "next_player",
+      "input": { "current": 0, "playerCount": 3, "lastAnswerCorrect": false },
+      "expected": 1
+    },
+    {
+      "name": "after the last player comes the first",
+      "rule": "next_player",
+      "input": { "current": 2, "playerCount": 3, "lastAnswerCorrect": false },
+      "expected": 0
+    },
+    {
+      "name": "one player keeps the turn whatever the answer",
+      "rule": "next_player",
+      "input": { "current": 0, "playerCount": 1, "lastAnswerCorrect": false },
+      "expected": 0
+    },
+    {
+      "name": "a Kit from the answers: parts capped per piece, wrong answers never remove parts, other players ignored",
+      "rule": "kit",
+      "input": {
+        "categoryIds": ["climate-science", "extreme-weather", "climate-justice", "disinformation"],
+        "partsPerPiece": 2,
+        "playerId": "p1",
+        "answers": [
+          { "playerId": "p1", "categoryId": "climate-science", "isCorrect": true },
+          { "playerId": "p1", "categoryId": "climate-science", "isCorrect": true },
+          { "playerId": "p1", "categoryId": "climate-science", "isCorrect": true },
+          { "playerId": "p1", "categoryId": "extreme-weather", "isCorrect": true },
+          { "playerId": "p1", "categoryId": "extreme-weather", "isCorrect": false },
+          { "playerId": "p1", "categoryId": "climate-justice", "isCorrect": false },
+          { "playerId": "p2", "categoryId": "disinformation", "isCorrect": true },
+          { "playerId": "p2", "categoryId": "disinformation", "isCorrect": true }
+        ]
+      },
+      "expected": {
+        "pieces": [
+          { "categoryId": "climate-science", "parts": 2, "state": "complete" },
+          { "categoryId": "extreme-weather", "parts": 1, "state": "in-progress" },
+          { "categoryId": "climate-justice", "parts": 0, "state": "locked" },
+          { "categoryId": "disinformation", "parts": 0, "state": "locked" }
+        ],
+        "complete": false
+      }
+    },
+    {
+      "name": "the Kit is complete when every piece is",
+      "rule": "kit",
+      "input": {
+        "categoryIds": ["climate-science", "extreme-weather"],
+        "partsPerPiece": 1,
+        "playerId": "p2",
+        "answers": [
+          { "playerId": "p2", "categoryId": "extreme-weather", "isCorrect": true },
+          { "playerId": "p1", "categoryId": "climate-science", "isCorrect": true },
+          { "playerId": "p2", "categoryId": "climate-science", "isCorrect": true }
+        ]
+      },
+      "expected": {
+        "pieces": [
+          { "categoryId": "climate-science", "parts": 1, "state": "complete" },
+          { "categoryId": "extreme-weather", "parts": 1, "state": "complete" }
+        ],
+        "complete": true
+      }
+    }
+  ]
+}

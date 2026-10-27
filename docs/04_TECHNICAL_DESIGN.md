@@ -235,6 +235,10 @@ SQLite (development and tests) → PostgreSQL later (shared / deployed)
 - Email verification and password reset (2026-10-27, pending review): Django's token mechanism, links in the URL fragment (`#verify-email/…`, `#reset-password/…`) handled by the account provider and `src/components/account/EmailLinkPanel.tsx`; unverified accounts are not blocked. Email delivery (console, file or SMTP) and links are configured through environment variables. Details and manual test steps: backend/README.md.
 
 
+## Multiplayer foundation (phase C0, 2026-10-27, validated on a real phone over the LAN)
+
+Django serves ASGI through Daphne; Django Channels carries WebSockets under `/ws/` (forwarded by Vite like `/api`); an in-memory channel layer by default, Redis only by `REDIS_URL`. `ws/health/` proves the realtime path. The server's rules (`backend/play/rules/`, pure Python) and the frontend's TypeScript rules must pass the same cases in `shared/rule-scenarios/`. Local-network testing: `scripts/lan-dev.ps1`, `npm run dev:lan`, `/connection-check` (development only). Full design and phases: 01_PROJECT_DECISIONS/MULTIPLAYER_TECHNICAL_DESIGN.md.
+
 ## Implemented now (development and testing)
 
 React/Vite PWA frontend · Django REST Framework backend · SQLite · email accounts with an optional profile (display name, photo, country, birth year) · guest play with no backend at all · session authentication with CSRF · saved finished games · statistics (absolute counts) and recent games · account deletion · email verification · password reset · email configuration through environment variables (Mailpit as the local development inbox) · unverified accounts allowed to play · confirmed sign-out.

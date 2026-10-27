@@ -15,7 +15,9 @@ All project specifications are available in the docs folder:
 ## Development
 
 - `justsafe-trivia-app/` — the game: React + TypeScript + Vite PWA. `npm install`, `npm run dev -- --port 5199` (the port the account email links use). Works on its own.
-- `backend/` — Django REST Framework API: accounts (with email verification and password reset), profile, saved games and statistics (SQLite for development; development data only). Optional: the game works without it. See backend/README.md.
+- `backend/` — Django REST Framework API: accounts (with email verification and password reset), profile, saved games and statistics (SQLite for development; development data only); realtime WebSockets (Django Channels) for the coming multiplayer. Optional: the single-device game works without it. See backend/README.md.
+- `shared/rule-scenarios/` — game-rule cases both rule implementations (TypeScript and the server's Python) must pass.
+- `scripts/lan-dev.ps1` — local-network testing with phones on the same Wi-Fi (backend/README.md, "Local network").
 
 ## MVP Objective
 

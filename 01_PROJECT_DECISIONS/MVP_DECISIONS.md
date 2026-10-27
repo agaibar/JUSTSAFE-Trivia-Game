@@ -361,3 +361,8 @@ Next large block: Multiple Devices (after the architecture review)
 - Not started. Preparation already in place: the game rules are pure and serialisable (src/core), so the same rules can run for a game stored on the server; saved games (GameRecord) are separate from a future live game/room model; players on a device are not accounts.
 
 Order agreed: email (this step) → functional review → commit → architecture review (Antigravity, architecture only) → architectural fixes → Multiple Devices → the large visual / game-feel iteration.
+
+Multiplayer (Multiple Devices) — phase C (2026-10-27)
+
+- Design agreed: 01_PROJECT_DECISIONS/MULTIPLAYER_TECHNICAL_DESIGN.md (decisions D1–D15), informed by ANTIGRAVITY_ARCHITECTURE_AUDIT.md (Antigravity reviews only; it never changes the repository). Server-authoritative rules in Python; database as the source of truth; Channels + WebSockets; Redis only as the channel layer when needed; questions may repeat during phase C (the no-repetition rule comes with the complete bank).
+- C0 (foundation) implemented and validated (automated checks, and a real phone on the same Wi-Fi: app, API and WebSocket all OK — MULTIPLAYER_TECHNICAL_DESIGN.md §14.1): ASGI/Daphne, WebSocket health, in-memory channel layer, `/ws` proxy, local-network script and docs, shared rule scenarios (TypeScript and Python). The single-device game still needs no backend and opens no WebSocket.

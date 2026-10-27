@@ -26,11 +26,15 @@ export function getCurrentPlayer(session: TriviaSession): Player {
   return session.config.players[session.playerIndex]
 }
 
-// Local turn order: a correct answer keeps the turn (the same player rolls again); a
-// wrong answer passes it to the next player, in setup order. Only the wrong answer
-// moves the order on.
+// The turn rule: a correct answer keeps the turn (the same player rolls again); a wrong
+// answer passes it to the next player, in setup order. Shared with the server's rules
+// (shared/rule-scenarios/trivia.json).
+export function nextPlayerIndex(current: number, playerCount: number, lastAnswerCorrect: boolean): number {
+  return lastAnswerCorrect ? current : (current + 1) % playerCount
+}
+
 function playerIndexAfter(session: TriviaSession, lastAnswerCorrect: boolean): number {
-  return lastAnswerCorrect ? session.playerIndex : (session.playerIndex + 1) % session.config.players.length
+  return nextPlayerIndex(session.playerIndex, session.config.players.length, lastAnswerCorrect)
 }
 
 // During the learning state: who plays next (the same player after a correct answer,

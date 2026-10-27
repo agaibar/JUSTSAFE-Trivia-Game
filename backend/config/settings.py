@@ -40,6 +40,8 @@ CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS', [])
 
 
 INSTALLED_APPS = [
+    # ASGI server: first, so `runserver` serves HTTP and WebSockets (Channels).
+    'daphne',
     'django.contrib.contenttypes',
     'django.contrib.auth',
     'django.contrib.sessions',
@@ -50,6 +52,8 @@ INSTALLED_APPS = [
     'accounts',
     # Saved games and the statistics derived from them.
     'games',
+    # Multiplayer (multiple devices): realtime transport and the server's game rules.
+    'play',
 ]
 
 MIDDLEWARE = [
@@ -63,6 +67,21 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'config.urls'
 
 WSGI_APPLICATION = 'config.wsgi.application'
+ASGI_APPLICATION = 'config.asgi.application'
+
+# Channels: how WebSocket events reach every connected device. In memory by default
+# (one server process: development, LAN tests, automated tests). With REDIS_URL set, Redis
+# carries them between processes (production, or a multi-process test) — it then needs
+# `pip install channels-redis`. Redis only delivers events: the game state is stored in
+# the database (MULTIPLAYER_TECHNICAL_DESIGN.md §5).
+REDIS_URL = os.environ.get('REDIS_URL', '')
+CHANNEL_LAYERS = {
+    'default': (
+        {'BACKEND': 'channels_redis.core.RedisChannelLayer', 'CONFIG': {'hosts': [REDIS_URL]}}
+        if REDIS_URL
+        else {'BACKEND': 'channels.layers.InMemoryChannelLayer'}
+    )
+}
 
 
 # Database: SQLite, for local development and tests only. The file lives in the backend

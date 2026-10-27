@@ -37,6 +37,10 @@ backend/
 ├── .env.example          environment variables the settings read (all optional locally)
 ├── config/               settings, root URLs, WSGI/ASGI
 ├── api/                  shared endpoints: health
+├── play/                 Multiplayer foundation (phase C0): WebSocket health, shared rules
+│   ├── consumers.py  routing.py   ws/health/
+│   ├── rules/        pure Python rules (no Django), checked against shared/rule-scenarios/
+│   └── tests/
 ├── accounts/             User (email login), Profile, photo handling, auth endpoints
 │   ├── models.py  services.py  photos.py  serializers.py  views.py  signals.py
 │   └── tests/
@@ -314,6 +318,64 @@ project lead (MVP_DECISIONS.md §9):
   is not yet used to check age;
 - the procedure to delete an account and its data.
 
+## Realtime (WebSockets) — multiplayer foundation (C0)
+
+Django runs as an **ASGI** application (`config/asgi.py`) served by **Daphne**: `daphne` is
+first in `INSTALLED_APPS`, so `python manage.py runserver` serves both HTTP and WebSockets.
+**Django Channels** routes WebSockets under `/ws/`; the frontend's dev server forwards
+`/ws` like `/api` (same origin).
+
+- `ws/health/` (C0): on connect the server sends `{"type": "hello", "status": "ok",
+  "server_time": …}`; each `{"type": "ping", "id": …}` gets `{"type": "pong", "id": …,
+  "server_time": …}`; anything else gets `{"type": "error", "code": …}`. No rooms, no
+  identity yet (MULTIPLAYER_TECHNICAL_DESIGN.md, C1 onwards).
+- Only browsers from the allowed hosts can open a socket (Origin check), and the signed-in
+  user is known from the session cookie, as in the REST API. The Origin check reads
+  `DJANGO_ALLOWED_HOSTS` **when the server starts**: set the LAN address before starting.
+- **Channel layer:** in memory by default (one process — development, LAN tests, automated
+  tests). `REDIS_URL` switches to Redis (several processes, production; needs
+  `pip install channels-redis` then). Redis only delivers events between processes; game
+  state will live in the database. Nothing is installed for Redis now.
+- `play/rules/` — the server's game rules, pure Python. They must answer the shared
+  scenarios (`../shared/rule-scenarios/`) exactly like the frontend's TypeScript rules;
+  C0 covers the die, the turn rule and the Kit.
+
+## Local network (phones on the same Wi-Fi)
+
+Free: this computer serves, phones on the same Wi-Fi connect; no domain, hosting or HTTPS.
+Every device opens **one** address — Vite on the computer's LAN IP, port 5199 — and Vite
+forwards `/api` and `/ws` to Django on `127.0.0.1:8000`. Django, Mailpit and their ports
+stay private to the computer.
+
+1. **Find the address and check the setup** (from the repository root, PowerShell):
+   ```powershell
+   .\scripts\lan-dev.ps1
+   ```
+   It shows the current Wi-Fi address (it changes with the network and DHCP — check it
+   each session; virtual adapters such as VirtualBox's `192.168.56.1` are ignored),
+   whether the network is **Private**, and whether the firewall allows port 5199.
+2. **Once:** the Wi-Fi network must be *Private* (Settings › Network & internet › Wi-Fi ›
+   the network › Network profile type: Private), and the firewall needs an inbound rule
+   for TCP 5199 — from an **administrator** PowerShell:
+   ```powershell
+   .\scripts\lan-dev.ps1 -AddFirewallRule
+   ```
+   (Private profile, local subnet only. Remove it any time from Windows Defender Firewall ›
+   Inbound rules › "JUSTSAFE Trivia dev (TCP 5199)".)
+3. **Start** Django and Vite configured for the LAN (two new windows), adding `-Mailpit`
+   to send account emails to Mailpit:
+   ```powershell
+   .\scripts\lan-dev.ps1 -Start -Mailpit
+   ```
+   or by hand: Django with `DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,<LAN-IP>` and
+   `DJANGO_FRONTEND_URL=http://<LAN-IP>:5199` (`runserver 127.0.0.1:8000`), and
+   `npm run dev:lan` in `justsafe-trivia-app/` (plain `npm run dev` stays on this computer).
+4. **On the phone:** `http://<LAN-IP>:5199/connection-check` (development only) shows
+   whether the app, `/api` and the WebSocket answer; `http://<LAN-IP>:5199/` is the game.
+
+Plain HTTP on the LAN: the phone does not treat it as a secure context (no installable
+PWA or service worker there); fine for testing.
+
 ## Run it locally
 
 Requires Python 3.12 (3.10+ works with Django 5.2). From the repository root:
@@ -356,7 +418,9 @@ reach its database.
 python manage.py test
 ```
 
-Configuration and migrations; health; registration, duplicate emails, password rules,
+Configuration and migrations; health; WebSocket health (`ws/health/`: hello, ping/pong,
+invalid messages, clean close, foreign origins refused); shared rule scenarios (Python side)
+and pure rules; registration, duplicate emails, password rules,
 CSRF, login, logout, throttling; verification emails, links (valid, used, expired, foreign),
 resending, password reset (same answer for any address, one email per address, new
 password rules, sessions ended); guests and protected endpoints; profile fields and
@@ -368,7 +432,8 @@ absolute); separation between users; account deletion.
 
 Settings come from environment variables; none is needed locally (see `.env.example`):
 `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`,
-`DJANGO_SQLITE_PATH`, `DJANGO_MEDIA_ROOT`, and the email settings above. The built-in defaults are for local development
+`DJANGO_SQLITE_PATH`, `DJANGO_MEDIA_ROOT`, the email settings above, and `REDIS_URL`
+(realtime, optional). The built-in defaults are for local development
 only — any shared environment must set its own secret key and turn debug off. With
 `DJANGO_DEBUG=false` and no `DJANGO_SECRET_KEY`, Django refuses to start rather than run
 with the development key.

@@ -1,4 +1,6 @@
 # Backend dependencies (pinned). Install: python -m pip install -r requirements.txt
+channels==4.3.2
+daphne==4.2.3
 Django==5.2.18
-Pillow==12.3.0
 djangorestframework==3.16.1
+Pillow==12.3.0

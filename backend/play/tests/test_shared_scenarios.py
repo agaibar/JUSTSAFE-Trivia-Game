@@ -1,0 +1,57 @@
+"""
+The shared rule scenarios (shared/rule-scenarios, repository root): the Python rules must
+answer every case exactly as the TypeScript rules do (justsafe-trivia-app/src/core).
+"""
+
+import json
+from pathlib import Path
+from unittest import TestCase
+
+from django.conf import settings
+
+from play.rules import trivia
+from play.rules.trivia import Answer
+
+SCENARIOS = Path(settings.BASE_DIR).parent / 'shared' / 'rule-scenarios'
+
+
+def kit_case(data):
+    answers = [Answer(a['playerId'], a['categoryId'], a['isCorrect']) for a in data['answers']]
+    args = (data['categoryIds'], data['partsPerPiece'], answers, data['playerId'])
+    return {'pieces': trivia.kit(*args), 'complete': trivia.is_kit_complete(*args)}
+
+
+# Each rule name → the Python implementation (inputs keep the scenarios' camelCase keys).
+RULES = {
+    'die_faces': lambda data: trivia.die_faces(data['categoryIds']),
+    'roll_die': lambda data: trivia.roll_die(trivia.die_faces(data['categoryIds']), data['random']),
+    'next_player': lambda data: trivia.next_player_index(data['current'], data['playerCount'], data['lastAnswerCorrect']),
+    'kit': kit_case,
+}
+
+
+def scenario_files(game):
+    files = [json.loads(path.read_text(encoding='utf-8')) for path in sorted(SCENARIOS.glob('*.json'))]
+    return [f for f in files if f['game'] == game]
+
+
+class SharedTriviaScenarioTests(TestCase):
+    def test_finds_the_trivia_scenarios(self):
+        files = scenario_files('trivia')
+        self.assertTrue(files)
+        self.assertTrue(all(f['format'] == 1 for f in files))
+
+    def test_python_rules_answer_every_case_like_typescript(self):
+        for file in scenario_files('trivia'):
+            for case in file['cases']:
+                with self.subTest(case['name']):
+                    self.assertIn(case['rule'], RULES, f'unknown rule "{case["rule"]}"')
+                    self.assertEqual(RULES[case['rule']](case['input']), case['expected'])
+
+    def test_rules_are_pure_python(self):
+        # No Django (or any I/O library) in the rules: they must run anywhere.
+        source = (Path(trivia.__file__)).read_text(encoding='utf-8')
+        for forbidden in ('django', 'import random', 'datetime', 'requests', 'channels'):
+            self.assertNotIn(forbidden, source)
+        with self.assertRaises(ValueError):
+            trivia.roll_die(trivia.die_faces(['a']), 1.0)
