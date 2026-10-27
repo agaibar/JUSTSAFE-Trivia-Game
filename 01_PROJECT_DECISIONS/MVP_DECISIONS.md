@@ -320,3 +320,9 @@ Confirmed direction (2026-10-27, after a further conversation with Fran)
 - Keep the frontend decoupled from it meanwhile: game rules stay pure in src/core (no React, no storage, no network); content is loaded through one module (src/services/contentService.ts, reading src/content); interface components receive data and callbacks only; device preferences stay in their own layer. The future API is then added behind those seams (content loading, saving a finished game, a player's progress) without rewriting the game.
 
 Status: Direction confirmed; implementation pending (next phase).
+
+Foundation (2026-10-27, pending review)
+
+- `backend/` at the repository root, beside `justsafe-trivia-app/`: separate tooling (Python/pip vs npm/Vite) and separate deployment later. Django 5.2 LTS + Django REST Framework 3.16, SQLite file `backend/db.sqlite3` (git-ignored).
+- Only `GET /api/health/`; no models of our own, no authentication. The frontend has an API client and a health check that nothing in the game uses yet; the game works with the backend stopped.
+- Next: accounts + minimal persistence, then an architectural review before the visual/game-feel redesign.

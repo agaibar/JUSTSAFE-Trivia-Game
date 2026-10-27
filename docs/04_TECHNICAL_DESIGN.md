@@ -198,3 +198,36 @@ Animations must respect:
 
 ```css
 prefers-reduced-motion
+
+
+---
+
+# 3. Backend Foundation (added 2026-10-27)
+
+Direction recorded in 01_PROJECT_DECISIONS/MVP_DECISIONS.md §9 (Django REST Framework; SQLite for development; PostgreSQL later). Only the foundation exists; gameplay does not use it.
+
+
+```text
+React/Vite PWA (justsafe-trivia-app/)
+      ↓  /api/…  (JSON over HTTP)
+Django REST API (backend/)
+      ↓
+SQLite (development and tests) → PostgreSQL later (shared / deployed)
+```
+
+
+## Responsibilities
+
+- **Frontend:** the whole game — interface, game rules (pure, in src/core), content loading (src/services/contentService.ts), accessibility settings stored on the device. It keeps working with no backend.
+- **Backend:** the API and the data that must outlive a browser tab or be shared — later accounts (guest and email), players, saved games, progress, Resilience Kit, multi-device sessions.
+- **SQLite:** a local file, no server to install; enough to build and test the API. Not the shared or final database.
+- **PostgreSQL:** expected for any deployed or shared backend (later phase).
+- **Authentication and persistent game data:** later phases (accounts + minimal persistence next).
+
+
+## Current state
+
+- `backend/` (repository root, beside the frontend): Django 5.2 LTS project `config/` and app `api/` with `GET /api/health/` → `{"status": "ok", "database": "ok"}` (503 if the database is unreachable). JSON only, no authentication yet. Tests: `python manage.py test`.
+- Frontend: `src/services/apiClient.ts` (the only place that knows the API address: `VITE_API_BASE_URL`, default `/api`) and `src/services/backendHealth.ts` (never throws; "ok" or "unavailable"). Nothing in the game calls them yet.
+- Development: the Vite server forwards `/api` to the backend (`BACKEND_URL`, default http://localhost:8000), so the browser needs no cross-origin access. Cross-origin (CORS) settings are decided with deployment.
+- How to run and check it: backend/README.md.

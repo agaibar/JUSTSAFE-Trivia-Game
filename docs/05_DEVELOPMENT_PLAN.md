@@ -30,6 +30,7 @@ To ensure predictable software quality, rapid iteration, and maintainability, al
 2. **Avoid Premature Complexity:**
    - Do not introduce backend infrastructure, databases, user authentication, CMS portals, or analytics tools before MVP validation.
    - The MVP scope is strictly locked to a zero-backend, guest-access Progressive Web Application.
+   - *Update 2026-10-27:* the backend direction is now decided (MVP_DECISIONS.md §9) and a backend foundation exists in `backend/` (health endpoint only). Gameplay stays frontend-only and must keep working without a backend; accounts and persistence come as separate, reviewed phases.
    - Focus technical effort exclusively on core playability, pedagogical feedback, visual Resilience Kit progression, and WCAG 2.2 accessibility.
 
 3. **Keep Content Independent from Application Logic:**

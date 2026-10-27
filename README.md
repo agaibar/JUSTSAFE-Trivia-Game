@@ -14,9 +14,8 @@ All project specifications are available in the docs folder:
 
 ## Development
 
-Application code will be developed inside:
-
-justsafe-trivia-app/
+- `justsafe-trivia-app/` — the game: React + TypeScript + Vite PWA. `npm install`, `npm run dev`. Works on its own.
+- `backend/` — Django REST Framework API (foundation: health endpoint, SQLite for development). See backend/README.md to run it.
 
 ## MVP Objective
 
