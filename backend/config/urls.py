@@ -10,6 +10,7 @@ urlpatterns = [
     path('api/', include('api.urls')),
     path('api/', include('accounts.urls')),
     path('api/', include('games.urls')),
+    path('api/', include('play.urls')),
 ]
 
 # Development only: Django serves the uploaded photos (static() does nothing when debug is

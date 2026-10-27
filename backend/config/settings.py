@@ -91,6 +91,11 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': Path(os.environ.get('DJANGO_SQLITE_PATH', BASE_DIR / 'db.sqlite3')),
+        # Several devices change a room at once (multiplayer): a write waits for another
+        # instead of failing, and a transaction takes the write lock at its start, so two
+        # transactions never deadlock upgrading their locks (MULTIPLAYER_TECHNICAL_DESIGN.md
+        # §5, C1-13).
+        'OPTIONS': {'timeout': 20, 'transaction_mode': 'IMMEDIATE'},
     }
 }
 
@@ -168,6 +173,7 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.SessionAuthentication'],
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
     'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.ScopedRateThrottle'],
-    # auth: sign-in, registration and links; email: requests that send an email.
-    'DEFAULT_THROTTLE_RATES': {'auth': '10/minute', 'email': '5/hour'},
+    # auth: sign-in, registration and links; email: requests that send an email; rooms:
+    # creating and joining multiplayer rooms.
+    'DEFAULT_THROTTLE_RATES': {'auth': '10/minute', 'email': '5/hour', 'rooms': '30/minute'},
 }

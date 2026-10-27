@@ -1,0 +1,411 @@
+"""
+Room services (MULTIPLAYER_TECHNICAL_DESIGN.md §4, §5, §7, §14.2): the lobby's rules,
+enforced here whatever any interface shows. No WebSocket formatting (play/events.py) and
+no HTTP (play/views.py): every function takes the current time and returns what changed.
+
+Every change runs in one transaction and bumps `Room.version` only if nobody else changed
+the room meanwhile; a lost race is retried from a fresh read (C1-13).
+"""
+
+import hashlib
+import secrets
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+
+from django.db import IntegrityError, transaction
+from django.db.models import F
+
+from play.models import CODE_LENGTH, CloseReason, Connection, Participant, Presence, Role, Room, RoomStatus
+
+# Uppercase letters and digits without look-alikes: B/8, I/1, O/0, S/5, Z/2 (C1-2).
+CODE_ALPHABET = 'ACDEFGHJKLMNPQRTUVWXY234679'
+CODE_ATTEMPTS = 10
+
+# A dropped device keeps its seat this long in the lobby (§4).
+RECONNECT_GRACE = timedelta(seconds=30)
+# Lobby with the host alone this long → closed (C1-6).
+LOBBY_ALONE_TIMEOUT = timedelta(minutes=10)
+# A socket unseen this long is stale (heartbeat every 20 s).
+CONNECTION_STALE_AFTER = timedelta(seconds=60)
+
+RETRIES = 3
+
+
+class RoomError(Exception):
+    """A refused request; `code` is what the client is told (never a stack trace)."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+class StaleVersion(Exception):
+    pass
+
+
+@dataclass
+class Change:
+    """The room after a change, and the events (name, payload) to tell every device."""
+
+    room: Room
+    events: list[tuple[str, dict]] = field(default_factory=list)
+
+
+# --- Codes and tokens --------------------------------------------------------------------
+
+
+def generate_code(choice=secrets.choice) -> str:
+    return ''.join(choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
+
+
+def normalise_code(text: str) -> str | None:
+    """A typed or linked code: case, spaces and dashes do not matter. None if impossible."""
+    code = ''.join(ch for ch in str(text).upper() if ch not in ' -')
+    if len(code) != CODE_LENGTH or any(ch not in CODE_ALPHABET for ch in code):
+        return None
+    return code
+
+
+def new_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+# --- Reading -----------------------------------------------------------------------------
+
+
+def players(room: Room):
+    return room.participants.filter(role=Role.PLAYER)
+
+
+def is_ready(room: Room) -> bool:
+    """LOBBY, every seat held and every player connected: the host may start (C1-3)."""
+    if room.status != RoomStatus.LOBBY:
+        return False
+    held = list(players(room).values_list('presence', flat=True))
+    return len(held) == room.seats and all(p == Presence.CONNECTED for p in held)
+
+
+def _get_room(code: str) -> Room:
+    normalised = normalise_code(code)
+    room = Room.objects.filter(code=normalised).first() if normalised else None
+    if room is None:
+        raise RoomError('not_found')
+    return room
+
+
+def find_room(code: str, now: datetime) -> Change:
+    """
+    The room for a code with overdue deadlines applied, and the events of that (to
+    broadcast like any other change). RoomError not_found. Callers run it before a
+    change, in its own transaction, so a refused change never undoes an expiry.
+    """
+    return expire(_get_room(code), now)
+
+
+def participant_for_token(room: Room, token: str | None) -> Participant | None:
+    if not token or not isinstance(token, str):
+        return None
+    return room.participants.filter(token_hash=hash_token(token)).first()
+
+
+def next_deadline(room: Room) -> datetime | None:
+    """When the lobby next needs `expire` (a wake-up is scheduled for it), or None."""
+    if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
+        return None
+    moments = []
+    oldest_seen = Connection.objects.filter(participant__room=room).order_by('last_seen').first()
+    if oldest_seen:
+        moments.append(oldest_seen.last_seen + CONNECTION_STALE_AFTER)
+    if room.status == RoomStatus.LOBBY:
+        dropped = room.participants.filter(presence=Presence.DISCONNECTED).order_by('disconnected_at').first()
+        if dropped and dropped.disconnected_at:
+            moments.append(dropped.disconnected_at + RECONNECT_GRACE)
+        if room.alone_since:
+            moments.append(room.alone_since + LOBBY_ALONE_TIMEOUT)
+    return min(moments) if moments else None
+
+
+# --- Writing helpers ---------------------------------------------------------------------
+
+
+def _bump(room: Room, **fields) -> None:
+    """Commit this change only if the room is still at the version that was read."""
+    updated = Room.objects.filter(pk=room.pk, version=room.version).update(version=F('version') + 1, **fields)
+    if not updated:
+        raise StaleVersion()
+    room.refresh_from_db()
+
+
+def _retrying(operation):
+    """
+    Run a change in a transaction; on a lost race, again from a fresh read. A race is a
+    changed version, or a unique row someone else just wrote (e.g. the same account
+    joining from two devices at once: the retry resumes the participant).
+    """
+
+    def run(*args, **kwargs):
+        for attempt in range(RETRIES):
+            try:
+                with transaction.atomic():
+                    return operation(*args, **kwargs)
+            except (StaleVersion, IntegrityError):
+                if attempt == RETRIES - 1:
+                    raise RoomError('busy')
+
+    return run
+
+
+def _close(room: Room, reason: str, now: datetime) -> tuple[str, dict]:
+    _bump(room, status=RoomStatus.CLOSED, close_reason=reason, closed_at=now, alone_since=None)
+    return ('ROOM_CLOSED', {'reason': reason})
+
+
+def _alone_since(room: Room, now: datetime) -> datetime | None:
+    """In the lobby, the host alone since now (if nobody else is left), else null."""
+    others = room.participants.filter(is_host=False).exists()
+    return None if others else (room.alone_since or now)
+
+
+def _with_ready(room: Room, was_ready: bool, events: list) -> list:
+    if not was_ready and is_ready(room):
+        events.append(('ROOM_READY', {}))
+    return events
+
+
+# --- Changes -----------------------------------------------------------------------------
+
+
+def create_room(config: dict, display_name: str, user, now: datetime) -> tuple[Room, Participant, str]:
+    """A room in LOBBY with its host as the first player; the host's device token."""
+    token = new_token()
+    for _ in range(CODE_ATTEMPTS):
+        try:
+            with transaction.atomic():
+                room = Room.objects.create(
+                    code=generate_code(),
+                    game_type=config['game_type'],
+                    config=config,
+                    created_at=now,
+                    alone_since=now,
+                )
+                host = Participant.objects.create(
+                    room=room,
+                    is_host=True,
+                    display_name=display_name,
+                    user=user,
+                    token_hash=hash_token(token),
+                    disconnected_at=now,
+                    joined_at=now,
+                )
+                return room, host, token
+        except IntegrityError:
+            # Another room already has this code: try a new one.
+            continue
+    raise RoomError('busy')
+
+
+@_retrying
+def join_room(code: str, display_name: str, user, token: str | None, now: datetime):
+    """
+    Join a room, or resume this device's / account's participant (never a duplicate).
+    Returns (Change, participant, token). Refused: not_found, closed, started, full.
+    """
+    room = _get_room(code)
+
+    # The same device (its token) or the same account: the same participant.
+    mine = participant_for_token(room, token)
+    by_account = mine is None and user is not None
+    if by_account:
+        mine = room.participants.filter(user=user).first()
+    if mine is not None:
+        if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
+            raise RoomError('closed')
+        if mine.presence == Presence.LEFT:
+            raise RoomError('left')
+        if by_account:
+            # A new device for the account: a new token; the old device's stops working.
+            token = new_token()
+            mine.token_hash = hash_token(token)
+            mine.save(update_fields=['token_hash'])
+        return Change(room), mine, token
+
+    if room.status == RoomStatus.PLAYING:
+        raise RoomError('started')
+    if room.status != RoomStatus.LOBBY:
+        raise RoomError('closed')
+    if players(room).count() >= room.seats:
+        raise RoomError('full')
+
+    token = new_token()
+    joined = Participant.objects.create(
+        room=room,
+        display_name=display_name,
+        user=user,
+        token_hash=hash_token(token),
+        disconnected_at=now,
+        joined_at=now,
+    )
+    _bump(room, alone_since=None)
+    return Change(room, [('PLAYER_JOINED', {'participant_id': joined.pk})]), joined, token
+
+
+@_retrying
+def leave_room(code: str, token: str | None, now: datetime) -> Change:
+    """
+    LOBBY: a player is removed (the seat is free at once); the host closes the room.
+    PLAYING: marked LEFT and kept. Already closed or finished: nothing to do.
+    """
+    room = _get_room(code)
+    me = participant_for_token(room, token)
+    if me is None:
+        raise RoomError('not_participant')
+    if room.status == RoomStatus.LOBBY:
+        if me.is_host:
+            return Change(room, [_close(room, CloseReason.HOST_LEFT, now)])
+        left_id = me.pk
+        me.delete()
+        _bump(room, alone_since=_alone_since(room, now))
+        return Change(room, [('PLAYER_LEFT', {'participant_id': left_id, 'reason': 'left'})])
+    if room.status == RoomStatus.PLAYING and me.presence != Presence.LEFT:
+        me.connections.all().delete()
+        me.presence = Presence.LEFT
+        me.save(update_fields=['presence'])
+        _bump(room)
+        return Change(room, [('PLAYER_LEFT', {'participant_id': me.pk, 'reason': 'left'})])
+    return Change(room)
+
+
+@_retrying
+def identify(code: str, token: str | None, channel_name: str, now: datetime):
+    """
+    A socket says which participant it is (its device token). Returns (Change,
+    participant). Refused: not_found, closed, not_participant, left.
+    """
+    room = _get_room(code)
+    if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
+        raise RoomError('closed')
+    me = participant_for_token(room, token)
+    if me is None:
+        raise RoomError('not_participant')
+    if me.presence == Presence.LEFT:
+        raise RoomError('left')
+    was_ready = is_ready(room)
+    Connection.objects.update_or_create(
+        channel_name=channel_name, defaults={'participant': me, 'connected_at': now, 'last_seen': now}
+    )
+    if me.presence == Presence.CONNECTED:
+        return Change(room), me
+    first = me.first_connected_at is None
+    me.presence = Presence.CONNECTED
+    me.disconnected_at = None
+    me.first_connected_at = me.first_connected_at or now
+    me.save(update_fields=['presence', 'disconnected_at', 'first_connected_at'])
+    _bump(room)
+    name = 'PLAYER_CONNECTED' if first else 'PLAYER_RECONNECTED'
+    return Change(room, _with_ready(room, was_ready, [(name, {'participant_id': me.pk})])), me
+
+
+@_retrying
+def disconnect(channel_name: str, now: datetime) -> Change | None:
+    """A socket closed. The participant is DISCONNECTED once it has no open socket left."""
+    connection = Connection.objects.select_related('participant__room').filter(channel_name=channel_name).first()
+    if connection is None:
+        return None
+    me = connection.participant
+    room = me.room
+    connection.delete()
+    if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
+        return Change(room)
+    if me.connections.exists() or me.presence != Presence.CONNECTED:
+        return Change(room)
+    me.presence = Presence.DISCONNECTED
+    me.disconnected_at = now
+    me.save(update_fields=['presence', 'disconnected_at'])
+    _bump(room)
+    return Change(room, [('PLAYER_DISCONNECTED', {'participant_id': me.pk})])
+
+
+def heartbeat(channel_name: str, now: datetime) -> Change | None:
+    """The socket is alive; overdue lobby deadlines of its room are applied."""
+    connection = Connection.objects.select_related('participant__room').filter(channel_name=channel_name).first()
+    if connection is None:
+        return None
+    Connection.objects.filter(pk=connection.pk).update(last_seen=now)
+    return expire(connection.participant.room, now)
+
+
+@_retrying
+def start_game(code: str, participant_id: int, now: datetime) -> Change:
+    """
+    The host starts a full lobby (C1-3): seats are fixed in join order, host first.
+    Refused: not_host, started, closed, not_ready.
+    """
+    room = _get_room(code)
+    me = room.participants.filter(pk=participant_id).first()
+    if me is None:
+        raise RoomError('not_participant')
+    if not me.is_host:
+        raise RoomError('not_host')
+    if room.status == RoomStatus.PLAYING:
+        raise RoomError('started')
+    if room.status != RoomStatus.LOBBY:
+        raise RoomError('closed')
+    if not is_ready(room):
+        raise RoomError('not_ready')
+    for seat, player in enumerate(players(room).order_by('-is_host', 'joined_at', 'id'), start=1):
+        player.seat = seat
+        player.save(update_fields=['seat'])
+    _bump(room, status=RoomStatus.PLAYING, started_at=now, alone_since=None)
+    return Change(room, [('GAME_STARTED', {})])
+
+
+@_retrying
+def expire(room: Room, now: datetime) -> Change:
+    """
+    Apply whatever is overdue (idempotent: safe from any process, any number of times):
+    stale sockets → DISCONNECTED; in the lobby, a player away > 30 s is removed, the host
+    away > 30 s or alone > 10 min closes the room (C1-5, C1-6).
+    """
+    room.refresh_from_db()
+    if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
+        return Change(room)
+    events = []
+    changed = False
+
+    stale = Connection.objects.filter(participant__room=room, last_seen__lt=now - CONNECTION_STALE_AFTER)
+    stale_ids = set(stale.values_list('participant_id', flat=True))
+    if stale_ids:
+        stale.delete()
+        for me in room.participants.filter(pk__in=stale_ids, presence=Presence.CONNECTED):
+            if not me.connections.exists():
+                me.presence = Presence.DISCONNECTED
+                me.disconnected_at = now
+                me.save(update_fields=['presence', 'disconnected_at'])
+                events.append(('PLAYER_DISCONNECTED', {'participant_id': me.pk}))
+                changed = True
+
+    if room.status == RoomStatus.LOBBY:
+        gone = room.participants.filter(presence=Presence.DISCONNECTED, disconnected_at__lte=now - RECONNECT_GRACE)
+        if gone.filter(is_host=True).exists():
+            if changed:
+                _bump(room)
+            return Change(room, events + [_close(room, CloseReason.HOST_GONE, now)])
+        for me in list(gone):
+            events.append(('PLAYER_LEFT', {'participant_id': me.pk, 'reason': 'timeout'}))
+            me.delete()
+            changed = True
+        alone_since = _alone_since(room, now)
+        if alone_since and alone_since <= now - LOBBY_ALONE_TIMEOUT:
+            if changed:
+                _bump(room)
+            return Change(room, events + [_close(room, CloseReason.EXPIRED, now)])
+        if changed or alone_since != room.alone_since:
+            _bump(room, alone_since=alone_since)
+            return Change(room, events)
+    if changed:
+        _bump(room)
+    return Change(room, events)

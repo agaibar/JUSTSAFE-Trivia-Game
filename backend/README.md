@@ -340,6 +340,31 @@ first in `INSTALLED_APPS`, so `python manage.py runserver` serves both HTTP and 
   scenarios (`../shared/rule-scenarios/`) exactly like the frontend's TypeScript rules;
   C0 covers the die, the turn rule and the Kit.
 
+### Rooms (C1)
+
+Rooms for multiplayer on several devices (MULTIPLAYER_TECHNICAL_DESIGN.md §14.2). Guests
+need no account; a signed-in player is linked to the account. After pulling C1, run
+`python manage.py migrate` (it adds the `play` tables).
+
+| Request | What it does |
+|---|---|
+| `POST /api/rooms/` `{display_name, config}` | Create a room (LOBBY); the creator is its host. Answers `{room, participant_id, token}`. |
+| `GET /api/rooms/<code>/` | Can it be joined? `{joinable: open \| full \| started \| closed, …}` (404 if unknown). |
+| `POST /api/rooms/<code>/join/` `{display_name, token?}` | Join; with this device's token (or the same account) the same participant is resumed. |
+| `POST /api/rooms/<code>/leave/` `{token}` | Leave: in the lobby the seat is free at once; the host leaving closes the room. |
+
+Refusals answer `{code, detail}` (`not_found`, `closed`, `started`, `full`, `left`,
+`not_participant`). Creating and joining are throttled (`rooms`: 30 per minute).
+
+The live lobby is `ws/rooms/<code>/`: the first command identifies the device
+(`{"type": "command", "name": "IDENTIFY", "payload": {"token": …}}` — never in the URL), then
+`HEARTBEAT` (every 20 s) and `START` (host only, all seats held and connected). Every
+change reaches every device as `{"type": "event", "name", "version", "payload", "state"}`
+with the full room snapshot. Lobby rules: a dropped device keeps its seat 30 s; the host
+gone 30 s, or alone 10 minutes, closes the room. The join link in every snapshot
+(`join_url`) is `DJANGO_FRONTEND_URL` + `/#join/<CODE>` — the QR encodes it, so on the LAN
+`DJANGO_FRONTEND_URL` must be the LAN address (`scripts/lan-dev.ps1 -Start` sets it).
+
 ## Local network (phones on the same Wi-Fi)
 
 Free: this computer serves, phones on the same Wi-Fi connect; no domain, hosting or HTTPS.
@@ -374,7 +399,21 @@ stay private to the computer.
    whether the app, `/api` and the WebSocket answer; `http://<LAN-IP>:5199/` is the game.
 
 Plain HTTP on the LAN: the phone does not treat it as a secure context (no installable
-PWA or service worker there); fine for testing.
+PWA or service worker there, no "Copy link" button); fine for testing.
+
+**Manual test of rooms (C1)** — this computer as host, one or two phones:
+1. Computer: Multiplayer › Multiple devices › Create a room (e.g. 3 players) › Create room.
+   The lobby shows the code, the QR and `Join a room at http://<LAN-IP>:5199`.
+2. Phone: scan the QR with the camera → Join a room with the code filled in → type a name
+   → Join room. The computer shows the player at once; the phone shows "you".
+3. Second phone (or a second browser): join with the **same name** → "María (A)",
+   "María (B)". Start becomes available only when every seat is taken.
+4. A phone presses Leave the room → the seat is free at once; join again.
+5. Reload a phone → back in the lobby as the same player. Lock it for less than 30 s →
+   back as the same player; turn Wi-Fi off for more than 30 s → its seat is freed.
+6. Host presses Start game → every device shows "The game has started" together.
+7. Another device opens the link → "This game has already started. New players cannot
+   join."
 
 ## Run it locally
 
@@ -418,7 +457,11 @@ reach its database.
 python manage.py test
 ```
 
-Configuration and migrations; health; WebSocket health (`ws/health/`: hello, ping/pong,
+Rooms (C1): codes, creation, joining and resuming (guests and accounts, no duplicate
+participants), capacity, leaving, the host leaving, start only when full, expiry (30 s
+grace, 10 minutes alone), concurrency, duplicate-name labels, the join link from
+`FRONTEND_URL`, the rooms API, and the room socket (events to every device, permission
+checks, invalid commands, stale sockets). Configuration and migrations; health; WebSocket health (`ws/health/`: hello, ping/pong,
 invalid messages, clean close, foreign origins refused); shared rule scenarios (Python side)
 and pure rules; registration, duplicate emails, password rules,
 CSRF, login, logout, throttling; verification emails, links (valid, used, expired, foreign),

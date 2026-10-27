@@ -1,16 +1,18 @@
-import { ArrowLeft, ChevronRight, MonitorSmartphone, Smartphone } from 'lucide-react'
+import { ArrowLeft, ChevronRight, DoorOpen, MonitorSmartphone, Smartphone, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 
 type MultiplayerViewProps = {
   onOneDevice: () => void
+  // Multiple devices: this device creates a room (and hosts it), or joins one.
+  onCreateRoom: () => void
+  onJoinRoom: () => void
   onBack: () => void
 }
 
-// One level below Home: the top Back returns to Home. One device is available;
-// Multiple devices is shown as a plain labelled item (not a control), so nothing looks
-// clickable that does nothing.
-function MultiplayerView({ onOneDevice, onBack }: MultiplayerViewProps) {
+// One level below Home: the top Back returns to Home. One device, or Multiple devices
+// (create a room, or join one with its code, link or QR).
+function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: MultiplayerViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
 
   return (
@@ -45,14 +47,23 @@ function MultiplayerView({ onOneDevice, onBack }: MultiplayerViewProps) {
             <ChevronRight aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
           </button>
         </li>
-        <li className="flex items-start gap-3 rounded-xl border-2 border-dashed border-input bg-muted p-4 text-muted-foreground">
-          <MonitorSmartphone aria-hidden="true" className="mt-0.5 size-6 shrink-0" />
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-lg font-semibold text-foreground">Multiple devices</span>
-              <span className="font-semibold">Coming soon</span>
-            </p>
-            <p>Players join from their own phone, tablet or computer.</p>
+        <li className="flex flex-col gap-3 rounded-xl border-2 border-primary bg-card p-4">
+          <div className="flex items-start gap-3">
+            <MonitorSmartphone aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <h2 className="text-lg font-semibold">Multiple devices</h2>
+              <p>2–4 players, each on their own phone, tablet or computer.</p>
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button size="touch" className="gap-2" onClick={onCreateRoom}>
+              <DoorOpen aria-hidden="true" className="size-5" />
+              Create a room
+            </Button>
+            <Button size="touch" variant="outline" className="gap-2" onClick={onJoinRoom}>
+              <UserPlus aria-hidden="true" className="size-5" />
+              Join a room
+            </Button>
           </div>
         </li>
       </ul>

@@ -239,6 +239,10 @@ SQLite (development and tests) → PostgreSQL later (shared / deployed)
 
 Django serves ASGI through Daphne; Django Channels carries WebSockets under `/ws/` (forwarded by Vite like `/api`); an in-memory channel layer by default, Redis only by `REDIS_URL`. `ws/health/` proves the realtime path. The server's rules (`backend/play/rules/`, pure Python) and the frontend's TypeScript rules must pass the same cases in `shared/rule-scenarios/`. Local-network testing: `scripts/lan-dev.ps1`, `npm run dev:lan`, `/connection-check` (development only). Full design and phases: 01_PROJECT_DECISIONS/MULTIPLAYER_TECHNICAL_DESIGN.md.
 
+## Multiplayer rooms and lobby (phase C1, 2026-10-27, pending review)
+
+The `play` app stores rooms (`Room`, `Participant`, `Connection`); the database is the source of truth and every change bumps the room's version. Creating, joining and leaving are REST (`/api/rooms/…`, guests welcome, a signed-in player is linked to the account); the lobby is live over `ws/rooms/<code>/` (the device identifies with its token, then heartbeats; the host starts). The join link and its QR come from `DJANGO_FRONTEND_URL` (`<frontend>/#join/<CODE>`), so no address is written in the code. Frontend: `src/multiplayer/` (codes, device tokens, lobby texts, room state, socket manager), `src/hooks/useRoom.ts`, the views Create a room / Join a room / Room. Decisions: MULTIPLAYER_TECHNICAL_DESIGN.md §14.2.
+
 ## Implemented now (development and testing)
 
 React/Vite PWA frontend · Django REST Framework backend · SQLite · email accounts with an optional profile (display name, photo, country, birth year) · guest play with no backend at all · session authentication with CSRF · saved finished games · statistics (absolute counts) and recent games · account deletion · email verification · password reset · email configuration through environment variables (Mailpit as the local development inbox) · unverified accounts allowed to play · confirmed sign-out.

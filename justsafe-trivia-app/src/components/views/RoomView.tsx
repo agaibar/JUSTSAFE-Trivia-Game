@@ -1,0 +1,358 @@
+import { useRef, useState } from 'react'
+import { Copy, Crown, Info, LogOut, Play, UserRound, WifiOff } from 'lucide-react'
+import { useAutoRead } from '@/accessibility/useAutoRead'
+import ListenButton from '@/components/accessibility/ListenButton'
+import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
+import RoomQr from '@/components/multiplayer/RoomQr'
+import { Button } from '@/components/ui/button'
+import { useFocusOnMount } from '@/hooks/useFocusOnMount'
+import { useRoom } from '@/hooks/useRoom'
+import type { RoomTicket } from '@/multiplayer/deviceTokens'
+import {
+  closedText,
+  configSummary,
+  lobbySpeech,
+  PLACE_RELEASED_TEXT,
+  PLACE_RELEASED_TITLE,
+  playersCount,
+  playerTags,
+  refusalText,
+  waitingText,
+} from '@/multiplayer/lobbyText'
+import { spokenCode } from '@/multiplayer/roomCode'
+import { me } from '@/multiplayer/roomState'
+import type { RoomPlayer, RoomSnapshot } from '@/types/room'
+
+type RoomViewProps = {
+  ticket: RoomTicket
+  // The room as create / join returned it (shown until the socket's first snapshot).
+  initialRoom: RoomSnapshot | null
+  // Back to the start screen, after leaving or once the room is over.
+  onExit: () => void
+  // This device's place was released (too long away): join the same room again.
+  onRejoin: (code: string) => void
+}
+
+// A room on this device: the lobby while players gather, then (phase C1) a holding screen
+// once the host starts. Everything shown comes from the server's snapshot.
+function RoomView({ ticket, initialRoom, onExit, onRejoin }: RoomViewProps) {
+  const { state, start, leave } = useRoom(ticket, initialRoom)
+  const { room } = state
+
+  // The room goes on; only this device's place was given up. Not "Room closed".
+  if (state.ended === 'released') {
+    return (
+      <RoomEnded
+        title={PLACE_RELEASED_TITLE}
+        text={PLACE_RELEASED_TEXT}
+        onExit={onExit}
+        onRejoin={() => onRejoin(ticket.code)}
+      />
+    )
+  }
+  if (state.ended === 'left') {
+    return <RoomEnded title="You left the game" text={refusalText('left')} onExit={onExit} />
+  }
+  if (state.ended || room?.status === 'closed' || room?.status === 'finished') {
+    return (
+      <RoomEnded
+        title="Room closed"
+        text={state.ended === 'refused' ? refusalText('closed') : closedText(room?.close_reason ?? null)}
+        onExit={onExit}
+      />
+    )
+  }
+  if (!room) {
+    return (
+      <p role="status" className="text-muted-foreground">
+        Connecting to the room…
+      </p>
+    )
+  }
+
+  const self = me(state)
+  const leaveAndExit = async () => {
+    await leave()
+    onExit()
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      {state.connection === 'reconnecting' && (
+        <p role="status" className="flex items-center gap-2 rounded-lg border-2 border-learning px-3 py-2 font-semibold">
+          <WifiOff aria-hidden="true" className="size-5 shrink-0" />
+          Connection lost. Reconnecting…
+        </p>
+      )}
+      {room.status === 'playing' ? (
+        <GameStarted room={room} you={state.you} onLeave={leaveAndExit} />
+      ) : (
+        <Lobby
+          room={room}
+          you={state.you}
+          isHost={self?.is_host ?? false}
+          announcement={state.announcement}
+          error={state.error}
+          onStart={start}
+          onLeave={leaveAndExit}
+        />
+      )}
+    </div>
+  )
+}
+
+type LobbyProps = {
+  room: RoomSnapshot
+  you: number
+  isHost: boolean
+  announcement: string
+  error: string | null
+  onStart: () => void
+  onLeave: () => void
+}
+
+// Room → players → QR / join → waiting → start. Phones: one column in that order.
+// Desktop: the QR in a column beside the players and the actions, for the host's screen
+// to be scanned from the room.
+function Lobby({ room, you, isHost, announcement, error, onStart, onLeave }: LobbyProps) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>()
+  const [confirming, setConfirming] = useState(false)
+  const waitingRef = useRef<HTMLParagraphElement>(null)
+  const chunks = lobbySpeech(room, you)
+  useAutoRead('lobby', chunks)
+  const waiting = waitingText(room, isHost)
+  const freeSeats = Math.max(0, room.seats - room.player_count)
+
+  return (
+    <section
+      aria-labelledby="lobby-title"
+      className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] lg:grid-rows-[auto_auto_1fr] lg:items-start"
+    >
+      <div className="flex flex-col gap-2 lg:col-span-2">
+        <h1 id="lobby-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
+          Room <RoomCode code={room.code} />
+        </h1>
+        <p className="text-muted-foreground">{configSummary(room)}</p>
+        <div>
+          <ListenButton source="lobby" chunks={chunks} what="the room" />
+        </div>
+      </div>
+
+      <section aria-labelledby="players-title" className="flex min-w-0 flex-col gap-3 lg:col-start-1">
+        <h2 id="players-title" className="text-xl font-semibold">
+          {playersCount(room)}
+        </h2>
+        <ul className="flex flex-col gap-2">
+          {room.players.map((player) => (
+            <PlayerRow key={player.id} player={player} you={you} />
+          ))}
+          {Array.from({ length: freeSeats }, (_, i) => (
+            <li
+              key={`free-${i}`}
+              className="flex min-h-12 items-center rounded-xl border-2 border-dashed border-input px-4 text-muted-foreground"
+            >
+              Free seat
+            </li>
+          ))}
+        </ul>
+        {/* The latest change, announced; also seen unless the box below says the same. */}
+        <p
+          aria-live="polite"
+          className={announcement === waiting ? 'sr-only' : 'min-h-6 text-base text-muted-foreground'}
+        >
+          {announcement}
+        </p>
+      </section>
+
+      <JoinPanel room={room} />
+
+      <div className="flex min-w-0 flex-col gap-3 rounded-2xl border-2 border-primary/40 bg-card p-5 lg:col-start-1">
+        <p ref={waitingRef} id="lobby-waiting" tabIndex={-1} className="text-lg font-semibold outline-none">
+          {waiting}
+        </p>
+        {error && (
+          <p role="alert" className="flex items-start gap-2 font-semibold text-learning">
+            <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
+            {refusalText(error)}
+          </p>
+        )}
+        {isHost && (
+          <Button
+            size="touch"
+            className="w-full gap-2 aria-disabled:opacity-60 sm:w-auto sm:self-start"
+            // Never silently disabled: pressed too early, it points to what is missing.
+            aria-disabled={!room.ready}
+            aria-describedby="lobby-waiting"
+            onClick={() => (room.ready ? onStart() : waitingRef.current?.focus())}
+          >
+            <Play aria-hidden="true" className="size-5" />
+            Start game
+          </Button>
+        )}
+        <Button
+          variant="outline"
+          size="touch"
+          className="w-full gap-2 sm:w-auto sm:self-start"
+          onClick={() => setConfirming(true)}
+        >
+          <LogOut aria-hidden="true" className="size-5" />
+          {isHost ? 'Close the room' : 'Leave the room'}
+        </Button>
+        {isHost && <p className="text-base text-muted-foreground">If you close the room, everyone leaves it.</p>}
+      </div>
+      <LeaveRoomDialog
+        kind={isHost ? 'close-room' : 'leave-lobby'}
+        open={confirming}
+        onOpenChange={setConfirming}
+        onConfirm={onLeave}
+      />
+    </section>
+  )
+}
+
+// Seen as one word, heard one character at a time ("K 7 M 4 R X").
+function RoomCode({ code, className = 'font-mono tracking-[0.15em]' }: { code: string; className?: string }) {
+  return (
+    <>
+      <span aria-hidden="true" className={className}>
+        {code}
+      </span>
+      <span className="sr-only">{spokenCode(code)}</span>
+    </>
+  )
+}
+
+function PlayerRow({ player, you }: { player: RoomPlayer; you: number }) {
+  const tags = playerTags(player, you)
+  const away = player.presence !== 'connected'
+  return (
+    <li
+      className={`flex min-h-12 items-center gap-3 rounded-xl border-2 px-4 py-2 ${
+        player.id === you ? 'border-primary bg-primary/5' : 'border-input bg-card'
+      }`}
+    >
+      {player.is_host ? (
+        <Crown aria-hidden="true" className="size-5 shrink-0 text-primary" />
+      ) : away ? (
+        <WifiOff aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+      ) : (
+        <UserRound aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+      )}
+      <span className={`min-w-0 flex-1 text-lg font-semibold break-words ${away ? 'text-muted-foreground' : ''}`}>
+        {player.label}
+      </span>
+      {tags.length > 0 && <span className="text-base text-muted-foreground">{tags.join(' · ')}</span>}
+    </li>
+  )
+}
+
+// The QR (the join link), the code to type and the link itself: three ways in.
+function JoinPanel({ room }: { room: RoomSnapshot }) {
+  const [copied, setCopied] = useState(false)
+  // The clipboard needs a secure context (localhost, HTTPS): not on a LAN address.
+  const canCopy = typeof navigator !== 'undefined' && !!navigator.clipboard && window.isSecureContext
+  const address = room.join_url.split('#')[0].replace(/\/$/, '')
+
+  return (
+    <section
+      aria-labelledby="join-panel-title"
+      className="flex flex-col items-center gap-4 rounded-2xl border-2 border-input bg-card p-5 text-center lg:col-start-2 lg:row-span-2 lg:row-start-2"
+    >
+      <h2 id="join-panel-title" className="text-xl font-semibold">
+        Join this room
+      </h2>
+      <RoomQr url={room.join_url} label={`QR code to join room ${spokenCode(room.code)}`} />
+      <p className="text-base">Scan the QR code with the phone’s camera, or enter the code:</p>
+      <p>
+        <RoomCode code={room.code} className="font-mono text-4xl font-bold tracking-[0.2em]" />
+      </p>
+      <p className="flex flex-col text-base text-muted-foreground">
+        Join a room at
+        <span className="font-semibold break-all text-foreground">{address}</span>
+      </p>
+      {canCopy && (
+        <Button
+          variant="outline"
+          className="h-auto min-h-12 gap-2 px-3 text-base"
+          onClick={() => {
+            void navigator.clipboard.writeText(room.join_url).then(() => setCopied(true))
+          }}
+        >
+          <Copy aria-hidden="true" className="size-5" />
+          {copied ? 'Link copied' : 'Copy link'}
+        </Button>
+      )}
+    </section>
+  )
+}
+
+// Phase C1: the host started; everyone is in the game together. Playing it on several
+// devices is the next phase (C2).
+function GameStarted({ room, you, onLeave }: { room: RoomSnapshot; you: number; onLeave: () => void }) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>()
+  const [confirming, setConfirming] = useState(false)
+  const seated = [...room.players].filter((p) => p.seat !== null).sort((a, b) => (a.seat ?? 0) - (b.seat ?? 0))
+  const order = seated.map((p) => (p.id === you ? `${p.label} (you)` : p.label))
+  const note = 'Development version: playing the game on several devices is the next step.'
+  useAutoRead('room-started', ['The game has started.', `Turn order: ${order.join(', ')}.`, note])
+
+  return (
+    <section aria-labelledby="started-title" className="mx-auto flex w-full max-w-xl flex-col gap-6">
+      <h1 id="started-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
+        The game has started
+      </h1>
+      <p className="text-muted-foreground">
+        Room <RoomCode code={room.code} /> · {configSummary(room)}
+      </p>
+      <section aria-labelledby="order-title" className="flex flex-col gap-2">
+        <h2 id="order-title" className="text-xl font-semibold">
+          Turn order
+        </h2>
+        <ol className="flex list-decimal flex-col gap-1 pl-6 text-lg">
+          {order.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ol>
+      </section>
+      <p className="flex items-start gap-2 rounded-lg border border-dashed border-input px-3 py-2 text-muted-foreground">
+        <Info aria-hidden="true" className="mt-1 size-4 shrink-0" />
+        {note}
+      </p>
+      <Button
+        variant="outline"
+        size="touch"
+        className="w-full gap-2 sm:w-auto sm:self-start"
+        onClick={() => setConfirming(true)}
+      >
+        <LogOut aria-hidden="true" className="size-5" />
+        Leave the game
+      </Button>
+      <LeaveRoomDialog kind="leave-game" open={confirming} onOpenChange={setConfirming} onConfirm={onLeave} />
+    </section>
+  )
+}
+
+type RoomEndedProps = { title: string; text: string; onExit: () => void; onRejoin?: () => void }
+
+function RoomEnded({ title, text, onExit, onRejoin }: RoomEndedProps) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>()
+  return (
+    <section aria-labelledby="ended-title" className="mx-auto flex w-full max-w-xl flex-col items-start gap-4">
+      <h1 id="ended-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
+        {title}
+      </h1>
+      <p role="alert" className="text-lg">
+        {text}
+      </p>
+      {onRejoin && (
+        <Button size="touch" onClick={onRejoin}>
+          Join again
+        </Button>
+      )}
+      <Button size="touch" variant={onRejoin ? 'outline' : 'default'} onClick={onExit}>
+        Back to start
+      </Button>
+    </section>
+  )
+}
+
+export default RoomView

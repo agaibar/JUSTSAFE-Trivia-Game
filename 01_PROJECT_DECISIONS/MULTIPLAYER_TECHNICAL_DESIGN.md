@@ -1,8 +1,10 @@
 # Multiplayer (Multiple Devices) — Technical Design
 
-Status (2026-10-27): **design agreed with the product owner. C0 (foundation) implemented
-and validated, including on a real phone over the local network (§14.1); not committed.
-C1–C6 not started.**
+Status (2026-10-27): **design agreed with the product owner. C0 (foundation) implemented,
+validated on a real phone over the local network (§14.1) and committed (`682dd07`).
+C1 (rooms, lobby, QR, joining) implemented and validated — automated tests, headless
+browser checks and a first real-device test (§14.3); a final real-device test comes before
+the commit; not committed. Decisions in §14.2. C2–C6 not started.**
 
 Inputs: the product owner's phase C brief and decisions (2026-10-27);
 `ANTIGRAVITY_ARCHITECTURE_AUDIT.md` (Antigravity reviews and recommends only — it never
@@ -273,7 +275,8 @@ every event carries the full snapshot (clients render from it; events drive anno
 and animations). On (re)connect: `STATE_SNAPSHOT`. Errors: `{type: "error", request_id,
 code}` (not_your_turn, stale_version, room_closed, …) — never a stack trace.
 
-Events: ROOM_CREATED · PLAYER_JOINED · PLAYER_LEFT · PLAYER_DISCONNECTED ·
+Events: ROOM_CREATED · PLAYER_JOINED · PLAYER_LEFT · PLAYER_CONNECTED (first socket, C1) ·
+ROOM_READY (C1) · PLAYER_DISCONNECTED ·
 PLAYER_RECONNECTED · PLAYER_INACTIVE · GAME_STARTED · TURN_CHANGED (reason: answer /
 timeout / inactive) · DICE_ROLLED · CATEGORY_SELECTED · QUESTION_STARTED ·
 ANSWER_SUBMITTED · QUESTION_TIMED_OUT · QUESTION_COMPLETED · ANSWER_REVEALED ·
@@ -297,9 +300,9 @@ the simultaneous Quiz / facilitator) · HEARTBEAT. Create and join are REST.
   `DJANGO_FRONTEND_URL`.
 - Windows Firewall: one inbound rule for TCP 5199 on the **Private** profile (admin, once);
   the Wi-Fi must be marked as a private network.
-- QR (C1): generated in the browser from the public address (`VITE_PUBLIC_ORIGIN`, set by
-  the script) — right even if the host opened `localhost`; plus the code and the link
-  `http://<LAN-IP>:5199/join/<CODE>`.
+- QR (C1): encodes the join link, which the **server** builds from `DJANGO_FRONTEND_URL`
+  (set to `http://<LAN-IP>:5199` by the script; the production domain later) — right even
+  if the host opened `localhost`. Link: `http://<LAN-IP>:5199/#join/<CODE>` (§14.2).
 - Phones on plain HTTP are not a "secure context": no installable PWA or service worker
   there; `crypto.randomUUID` is absent (the app already falls back). Fine for testing.
 
@@ -347,6 +350,90 @@ timers, persistence, interface screens.
 - Result: **C0 validated**, its manual check (a phone on the Wi-Fi opens the app and gets
   a WebSocket answer) passed.
 
+### 14.2 C1 decisions (2026-10-27)
+
+The product owner's C1 brief, checked against §0–§13: no conflict. These refine the
+design (they replace what §3, §6, §7, §13 and §17 said where they differ):
+
+| # | Decision |
+|---|---|
+| C1-1 | **Join link** `<FRONTEND_URL>/#join/<CODE>` — a URL fragment, like the account email links (`#verify-email/…`): the app has no router and a fragment works on any static host without rewrite rules. The **server** builds it from `DJANGO_FRONTEND_URL` (the setting the email links already use; `lan-dev.ps1` sets it to the LAN address) and sends it in every snapshot (`join_url`); the QR encodes it. No IP or host is written in the code: production only changes the setting. (Replaces `VITE_PUBLIC_ORIGIN`.) |
+| C1-2 | **Room code**: 6 characters from `ACDEFGHJKLMNPQRTUVWXY234679` — uppercase letters and digits without the look-alikes B/8, I/1, O/0, S/5, Z/2 (2 kept, Z dropped). Random (`secrets`); **unique among all rooms**, never reused, so an old link can never open someone else's new room (27⁶ ≈ 387 million codes). A collision (database unique constraint) is retried with a new code. Typed codes are read case-insensitively, ignoring spaces and dashes. |
+| C1-3 | **Seats**: 2–4 players (as One Device). Start: only the host, only in LOBBY, only when every seat is held **and every player is connected** (a player inside the 30 s grace holds the seat but the host waits for them). Never automatic. Turn order (`seat`) is fixed at the start by join order, the host first. |
+| C1-4 | **Leaving the lobby** deletes the participant (the seat is free at once; nothing to keep before the start); the host leaving closes the room (`host_left`). During PLAYING, Leave marks LEFT and keeps the row (§4). |
+| C1-5 | **Lobby presence**: `Connection` rows + heartbeat (every 20 s; unseen for 60 s = stale). A participant is DISCONNECTED when its last connection closes or goes stale; after **30 s** it is removed (seat freed) — the host's absence closes the room (`host_gone`). A new participant starts DISCONNECTED until its socket identifies, so a join whose device never connects frees its seat after 30 s. During PLAYING, C1 only records DISCONNECTED / CONNECTED; the 30 s → INACTIVE rule and skipped turns are C3 (§4), not a second system. |
+| C1-6 | **Empty lobby: 10 minutes.** "Empty" = the host is the only participant. `Room.alone_since` is set at creation and whenever the last other participant leaves, cleared when someone joins; 10 min with the host alone → CLOSED (`expired`). Not 5 min: scanning, typing a name and waking phones takes time, and a lobby the host abandoned already closes after 30 s (C1-5). |
+| C1-7 | **Lobby deadlines** are derived from the rows (several 30 s holds can run at once), not from the single room deadline of §6, which arrives with the game timers (C3). `expire_lobby(room, now)` is idempotent and runs lazily on every request, identification, heartbeat and disconnection, and from a wake-up each open socket schedules for the room's next lobby deadline. |
+| C1-8 | **Identity**: create / join return a **device token** once (random, 32 bytes; stored as a SHA-256 hash); the device keeps it per room code (local storage) and identifies its socket with it in the first message (never in the URL). Signed-in: the participant is linked to the account (`user`); joining the same room again — from any device — returns the same participant with a new token (the old device's token stops working): never a duplicate. Guest: the token is the identity for the room's lifetime; the same device opening the link again resumes. No account is created; a later guest-to-account link would only set `user`. |
+| C1-9 | **Duplicate names** are allowed. The name is kept as typed (1–20 characters); the visible label is derived, never stored: equal names (ignoring case and spaces) get **(A), (B), (C)…** by join order — "María (A)", "María (B)", "María (C)"; a unique name has no suffix. In the lobby a label can change when a namesake leaves ("María (B)" → "María"); after the start no row is removed, so labels stay fixed. Accounts and statistics never see labels. |
+| C1-10 | **Transport split**: membership is REST — create, preview, join, leave (they must answer even with no live socket, and create / join return the token). The room's flow is WebSocket commands — IDENTIFY, START, HEARTBEAT (later ROLL, ANSWER…). Every event carries the full snapshot (§12). C1 events: STATE_SNAPSHOT, PLAYER_JOINED, PLAYER_LEFT (reason: left, timeout), PLAYER_CONNECTED (first socket of a participant), PLAYER_DISCONNECTED, PLAYER_RECONNECTED, ROOM_READY (all seats held and connected), GAME_STARTED, ROOM_CLOSED (reason: host_left, host_gone, expired). |
+| C1-11 | **GAME_STARTED** in C1 moves the room to PLAYING and fixes the seats; the game state itself comes with C2, so devices show a holding screen ("The game has started"). |
+| C1-12 | **Room config** (validated by the server): `game_type` trivia / quiz; `seats` 2–4; `difficulty`; `time_per_question` null / 30 / 40 / 50 / 60 (stored now, enforced in C3); `next_question` "manual"; Quiz: `questions_per_player` 5 / 10 / 15 and `category_ids`; Trivia: `parts_per_piece`; `facilitated` false (true is refused until the Facilitator exists). The server content loader moves to C2: C1 draws no question. |
+| C1-13 | **Concurrency**: every membership change runs in one transaction and bumps `Room.version` conditionally (§5); a lost race is retried, so two phones taking the last seat at once cannot both get it. SQLite gets a busy timeout and IMMEDIATE transactions. `Room.host` is not a separate field: `Participant.is_host` is the one source. |
+| C1-14 | **Abuse limits**: creating and joining rooms are throttled per client (`rooms` scope); every command is checked on the server whatever the interface shows. |
+| C1-15 | **Unreliable mobile networks** (found in the browser tests, §14.3): (a) a socket that has not identified within 15 s is closed with its own code (4008), after which the device simply reconnects — only a real refusal (4003: wrong token, seat gone, room closed) or the room ending for the device (4000) stops it; (b) a socket the server gave up as stale but which is alive is identified again on its next heartbeat (back as connected, or closed if its seat is gone); (c) the device replaces a socket that stays silent for a whole heartbeat (each heartbeat is acknowledged), because a phone that lost its signal may never see it close. |
+| C1-16 | **The address bar keeps `#join/<CODE>` while the device is in a room**: a reload returns to the room as the same player (its stored token), and the address can be shared as it is. A device whose place was freed after 30 s away is told so ("You are no longer in the room"), not that the room closed. |
+
+### 14.3 C1 validation (2026-10-27)
+
+**Automated (all passing):** 153 backend tests (79 before C1 + 74 for C1: rooms, codes,
+identity, presence, expiry, concurrency, the rooms API with the join link from
+`DJANGO_FRONTEND_URL`, and the room socket — events to every device, permission checks,
+invalid commands, stale sockets); 282 frontend tests (257 before C1 + 25 for C1: codes and
+join links, device tokens, lobby texts and announcements, the room state, the socket
+manager — identify, heartbeat, silent sockets, reconnection, final closes); production
+build; lint (only the earlier `button.tsx` warning); Django `check`; no pending migrations.
+
+**Headless browser validation (automated, by Claude Code; 43 / 43 checks passed):** Edge
+headless on this computer, one isolated browser per device (a desktop host, 375 px phones),
+`localhost:5199` through the Vite proxy to the real Django — not real phones, not the LAN
+address:
+- guest leaving the lobby: everyone updated, seat free at once, the leaver back at the
+  start with its token forgotten, a new player takes the seat;
+- host closing the lobby: every guest sees "The host closed the room."; the room is closed
+  on the server; the code and link no longer let anyone in;
+- full room: refused on the join screen and by the server on a direct request;
+- unknown code, closed room, started room: clear messages; incomplete or impossible codes
+  are not accepted;
+- same device / token again (second tab, repeated join): the same participant, never a
+  second one; closing one of two tabs keeps the player connected;
+- reconnection: 15 s offline → same participant, connected; more than 30 s → the seat is
+  freed after the grace;
+- reload and `#join/<CODE>`: reload in the lobby (guest and host) and after the start comes
+  back as the same participant; direct navigation with the code returns the device to its
+  room; the same address on another device opens the join screen, never someone else's
+  identity;
+- expiry (10 minutes with the host alone, 30 s grace, idempotent expiry): by the automated
+  tests, not by waiting.
+
+Not covered by automated tests: the reload / `#join/<CODE>` flow in `App.tsx` (only by the
+headless browser scripts, which are not in the repository; link parsing and token storage
+are unit-tested). One account on two devices: automated tests only.
+
+**Manual real-device test (the product owner, 2026-10-27, two devices on the LAN):** passed
+— room creation and the number of players; the room code; the QR (generated and working);
+joining from another device, with the room found from the code and its game mode and
+players shown before entering; real-time lobby updates; capacity (Start Game disabled until
+the configured number of players); Start Game for the host only; the transition into the
+game state on every device. A final real-device test comes before the commit.
+
+**UX issues found in validation — fixed in C1 (2026-10-27):**
+1. *Leave the room*, *Close the room* (host) and *Leave the game* now ask for explicit
+   confirmation (the shared `MenuDialog` pattern, as "Leave this game?"): staying is the
+   default choice and has the focus, Escape stays; the host's dialog says the room closes
+   for everyone.
+2. A device that comes back after its place was released (30 s away in the lobby) is told
+   "Your place was released" — "Your previous place was released because this device was
+   disconnected for too long. You can join again if there is space." — with *Join again*
+   (the join screen with the code filled in), never "Room closed". The room model is
+   unchanged: the server already refuses the old token as `not_participant` (not `closed`);
+   the device now reads that refusal correctly (`endFor`, `src/multiplayer/roomState.ts`).
+
+Checked: 155 backend tests, 284 frontend tests (texts and `endFor` unit-tested; the dialogs
+themselves by headless browser, 20 / 20 checks — there is no component-test library), build,
+lint, Django checks; the 43-check browser validation repeated (three captured runs 43 / 43;
+one earlier uncaptured run 42 / 43, most likely the timing of the 15 s-offline check).
+
 ## 15. Testing
 
 - Rules: unit tests + shared scenarios (`shared/rule-scenarios/*.json`: scripted dice and
@@ -372,11 +459,11 @@ timers, persistence, interface screens.
 6. Personal data of guests (names, answers) → retention in the personal-data review.
 7. Scope → phases with review stops; functional interface only (no visual iteration).
 
-## 17. Pending (not blocking C0)
+## 17. Pending
 
-1. QR library (frontend, one small dependency) — chosen in C1.
-2. Room code format and unused-lobby lifetime (proposed: `XXX-XXX`; closed after 2 h) — C1.
-3. Duplicate display names in a room (proposed: numbered) — C1.
+1. ~~QR library~~ — C1: `qrcode-generator` (MIT, no dependencies), drawn as SVG.
+2. ~~Room code format and unused-lobby lifetime~~ — C1-2, C1-6.
+3. ~~Duplicate display names~~ — C1-9.
 4. Quiz multiplayer details (proposed: as One Device) — C5.
 5. Retention of finished rooms — personal-data review.
 6. Production: Redis provider, timer wake-ups across processes, shared throttling (audit).
@@ -384,7 +471,17 @@ timers, persistence, interface screens.
 
 ## 18. Implemented now vs future
 
-- **Implemented now (C0, validated on a real phone over the LAN — §14.1; not committed):** Django Channels on Daphne (ASGI;
+- **Implemented now (C1, validated — §14.2, §14.3; final real-device test pending; not
+  committed):** rooms (`Room`,
+  `Participant`, `Connection`; LOBBY → PLAYING, CLOSED); create / preview / join / leave
+  (REST) for guests and accounts; the room socket `ws/rooms/<code>/` (IDENTIFY, HEARTBEAT,
+  START; live lobby events); seats, start only when full and connected, host-only start;
+  lobby presence with the 30 s grace, host leaving / gone closes the room, 10 min with the
+  host alone closes it; room codes; duplicate-name labels; device tokens; the join link and
+  QR from `DJANGO_FRONTEND_URL`; the screens Create a room, Join a room, the lobby, a
+  holding screen once started, room closed; How to play section. The started game itself is
+  C2.
+- **Implemented (C0, validated on a real phone over the LAN — §14.1; committed `682dd07`):** Django Channels on Daphne (ASGI;
   `runserver` serves HTTP and WebSockets); `ws/health/` (hello, ping/pong, errors, clean
   close; Origin check against the allowed hosts); in-memory channel layer, Redis by
   `REDIS_URL` only; Vite `/ws` proxy and `npm run dev:lan`; `scripts/lan-dev.ps1` (LAN
@@ -393,8 +490,8 @@ timers, persistence, interface screens.
   Kit) and `shared/rule-scenarios/trivia.json`, run by Vitest and by Django.
   (Implemented before phase C: Single Player and One Device Trivia and Quiz, accounts,
   profiles, saved games, statistics, email flows — MVP_DECISIONS.md §9.)
-- **Not yet:** everything of C1–C6 (rooms, lobby, QR, Trivia and Quiz multiplayer, timers,
-  reconnection, multiplayer persistence).
+- **Not yet:** everything of C2–C6 (Trivia and Quiz multiplayer, the server content loader,
+  timers, INACTIVE players and skipped turns, multiplayer persistence).
 - **Future, not in phase C:** simultaneous Quiz; Facilitator interface; next-question
   countdowns; bots; the no-repetition rule and the bank volume analysis (complete CSV);
   PostgreSQL; production Redis and infrastructure; domain and HTTPS; definitive image

@@ -1,0 +1,164 @@
+// What the room screens say, as data: the lobby's lines, announcements for changes, and
+// plain-language refusals. Shared by the screen, its read-aloud and the live region, so
+// they never differ. Functional wording for phase C1; the visual iteration comes later.
+import { DIFFICULTY_LABELS } from '@/components/quiz/quizText'
+import { spokenCode } from '@/multiplayer/roomCode'
+import type { CloseReason, RoomEvent, RoomPlayer, RoomSnapshot, TimePerQuestion } from '@/types/room'
+
+export const GAME_NAMES = { trivia: 'Trivia', quiz: 'Quiz' } as const
+
+export const timeLabel = (time: TimePerQuestion) => (time === null ? 'No time limit' : `${time} seconds per question`)
+
+export const playersCount = (room: Pick<RoomSnapshot, 'player_count' | 'seats'>) =>
+  `${room.player_count} / ${room.seats} players`
+
+// Said rather than shown: "2 of 4 players".
+export const playersCountSpoken = (room: Pick<RoomSnapshot, 'player_count' | 'seats'>) =>
+  `${room.player_count} of ${room.seats} players`
+
+export function configSummary(room: RoomSnapshot): string {
+  const parts: string[] = [GAME_NAMES[room.game_type], DIFFICULTY_LABELS[room.config.difficulty]]
+  if (room.config.game_type === 'quiz') parts.push(`${room.config.questions_per_player} questions each`)
+  parts.push(timeLabel(room.config.time_per_question))
+  return parts.join(' · ')
+}
+
+export const hostOf = (room: RoomSnapshot) => room.players.find((p) => p.is_host)
+
+// Under the list: what the room is waiting for, from this device's point of view.
+export function waitingText(room: RoomSnapshot, youAreHost: boolean): string {
+  const missing = room.seats - room.player_count
+  if (missing > 0) return `Waiting for ${missing} more ${missing === 1 ? 'player' : 'players'}…`
+  const away = room.players.filter((p) => p.role === 'player' && p.presence !== 'connected')
+  if (away.length > 0) return `Waiting for ${away.map((p) => p.label).join(', ')} to reconnect…`
+  if (youAreHost) return 'Everyone is here. You can start the game.'
+  const host = hostOf(room)
+  return `Everyone is here. Waiting for ${host?.label ?? 'the host'} to start the game.`
+}
+
+// After the name in the list.
+export function playerTags(player: RoomPlayer, you: number | null): string[] {
+  const tags: string[] = []
+  if (player.id === you) tags.push('you')
+  if (player.is_host) tags.push('host')
+  if (player.presence === 'disconnected') tags.push('connection lost')
+  return tags
+}
+
+export function playerLine(player: RoomPlayer, you: number | null): string {
+  const tags = playerTags(player, you)
+  return tags.length > 0 ? `${player.label} (${tags.join(', ')})` : player.label
+}
+
+// Read when the lobby appears (and by Listen).
+export function lobbySpeech(room: RoomSnapshot, you: number | null): string[] {
+  const youAreHost = room.players.find((p) => p.id === you)?.is_host ?? false
+  return [
+    `Room ${spokenCode(room.code)}.`,
+    `${configSummary(room)}.`,
+    `${playersCountSpoken(room)}: ${room.players.map((p) => playerLine(p, you)).join(', ')}.`,
+    waitingText(room, youAreHost),
+  ]
+}
+
+export function closedText(reason: CloseReason | null): string {
+  switch (reason) {
+    case 'host_left':
+      return 'The host closed the room.'
+    case 'host_gone':
+      return 'The host lost the connection, so the room was closed.'
+    case 'expired':
+      return 'Nobody joined for 10 minutes, so the room was closed.'
+    default:
+      return 'This room is no longer available.'
+  }
+}
+
+// One short sentence for screen readers (and the visible "latest change" line) when
+// something happens in the room. `before` is the room before the event: a player who
+// left is no longer in the new snapshot. Nothing to say for this device's own arrival.
+export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null, you: number | null): string | null {
+  const room = event.state
+  const id = event.payload.participant_id
+  const label = (snapshot: RoomSnapshot | null) => snapshot?.players.find((p) => p.id === id)?.label
+  const name = label(room) ?? label(before) ?? 'A player'
+  const youAreHost = room.players.find((p) => p.id === you)?.is_host ?? false
+  switch (event.name) {
+    case 'PLAYER_JOINED':
+      return id === you ? null : `${name} joined. ${playersCountSpoken(room)}.`
+    case 'PLAYER_LEFT':
+      if (id === you) return null
+      return event.payload.reason === 'timeout'
+        ? `${name} lost the connection and left the room. ${playersCountSpoken(room)}.`
+        : `${name} left. ${playersCountSpoken(room)}.`
+    case 'PLAYER_DISCONNECTED':
+      return id === you ? null : `${name} lost the connection. Waiting for them to come back.`
+    case 'PLAYER_RECONNECTED':
+      return id === you ? null : `${name} is back.`
+    case 'ROOM_READY':
+      return youAreHost ? 'Everyone is here. You can start the game.' : 'Everyone is here. Waiting for the host to start.'
+    case 'GAME_STARTED':
+      return 'The game has started.'
+    case 'ROOM_CLOSED':
+      return closedText((event.payload.reason as CloseReason | undefined) ?? null)
+    default:
+      return null
+  }
+}
+
+// The server's refusal codes, in plain words (join, leave, start).
+export function refusalText(code: string | undefined): string {
+  switch (code) {
+    case 'not_found':
+    case 'closed':
+      return 'This room is no longer available.'
+    case 'started':
+      return 'This game has already started. New players cannot join.'
+    case 'full':
+      return 'This room is full.'
+    case 'left':
+      return 'You left this game.'
+    case 'not_ready':
+      return 'Not everyone is here yet.'
+    case 'not_host':
+      return 'Only the host can start the game.'
+    default:
+      return 'Something went wrong. Please try again.'
+  }
+}
+
+export const SERVER_UNAVAILABLE =
+  'The game server cannot be reached. Check that this device is on the same Wi-Fi network as the host, then try again.'
+
+// Leaving is never one tap: what each confirmation says. The host's "Close the room"
+// closes it for everyone; after the start, a player who leaves cannot come back.
+export type LeaveKind = 'leave-lobby' | 'close-room' | 'leave-game'
+
+export type LeaveConfirmation = { title: string; description: string; stay: string; confirm: string }
+
+export const LEAVE_CONFIRMATIONS: Record<LeaveKind, LeaveConfirmation> = {
+  'leave-lobby': {
+    title: 'Leave the room?',
+    description: 'Your place will be freed for another player. To come back, you would need to join again.',
+    stay: 'Stay in the room',
+    confirm: 'Leave the room',
+  },
+  'close-room': {
+    title: 'Close the room for everyone?',
+    description: 'All the players will leave the room, and nobody will be able to join it any more.',
+    stay: 'Keep the room open',
+    confirm: 'Close the room for everyone',
+  },
+  'leave-game': {
+    title: 'Leave the game?',
+    description: 'You will leave this game and cannot come back to it.',
+    stay: 'Stay in the game',
+    confirm: 'Leave the game',
+  },
+}
+
+// This device was away longer than the lobby's 30 s grace: its place was given up, but
+// the room itself goes on.
+export const PLACE_RELEASED_TITLE = 'Your place was released'
+export const PLACE_RELEASED_TEXT =
+  'Your previous place was released because this device was disconnected for too long. You can join again if there is space.'

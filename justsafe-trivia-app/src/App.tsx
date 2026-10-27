@@ -19,11 +19,14 @@ import PlayersOverview from '@/components/quiz/PlayersOverview'
 import { nextTurnLabel, progressText, rewardLines, turnLabel } from '@/components/quiz/quizText'
 import TriviaGame from '@/components/trivia/TriviaGame'
 import { Button } from '@/components/ui/button'
+import JoinRoomView from '@/components/views/JoinRoomView'
 import MultiplayerView from '@/components/views/MultiplayerView'
 import QuestionView from '@/components/views/QuestionView'
 import QuizResultView from '@/components/views/QuizResultView'
 import type { SetupGameMode } from '@/components/game/GameModePicker'
 import QuizSetupView from '@/components/views/QuizSetupView'
+import RoomSetupView from '@/components/views/RoomSetupView'
+import RoomView from '@/components/views/RoomView'
 import WelcomeView from '@/components/views/WelcomeView'
 import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from '@/core/quiz/quizEngine'
 import { getCurrentPlayer } from '@/core/trivia/triviaEngine'
@@ -31,12 +34,16 @@ import { kitPieces, playerScore, rewardForLastAnswer } from '@/core/quiz/quizPro
 import type { Random } from '@/core/random'
 import { useQuizSession, type QuizState } from '@/hooks/useQuizSession'
 import { useTriviaSession } from '@/hooks/useTriviaSession'
+import { rememberTicket, ticketFor, type RoomTicket } from '@/multiplayer/deviceTokens'
+import { parseJoinLink } from '@/multiplayer/roomCode'
 import { isDevelopmentContent } from '@/services/contentService'
+import type { RoomMembership, RoomSnapshot } from '@/types/room'
 import type { TriviaSession } from '@/types/trivia'
 
 // Home → Single Player → set-up → Quiz → Result, or Home → Multiplayer → One device →
-// set-up (2–4 players) → the same Quiz with turns → Result per player. Multiple
-// devices is not available yet. Single Player → set-up (Game mode: Trivia) → Trivia:
+// set-up (2–4 players) → the same Quiz with turns → Result per player. Multiplayer →
+// Multiple devices → Create a room (set-up → lobby) or Join a room (code / link / QR →
+// lobby); while in a room, its screens replace the rest. Single Player → set-up (Game mode: Trivia) → Trivia:
 // while a Trivia game is on, its screens replace the Quiz flow. The previous
 // single-category flow (useGameSession, gameEngine, ResultView) is kept in the code,
 // unreachable, until a dedicated cleanup removes it.
@@ -59,6 +66,32 @@ function App() {
   const [setupMode, setSetupMode] = useState<SetupGameMode>('trivia')
   // The logo pressed during a game: confirm before leaving it.
   const [isLeaveOpen, setLeaveOpen] = useState(false)
+  // Multiple devices: joining a room, or in one. A join link (#join/<CODE>, from a QR or
+  // a shared link) opens it, at start-up or in a tab where the app is already running.
+  const [roomFlow, setRoomFlow] = useState<RoomFlow | null>(takeJoinLink)
+  useEffect(() => {
+    const onHashChange = () => {
+      const flow = takeJoinLink()
+      if (flow) setRoomFlow(flow)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+  // In a room, the address bar keeps its join link: a reload comes straight back (this
+  // device's ticket resumes the same player), and the address can be shared as it is.
+  const roomCode = roomFlow?.screen === 'room' ? roomFlow.ticket.code : null
+  useEffect(() => {
+    if (!roomCode) return
+    const { pathname, search } = window.location
+    window.history.replaceState(null, '', `${pathname}${search}#join/${roomCode}`)
+    return () => window.history.replaceState(null, '', pathname + search)
+  }, [roomCode])
+  const enterRoom = (membership: RoomMembership) => {
+    const ticket = { code: membership.room.code, token: membership.token, participantId: membership.participant_id }
+    rememberTicket(ticket)
+    quiz.exit()
+    setRoomFlow({ screen: 'room', ticket, initial: membership.room })
+  }
   // The account (optional): Sign in / Create account / Profile, and saving finished games
   // of a signed-in player. The game itself never waits for it.
   const account = useAccount()
@@ -73,7 +106,11 @@ function App() {
   // Contextual tab title (helps screen-reader and multi-tab users).
   const screenTitle = triviaSession
     ? triviaPageTitle(triviaSession)
-    : state.status === 'idle' && homeScreen === 'multiplayer'
+    : roomFlow
+      ? roomFlow.screen === 'join'
+        ? 'Join a room'
+        : `Room ${roomFlow.ticket.code}`
+      : state.status === 'idle' && homeScreen === 'multiplayer'
       ? 'Multiplayer'
       : pageTitle(state, setupVariant)
   useEffect(() => {
@@ -94,7 +131,9 @@ function App() {
   const inRound = triviaSession
     ? triviaSession.phase !== 'completed'
     : state.status === 'playing' && state.session.phase !== 'completed'
-  const onWelcome = state.status === 'idle' && trivia.state.status === 'idle'
+  const onWelcome = state.status === 'idle' && trivia.state.status === 'idle' && roomFlow === null
+  // In a room (lobby or started): the logo asks before leaving it.
+  const inRoom = roomFlow?.screen === 'room'
   // Leaving Trivia also leaves the set-up it was started from: back to Home.
   const exitTrivia = () => {
     trivia.exit()
@@ -110,11 +149,12 @@ function App() {
     account.openScreen(null)
     trivia.exit()
     quiz.exit()
+    setRoomFlow(null)
     setHomeScreen('home')
   }
   // The logo: straight home outside a game; during one, ask first (nothing is lost
   // until the player confirms).
-  const onLogo = () => (inRound ? setLeaveOpen(true) : goHome())
+  const onLogo = () => (inRound || inRoom ? setLeaveOpen(true) : goHome())
 
   // Pause model: any dialog over an active round pauses it (the modal blocks the
   // game). A future timer derives isPaused = inRound && dialogOpen; the rules stay
@@ -126,6 +166,7 @@ function App() {
       // Full-screen app layout: Welcome, Multiplayer, set-up and Trivia (also for
       // projection). The Quiz's question and result screens keep their reading column.
       wide={
+        roomFlow !== null ||
         trivia.state.status !== 'idle' ||
         state.status === 'idle' ||
         state.status === 'setup' ||
@@ -134,7 +175,27 @@ function App() {
       onHome={onLogo}
       showAccount={!inRound}
     >
-      {trivia.state.status === 'playing' ? (
+      {roomFlow?.screen === 'room' ? (
+        <RoomView
+          key={roomFlow.ticket.code}
+          ticket={roomFlow.ticket}
+          initialRoom={roomFlow.initial}
+          onExit={goHome}
+          onRejoin={(code) => setRoomFlow({ screen: 'join', code })}
+        />
+      ) : roomFlow?.screen === 'join' ? (
+        <JoinRoomView
+          // A new link (another code) starts the screen over.
+          key={roomFlow.code ?? ''}
+          initialCode={roomFlow.code}
+          accountName={holderName(account.state)}
+          onJoined={enterRoom}
+          onBack={() => {
+            setRoomFlow(null)
+            setHomeScreen('multiplayer')
+          }}
+        />
+      ) : trivia.state.status === 'playing' ? (
         <TriviaGame
           session={trivia.state.session}
           bank={trivia.state.bank}
@@ -172,6 +233,8 @@ function App() {
             setSetupMode('trivia')
             quiz.openSetup()
           }}
+          onJoinRoom={() => setRoomFlow({ screen: 'join', code: null })}
+          onRoomCreated={enterRoom}
           onHomeScreen={setHomeScreen}
           account={<WelcomeAccountLine />}
           accountName={holderName(account.state)}
@@ -243,10 +306,34 @@ function App() {
   )
 }
 
-type SetupVariant = 'single' | 'one-device'
+// Multiple devices: the join screen, or this device in a room (its ticket, and the room
+// as create / join returned it until the socket's first snapshot).
+type RoomFlow =
+  | { screen: 'join'; code: string | null }
+  | { screen: 'room'; ticket: RoomTicket; initial: RoomSnapshot | null }
+
+// A join link in the address bar (#join/<CODE>), removed from it once read. A device
+// already in that room (it kept its ticket) goes straight back to the room.
+function takeJoinLink(): RoomFlow | null {
+  if (typeof window === 'undefined') return null
+  const code = parseJoinLink(window.location.hash)
+  if (!code) return null
+  window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  const ticket = ticketFor(code)
+  return ticket ? { screen: 'room', ticket, initial: null } : { screen: 'join', code }
+}
+
+// The set-up is shared by Single Player, One device and (creating a room) Multiple devices.
+type SetupVariant = 'single' | 'one-device' | 'multi-device'
+
+const SETUP_TITLES: Record<SetupVariant, string> = {
+  single: 'Single Player',
+  'one-device': 'One device',
+  'multi-device': 'Create a room',
+}
 
 function pageTitle(state: QuizState, variant: SetupVariant): string | null {
-  if (state.status === 'setup') return variant === 'single' ? 'Single Player' : 'One device'
+  if (state.status === 'setup') return SETUP_TITLES[variant]
   if (state.status !== 'playing') return null
   const { session } = state
   if (session.phase === 'completed') return 'Round complete'
@@ -287,6 +374,8 @@ type GameScreenProps = {
   setupVariant: SetupVariant
   setupMode: SetupGameMode
   onPlayQuiz: (variant: SetupVariant) => void
+  onJoinRoom: () => void
+  onRoomCreated: (membership: RoomMembership) => void
   onHomeScreen: (screen: 'home' | 'multiplayer') => void
   account: ReactNode
   accountName?: string
@@ -309,6 +398,8 @@ function GameScreen({
   setupVariant,
   setupMode,
   onPlayQuiz,
+  onJoinRoom,
+  onRoomCreated,
   onHomeScreen,
   account,
   accountName,
@@ -325,7 +416,12 @@ function GameScreen({
   switch (state.status) {
     case 'idle':
       return homeScreen === 'multiplayer' ? (
-        <MultiplayerView onOneDevice={() => onPlayQuiz('one-device')} onBack={() => onHomeScreen('home')} />
+        <MultiplayerView
+          onOneDevice={() => onPlayQuiz('one-device')}
+          onCreateRoom={() => onPlayQuiz('multi-device')}
+          onJoinRoom={onJoinRoom}
+          onBack={() => onHomeScreen('home')}
+        />
       ) : (
         <WelcomeView
           onSinglePlayer={() => onPlayQuiz('single')}
@@ -350,6 +446,17 @@ function GameScreen({
         </div>
       )
     case 'setup':
+      if (setupVariant === 'multi-device') {
+        return (
+          <RoomSetupView
+            categories={state.categories}
+            bank={state.bank}
+            accountName={accountName}
+            onCreated={onRoomCreated}
+            onBack={onBackToMultiplayer}
+          />
+        )
+      }
       return (
         <QuizSetupView
           categories={state.categories}

@@ -30,7 +30,7 @@ To ensure predictable software quality, rapid iteration, and maintainability, al
 2. **Avoid Premature Complexity:**
    - Do not introduce backend infrastructure, databases, user authentication, CMS portals, or analytics tools before MVP validation.
    - The MVP scope is strictly locked to a zero-backend, guest-access Progressive Web Application.
-   - *Update 2026-10-27 (phase C):* Multiplayer (Multiple Devices) is being built in phases C0–C6 (01_PROJECT_DECISIONS/MULTIPLAYER_TECHNICAL_DESIGN.md); C0 (realtime foundation, local-network testing, shared rule scenarios) is implemented and validated, including on a real phone over the local network. The single-device game keeps working without a backend.
+   - *Update 2026-10-27 (phase C):* Multiplayer (Multiple Devices) is being built in phases C0–C6 (01_PROJECT_DECISIONS/MULTIPLAYER_TECHNICAL_DESIGN.md); C0 (realtime foundation, local-network testing, shared rule scenarios) is implemented and validated, including on a real phone over the local network; C1 (rooms, lobby, QR, joining) is implemented and under review. The single-device game keeps working without a backend.
    - *Update 2026-10-27:* the backend direction is now decided (MVP_DECISIONS.md §9) and a backend foundation exists in `backend/` (health endpoint only). Gameplay stays frontend-only and must keep working without a backend; accounts and persistence come as separate, reviewed phases.
    - Focus technical effort exclusively on core playability, pedagogical feedback, visual Resilience Kit progression, and WCAG 2.2 accessibility.
 

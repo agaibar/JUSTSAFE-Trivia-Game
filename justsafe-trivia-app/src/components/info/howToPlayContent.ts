@@ -47,6 +47,14 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    id: 'multi-device',
+    heading: 'Multiplayer on several devices',
+    paragraphs: [
+      'One player creates a room and becomes its host. The others join from their own phone, tablet or computer: scan the QR code, open the link, or type the room code. Everyone types their own name; two players may use the same name, and the room tells them apart with a letter, like María (A) and María (B).',
+      'The game starts when every place is taken and the host presses Start game. Before the start, anyone can leave and someone else can take their place; if the host leaves, the room closes. You do not need an account to play.',
+    ],
+  },
+  {
     id: 'accessibility',
     heading: 'Listen and Accessibility',
     paragraphs: [

@@ -1,0 +1,137 @@
+"""Rooms API (play/views.py): create, preview, join, leave — guests and accounts."""
+
+from django.test import override_settings
+from django.utils import timezone
+
+from accounts.tests.helpers import ApiTestCase, BrowserClient
+from play import rooms
+from play.models import Participant, Room
+from play.tests.helpers import connect
+
+TRIVIA = {'game_type': 'trivia', 'seats': 2, 'difficulty': 'basic', 'time_per_question': 30}
+QUIZ = {
+    'game_type': 'quiz',
+    'seats': 3,
+    'difficulty': 'both',
+    'time_per_question': None,
+    'questions_per_player': 10,
+    'category_ids': ['climate-science', 'extreme-weather'],
+}
+
+
+class RoomsApiTests(ApiTestCase):
+    def create(self, client=None, config=TRIVIA, name='Host'):
+        return (client or BrowserClient()).post(
+            '/api/rooms/', {'display_name': name, 'config': config}, format='json'
+        )
+
+    def join(self, code, name='Ana', client=None, token=None):
+        body = {'display_name': name, **({'token': token} if token else {})}
+        return (client or BrowserClient()).post(f'/api/rooms/{code}/join/', body, format='json')
+
+    def test_a_guest_creates_a_room_without_an_account(self):
+        response = self.create()
+        self.assertEqual(response.status_code, 201, response.content)
+        data = response.json()
+        self.assertEqual(data['room']['status'], 'lobby')
+        self.assertEqual(data['room']['players'][0]['is_host'], True)
+        self.assertEqual(data['room']['players'][0]['has_account'], False)
+        self.assertTrue(data['token'])
+        self.assertEqual(
+            data['room']['config'],
+            {**TRIVIA, 'next_question': 'manual', 'facilitated': False, 'parts_per_piece': 2},
+        )
+
+    def test_the_join_link_uses_the_configured_frontend_address(self):
+        room = self.create().json()['room']
+        self.assertEqual(room['join_url'], f'http://frontend.test/#join/{room["code"]}')
+        # The development LAN address and a production domain come from the same setting.
+        for frontend in ('http://192.168.1.134:5199/', 'https://play.example.org'):
+            with self.subTest(frontend=frontend), override_settings(FRONTEND_URL=frontend):
+                room = self.create().json()['room']
+                self.assertEqual(room['join_url'], f'{frontend.rstrip("/")}/#join/{room["code"]}')
+
+    def test_a_signed_in_creator_and_player_are_linked_to_their_accounts(self):
+        host = self.signed_in('host@example.org')
+        code = self.create(client=host).json()['room']['code']
+        ana = self.signed_in('ana@example.org')
+        data = self.join(code, client=ana).json()
+        self.assertEqual([p['has_account'] for p in data['room']['players']], [True, True])
+        # The same account joining again (another device, no token): no duplicate.
+        again = self.join(code, 'Other name', client=ana)
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual(again.json()['participant_id'], data['participant_id'])
+        self.assertEqual(Participant.objects.filter(room__code=code).count(), 2)
+
+    def test_the_config_is_validated(self):
+        bad = [
+            {**TRIVIA, 'seats': 1},
+            {**TRIVIA, 'seats': 5},
+            {**TRIVIA, 'game_type': 'bingo'},
+            {**TRIVIA, 'time_per_question': 45},
+            {**TRIVIA, 'facilitated': True},
+            {**QUIZ, 'category_ids': []},
+            {k: v for k, v in QUIZ.items() if k != 'questions_per_player'},
+        ]
+        for config in bad:
+            with self.subTest(config=config):
+                self.assertEqual(self.create(config=config).status_code, 400)
+        quiz = self.create(config=QUIZ).json()['room']['config']
+        self.assertEqual(quiz['category_ids'], QUIZ['category_ids'])
+        self.assertEqual(quiz['questions_per_player'], 10)
+
+    def test_names_are_required_and_limited(self):
+        for name in ('', '   ', 'x' * 21):
+            with self.subTest(name=name):
+                self.assertEqual(self.create(name=name).status_code, 400)
+        data = self.create(name='  Ana   María ').json()
+        self.assertEqual(data['room']['players'][0]['name'], 'Ana María')
+
+    def test_preview_says_whether_a_room_can_be_joined(self):
+        code = self.create().json()['room']['code']
+        preview = BrowserClient().get(f'/api/rooms/{code.lower()}/').json()
+        self.assertEqual((preview['joinable'], preview['player_count'], preview['seats']), ('open', 1, 2))
+        self.assertNotIn('players', preview)
+        self.join(code)
+        self.assertEqual(BrowserClient().get(f'/api/rooms/{code}/').json()['joinable'], 'full')
+        missing = BrowserClient().get('/api/rooms/K7M4RX/')
+        self.assertEqual(missing.status_code, 404)
+        self.assertEqual(missing.json()['code'], 'not_found')
+
+    def test_refusals_have_a_code_and_plain_words(self):
+        created = self.create().json()
+        code = created['room']['code']
+        joined = self.join(code).json()
+        full = self.join(code, 'Pablo')
+        self.assertEqual((full.status_code, full.json()['code']), (409, 'full'))
+        room = Room.objects.get(code=code)
+        connect(room, created['token'], 'chan-host', timezone.now())
+        connect(room, joined['token'], 'chan-ana', timezone.now())
+        rooms.start_game(code, created['participant_id'], timezone.now())
+        started = self.join(code, 'Late')
+        self.assertEqual(started.status_code, 409)
+        self.assertEqual(
+            started.json(), {'code': 'started', 'detail': 'This game has already started. New players cannot join.'}
+        )
+
+    def test_leave_frees_the_seat_and_the_host_leaving_closes_the_room(self):
+        created = self.create().json()
+        code = created['room']['code']
+        token = self.join(code).json()['token']
+        response = BrowserClient().post(f'/api/rooms/{code}/leave/', {'token': token}, format='json')
+        self.assertEqual(response.json(), {'status': 'lobby'})
+        self.assertEqual(self.join(code, 'Pablo').status_code, 200)
+        response = BrowserClient().post(f'/api/rooms/{code}/leave/', {'token': created['token']}, format='json')
+        self.assertEqual(response.json(), {'status': 'closed'})
+        closed = self.join(code, 'Leo')
+        self.assertEqual(closed.json()['detail'], 'This room is no longer available.')
+
+    def test_leave_needs_a_real_token(self):
+        code = self.create().json()['room']['code']
+        response = BrowserClient().post(f'/api/rooms/{code}/leave/', {'token': 'forged'}, format='json')
+        self.assertEqual(response.status_code, 403)
+
+    def test_creating_and_joining_are_throttled(self):
+        client = BrowserClient()
+        statuses = [self.create(client=client).status_code for _ in range(31)]
+        self.assertEqual(statuses[-1], 429)
