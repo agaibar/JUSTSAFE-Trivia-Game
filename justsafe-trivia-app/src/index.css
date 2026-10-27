@@ -111,6 +111,19 @@
     --reward-foreground: #5E4C00;     /* gold text, 7.8:1 on its surface */
     --reward-surface: #FFF8D1;
     --reward-border: #A88600;         /* 3.2:1 on its surface */
+    /* Category identity (Trivia: die faces, question header, Kit icons, category choice).
+       A working palette, to confirm with the JUSTSAFE visual identity: change the values
+       here only. Each colour reaches 4.5:1 on white and on its surface, and none reuses
+       a meaning (green correct, amber learning, gold reward, teal action). Never the only
+       cue: the icon and the name are always shown. */
+    --category-climate-science: #2456a6;
+    --category-climate-science-surface: #e8effa;
+    --category-extreme-weather: #0f6a94;
+    --category-extreme-weather-surface: #e3f1f7;
+    --category-climate-justice: #6e3fa0;
+    --category-climate-justice-surface: #f1eaf8;
+    --category-disinformation: #a0335f;
+    --category-disinformation-surface: #f8e8ef;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -211,6 +224,49 @@
        scrolled-to content is never hidden under it. Unset: no padding. */
     scroll-padding-top: var(--sticky-top, 0px);
     }
+}
+
+/* Settings sliders (StepSlider): a thick track and a large round thumb (a 44px target
+   with the input's height), a clear focus ring, and a thumb that never relies on colour
+   alone (white border, its position, and the value written beside the label). */
+.step-slider {
+  appearance: none;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.step-slider::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--input);
+}
+.step-slider::-moz-range-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--input);
+}
+.step-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -0.625rem;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.step-slider::-moz-range-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.step-slider:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
 }
 
 /* A Kit reward that appears with a short slide (opt-in, see KitReward). */

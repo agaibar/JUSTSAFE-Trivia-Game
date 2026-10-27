@@ -3,13 +3,7 @@ import { CheckCircle2, Info } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
-import {
-  CHOOSE_BUTTON,
-  CHOOSE_HINT,
-  CHOOSE_MISSING,
-  CHOOSE_TITLE,
-  pieceProgressText,
-} from '@/components/trivia/triviaText'
+import { CHOOSE_BUTTON, CHOOSE_MISSING, CHOOSE_TITLE, pieceProgressText } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
@@ -32,7 +26,6 @@ type TriviaChooseViewProps = {
 function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const name = useId()
-  const hintId = `${name}-hint`
   const [selectedId, setSelectedId] = useState<CategoryId | null>(null)
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
@@ -48,25 +41,26 @@ function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewPro
   }
 
   return (
-    <section aria-labelledby="choose-title" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <h1 id="choose-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
+    // Choose a category → the four options, each with its Kit piece → Confirm.
+    <section aria-labelledby="choose-title" className="flex flex-col gap-5 lg:gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1
+          id="choose-title"
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-2xl font-bold outline-none sm:text-3xl lg:text-4xl"
+        >
           {turnLabel && <span className="sr-only">{turnLabel}. </span>}
           {CHOOSE_TITLE}
         </h1>
-        <div className="flex flex-wrap items-center gap-3">
-          <p id={hintId} className="min-w-[9em] flex-1 text-muted-foreground">
-            {CHOOSE_HINT}
-          </p>
-          <ListenButton source="choose" chunks={listenChunks} what="the categories" />
-        </div>
+        <ListenButton source="choose" chunks={listenChunks} what="the categories" />
       </div>
 
-      <fieldset aria-describedby={hintId} className="flex min-w-0 flex-col gap-3">
+      <fieldset className="flex min-w-0 flex-col">
         {/* The group's name for screen readers; the visible heading above says the same. */}
         <legend className="sr-only">{CHOOSE_TITLE}</legend>
         {/* minmax(0, 1fr): tiles may shrink, so the page never scrolls sideways. */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:gap-4">
           {options.map(({ category, piece }) => {
             const checked = selectedId === category.id
             const complete = piece.state === 'complete'
@@ -74,9 +68,13 @@ function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewPro
             return (
               <label
                 key={category.id}
+                data-category={category.id}
+                data-selected={checked || undefined}
                 className={cn(
-                  'flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-                  checked ? 'border-primary font-semibold' : 'border-input',
+                  'trivia-cat trivia-choice trivia-press flex min-h-20 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card p-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring lg:p-4',
+                  // Selected (trivia.css): a thick frame and tint in the category's colour, its
+                  // icon filled, and the radio's own dot — never colour alone.
+                  !checked && 'border-input hover:border-primary/60',
                 )}
               >
                 <input
@@ -89,13 +87,29 @@ function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewPro
                   }}
                   className="size-5 shrink-0 accent-primary focus-visible:outline-none"
                 />
-                <Icon aria-hidden="true" className="size-6 shrink-0 text-primary" />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="[overflow-wrap:anywhere]">{category.name}</span>
-                  {/* Progress by text (and a tick when complete), never by colour alone. */}
-                  <span className="flex items-center gap-1 text-base font-normal text-muted-foreground">
-                    {complete && <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-primary" />}
-                    Kit piece: {pieceProgressText(piece)}
+                <span
+                  aria-hidden="true"
+                  className="trivia-choice-icon grid size-12 shrink-0 place-items-center rounded-full border-2"
+                >
+                  <Icon className="size-6" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-lg font-semibold [overflow-wrap:anywhere]">{category.name}</span>
+                  {/* The Kit piece: dots and words (and a tick when complete), never colour alone. */}
+                  <span className="flex items-center gap-1.5 text-base text-muted-foreground">
+                    <span aria-hidden="true" className="flex gap-0.5">
+                      {Array.from({ length: piece.partsPerPiece }, (_, i) => (
+                        <span
+                          key={i}
+                          className={cn(
+                            'size-2.5 rounded-full border border-reward-border',
+                            i < piece.parts && 'bg-reward',
+                          )}
+                        />
+                      ))}
+                    </span>
+                    {complete && <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-reward-foreground" />}
+                    {pieceProgressText(piece)}
                   </span>
                 </span>
               </label>
@@ -106,7 +120,11 @@ function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewPro
 
       <div className="flex flex-col gap-3">
         {/* Never silently disabled: pressing it without a choice explains why. */}
-        <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={confirm}>
+        <Button
+          size="touch"
+          className="trivia-press w-full sm:w-auto sm:self-start lg:h-16 lg:px-10 lg:text-xl"
+          onClick={confirm}
+        >
           {CHOOSE_BUTTON}
         </Button>
         <div role="alert">

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createSpeechController, type SpeechProvider } from '@/accessibility/speech'
+import { SPEECH_RATE_STEPS } from '@/accessibility/settings'
+import { createSpeechController, rateFor, type SpeechProvider } from '@/accessibility/speech'
 
 // Records what the provider is asked to do; readings end only when finish() is called.
 function fakeProvider(supported = true) {
@@ -22,6 +23,25 @@ function fakeProvider(supported = true) {
 }
 
 const RATE = { rate: 1 }
+
+describe('reading speed', () => {
+  it('offers 0.75×, 1×, 1.25× and 1.5×, slowest first', () => {
+    expect(SPEECH_RATE_STEPS.map(rateFor)).toEqual([0.75, 1, 1.25, 1.5])
+  })
+
+  it('reads at the chosen speed', () => {
+    const rates: number[] = []
+    const provider: SpeechProvider = {
+      isSupported: () => true,
+      speak: (_chunks, options) => void rates.push(options.rate),
+      cancel: () => {},
+      prime: () => {},
+    }
+    const speech = createSpeechController(provider)
+    for (const step of SPEECH_RATE_STEPS) speech.speak('question', ['x'], { rate: rateFor(step) })
+    expect(rates).toEqual([0.75, 1, 1.25, 1.5])
+  })
+})
 
 describe('speech controller', () => {
   it('reads and returns to idle when the reading ends', () => {

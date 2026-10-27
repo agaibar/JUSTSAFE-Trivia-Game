@@ -5,6 +5,7 @@ import {
   answerVerdict,
   categoryDetailsText,
   CORRECT_ANSWER_LABEL,
+  REMEMBER_LABEL,
   FILTER_ALL,
   FILTER_INCORRECT,
   FILTER_LEGEND,
@@ -17,19 +18,11 @@ import {
 } from '@/components/trivia/triviaText'
 import type { TriviaCategoryStats, TriviaPiece, TriviaPieceState } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
+import { filterReview, type ReviewFilter, type TriviaReviewItem } from '@/components/trivia/triviaReview'
 import type { Category } from '@/types/question'
 import './trivia.css'
 
-// One answered question, for the details.
-export type TriviaReviewItem = {
-  // Position in the game (1-based), as during play ("Question 4").
-  number: number
-  prompt: string
-  selected: string
-  isCorrect: boolean
-  // Only after a wrong answer: a correct answer is not repeated.
-  correct?: string
-}
+export type { TriviaReviewItem } from '@/components/trivia/triviaReview'
 
 type TriviaPieceReviewProps = {
   category: Category
@@ -46,8 +39,6 @@ type TriviaPieceReviewProps = {
   open: boolean
   onToggle: () => void
 }
-
-type Filter = 'all' | 'incorrect'
 
 // The piece's state on the result: gold marks a reward only. Complete: tick + "Complete";
 // otherwise its parts ("1 of 2 parts", "0 of 2 parts") — never colour alone.
@@ -139,11 +130,11 @@ function TriviaPieceReview({
 
 // The category's questions, with a simple filter to review the wrong answers.
 function PieceQuestions({ stats, questions }: Pick<TriviaPieceReviewProps, 'stats' | 'questions'>) {
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<ReviewFilter>('all')
   // Nothing is announced until the player uses the filter.
   const [filtered, setFiltered] = useState(false)
   const name = useId()
-  const shown = filter === 'all' ? questions : questions.filter((q) => !q.isCorrect)
+  const shown = filterReview(questions, filter)
 
   // One device: a player may not have played this category at all.
   if (questions.length === 0) return <p className="text-base text-muted-foreground">{NO_QUESTIONS}</p>
@@ -223,6 +214,10 @@ function PieceQuestions({ stats, questions }: Pick<TriviaPieceReviewProps, 'stat
                     {q.correct}
                   </p>
                 )}
+                <p className="mt-1 border-t border-border pt-2">
+                  <span className="font-semibold">{REMEMBER_LABEL}: </span>
+                  {q.takeaway}
+                </p>
               </li>
             ))}
           </ol>

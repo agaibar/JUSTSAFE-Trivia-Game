@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
-import { speech, SPEECH_RATES } from '@/accessibility/speech'
+import { rateFor, speech } from '@/accessibility/speech'
 import { useSpeech } from '@/accessibility/useSpeech'
 
 // Automatic reading of a screen's educational content (question, learning state, result).
@@ -26,7 +26,7 @@ export function useAutoRead(source: string, chunks: string[]) {
     () =>
       speech.onResume(() => {
         const { settings: now, chunks: text } = latest.current
-        if (now.autoReadQuestions) speech.speak(source, text, { rate: SPEECH_RATES[now.speechRate] })
+        if (now.autoReadQuestions) speech.speak(source, text, { rate: rateFor(now.speechRate) })
       }),
     [source],
   )

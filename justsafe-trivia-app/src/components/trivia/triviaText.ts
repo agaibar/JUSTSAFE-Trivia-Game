@@ -1,6 +1,6 @@
 // All Trivia wording in one place: whole sentences built from templates, so a future
 // translation can reorder them without touching components.
-import { progressText } from '@/components/quiz/quizText'
+import { nextTurnLabel, progressText } from '@/components/quiz/quizText'
 import type { QuizAvailability } from '@/core/quiz/questionPlan'
 import type { TriviaPiece, TriviaReward } from '@/core/trivia/triviaProgress'
 import type { QuizDifficulty } from '@/types/quiz'
@@ -61,14 +61,13 @@ export const CHOOSE_FACE_LABEL = 'Choose'
 // instruction to choose one. Said once, in one heading (screen readers hear "You rolled:
 // Climate Justice").
 export const ROLLED_LABEL = 'You rolled'
-export const rolledHeading = (categoryName: string | null) => categoryName ?? 'Choose a category'
+export const rolledHeading = (categoryName: string | null) => categoryName ?? CHOOSE_FACE_LABEL
 export const rolledSpeech = (categoryName: string | null) =>
-  categoryName ? `${ROLLED_LABEL}: ${categoryName}.` : `${ROLLED_LABEL} ${CHOOSE_FACE_LABEL}: choose a category.`
+  categoryName ? `${ROLLED_LABEL}: ${categoryName}.` : `${ROLLED_LABEL}: ${CHOOSE_FACE_LABEL}. Choose a category.`
 
 // --- Choose a category ---
 
 export const CHOOSE_TITLE = 'Choose a category'
-export const CHOOSE_HINT = 'Your Resilience Kit progress is shown for each category.'
 export const CHOOSE_BUTTON = 'Confirm category'
 export const CHOOSE_MISSING = 'Choose a category first.'
 
@@ -83,6 +82,7 @@ export const KIT_ROW_LABEL = 'Your Resilience Kit'
 // One device: the row shows the active player's Kit, e.g. "Ana's Resilience Kit".
 export const playerKitLabel = (name: string) => `${name}'s Resilience Kit`
 export const PLAYING_NOW = 'Playing now'
+export const TURN_TRACKER_LABEL = 'Players'
 // A player's Kit progress as one figure, e.g. "3 of 8 Kit parts" (One device result).
 export const kitPartsText = (parts: number, total: number) => `${parts} of ${total} Kit parts`
 
@@ -96,12 +96,26 @@ export const kitPieceLabel = (name: string, piece: TriviaPiece) => `${name}: ${p
 // --- Question ---
 
 export const NEXT_TURN_BUTTON = 'Next turn'
+export const QUESTION_CATEGORY_LABEL = 'Category'
 // The reward that flies to the Kit (decorative; the learning state says it in words).
 export const REWARD_FLIGHT_PART = '+1 part'
 export const REWARD_FLIGHT_COMPLETE = 'Piece complete!'
 // One device, after a correct answer: the same player keeps the turn. (After a wrong
 // answer the button says whose turn is next: nextTurnLabel in quizText.)
 export const ROLL_AGAIN_BUTTON = 'Roll again'
+
+// The button after an answer. One player always goes on ("Next turn"). On one device the
+// turn rule decides: a correct answer keeps the turn ("Roll again"), a wrong one passes it
+// ("Next: Luis's turn"). Undefined when the answer ends the game (the button then says
+// "See results").
+export function nextActionLabel(input: {
+  multiplayer: boolean
+  next: { name: string; samePlayer: boolean } | undefined
+}): string | undefined {
+  if (!input.next) return undefined
+  if (!input.multiplayer) return NEXT_TURN_BUTTON
+  return input.next.samePlayer ? ROLL_AGAIN_BUTTON : nextTurnLabel(input.next.name)
+}
 
 // The reward in the learning state (shown and read after the feedback), or nothing
 // after a wrong answer. A piece that was already complete is framed positively.
@@ -137,6 +151,32 @@ export function triviaRewardLines(
   }
 }
 
+// --- End of the game: the celebration over the last learning state ---
+
+export const GAME_COMPLETE_LABEL = 'Game complete'
+export const CELEBRATION_TITLE = 'Resilience Kit complete!'
+export const SEE_RESULTS_BUTTON = 'See results'
+export const CELEBRATION_OK_BUTTON = 'OK'
+// What OK does, said once (OK alone would not say it).
+export const CELEBRATION_HINT = 'OK takes you back to the last explanation.'
+
+// One player: the congratulation. One device: who completed the Kit first, then the
+// congratulation to them. Never a rank.
+export function celebrationLines(input: { firstName?: string; pieces: number }): string[] {
+  const allPieces = `All ${input.pieces} pieces are complete.`
+  return input.firstName
+    ? [`${input.firstName} completed the Resilience Kit first!`, `Congratulations, ${input.firstName}! ${allPieces}`]
+    : [`Congratulations! ${allPieces}`]
+}
+
+// Read in screen order: the game is over, who completed the Kit, what to do next.
+export const celebrationSpeech = (input: { firstName?: string; pieces: number }) => [
+  `${GAME_COMPLETE_LABEL}.`,
+  CELEBRATION_TITLE,
+  ...celebrationLines(input),
+  `Choose ${SEE_RESULTS_BUTTON}, or ${CELEBRATION_OK_BUTTON} to go back to the last explanation.`,
+]
+
 // --- Result ---
 
 export const RESULT_LABEL = 'Trivia complete'
@@ -168,24 +208,29 @@ export const firstToCompleteText = (name: string) => `${name} was the first to c
 export const GROUP_CONGRATULATIONS = "Congratulations everyone! You've learned a lot!"
 export const FIRST_TO_COMPLETE_LABEL = 'First to complete'
 export const PLAYERS_KITS_TITLE = "Everyone's Resilience Kit"
-export const PLAYERS_REVIEW_HINT = "Open a player's questions to review them piece by piece."
+export const PLAYERS_REVIEW_HINT = 'Open a category to review its questions.'
 export const KIT_COMPLETE_STATUS = 'Resilience Kit complete'
 export const questionsPlayedText = (count: number) => `${count} ${count === 1 ? 'question' : 'questions'} played`
-// Opens one player's questions (their four pieces, each with its questions).
-export const reviewPlayerButton = (name: string) => `Review ${name}'s questions`
+
+// The group's achievement, e.g. "Together you completed 7 Kit pieces."
+export const togetherText = (pieces: number) =>
+  `Together you completed ${pieces} Kit ${pieces === 1 ? 'piece' : 'pieces'}.`
 
 type PlayersResultSpeechInput = {
   firstName: string
   players: { name: string; complete: boolean; parts: number; totalParts: number }[]
+  // Complete pieces across every player.
+  piecesCompleted: number
 }
 
-// Read in screen order: the first Kit, the group message, then each player's Kit in
-// setup order (the questions are closed at first, so they are not read).
-export function playersResultSpeech({ firstName, players }: PlayersResultSpeechInput): string[] {
+// Read in screen order: the first Kit, the group message and achievement, then each
+// player's Kit in setup order (the questions are closed at first, so they are not read).
+export function playersResultSpeech({ firstName, players, piecesCompleted }: PlayersResultSpeechInput): string[] {
   return [
     `${RESULT_LABEL}.`,
     firstToCompleteText(firstName),
     GROUP_CONGRATULATIONS,
+    togetherText(piecesCompleted),
     ...players.map((p) =>
       p.complete ? `${p.name}: ${KIT_COMPLETE_STATUS}.` : `${p.name}: ${kitPartsText(p.parts, p.totalParts)}.`,
     ),
@@ -204,6 +249,8 @@ export const NO_QUESTIONS = 'No questions from this category in this game.'
 export const questionsShownText = (count: number) => `${count} ${count === 1 ? 'question' : 'questions'} shown`
 export const YOUR_ANSWER_LABEL = 'Your answer'
 export const CORRECT_ANSWER_LABEL = 'Correct answer'
+// The key message of the question, as in the learning state.
+export const REMEMBER_LABEL = 'Remember'
 // The same verdicts as the learning state: a wrong answer is a learning moment.
 export const answerVerdict = (isCorrect: boolean) => (isCorrect ? 'Correct' : 'Not quite')
 // e.g. "2 correct of 3 questions".

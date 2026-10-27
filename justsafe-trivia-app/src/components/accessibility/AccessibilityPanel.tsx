@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
-import { RotateCcw, Square, Volume2 } from 'lucide-react'
+import { Rabbit, RotateCcw, Square, Turtle, Volume2 } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech } from '@/accessibility/speech'
 import type { SpeechRate, TextSize } from '@/accessibility/settings'
 import { useSpeech } from '@/accessibility/useSpeech'
 import OptionGroup, { type Option } from '@/components/accessibility/OptionGroup'
+import StepSlider, { type SliderStep } from '@/components/accessibility/StepSlider'
 import ScreenDialog from '@/components/layout/ScreenDialog'
 import { Button } from '@/components/ui/button'
 
-// Previews use fixed sizes so each tile shows its own size, whatever is selected.
-const TEXT_SIZE_OPTIONS: Option<TextSize>[] = [
-  { value: 'standard', label: 'Standard', preview: <Preview size="1.125rem" /> },
-  { value: 'large', label: 'Large', preview: <Preview size="1.35rem" /> },
-  { value: 'extra-large', label: 'Extra large', preview: <Preview size="1.575rem" /> },
+const TEXT_SIZE_STEPS: SliderStep<TextSize>[] = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'large', label: 'Large' },
+  { value: 'extra-large', label: 'Extra large' },
 ]
 
 const ON_OFF_OPTIONS: Option<'off' | 'on'>[] = [
@@ -20,17 +20,21 @@ const ON_OFF_OPTIONS: Option<'off' | 'on'>[] = [
   { value: 'on', label: 'On' },
 ]
 
-const SPEECH_RATE_OPTIONS: Option<SpeechRate>[] = [
-  { value: 'slower', label: 'Slower' },
-  { value: 'normal', label: 'Normal' },
+// Rates from speech.ts (rateFor): 0.75×, 1×, 1.25×, 1.5×.
+const SPEECH_RATE_STEPS: SliderStep<SpeechRate>[] = [
+  { value: 'slow', label: '0.75× Slow', mark: '0.75×' },
+  { value: 'normal', label: '1× Normal', mark: '1×' },
+  { value: 'fast', label: '1.25× Fast', mark: '1.25×' },
+  { value: 'faster', label: '1.5× Faster', mark: '1.5×' },
 ]
 
 const SAMPLE = ['This is how questions are read aloud.', 'Option A: an example answer.']
 
-function Preview({ size }: { size: string }) {
+// The ends of the text-size slider: a small and a large letter, at fixed sizes.
+function Letter({ size }: { size: string }) {
   return (
-    <span aria-hidden="true" className="w-8 font-bold" style={{ fontSize: size, lineHeight: 1 }}>
-      Aa
+    <span className="font-bold" style={{ fontSize: size, lineHeight: 1 }}>
+      A
     </span>
   )
 }
@@ -55,15 +59,17 @@ function AccessibilityPanel() {
       done
     >
       <div className="flex flex-col gap-8">
-        <OptionGroup
-          legend="Text size"
+        <StepSlider
+          label="Text size"
           hint="Makes all text in the game larger."
-          options={TEXT_SIZE_OPTIONS}
+          steps={TEXT_SIZE_STEPS}
           value={settings.textSize}
           onChange={(textSize) => {
             setStatus('')
             updateSettings({ textSize })
           }}
+          start={<Letter size="1rem" />}
+          end={<Letter size="1.75rem" />}
         />
 
         <OptionGroup
@@ -144,12 +150,17 @@ function ReadingSection({ autoRead, rate, onChange }: ReadingSectionProps) {
             onChange={(value) => onChange({ autoReadQuestions: value === 'on' })}
           />
           <div className="flex flex-col items-start gap-2">
-            <OptionGroup
-              legend="Reading speed"
-              options={SPEECH_RATE_OPTIONS}
-              value={rate}
-              onChange={(speechRate) => onChange({ speechRate })}
-            />
+            <div className="w-full">
+              <StepSlider
+                label="Voice speed"
+                hint="How fast questions and feedback are read aloud."
+                steps={SPEECH_RATE_STEPS}
+                value={rate}
+                onChange={(speechRate) => onChange({ speechRate })}
+                start={<Turtle className="size-6" />}
+                end={<Rabbit className="size-6" />}
+              />
+            </div>
             {/* Secondary: just a quick way to hear the chosen speed. */}
             <button
               type="button"

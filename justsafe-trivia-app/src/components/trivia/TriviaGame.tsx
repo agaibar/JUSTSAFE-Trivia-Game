@@ -1,21 +1,29 @@
-import { useState } from 'react'
-import { nextTurnLabel, turnLabel } from '@/components/quiz/quizText'
+import { useEffect, useRef, useState } from 'react'
+import { speech } from '@/accessibility/speech'
+import { turnLabel } from '@/components/quiz/quizText'
+import TriviaGameComplete from '@/components/trivia/TriviaGameComplete'
 import TriviaKitRow from '@/components/trivia/TriviaKitRow'
 import TriviaPlayersPanel from '@/components/trivia/TriviaPlayersPanel'
+import TriviaQuestionHeader from '@/components/trivia/TriviaQuestionHeader'
 import TriviaRewardFlight, { type RewardFlightEvent } from '@/components/trivia/TriviaRewardFlight'
-import type { TriviaReviewItem } from '@/components/trivia/TriviaPieceReview'
-import { NEXT_TURN_BUTTON, ROLL_AGAIN_BUTTON, triviaRewardLines } from '@/components/trivia/triviaText'
+import { reducedMotion } from '@/components/trivia/motion'
+import { triviaReview } from '@/components/trivia/triviaReview'
+import { nextActionLabel, triviaRewardLines } from '@/components/trivia/triviaText'
 import QuestionView from '@/components/views/QuestionView'
 import TriviaChooseView from '@/components/views/TriviaChooseView'
 import TriviaDieView from '@/components/views/TriviaDieView'
 import TriviaPlayersResultView from '@/components/views/TriviaPlayersResultView'
 import TriviaResultView from '@/components/views/TriviaResultView'
 import { dieFaces } from '@/core/trivia/die'
-import { getCurrentPlayer, getCurrentTriviaQuestion, getNextPlayer } from '@/core/trivia/triviaEngine'
+import {
+  getCurrentPlayer,
+  getCurrentTriviaQuestion,
+  getKitCompletedBy,
+  getNextPlayer,
+} from '@/core/trivia/triviaEngine'
 import {
   isKitComplete,
   questionsPlayed,
-  triviaCategoryStats,
   triviaKit,
   triviaRewardForLastAnswer,
   type TriviaPiece,
@@ -52,6 +60,8 @@ function TriviaGame({
 }: TriviaGameProps) {
   // The reward event whose flight has landed (see TriviaRewardFlight).
   const [landedKey, setLandedKey] = useState<string | null>(null)
+  // The turn whose end-of-game celebration was closed with OK (it does not come back).
+  const [celebrationClosed, setCelebrationClosed] = useState<number | null>(null)
   const player = getCurrentPlayer(session)
   const { players } = session.config
   const multiplayer = players.length > 1
@@ -78,7 +88,7 @@ function TriviaGame({
       : undefined
   // While the reward flies, its piece still shows the state before the answer; it
   // updates (with its pop) when the reward lands. Reduced motion: no flight, at once.
-  const flying = rewardEvent !== undefined && !prefersReducedMotion() && landedKey !== rewardEvent.key
+  const flying = rewardEvent !== undefined && !reducedMotion() && landedKey !== rewardEvent.key
 
   // A player's own Kit (each player has one; nothing is shared).
   const kitOf = (playerId: string) =>
@@ -88,18 +98,22 @@ function TriviaGame({
     })
   const kit = kitOf(player.id)
 
+  // The answer that completed a Kit ends the game: the celebration opens over its learning
+  // state as soon as the last part has landed in the Kit (at once with reduced motion).
+  const completedBy = getKitCompletedBy(session)
+  const celebrating = completedBy !== undefined && !flying && celebrationClosed !== session.turnIndex
+  // Closing it with OK returns to the last explanation: like any closed dialog, it may be
+  // read again from the beginning if automatic reading is on (see useAutoRead).
+  const wasCelebrating = useRef(false)
+  useEffect(() => {
+    if (wasCelebrating.current && !celebrating && session.phase === 'feedback') speech.resume()
+    wasCelebrating.current = celebrating
+  }, [celebrating, session.phase])
+
   if (session.phase === 'completed') {
     // Everything one player needs on the result: their pieces, figures and questions.
-    const resultOf = (playerId: string) => {
-      const review = reviewOf(session, bank, playerId)
-      const stats = triviaCategoryStats(session, playerId)
-      return kitOf(playerId).map(({ category, piece }) => ({
-        category,
-        piece,
-        stats: stats.find((s) => s.categoryId === category.id) ?? { categoryId: category.id, correct: 0, answered: 0 },
-        questions: review.filter((r) => r.categoryId === category.id).map((r) => r.item),
-      }))
-    }
+    const resultOf = (playerId: string) =>
+      withCategory(triviaReview(session, bank, playerId)).map(({ category, item }) => ({ category, ...item }))
     // The game ended on the answer that completed the active player's Kit: they were first.
     return multiplayer ? (
       <TriviaPlayersResultView
@@ -123,8 +137,7 @@ function TriviaGame({
   }
 
   // The landed reward's piece pops (a bigger pop and glow for a completed piece).
-  const highlight =
-    rewardEvent && !flying ? { categoryId: rewardEvent.category.id, kind: rewardEvent.kind } : undefined
+  const highlight = rewardEvent && !flying ? { categoryId: rewardEvent.category.id, kind: rewardEvent.kind } : undefined
 
   // One device: who is playing, everywhere (players panel, the Kit row's owner, the turn
   // said by each screen's heading and reading).
@@ -156,9 +169,16 @@ function TriviaGame({
       {/* Called, not rendered as <Screen />: a nested component would be a new type on
           every render and remount the screen (the die would lose its spin). */}
       <div className="min-w-0 pt-1 sm:pt-2 lg:pt-0">
-        <div className="mx-auto w-full max-w-3xl">{screen()}</div>
+        <div className="mx-auto w-full max-w-3xl 2xl:max-w-4xl">{screen()}</div>
       </div>
       {flying && rewardEvent && <TriviaRewardFlight event={rewardEvent} onLanded={setLandedKey} />}
+      <TriviaGameComplete
+        open={celebrating}
+        firstName={multiplayer ? completedBy?.name : undefined}
+        categories={kit.map(({ category }) => category)}
+        onSeeResults={onContinue}
+        onClose={() => setCelebrationClosed(session.turnIndex)}
+      />
     </div>
   )
 
@@ -182,7 +202,9 @@ function TriviaGame({
       case 'choose':
         // Only the categories of this game (the engine refuses any other).
         return (
-          <TriviaChooseView key={`choose-${session.turnIndex}`} options={kit} turnLabel={turn} onConfirm={onChoose} />
+          <div key={`choose-${session.turnIndex}`} className="trivia-screen-in">
+            <TriviaChooseView options={kit} turnLabel={turn} onConfirm={onChoose} />
+          </div>
         )
     }
 
@@ -197,59 +219,48 @@ function TriviaGame({
     // answer keeps the turn ("Roll again") and a wrong one names the next player. The
     // answer that completes a Kit shows "See results" (isLastQuestion).
     const next = getNextPlayer(session)
-    const nextLabel = !multiplayer
-      ? NEXT_TURN_BUTTON
-      : next?.id === player.id
-        ? ROLL_AGAIN_BUTTON
-        : next && nextTurnLabel(next.name)
+    const nextLabel = nextActionLabel({
+      multiplayer,
+      next: next && { name: next.name, samePlayer: next.id === player.id },
+    })
     return (
-      // Confirming keeps the same view: the question turns into its learning state.
-      <QuestionView
+      // The question arrives from the die (roll → reveal → question). Confirming keeps the
+      // same view: the question turns into its learning state. data-answer lets the
+      // verdict and the next button have their Trivia entrance (trivia.css).
+      <div
         key={`${session.turnIndex}-${question.id}`}
-        question={question}
-        category={category}
-        questionNumber={questionNumber}
-        turnLabel={turn}
-        confirmed={
-          answer && {
-            answer,
-            reward: rewardLines && { ...rewardLines, animate: true },
-            isLastQuestion: isKitComplete(session, player.id),
-            nextLabel,
+        className="trivia-question trivia-screen-in flex flex-col gap-4 lg:gap-5"
+        data-answer={answer ? (answer.isCorrect ? 'correct' : 'wrong') : undefined}
+        // A reward flies to the Kit: "Roll again" arrives as it lands (trivia.css).
+        data-reward={rewardEvent && !reducedMotion() ? 'flying' : undefined}
+      >
+        {category && <TriviaQuestionHeader category={category} />}
+        <QuestionView
+          question={question}
+          // The header above shows the category: the card does not repeat it.
+          category={undefined}
+          questionNumber={questionNumber}
+          turnLabel={turn}
+          confirmed={
+            answer && {
+              answer,
+              reward: rewardLines && { ...rewardLines, animate: true },
+              isLastQuestion: isKitComplete(session, player.id),
+              nextLabel,
+            }
           }
-        }
-        onAnswer={onAnswer}
-        onNext={onContinue}
-      />
+          onAnswer={onAnswer}
+          onNext={onContinue}
+        />
+      </div>
     )
   }
 }
-
-const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 // A piece as it was before the part that is still flying to it.
 function pieceBefore(piece: TriviaPiece): TriviaPiece {
   const parts = Math.max(0, piece.parts - 1)
   return { ...piece, parts, state: parts === 0 ? 'locked' : 'in-progress' }
-}
-
-// One player's questions in play order, each with its category, for the result details.
-function reviewOf(session: TriviaSession, bank: Question[], playerId: string) {
-  return session.answers
-    .filter((a) => a.playerId === playerId)
-    .flatMap((answer, index) => {
-      const question = bank.find((q) => q.id === answer.questionId)
-      if (!question) return []
-      const textOf = (id: string) => question.options.find((o) => o.id === id)?.text ?? ''
-      const item: TriviaReviewItem = {
-        number: index + 1,
-        prompt: question.prompt,
-        selected: textOf(answer.selectedOptionId),
-        isCorrect: answer.isCorrect,
-        correct: answer.isCorrect ? undefined : textOf(question.correctOptionId),
-      }
-      return [{ categoryId: answer.categoryId, item }]
-    })
 }
 
 export default TriviaGame

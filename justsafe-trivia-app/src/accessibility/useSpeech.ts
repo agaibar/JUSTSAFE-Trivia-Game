@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
-import { speech, SPEECH_RATES } from '@/accessibility/speech'
+import { rateFor, speech } from '@/accessibility/speech'
 
 // React view of the shared speech controller, with the player's reading speed applied.
 export function useSpeech() {
@@ -9,7 +9,7 @@ export function useSpeech() {
 
   const speak = useCallback(
     (source: string, chunks: string[]) =>
-      speech.speak(source, chunks, { rate: SPEECH_RATES[settings.speechRate] }),
+      speech.speak(source, chunks, { rate: rateFor(settings.speechRate) }),
     [settings.speechRate],
   )
 

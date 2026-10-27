@@ -7,6 +7,7 @@ import {
   checkTriviaAvailability,
   createTriviaSession,
   getCurrentPlayer,
+  getKitCompletedBy,
   getNextPlayer,
   getCurrentTriviaQuestion,
   triviaTransition,
@@ -369,6 +370,26 @@ describe('One device: turns and independent Kits', () => {
     expect(s.phase).toBe('completed')
     expect(who(s)).toBe('p1')
     expect(questionsPlayed(s, 'p2')).toBe(0)
+  })
+
+  it('the answer that completes a Kit is known during its learning state (for the celebration)', () => {
+    let s = createTriviaSession(makeConfig({ players: playersOf(2) }), bank)
+    const faces = [0, 0, 1, 1, 2, 2, 3, 3]
+    for (const faceIndex of faces.slice(0, -1)) {
+      s = play(s, faceIndex, CORRECT)
+      // Not before the last part.
+      expect(getKitCompletedBy(s)).toBeUndefined()
+      s = next(s)
+    }
+    s = play(s, 3, CORRECT)
+    expect(getKitCompletedBy(s)?.id).toBe('p1')
+    // The learning state of that last question is still the current screen: its question
+    // and answer stay available until the player goes on to the results.
+    expect(s.phase).toBe('feedback')
+    expect(getCurrentTriviaQuestion(s, bank)?.id).toBe(s.answers.at(-1)?.questionId)
+    s = next(s)
+    expect(s.phase).toBe('completed')
+    expect(getKitCompletedBy(s)).toBeUndefined()
   })
 
   it('each player has their own Kit: a part goes only to the player who answered', () => {

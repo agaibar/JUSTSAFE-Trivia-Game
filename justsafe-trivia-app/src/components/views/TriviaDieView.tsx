@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Dices } from 'lucide-react'
+import { CircleCheck, Dices } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import TriviaDie from '@/components/trivia/TriviaDie'
@@ -13,14 +13,11 @@ import {
   ROLLING_TITLE,
   YOUR_TURN_TITLE,
 } from '@/components/trivia/triviaText'
+import { MOTION, reducedMotion } from '@/components/trivia/motion'
 import { Button } from '@/components/ui/button'
 import type { Category } from '@/types/question'
 import type { DieFace } from '@/types/trivia'
 
-// The roll animation (trivia.css). The result is revealed when it ends.
-const DIE_ROLL_MS = 900
-
-const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 type TriviaDieViewProps = {
   // The six die faces, for the cube.
@@ -52,7 +49,8 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
   useEffect(() => {
     if (!roll || revealed) return
     // With reduced motion the die does not spin: the result comes at once.
-    const timer = setTimeout(() => setRevealed(true), prefersReducedMotion() ? 0 : DIE_ROLL_MS)
+    // The result is revealed when the roll animation ends (trivia.css, --motion-roll).
+    const timer = setTimeout(() => setRevealed(true), reducedMotion() ? 0 : MOTION.roll)
     return () => clearTimeout(timer)
   }, [roll, revealed])
 
@@ -76,7 +74,7 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
     <section
       aria-labelledby="die-title"
       // Desktop: the die is the centre of the game column, in the height available.
-      className="flex flex-col items-center justify-center gap-3 py-1 text-center sm:gap-5 sm:py-2 lg:min-h-[min(36rem,calc(100dvh-16rem))] lg:gap-6"
+      className="trivia-screen-in flex flex-col items-center justify-center gap-3 py-1 text-center sm:gap-5 sm:py-2 lg:min-h-[min(36rem,calc(100dvh-16rem))] lg:gap-6"
     >
       <div className="sm:py-4">
         <TriviaDie faces={faces} categories={categories} result={roll} settled={revealed} />
@@ -84,7 +82,8 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
       {/* Fixed minimum height: the actions below do not jump while the die spins. */}
       <div className="flex min-h-12 flex-col items-center justify-center sm:min-h-16">
         {status === 'ready' && rollAgain && (
-          <p aria-hidden="true" className="trivia-roll-again mb-1 text-base font-semibold text-success lg:text-lg">
+          <p aria-hidden="true" className="trivia-roll-again mb-1 inline-flex items-center gap-1.5 text-base font-semibold text-success lg:text-lg">
+            <CircleCheck className="size-5 shrink-0" />
             {ROLL_AGAIN_ANNOUNCEMENT}
           </p>
         )}
@@ -97,7 +96,22 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
         >
           {/* Screen readers hear "Roll again!" with the turn, in the focused heading. */}
           {status === 'ready' && rollAgain && <span className="sr-only">{ROLL_AGAIN_ANNOUNCEMENT} </span>}
-          {status === 'ready' && turn}
+          {status === 'ready' &&
+            (turnLabel ? (
+              // One device. Phones: "Ana's turn". Desktop: "Your turn" (the name is in the turn
+              // tracker and on the Kit beside the die). Screen readers always hear the name.
+              <>
+                <span className="sr-only">{turnLabel}</span>
+                <span aria-hidden="true" className="lg:hidden">
+                  {turnLabel}
+                </span>
+                <span aria-hidden="true" className="hidden lg:inline">
+                  {YOUR_TURN_TITLE}
+                </span>
+              </>
+            ) : (
+              turn
+            ))}
           {status === 'rolling' && (
             <>
               {turnLabel && <span className="sr-only">{turnLabel}. </span>}
@@ -107,11 +121,15 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
           {status === 'revealed' && (
             <>
               {turnLabel && <span className="sr-only">{turnLabel}. </span>}
-              <span className="text-base font-semibold text-muted-foreground lg:text-lg">
-                {ROLLED_LABEL}
-                <span className="sr-only">: </span>
+              {/* The reveal: "You rolled:" small, then the category (or "Choose") in large
+                  type and in its colour, once — the die shows its icon. */}
+              <span className="text-base font-semibold text-muted-foreground lg:text-lg">{ROLLED_LABEL}: </span>
+              <span
+                className="trivia-reveal trivia-cat text-3xl text-[color:var(--cat)] sm:text-4xl lg:text-5xl 2xl:text-6xl"
+                data-category={category?.id ?? 'choose'}
+              >
+                {rolledHeading(categoryName)}
               </span>
-              {rolledHeading(categoryName)}
             </>
           )}
         </h1>
@@ -120,12 +138,12 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
         // One row, even on a phone: the main action first and wide, Listen beside it.
         <div className="flex w-full items-center justify-center gap-3 sm:w-auto">
           {status === 'ready' ? (
-            <Button size="touch" className="flex-1 gap-2 sm:flex-none lg:h-16 lg:px-10 lg:text-xl" onClick={onRoll}>
+            <Button size="touch" className="trivia-press flex-1 gap-2 sm:flex-none lg:h-16 lg:px-10 lg:text-xl" onClick={onRoll}>
               <Dices aria-hidden="true" className="size-5 lg:size-6" />
               {ROLL_BUTTON}
             </Button>
           ) : (
-            <Button size="touch" className="flex-1 sm:flex-none lg:h-16 lg:px-10 lg:text-xl" onClick={onContinue}>
+            <Button size="touch" className="trivia-press flex-1 sm:flex-none lg:h-16 lg:px-10 lg:text-xl" onClick={onContinue}>
               {CONTINUE_BUTTON}
             </Button>
           )}

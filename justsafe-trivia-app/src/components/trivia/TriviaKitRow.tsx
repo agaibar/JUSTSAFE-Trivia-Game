@@ -53,13 +53,22 @@ function TriviaKitRow({ playerId, pieces, highlight, owner }: TriviaKitRowProps)
       )}
     >
       {owner ? (
-        // One device: the Kit always belongs to the player whose turn it is.
+        // One device: the Kit of the player whose turn it is. Their name is in the turn
+        // tracker just above, so it is not repeated: "Your Resilience Kit", with their
+        // number (it stays visible when the bar sticks to the top of a phone screen).
         <h2
           id="kit-row-title"
           className="mb-1 flex items-center gap-1.5 text-xs font-semibold sm:mb-1.5 sm:text-sm lg:mb-3 lg:text-lg"
         >
           <PlayerBadge number={owner.number} active className="size-5 border text-xs lg:size-7 lg:border-2 lg:text-sm" />
-          <span className="min-w-0 [overflow-wrap:anywhere]">{playerKitLabel(owner.name)}</span>
+          {/* Phones: "Your Resilience Kit" (the bar sticks to the top: the number keeps
+              the context). Desktop: "Ana · Your Resilience Kit", the large Kit of the one
+              player highlighted in the tracker. Screen readers: "Ana's Resilience Kit". */}
+          <span className="sr-only">{playerKitLabel(owner.name)}</span>
+          <span aria-hidden="true" className="min-w-0">
+            <span className="hidden font-bold [overflow-wrap:anywhere] lg:inline">{owner.name} · </span>
+            {KIT_ROW_LABEL}
+          </span>
         </h2>
       ) : (
         // One player: implied on a phone; a visible title in the desktop side column.
@@ -67,7 +76,8 @@ function TriviaKitRow({ playerId, pieces, highlight, owner }: TriviaKitRowProps)
           {KIT_ROW_LABEL}
         </h2>
       )}
-      <ul className="grid grid-cols-4 gap-1.5 sm:gap-2 lg:grid-cols-1 lg:gap-2.5">
+      {/* A new list per player: when the turn passes, the new player's Kit arrives. */}
+      <ul key={playerId} className="trivia-kit-swap grid grid-cols-4 gap-1.5 sm:gap-2 lg:grid-cols-1 lg:gap-2.5">
         {pieces.map(({ category, piece }) => (
           <TriviaKitPiece
             key={category.id}

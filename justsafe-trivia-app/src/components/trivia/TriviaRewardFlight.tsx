@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Check } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
+import { EASE, MOTION } from '@/components/trivia/motion'
 import { REWARD_FLIGHT_COMPLETE, REWARD_FLIGHT_PART } from '@/components/trivia/triviaText'
 import type { Category } from '@/types/question'
 
@@ -18,11 +19,6 @@ type TriviaRewardFlightProps = {
   // The reward has reached its piece (or there was nowhere to fly): the Kit shows it now.
   onLanded: (key: string) => void
 }
-
-// Timing (ms): the reward appears in the centre, stays a moment, then flies to its piece.
-const APPEAR = 450
-const HOLD = 450
-const FLY = 650
 
 // The reward appears in the middle of the screen, then travels to its piece in the Kit
 // of the player who answered (found by its data attributes) and lands there; the Kit
@@ -42,17 +38,33 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
     let cancelled = false
     const animations: Animation[] = []
     const run = async () => {
+      // 0. Never over the verdict ("Correct!"): if the reward would touch it, it appears
+      // just above it (or below, when there is no room above).
+      const verdict = document.getElementById('verdict')?.getBoundingClientRect()
+      const height = element.offsetHeight
+      const gap = 16
+      let centre = window.innerHeight * 0.6
+      if (verdict && centre - height / 2 < verdict.bottom + gap && centre + height / 2 > verdict.top - gap) {
+        const above = verdict.top - gap - height / 2
+        centre =
+          above >= height / 2 + 8
+            ? above
+            : Math.min(verdict.bottom + gap + height / 2, window.innerHeight - height / 2 - 8)
+      }
+      element.style.top = `${centre}px`
+      // 1. The reward appears with a small spring.
       const appear = element.animate(
         [
           { opacity: 0, transform: 'translate(-50%, -50%) scale(0.4)' },
-          { opacity: 1, transform: 'translate(-50%, -50%) scale(1.12)', offset: 0.7 },
+          { opacity: 1, transform: 'translate(-50%, -50%) scale(1.14)', offset: 0.65 },
           { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' },
         ],
-        { duration: APPEAR, easing: 'ease-out', fill: 'forwards' },
+        { duration: MOTION.rewardAppear, easing: EASE.out, fill: 'forwards' },
       )
       animations.push(appear)
       await appear.finished
-      await new Promise((resolve) => setTimeout(resolve, HOLD))
+      // 2. A moment to see it.
+      await new Promise((resolve) => setTimeout(resolve, MOTION.rewardHold))
       if (cancelled) return
       const target = document.querySelector<HTMLElement>(
         `[data-kit-piece="full"][data-player-id="${CSS.escape(event.playerId)}"][data-category-id="${CSS.escape(event.category.id)}"]`,
@@ -60,24 +72,48 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
       const from = element.getBoundingClientRect()
       const to = target?.getBoundingClientRect()
       const visible = to && to.bottom > 0 && to.top < window.innerHeight && to.width > 0
-      const fly = visible
-        ? element.animate(
-            [
-              { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' },
-              {
-                opacity: 0.9,
-                transform: `translate(calc(-50% + ${to.left + to.width / 2 - (from.left + from.width / 2)}px), calc(-50% + ${
-                  to.top + to.height / 2 - (from.top + from.height / 2)
-                }px)) scale(${Math.max(0.25, Math.min(to.width / from.width, to.height / from.height))})`,
-              },
-            ],
-            { duration: FLY, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' },
-          )
-        : // Nowhere to fly (the Kit is out of view): fade where it is.
-          element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' })
+      let fly: Animation
+      if (to && visible) {
+        // 3. It flies to its piece along an arc (up, then down into the Kit), shrinking
+        // to the piece's size.
+        const dx = to.left + to.width / 2 - (from.left + from.width / 2)
+        const dy = to.top + to.height / 2 - (from.top + from.height / 2)
+        const scale = Math.max(0.25, Math.min(to.width / from.width, to.height / from.height))
+        const lift = Math.min(120, Math.abs(dx) * 0.25 + 40)
+        fly = element.animate(
+          [
+            { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' },
+            {
+              opacity: 1,
+              transform: `translate(calc(-50% + ${dx * 0.45}px), calc(-50% + ${dy * 0.3 - lift}px)) scale(${(1 + scale) / 2})`,
+              offset: 0.45,
+            },
+            { opacity: 0.95, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})` },
+          ],
+          { duration: MOTION.rewardFly, easing: EASE.inOut, fill: 'forwards' },
+        )
+      } else {
+        // Nowhere to fly (the Kit is out of view): fade where it is.
+        fly = element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MOTION.standard, fill: 'forwards' })
+      }
       animations.push(fly)
       await fly.finished
-      if (!cancelled) landed.current(event.key)
+      if (cancelled) return
+      // 4. It lands: a gold ring opens out over the piece, which then pops (Kit row).
+      if (to && visible) {
+        const ring = document.createElement('span')
+        ring.className = 'trivia-reward-ring'
+        ring.setAttribute('aria-hidden', 'true')
+        Object.assign(ring.style, {
+          left: `${to.left}px`,
+          top: `${to.top}px`,
+          width: `${to.width}px`,
+          height: `${to.height}px`,
+        })
+        document.body.appendChild(ring)
+        setTimeout(() => ring.remove(), MOTION.emphasis + 100)
+      }
+      landed.current(event.key)
     }
     // A finished animation rejects when cancelled on unmount: nothing to do then.
     run().catch(() => {})
@@ -93,7 +129,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed top-1/2 left-1/2 z-40 flex flex-col items-center gap-2 rounded-3xl border-4 border-reward-border bg-reward px-6 py-5 text-foreground opacity-0 shadow-2xl"
+      className="pointer-events-none fixed top-[60%] left-1/2 z-40 flex flex-col items-center gap-2 rounded-3xl border-4 border-reward-border bg-reward px-6 py-5 text-foreground opacity-0 shadow-2xl"
     >
       <span className="relative">
         <Icon className="size-14 lg:size-20" />

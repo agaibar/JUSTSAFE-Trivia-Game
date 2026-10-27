@@ -1,10 +1,9 @@
-import { useId, useState } from 'react'
-import { Backpack, ChevronDown, CircleCheckBig, Trophy } from 'lucide-react'
+import { useId, useState, type CSSProperties } from 'react'
+import { Backpack, CircleCheckBig, Trophy } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { defaultPlayerName } from '@/components/quiz/quizText'
-import TriviaKitPiece from '@/components/trivia/TriviaKitPiece'
 import TriviaPieceReview, { type TriviaReviewItem } from '@/components/trivia/TriviaPieceReview'
 import {
   BACK_TO_START_BUTTON,
@@ -19,8 +18,8 @@ import {
   PLAYERS_KITS_TITLE,
   PLAYERS_REVIEW_HINT,
   questionsPlayedText,
+  togetherText,
   RESULT_LABEL,
-  reviewPlayerButton,
 } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
 import type { TriviaCategoryStats, TriviaPiece } from '@/core/trivia/triviaProgress'
@@ -52,36 +51,46 @@ type TriviaPlayersResultViewProps = {
 // and, inside, piece by piece as in Single Player — never one long list of everyone.
 function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: TriviaPlayersResultViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
-  const [openPlayerId, setOpenPlayerId] = useState<string | null>(null)
+  // The one open category on the screen (whose and which), if any.
+  const [open, setOpen] = useState<{ playerId: string; categoryId: CategoryId } | null>(null)
   const first = players.find((p) => p.id === firstId) ?? players[0]
   const summary = players.map((p) => {
     const parts = p.pieces.reduce((sum, { piece }) => sum + piece.parts, 0)
     const totalParts = p.pieces.reduce((sum, { piece }) => sum + piece.partsPerPiece, 0)
     return { ...p, parts, totalParts, complete: parts === totalParts }
   })
-  const chunks = playersResultSpeech({ firstName: first.name, players: summary })
+  // Complete pieces across every player: an achievement of the whole group.
+  const piecesCompleted = players.reduce(
+    (sum, p) => sum + p.pieces.filter(({ piece }) => piece.state === 'complete').length,
+    0,
+  )
+  const chunks = playersResultSpeech({ firstName: first.name, players: summary, piecesCompleted })
   useAutoRead('result', chunks)
 
   return (
     // Desktop / projection: wider, the player cards side by side.
     <section aria-labelledby="trivia-result-title" className="mx-auto flex w-full max-w-5xl flex-col gap-8 lg:gap-10">
-      <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-border bg-card px-4 py-6 text-center">
+      <div className="relative flex flex-col items-center gap-3 overflow-hidden rounded-3xl border-2 border-border bg-card px-4 py-8 text-center lg:py-10">
+        {/* The final moment: the trophy arrives in a soft gold light (once). */}
+        <span aria-hidden="true" className="trivia-final-light" />
         <span
           aria-hidden="true"
-          className="trivia-celebrate grid size-20 place-items-center rounded-full border-4 border-reward-border bg-reward text-foreground shadow-md"
+          className="trivia-celebrate relative grid size-20 place-items-center rounded-full border-4 border-reward-border bg-reward text-foreground shadow-md lg:size-24"
         >
-          <Trophy className="size-10" />
+          <Trophy className="size-10 lg:size-12" />
         </span>
         <p className="text-base font-bold tracking-wider text-reward-foreground uppercase">{RESULT_LABEL}</p>
         <h1
           id="trivia-result-title"
           ref={headingRef}
           tabIndex={-1}
-          className="text-2xl font-bold [overflow-wrap:anywhere] outline-none sm:text-3xl"
+          className="relative text-2xl font-bold [overflow-wrap:anywhere] outline-none sm:text-3xl lg:text-4xl"
         >
           {firstToCompleteText(first.name)}
         </h1>
-        <p className="text-lg font-semibold">{GROUP_CONGRATULATIONS}</p>
+        <p className="relative text-lg font-semibold lg:text-xl">{GROUP_CONGRATULATIONS}</p>
+        {/* What the group built together, not who lost. */}
+        <p className="relative text-base text-muted-foreground lg:text-lg">{togetherText(piecesCompleted)}</p>
         <ListenButton source="result" chunks={chunks} what="the results" />
       </div>
 
@@ -97,12 +106,18 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
           {summary.map((player, index) => (
             <PlayerCard
               key={player.id}
+              index={index}
               player={player}
               number={index + 1}
               isFirst={player.id === first.id}
-              open={openPlayerId === player.id}
-              // Opening a player closes the one that was open; pressing it again closes it.
-              onToggle={() => setOpenPlayerId((id) => (id === player.id ? null : player.id))}
+              openCategory={open?.playerId === player.id ? open.categoryId : null}
+              // One category open on the whole screen: opening one closes the one that was
+              // open (any player); pressing it again closes it.
+              onToggle={(categoryId) =>
+                setOpen((o) =>
+                  o?.playerId === player.id && o.categoryId === categoryId ? null : { playerId: player.id, categoryId },
+                )
+              }
             />
           ))}
         </ul>
@@ -123,24 +138,26 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
 type PlayerCardProps = {
   player: TriviaPlayerResult & { parts: number; totalParts: number; complete: boolean }
   number: number
+  // Position, for the staggered entrance.
+  index: number
   isFirst: boolean
-  open: boolean
-  onToggle: () => void
+  // This player's open category, if the open one is theirs.
+  openCategory: CategoryId | null
+  onToggle: (categoryId: CategoryId) => void
 }
 
-// One player's final Kit: name, status (complete, or parts so far), the four pieces as
-// mini pieces, and the entry to their questions.
-function PlayerCard({ player, number, isFirst, open, onToggle }: PlayerCardProps) {
-  const panelId = useId()
+// One player's final Kit: name and status (complete, or parts so far), then the four
+// categories — each is both a Kit piece and the way into its questions (Player → 4
+// categories → questions), as on the Single Player result.
+function PlayerCard({ player, number, index, isFirst, openCategory, onToggle }: PlayerCardProps) {
   const titleId = useId()
-  // The open piece inside this player's review (one at a time).
-  const [openPiece, setOpenPiece] = useState<CategoryId | null>(null)
 
   return (
     <li
+      style={{ '--i': index } as CSSProperties}
       className={cn(
-        'flex flex-col gap-3 rounded-2xl border-2 bg-card p-3',
-        isFirst ? 'border-reward-border ring-2 ring-reward-border/40' : 'border-border',
+        'trivia-piece-in flex flex-col gap-3 rounded-2xl border-2 bg-card p-3 lg:p-4',
+        isFirst ? 'trivia-first border-reward-border ring-2 ring-reward-border/40' : 'border-border',
       )}
     >
       <section aria-labelledby={titleId} className="flex flex-col gap-3">
@@ -175,43 +192,22 @@ function PlayerCard({ player, number, isFirst, open, onToggle }: PlayerCardProps
           </div>
         </div>
 
-        <ul aria-label={playerKitLabel(player.name)} className="flex flex-wrap gap-1.5">
-          {player.pieces.map(({ category, piece }) => (
-            <TriviaKitPiece key={category.id} variant="mini" category={category} piece={piece} playerId={player.id} />
+        {/* The collection: each category opens its questions (closed at first). */}
+        <ul aria-label={playerKitLabel(player.name)} className="flex flex-col gap-2">
+          {player.pieces.map(({ category, piece, stats, questions }, i) => (
+            <TriviaPieceReview
+              key={category.id}
+              category={category}
+              piece={piece}
+              stats={stats}
+              questions={questions}
+              index={i}
+              headingLevel={4}
+              open={openCategory === category.id}
+              onToggle={() => onToggle(category.id)}
+            />
           ))}
         </ul>
-
-        <Button
-          variant="outline"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={onToggle}
-          className="h-auto min-h-12 justify-between gap-2 px-3 text-base whitespace-normal"
-        >
-          {reviewPlayerButton(player.name)}
-          <ChevronDown
-            aria-hidden="true"
-            className={cn('size-5 shrink-0 transition-transform', open && 'rotate-180')}
-          />
-        </Button>
-
-        {open && (
-          <ul id={panelId} className="flex flex-col gap-3">
-            {player.pieces.map(({ category, piece, stats, questions }, i) => (
-              <TriviaPieceReview
-                key={category.id}
-                category={category}
-                piece={piece}
-                stats={stats}
-                questions={questions}
-                index={i}
-                headingLevel={4}
-                open={openPiece === category.id}
-                onToggle={() => setOpenPiece((id) => (id === category.id ? null : category.id))}
-              />
-            ))}
-          </ul>
-        )}
       </section>
     </li>
   )

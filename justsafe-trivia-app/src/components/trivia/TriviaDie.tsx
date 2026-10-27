@@ -5,8 +5,6 @@ import type { Category } from '@/types/question'
 import type { DieFace } from '@/types/trivia'
 import './trivia.css'
 
-// The roll lasts 900ms (trivia.css; DIE_ROLL_MS in TriviaDieView).
-
 // Cube rotation that brings each face position (0–5, see trivia.css) to the front.
 const FRONT: { x: number; y: number }[] = [
   { x: 0, y: 0 },
@@ -27,7 +25,7 @@ type TriviaDieProps = {
   categories: Category[]
   // The face that came up; absent before the roll.
   result?: DieFace
-  // The cube has stopped: the result face is marked.
+  // The cube has stopped: the result face lights up.
   settled: boolean
 }
 
@@ -38,28 +36,40 @@ function resultFaceIndex(faces: DieFace[], result: DieFace): number {
   )
 }
 
-// A CSS 3D cube with the real faces of the Trivia die. Decorative: the result is
-// always given as text by the screen. With reduced motion it lands on the result
-// face at once (global rule in index.css).
+// The Trivia die: a CSS 3D cube with the real faces (each category in its colour, and
+// "Choose"), a shadow on the ground and a halo for the result. Its states drive the
+// motion in trivia.css: idle (a slow breath) → rolling (lift, spin, land, settle) →
+// settled (the result face lights up). Decorative: the result is always given as text by
+// the screen. With reduced motion it simply shows the result face.
 function TriviaDie({ faces, categories, result, settled }: TriviaDieProps) {
   const index = result ? resultFaceIndex(faces, result) : -1
   const front = FRONT[index]
   const transform = front ? `rotateX(${front.x + SPIN}deg) rotateY(${front.y + SPIN}deg)` : IDLE
+  const state = !result ? 'idle' : settled ? 'settled' : 'rolling'
 
   return (
-    <div aria-hidden="true" className="trivia-die" data-rolling={result !== undefined && !settled}>
-      <div className="trivia-die-cube" style={{ transform }}>
-        {faces.map((face, i) => {
-          const category = face.kind === 'category' ? categories.find((c) => c.id === face.categoryId) : undefined
-          const Icon =
-            face.kind === 'choose' ? Pointer : (CATEGORY_ICONS[face.categoryId] ?? FALLBACK_CATEGORY_ICON)
-          return (
-            <div key={i} className="trivia-die-face" data-face={i} data-result={settled && i === index}>
-              <Icon className="size-9 shrink-0" />
-              <span>{face.kind === 'choose' ? CHOOSE_FACE_LABEL : category?.name}</span>
-            </div>
-          )
-        })}
+    <div aria-hidden="true" className="trivia-die" data-state={state}>
+      <div className="trivia-die-halo" />
+      <div className="trivia-die-shadow" />
+      <div className="trivia-die-body">
+        <div className="trivia-die-cube" style={{ transform }}>
+          {faces.map((face, i) => {
+            const category = face.kind === 'category' ? categories.find((c) => c.id === face.categoryId) : undefined
+            const Icon = face.kind === 'choose' ? Pointer : (CATEGORY_ICONS[face.categoryId] ?? FALLBACK_CATEGORY_ICON)
+            return (
+              <div
+                key={i}
+                className="trivia-die-face trivia-cat"
+                data-face={i}
+                data-category={face.kind === 'category' ? face.categoryId : 'choose'}
+                data-result={settled && i === index}
+              >
+                <Icon className="trivia-die-icon" strokeWidth={1.75} />
+                <span>{face.kind === 'choose' ? CHOOSE_FACE_LABEL : category?.name}</span>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

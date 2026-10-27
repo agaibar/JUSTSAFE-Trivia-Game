@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech } from '@/accessibility/speech'
 import GameMenu from '@/components/game/GameMenu'
+import LeaveGameDialog from '@/components/game/LeaveGameDialog'
 import WelcomeMenu from '@/components/game/WelcomeMenu'
 import AboutPanel from '@/components/info/AboutPanel'
 import HowToPlayPanel from '@/components/info/HowToPlayPanel'
@@ -13,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import MultiplayerView from '@/components/views/MultiplayerView'
 import QuestionView from '@/components/views/QuestionView'
 import QuizResultView from '@/components/views/QuizResultView'
+import type { SetupGameMode } from '@/components/game/GameModePicker'
 import QuizSetupView from '@/components/views/QuizSetupView'
 import WelcomeView from '@/components/views/WelcomeView'
 import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from '@/core/quiz/quizEngine'
@@ -44,6 +46,11 @@ function App() {
   const [homeScreen, setHomeScreen] = useState<'home' | 'multiplayer'>('home')
   // Which set-up the Quiz uses: Single Player or Multiplayer · One device.
   const [setupVariant, setSetupVariant] = useState<SetupVariant>('single')
+  // The game mode the set-up opens with: Trivia (the main game), or the Quiz again when
+  // coming back from a Quiz's "Change settings".
+  const [setupMode, setSetupMode] = useState<SetupGameMode>('trivia')
+  // The logo pressed during a game: confirm before leaving it.
+  const [isLeaveOpen, setLeaveOpen] = useState(false)
 
   // Contextual tab title (helps screen-reader and multi-tab users).
   const screenTitle = triviaSession
@@ -57,7 +64,7 @@ function App() {
 
   // Opening the menu or Accessibility interrupts any reading. When the last dialog
   // closes, the current screen may read again from the beginning (see useAutoRead).
-  const dialogOpen = isMenuOpen || isPanelOpen || infoPanel !== null
+  const dialogOpen = isMenuOpen || isPanelOpen || infoPanel !== null || isLeaveOpen
   const wasDialogOpen = useRef(false)
   useEffect(() => {
     if (dialogOpen) speech.interrupt()
@@ -76,6 +83,20 @@ function App() {
     quiz.exit()
     setHomeScreen('home')
   }
+  // Home, from anywhere: the game (if any) ends and every panel closes.
+  const goHome = () => {
+    setLeaveOpen(false)
+    setMenuOpen(false)
+    setInfoPanel(null)
+    setPanelOpen(false)
+    trivia.exit()
+    quiz.exit()
+    setHomeScreen('home')
+  }
+  // The logo: straight home outside a game; during one, ask first (nothing is lost
+  // until the player confirms).
+  const onLogo = () => (inRound ? setLeaveOpen(true) : goHome())
+
   // Pause model: any dialog over an active round pauses it (the modal blocks the
   // game). A future timer derives isPaused = inRound && dialogOpen; the rules stay
   // unaware.
@@ -83,8 +104,15 @@ function App() {
   return (
     <AppShell
       onOpenMenu={inRound || onWelcome ? () => setMenuOpen(true) : undefined}
-      // Trivia is a full-screen game (also for projection); the Quiz keeps its column.
-      wide={trivia.state.status === 'playing'}
+      // Full-screen app layout: Welcome, Multiplayer, set-up and Trivia (also for
+      // projection). The Quiz's question and result screens keep their reading column.
+      wide={
+        trivia.state.status !== 'idle' ||
+        state.status === 'idle' ||
+        state.status === 'setup' ||
+        state.status === 'loading'
+      }
+      onHome={onLogo}
     >
       {trivia.state.status === 'playing' ? (
         <TriviaGame
@@ -117,8 +145,10 @@ function App() {
           random={quiz.random}
           homeScreen={homeScreen}
           setupVariant={setupVariant}
+          setupMode={setupMode}
           onPlayQuiz={(variant) => {
             setSetupVariant(variant)
+            setSetupMode('trivia')
             quiz.openSetup()
           }}
           onHomeScreen={setHomeScreen}
@@ -140,7 +170,10 @@ function App() {
             if (settings.autoReadQuestions) speech.prime()
             quiz.start(state.session.config)
           }}
-          onBackToSetup={quiz.backToSetup}
+          onBackToSetup={() => {
+            setSetupMode('quiz')
+            quiz.backToSetup()
+          }}
           onExit={() => {
             setHomeScreen('home')
             quiz.exit()
@@ -172,10 +205,8 @@ function App() {
           }}
         />
       )}
-      <HowToPlayPanel
-        open={infoPanel === 'how-to-play'}
-        onOpenChange={(open) => !open && setInfoPanel(null)}
-      />
+      <LeaveGameDialog open={isLeaveOpen} onOpenChange={setLeaveOpen} onExit={goHome} />
+      <HowToPlayPanel open={infoPanel === 'how-to-play'} onOpenChange={(open) => !open && setInfoPanel(null)} />
       <AboutPanel open={infoPanel === 'about'} onOpenChange={(open) => !open && setInfoPanel(null)} />
     </AppShell>
   )
@@ -223,6 +254,7 @@ type GameScreenProps = {
   random: Random
   homeScreen: 'home' | 'multiplayer'
   setupVariant: SetupVariant
+  setupMode: SetupGameMode
   onPlayQuiz: (variant: SetupVariant) => void
   onHomeScreen: (screen: 'home' | 'multiplayer') => void
   onOpenAccessibility: () => void
@@ -242,6 +274,7 @@ function GameScreen({
   random,
   homeScreen,
   setupVariant,
+  setupMode,
   onPlayQuiz,
   onHomeScreen,
   onOpenAccessibility,
@@ -287,6 +320,7 @@ function GameScreen({
           categories={state.categories}
           bank={state.bank}
           initialConfig={lastConfig}
+          initialMode={setupMode}
           developmentContent={isDevelopmentContent}
           variant={setupVariant}
           onStart={onStart}
@@ -306,7 +340,12 @@ function GameScreen({
         players={players.map((player) => ({
           ...player,
           score: playerScore(session, player.id),
-          pieces: kitPieces(session, bank, player.id, categories.map((c) => c.id)),
+          pieces: kitPieces(
+            session,
+            bank,
+            player.id,
+            categories.map((c) => c.id),
+          ),
         }))}
         categories={categories}
         random={random}

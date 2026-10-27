@@ -1,8 +1,9 @@
+import type { CSSProperties } from 'react'
 import { Play } from 'lucide-react'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { defaultPlayerName } from '@/components/quiz/quizText'
 import TriviaKitPiece from '@/components/trivia/TriviaKitPiece'
-import { PLAYING_NOW, playerKitLabel } from '@/components/trivia/triviaText'
+import { kitPartsText, PLAYING_NOW, playerKitLabel, TURN_TRACKER_LABEL } from '@/components/trivia/triviaText'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
 import type { Category } from '@/types/question'
@@ -21,66 +22,108 @@ type TriviaPlayersPanelProps = {
   activePlayerId: string
 }
 
-// One device: the game state — every player and their whole Kit, always visible. The
-// active player is highlighted (thick border, background, filled number, a play icon and
-// "Playing now" — never colour alone), with a short glow when the turn passes to them;
-// their Kit is the large one next to the game. Each other player shows a compact Kit:
-// four mini pieces with icon and "0/2", "1/2" or a tick, and a full accessible name.
-// - Phones and tablets: compact rows; the mini Kit sits beside the name, or under it for
-//   a long name, so nothing scrolls sideways.
-// - Desktop: a strip of player cards across the top, every card with its mini Kit.
+// One device: the turn tracker — the game state in one glance. Every player appears
+// once, in setup order:
+// - the player whose turn it is: number, name and "Playing now" (their own Kit is the
+//   large one next to the game, so it is not repeated here);
+// - the others: number, name and a mini Kit (four pieces with icon and "0/2", "1/2" or a
+//   tick, each with its full accessible name).
+// Each player's overall progress is said to screen readers ("3 of 8 Kit parts"); on screen,
+// the pieces show it. The active player is marked by background, border, a
+// filled number, a play icon and the words — never colour alone; on desktop a turn
+// indicator also slides to them when the turn passes.
 function TriviaPlayersPanel({ players, activePlayerId }: TriviaPlayersPanelProps) {
+  const activeIndex = Math.max(
+    0,
+    players.findIndex((p) => p.id === activePlayerId),
+  )
+
   return (
-    <ul aria-label="Players" className="flex flex-col gap-1 sm:gap-1.5 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-3">
-      {players.map((player, index) => {
-        const active = player.id === activePlayerId
-        const number = index + 1
-        return (
-          <li
-            key={player.id}
-            aria-current={active ? 'true' : undefined}
-            className={cn(
-              'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border-2 px-2 py-0.5 sm:py-1',
-              'lg:flex-col lg:items-stretch lg:gap-2 lg:rounded-xl lg:p-3',
-              active ? 'trivia-turn-in min-h-10 border-primary bg-primary/10' : 'border-transparent bg-card lg:border-border',
-            )}
-          >
-            <span className="flex min-w-min flex-1 items-center gap-2">
-              <PlayerBadge number={number} active={active} className="size-6 text-sm sm:size-7 lg:size-8 lg:text-base" />
-              {/* The name never gets narrower than its longest word: when the mini Kit does
-                  not fit beside it, the Kit moves under the name instead of squeezing it
-                  letter by letter. (Names are at most 20 characters, so one always fits.) */}
-              <span className="flex min-w-min flex-1 flex-wrap items-baseline gap-x-1.5 leading-snug lg:text-lg 2xl:text-xl">
-                <span className="font-semibold">
-                  {player.name !== defaultPlayerName(number) && (
-                    <span className="sr-only">{defaultPlayerName(number)}: </span>
-                  )}
-                  {player.name}
-                </span>
-                {active && (
-                  <span className="text-base font-semibold text-primary">
-                    <span aria-hidden="true">· </span>
-                    {PLAYING_NOW}
-                  </span>
-                )}
-              </span>
-              {active && <Play aria-hidden="true" className="size-4 shrink-0 fill-current text-primary" />}
-            </span>
-            {/* The player's Kit: compact but complete (all four pieces). The active
-                player's large Kit is next to the game, so on a phone their row stays short;
-                on desktop every card shows its mini Kit, as a full game state. */}
-            <ul
-              aria-label={playerKitLabel(player.name)}
-              className={cn('ml-auto flex shrink-0 gap-1 lg:ml-0', active && 'hidden lg:flex')}
+    <div
+      // Desktop: segments of at most 24rem, so two players do not stretch across the
+      // whole screen (four fill it).
+      className="trivia-tracker relative lg:max-w-[calc(var(--players)*24rem)]"
+      style={{ '--players': players.length, '--active': activeIndex } as CSSProperties}
+    >
+      <ul
+        aria-label={TURN_TRACKER_LABEL}
+        className="flex flex-col gap-1 sm:gap-1.5 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border-2 lg:border-border lg:bg-card"
+      >
+        {players.map((player, index) => {
+          const active = player.id === activePlayerId
+          const number = index + 1
+          const parts = player.pieces.reduce((sum, { piece }) => sum + piece.parts, 0)
+          const total = player.pieces.reduce((sum, { piece }) => sum + piece.partsPerPiece, 0)
+          return (
+            <li
+              key={player.id}
+              aria-current={active ? 'true' : undefined}
+              className={cn(
+                'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border-2 px-2 py-0.5 sm:py-1',
+                // Desktop: segments of one strip, divided by a thin line.
+                'lg:flex-col lg:items-stretch lg:gap-2 lg:rounded-none lg:border-0 lg:border-l lg:border-border lg:px-4 lg:py-3 lg:first:border-l-0',
+                active
+                  ? 'trivia-turn-in min-h-10 border-primary bg-primary/10 lg:bg-primary/10'
+                  : 'border-transparent bg-card',
+              )}
             >
-              {player.pieces.map(({ category, piece }) => (
-                <TriviaKitPiece key={category.id} variant="mini" category={category} piece={piece} playerId={player.id} />
-              ))}
-            </ul>
-          </li>
-        )
-      })}
-    </ul>
+              <span className="flex min-w-min flex-1 items-center gap-2">
+                <PlayerBadge
+                  number={number}
+                  active={active}
+                  className="size-6 text-sm sm:size-7 lg:size-8 lg:text-base"
+                />
+                {/* The name never gets narrower than its longest word: when the mini Kit does
+                    not fit beside it, the Kit moves under the name instead of squeezing it
+                    letter by letter. (Names are at most 20 characters, so one always fits.) */}
+                <span className="flex min-w-min flex-1 flex-wrap items-baseline gap-x-1.5 leading-snug lg:text-lg 2xl:text-xl">
+                  <span className="font-semibold">
+                    {player.name !== defaultPlayerName(number) && (
+                      <span className="sr-only">{defaultPlayerName(number)}: </span>
+                    )}
+                    {player.name}
+                  </span>
+                  {/* Phones: beside the name. Desktop: on the second line, where the other
+                      players show their mini Kit (see below). */}
+                  {active && (
+                    <span className="text-base font-semibold text-primary lg:hidden">
+                      <span aria-hidden="true">· </span>
+                      {PLAYING_NOW}
+                    </span>
+                  )}
+                </span>
+                {/* The overall figure is not shown (the pieces say it); screen readers get
+                    it as a summary of the player, e.g. "3 of 8 Kit parts". */}
+                <span className="sr-only">, {kitPartsText(parts, total)}</span>
+                {active && <Play aria-hidden="true" className="size-4 shrink-0 fill-current text-primary lg:hidden" />}
+              </span>
+
+              {active && (
+                <span className="hidden items-center gap-2 text-base font-semibold text-primary lg:inline-flex">
+                  <Play aria-hidden="true" className="size-4 shrink-0 fill-current" />
+                  {PLAYING_NOW}
+                </span>
+              )}
+              {!active && (
+                <ul aria-label={playerKitLabel(player.name)} className="ml-auto flex shrink-0 gap-1 lg:ml-0">
+                  {player.pieces.map(({ category, piece }) => (
+                    <TriviaKitPiece
+                      key={category.id}
+                      variant="mini"
+                      category={category}
+                      piece={piece}
+                      playerId={player.id}
+                    />
+                  ))}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {/* Desktop: the turn indicator, a bar that slides to the player whose turn it is. */}
+      <span aria-hidden="true" className="trivia-turn-indicator hidden lg:block" />
+    </div>
   )
 }
 

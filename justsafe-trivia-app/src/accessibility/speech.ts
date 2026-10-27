@@ -137,7 +137,11 @@ export function createBrowserSpeechProvider(): SpeechProvider {
 }
 
 // Slower is half speed: smaller differences are barely audible with some voices.
-export const SPEECH_RATES = { slower: 0.5, normal: 1 } as const
+// The reading speeds offered (SpeechSynthesis rates; 1 is the voice's normal speed).
+export const SPEECH_RATES = { slow: 0.75, normal: 1, fast: 1.25, faster: 1.5 } as const
+
+// The rate for a reading speed setting: every reading (automatic, Listen, samples) uses it.
+export const rateFor = (speechRate: keyof typeof SPEECH_RATES) => SPEECH_RATES[speechRate]
 
 // The app-wide controller.
 export const speech = createSpeechController(createBrowserSpeechProvider())

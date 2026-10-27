@@ -291,3 +291,32 @@ Decision
 - Partner communication is handled by the IBER project lead; development decisions with an impact on partners (e.g. UNIZA, UAEGEAN, Demo 4 pilots, co-designed content, deployment/testing) are flagged to the project lead.
 
 Status: Confirmed.
+
+
+# 9. Backend Direction — Provisional, Not Implemented (2026-10-27)
+
+Context
+
+The MVP has no backend (see the exclusions in CLAUDE.md and §2). Future features need one: guest players and players with an account (email), progress, achievements, activity, each player's Resilience Kit, saved games and, later, Multiple Devices play. A Supabase account was created to explore options. After discussion with Fran (IBER), the provisional direction is a separate Django backend.
+
+Decision (provisional)
+
+- Architecture: the current frontend (React, TypeScript, Vite, PWA) stays a separate application and talks to a **Django REST Framework** API. Django owns the API and persistence; the frontend owns the interface and keeps running the game rules locally (src/core), which are pure and serialisable so they can later also run on the server.
+- Database: **SQLite3 at first, only as a local test database** for development. It is not the shared or final infrastructure and must not be treated as such (no shared data, no pilot data, no deployment on it).
+- Later: **PostgreSQL** for any shared, deployed or pilot environment.
+- Supabase is **not** part of the agreed architecture. The account remains a possible alternative to evaluate later; nothing is integrated.
+- Scope the backend will need to support (to design later): guest users, users with an account/email, progress, achievements, activity, Resilience Kit, games; then the rooms and synchronisation of Multiple Devices.
+- Personal data / GDPR (accounts, schools, older adults) must be reviewed with the project lead before any account or data collection is implemented.
+
+Not now
+
+- No backend, models, endpoints, authentication or persistence of users is implemented yet. The current work finishes and reviews Trivia first; the backend is the next development block after that review.
+- Accessibility preferences remain device preferences (local storage), separate from game state; whether they also sync to an account is decided with the backend.
+
+Confirmed direction (2026-10-27, after a further conversation with Fran)
+
+- Frontend: the current application. Backend: Django REST Framework. Database for development and tests: SQLite3. Later database: PostgreSQL.
+- Order: the backend is the **next phase**, started only once the frontend and the game loop are closed enough (Trivia and Quiz reviewed and committed). Nothing of it is built before.
+- Keep the frontend decoupled from it meanwhile: game rules stay pure in src/core (no React, no storage, no network); content is loaded through one module (src/services/contentService.ts, reading src/content); interface components receive data and callbacks only; device preferences stay in their own layer. The future API is then added behind those seams (content loading, saving a finished game, a player's progress) without rewriting the game.
+
+Status: Direction confirmed; implementation pending (next phase).

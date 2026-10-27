@@ -2,12 +2,12 @@
 // Independent from game/session state and persisted on this device only.
 
 export type TextSize = 'standard' | 'large' | 'extra-large'
-export type SpeechRate = 'slower' | 'normal'
+// Reading speeds (rates in speech.ts: 0.75×, 1×, 1.25×, 1.5×), slowest first.
+export type SpeechRate = 'slow' | 'normal' | 'fast' | 'faster'
 
 export interface AccessibilitySettings {
   textSize: TextSize
   highContrast: boolean
-  // Speech settings are stored now; their controls arrive with the speech layer.
   autoReadQuestions: boolean
   speechRate: SpeechRate
 }
@@ -24,7 +24,8 @@ const STORAGE_KEY = 'justsafe.accessibility'
 const STORAGE_VERSION = 1
 
 const TEXT_SIZES: readonly TextSize[] = ['standard', 'large', 'extra-large']
-const SPEECH_RATES: readonly SpeechRate[] = ['slower', 'normal']
+export const SPEECH_RATE_STEPS: readonly SpeechRate[] = ['slow', 'normal', 'fast', 'faster']
+export const TEXT_SIZE_STEPS = TEXT_SIZES
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 
@@ -53,7 +54,8 @@ export function parseSettings(raw: string | null): AccessibilitySettings {
       textSize: pick(s.textSize, TEXT_SIZES, DEFAULT_SETTINGS.textSize),
       highContrast: pick(s.highContrast, [true, false], DEFAULT_SETTINGS.highContrast),
       autoReadQuestions: pick(s.autoReadQuestions, [true, false], DEFAULT_SETTINGS.autoReadQuestions),
-      speechRate: pick(s.speechRate, SPEECH_RATES, DEFAULT_SETTINGS.speechRate),
+      // 'slower' (0.5×) was the earlier slow speed: kept as the slowest one now.
+      speechRate: pick(s.speechRate === 'slower' ? 'slow' : s.speechRate, SPEECH_RATE_STEPS, DEFAULT_SETTINGS.speechRate),
     }
   } catch {
     return DEFAULT_SETTINGS

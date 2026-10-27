@@ -4,45 +4,187 @@
    transition to an instant, so each element lands directly in its final state (the
    die shows its result face, rewards appear without movement). */
 
-/* --- Die --------------------------------------------------------------------- */
+/* --- Motion system ---------------------------------------------------------------
+   The few durations and curves every Trivia animation uses (mirrored in motion.ts). */
+
+:root {
+  --motion-micro: 150ms;
+  --motion-standard: 320ms;
+  --motion-emphasis: 500ms;
+  --motion-roll: 1200ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.25, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* A screen of the game arriving (die → question, a new turn). */
+.trivia-screen-in {
+  animation: trivia-screen-in var(--motion-standard) var(--ease-out);
+}
+
+@keyframes trivia-screen-in {
+  0% { opacity: 0; transform: translateY(0.75rem); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Press feedback for the game's main actions (Roll, Continue). */
+.trivia-press {
+  transition:
+    transform var(--motion-micro) var(--ease-out),
+    box-shadow var(--motion-micro) var(--ease-out);
+}
+.trivia-press:hover {
+  box-shadow: 0 6px 18px rgb(11 93 99 / 0.25);
+}
+.trivia-press:active {
+  transform: scale(0.97);
+}
+
+/* --- Question ------------------------------------------------------------------------ */
+
+/* Projection: the question and its answers grow on large screens (Trivia only; the
+   shared question card keeps its own sizes elsewhere). */
+@media (min-width: 96rem) and (min-height: 50rem) {
+  .trivia-question #question-prompt {
+    font-size: calc(2.5rem * var(--text-scale));
+  }
+  .trivia-question fieldset label {
+    font-size: calc(1.25rem * var(--text-scale));
+  }
+}
+
+/* A correct answer: the verdict arrives with a small lift. A wrong one simply fades in
+   (a learning moment, never a shake). */
+.trivia-question[data-answer='correct'] #verdict {
+  animation: trivia-verdict var(--motion-emphasis) var(--ease-out);
+}
+.trivia-question[data-answer='wrong'] #verdict {
+  animation: trivia-fade-in var(--motion-standard) var(--ease-out);
+}
+
+/* The next step (Roll again, Next: Ana's turn, See results) slides in. */
+.trivia-question[data-answer] section[aria-labelledby='verdict'] > button:last-child {
+  animation: trivia-screen-in var(--motion-emphasis) var(--ease-out) both;
+  animation-delay: 150ms;
+}
+
+/* After a correct answer with a reward: reward first, then "Roll again" as it lands
+   (appear + hold + flight, see motion.ts). The button exists from the start for keyboard
+   and screen readers (the focus is on the verdict). */
+.trivia-question[data-reward='flying'] section[aria-labelledby='verdict'] > button:last-child {
+  animation-delay: 1250ms;
+}
+
+@keyframes trivia-verdict {
+  0% { opacity: 0; transform: scale(0.85); }
+  60% { opacity: 1; transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes trivia-fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* The reward landing on its piece: a gold ring opening out (TriviaRewardFlight). */
+.trivia-reward-ring {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  border: 3px solid var(--reward);
+  border-radius: 1rem;
+  animation: trivia-reward-ring var(--motion-emphasis) var(--ease-out) forwards;
+}
+
+@keyframes trivia-reward-ring {
+  0% { opacity: 1; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trivia-question[data-answer] section[aria-labelledby='verdict'] > button:last-child {
+    animation: none;
+  }
+}
+
+/* --- Turn tracker ------------------------------------------------------------------ */
+
+/* Desktop: the bar under the player whose turn it is, sliding when the turn passes. */
+.trivia-turn-indicator {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--players));
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--primary);
+  transform: translateX(calc(var(--active) * 100%));
+  transition: transform var(--motion-standard) var(--ease-in-out);
+}
+
+/* --- Category colours --------------------------------------------------------------
+   A secondary identity per category (icon, face edge, revealed name). Never the only
+   cue: the icon and the name are always there. All reach 4.5:1 on white, and none
+   reuses a meaning (green correct, amber learning, gold reward). */
+
+/* The colours are design tokens in index.css (--category-*). */
+.trivia-cat { --cat: var(--primary); --cat-surface: var(--secondary); }
+.trivia-cat[data-category='climate-science'] {
+  --cat: var(--category-climate-science);
+  --cat-surface: var(--category-climate-science-surface);
+}
+.trivia-cat[data-category='extreme-weather'] {
+  --cat: var(--category-extreme-weather);
+  --cat-surface: var(--category-extreme-weather-surface);
+}
+.trivia-cat[data-category='climate-justice'] {
+  --cat: var(--category-climate-justice);
+  --cat-surface: var(--category-climate-justice-surface);
+}
+.trivia-cat[data-category='disinformation'] {
+  --cat: var(--category-disinformation);
+  --cat-surface: var(--category-disinformation-surface);
+}
+
+/* --- Die ----------------------------------------------------------------------------
+   An object, not a widget: faces with light and a bevel, a shadow on the ground, a halo
+   for the result. States (data-state on .trivia-die): idle → rolling → settled. */
 
 .trivia-die {
-  /* Compact on phones (the players and Kits take room above it), larger on desktops and
-     projected screens, where it is the centre of the game. */
+  /* Compact on phones (the players and Kits take room above it), the centre of the
+     game on desktops and projected screens. */
   --die-size: 6rem;
+  position: relative;
   width: var(--die-size);
   height: var(--die-size);
   perspective: 40rem;
+  /* Room for the lift and the shadow. */
+  margin-block: calc(var(--die-size) * 0.12) calc(var(--die-size) * 0.18);
 }
 
 /* Short phone screens (e.g. 320 × 568): the Roll button must stay in view. */
 @media (max-height: 40rem) {
   .trivia-die {
-    --die-size: 4.75rem;
+    --die-size: 4.5rem;
+    margin-block: calc(var(--die-size) * 0.04) calc(var(--die-size) * 0.1);
   }
 }
 
 @media (min-width: 40rem) and (min-height: 40.01rem) {
-  .trivia-die {
-    --die-size: 7.5rem;
-  }
+  .trivia-die { --die-size: 7.5rem; }
 }
 
 @media (min-width: 64rem) and (min-height: 40.01rem) {
-  .trivia-die {
-    --die-size: 9.5rem;
-  }
+  .trivia-die { --die-size: 11rem; }
 }
 
 @media (min-width: 96rem) and (min-height: 50rem) {
-  .trivia-die {
-    --die-size: 12rem;
-  }
+  .trivia-die { --die-size: 14rem; }
 }
 
-/* The roll: a short toss while the cube spins (DIE_ROLL_MS in TriviaDie.tsx). */
-.trivia-die[data-rolling='true'] {
-  animation: trivia-die-toss 900ms ease-out;
+.trivia-die-body {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
 }
 
 .trivia-die-cube {
@@ -50,7 +192,8 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.25, 1);
+  /* Speeds up, then slows down to the result face. */
+  transition: transform calc(var(--motion-roll) - 200ms) var(--ease-in-out) 80ms;
 }
 
 .trivia-die-face {
@@ -60,20 +203,30 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border: 3px solid var(--primary);
-  border-radius: 1rem;
-  background: var(--card);
-  color: var(--primary);
+  gap: 0.3em;
+  padding: 0.5em;
+  border: 3px solid var(--cat);
+  border-radius: 18%;
+  /* Light from the top left; a bevel inside the edge. */
+  background: linear-gradient(150deg, #ffffff 0%, #f6f8f9 55%, #e9eef0 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.9),
+    inset 0 calc(var(--die-size) * -0.06) calc(var(--die-size) * 0.12) rgb(27 37 48 / 0.12);
+  color: var(--foreground);
   backface-visibility: hidden;
   /* Decorative (the result is given as text): sized from the die, not the text-size
      setting, so the cube stays square and the face fits at every die size. */
-  font-size: max(0.6rem, calc(var(--die-size) * 0.105));
+  font-size: max(0.6rem, calc(var(--die-size) * 0.1));
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+.trivia-die-icon {
+  width: 38%;
+  height: 38%;
+  color: var(--cat);
 }
 
 .trivia-die-face[data-face='0'] { transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2)); }
@@ -83,22 +236,127 @@
 .trivia-die-face[data-face='4'] { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2)); }
 .trivia-die-face[data-face='5'] { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); }
 
-.trivia-die-face svg {
-  width: 36%;
-  height: 36%;
-}
-
-/* The face that came up, once the die has stopped. */
+/* The face that came up lights up: a gold edge and glow. */
 .trivia-die-face[data-result='true'] {
   border-width: 4px;
-  box-shadow: inset 0 0 0 3px var(--reward);
+  border-color: var(--reward-border);
+  background: linear-gradient(150deg, #ffffff 0%, #fffbe6 60%, #fff3bf 100%);
+  box-shadow:
+    inset 0 0 0 3px var(--reward),
+    inset 0 2px 0 rgb(255 255 255 / 0.9);
 }
 
-@keyframes trivia-die-toss {
-  0% { transform: translateY(0); }
-  35% { transform: translateY(-1.5rem); }
-  70% { transform: translateY(0.25rem); }
-  100% { transform: translateY(0); }
+/* The shadow on the ground: smaller and lighter while the die is in the air. */
+.trivia-die-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: calc(var(--die-size) * -0.2);
+  height: calc(var(--die-size) * 0.16);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgb(27 37 48 / 0.34), rgb(27 37 48 / 0) 70%),
+    radial-gradient(closest-side, rgb(27 37 48 / 0.12), rgb(27 37 48 / 0));
+}
+
+/* The result's halo: a soft gold light behind the die. */
+.trivia-die-halo {
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(245 196 0 / 0.35), rgb(245 196 0 / 0));
+  opacity: 0;
+}
+
+/* Idle: a slow breath, so the die feels ready to be thrown. */
+.trivia-die[data-state='idle'] .trivia-die-body {
+  animation: trivia-die-idle 3.2s var(--ease-in-out) infinite;
+}
+.trivia-die[data-state='idle'] .trivia-die-shadow {
+  animation: trivia-die-idle-shadow 3.2s var(--ease-in-out) infinite;
+}
+
+/* The roll: lift, spin (the cube's transition), land with a little squash, settle. */
+.trivia-die[data-state='rolling'] .trivia-die-body {
+  animation: trivia-die-roll var(--motion-roll) var(--ease-out) both;
+}
+.trivia-die[data-state='rolling'] .trivia-die-shadow {
+  animation: trivia-die-roll-shadow var(--motion-roll) var(--ease-out) both;
+}
+
+/* The reveal: the die gives one small bump as it comes to rest, and the halo appears
+   and stays softly. */
+.trivia-die[data-state='settled'] .trivia-die-body {
+  animation: trivia-die-settle 420ms var(--ease-out);
+}
+.trivia-die[data-state='settled'] .trivia-die-halo {
+  animation: trivia-die-halo var(--motion-emphasis) var(--ease-out) forwards;
+}
+
+@keyframes trivia-die-settle {
+  35% { transform: scale(1.06); }
+}
+
+@keyframes trivia-die-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3%); }
+}
+
+@keyframes trivia-die-idle-shadow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.94); opacity: 0.85; }
+}
+
+@keyframes trivia-die-roll {
+  0% { transform: translateY(0) scale(1); }
+  22% { transform: translateY(-34%) scale(1.06); }
+  62% { transform: translateY(-14%) scale(1.03); }
+  80% { transform: translateY(0) scale(1.05, 0.92); }
+  90% { transform: translateY(-2%) scale(0.98, 1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes trivia-die-roll-shadow {
+  0% { transform: scale(1); opacity: 1; }
+  22% { transform: scale(0.6); opacity: 0.45; }
+  62% { transform: scale(0.8); opacity: 0.7; }
+  80% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes trivia-die-halo {
+  0% { opacity: 0; transform: scale(0.7); }
+  60% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 0.7; transform: scale(1); }
+}
+
+/* The revealed category: its name arrives with a small lift. */
+.trivia-reveal {
+  animation: trivia-reveal var(--motion-emphasis) var(--ease-out) both;
+}
+
+@keyframes trivia-reveal {
+  0% { opacity: 0; transform: translateY(0.5rem) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* --- Kit pieces (the large Kit) ---------------------------------------------------- */
+
+/* A piece with a part is built up to its parts: the gold fills that share of it, like a
+   piece half assembled (the dots and "1/2" say the same). */
+.trivia-kit-piece[data-state='in-progress'] {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(245 196 0 / 0.38) 0 calc(var(--parts-share, 50%)),
+      var(--card) calc(var(--parts-share, 50%)) 100%
+    );
+}
+
+/* Complete: a warm inner light, so a collected piece reads as an achievement. */
+.trivia-kit-piece[data-state='complete'] {
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.55),
+    0 0 0.9rem rgb(245 196 0 / 0.45);
 }
 
 /* --- Kit rewards --------------------------------------------------------------- */
@@ -144,12 +402,18 @@
 /* One device: the player who takes the turn gets a short teal glow (the highlighted
    border, background and "Playing now" stay). */
 .trivia-turn-in {
-  animation: trivia-turn-in 900ms ease-out;
+  animation: trivia-turn-in 900ms var(--ease-out);
+}
+
+/* The large Kit of the new player arriving when the turn passes. */
+.trivia-kit-swap {
+  animation: trivia-screen-in var(--motion-standard) var(--ease-out);
 }
 
 @keyframes trivia-turn-in {
-  0% { box-shadow: 0 0 0 0 rgb(11 93 99 / 0.5); }
-  100% { box-shadow: 0 0 0 0.6rem rgb(11 93 99 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(11 93 99 / 0.55); transform: scale(0.97); }
+  30% { transform: scale(1.02); }
+  100% { box-shadow: 0 0 0 0.7rem rgb(11 93 99 / 0); transform: scale(1); }
 }
 
 /* "Roll again" after a correct answer: appears with a small lift. */
@@ -158,6 +422,27 @@
 }
 
 /* --- Final celebration --------------------------------------------------------- */
+
+/* A soft gold light behind the trophy, rising once when the result appears. */
+.trivia-final-light {
+  position: absolute;
+  top: -40%;
+  left: 50%;
+  width: min(40rem, 120%);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(245 196 0 / 0.28), rgb(245 196 0 / 0));
+  animation: trivia-die-halo 900ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+/* The card of the player who completed their Kit first: one gold flash as it arrives. */
+.trivia-first {
+  animation:
+    trivia-reward-in 450ms ease-out both,
+    trivia-kit-glow 1600ms var(--ease-out) 600ms;
+}
 
 .trivia-celebrate {
   animation: trivia-kit-pop-big 900ms ease-out;
@@ -175,4 +460,144 @@
   .trivia-piece-in {
     animation: none;
   }
+}
+
+/* --- End of the game: the celebration (TriviaGameComplete) ---
+   One short sequence (~1.4 s), then still: the panel arrives, the four complete pieces
+   gather around the Kit, the Kit lights up once, the message follows. No loops. */
+.trivia-complete-overlay {
+  animation: trivia-fade-in var(--motion-standard) var(--ease-out);
+}
+.trivia-complete {
+  animation: trivia-complete-in var(--motion-emphasis) var(--ease-out);
+}
+/* Short screens: less air, so the message and both choices stay in view. */
+@media (max-height: 50rem) {
+  .trivia-complete { row-gap: 1rem; padding-block: 1.5rem; }
+}
+@media (max-height: 36rem) {
+  .trivia-complete { row-gap: 0.75rem; padding-block: 1rem; }
+}
+.trivia-complete-text {
+  animation: trivia-screen-in var(--motion-emphasis) var(--ease-out) 650ms both;
+}
+
+.trivia-assembly {
+  /* One size for the whole picture; the pieces, their distance and the Kit follow it. */
+  --a: 11rem;
+  --r: calc(var(--a) * 0.345);
+  width: var(--a);
+  height: var(--a);
+}
+@media (min-width: 40rem) {
+  .trivia-assembly { --a: 13rem; }
+}
+@media (min-width: 64rem) {
+  .trivia-assembly { --a: 15rem; }
+}
+/* Projection (1920 × 1080): seen from the back of a room. */
+@media (min-width: 96rem) and (min-height: 56rem) {
+  .trivia-assembly { --a: 19rem; }
+}
+/* Short screens (a laptop at 1366 × 768, a phone held sideways): smaller, so the message
+   and both choices stay in view without scrolling. */
+@media (max-height: 50rem) {
+  .trivia-assembly { --a: 10.5rem; }
+}
+@media (max-height: 36rem) {
+  .trivia-assembly { --a: 8rem; }
+}
+.trivia-assembly-kit {
+  width: calc(var(--a) * 0.42);
+  height: calc(var(--a) * 0.42);
+}
+.trivia-assembly-ring {
+  inset: 22%;
+}
+/* Behind the Kit: a soft gold light (it stays, as the end state). */
+.trivia-assembly::before {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(245 196 0 / 0.3), rgb(245 196 0 / 0));
+  animation: trivia-fade-in 900ms var(--ease-out) 500ms both;
+}
+.trivia-assembly-piece {
+  width: calc(var(--a) * 0.3);
+  height: calc(var(--a) * 0.3);
+  top: 50%;
+  left: 50%;
+  translate: calc(-50% + var(--x) * var(--r)) calc(-50% + var(--y) * var(--r));
+  border-color: var(--cat);
+  background: var(--cat-surface);
+  color: var(--cat);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.14);
+  animation: trivia-piece-gather 600ms var(--ease-out) both;
+  animation-delay: calc(150ms + var(--i, 0) * 90ms);
+}
+.trivia-assembly-kit {
+  position: relative;
+  animation: trivia-kit-arrive 600ms var(--ease-out) 650ms both;
+}
+.trivia-assembly-ring {
+  border: 4px solid var(--reward-border);
+  opacity: 0;
+  animation: trivia-assembly-ring 900ms var(--ease-out) 750ms;
+}
+
+@keyframes trivia-complete-in {
+  from { opacity: 0; transform: scale(0.94); }
+}
+@keyframes trivia-piece-gather {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 3rem), calc(var(--y) * 3rem)) scale(0.5) rotate(calc(var(--x) * -18deg));
+  }
+}
+@keyframes trivia-kit-arrive {
+  0% { transform: scale(0.85); box-shadow: 0 0 0 0 rgb(245 196 0 / 0); }
+  45% { transform: scale(1.1); box-shadow: 0 0 0 12px rgb(245 196 0 / 0.35); }
+  100% { transform: scale(1); }
+}
+@keyframes trivia-assembly-ring {
+  from { opacity: 0.9; transform: scale(0.7); }
+  to { opacity: 0; transform: scale(1.35); }
+}
+
+/* Reduced motion: the end state at once (the delays would otherwise hide content). */
+@media (prefers-reduced-motion: reduce) {
+  .trivia-complete-overlay,
+  .trivia-complete,
+  .trivia-complete-text,
+  .trivia-assembly::before,
+  .trivia-assembly-piece,
+  .trivia-assembly-kit,
+  .trivia-assembly-ring {
+    animation: none;
+  }
+}
+
+/* --- Choose a category: the tiles --- */
+.trivia-choice-icon {
+  border-color: var(--cat);
+  background: var(--cat-surface);
+  color: var(--cat);
+  transition:
+    background-color var(--motion-micro) var(--ease-out),
+    color var(--motion-micro) var(--ease-out);
+}
+/* Selected: the category's own frame and tint, its icon filled, and a short pop. */
+.trivia-choice[data-selected] {
+  border-color: var(--cat);
+  background: var(--cat-surface);
+  box-shadow: 0 0 0 3px var(--cat);
+  animation: trivia-choice-pick 260ms var(--ease-out);
+}
+.trivia-choice[data-selected] .trivia-choice-icon {
+  background: var(--cat);
+  color: #fff;
+}
+@keyframes trivia-choice-pick {
+  40% { transform: scale(1.025); }
 }

@@ -42,6 +42,16 @@ export function getNextPlayer(session: TriviaSession): Player | undefined {
   return session.config.players[playerIndexAfter(session, last.isCorrect)]
 }
 
+// While the learning state of an answer is shown: the player whose Kit that answer just
+// completed (the game is over and ends on Continue), or undefined. The interface celebrates
+// it; the learning state stays available until the player goes on to the results.
+export function getKitCompletedBy(session: TriviaSession): Player | undefined {
+  const last = session.answers.at(-1)
+  if (session.phase !== 'feedback' || !last?.isCorrect) return undefined
+  const player = getCurrentPlayer(session)
+  return isKitComplete(session, player.id) ? player : undefined
+}
+
 export function getCurrentTriviaQuestion(session: TriviaSession, questions: Question[]): Question | undefined {
   const id = session.turn?.questionId
   return id === undefined ? undefined : questions.find((q) => q.id === id)

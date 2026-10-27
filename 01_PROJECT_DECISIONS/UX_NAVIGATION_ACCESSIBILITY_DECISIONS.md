@@ -189,3 +189,37 @@ Status: Structure approved; exact placement and disclaimer interpretation pendin
 D-SCORE-01 — No competitive numerical score in the MVP
 Decision: Restates MVP_DECISIONS.md §2 for the interface: progress is shown as Resilience Kit and learning progress only. No points, rankings, streaks or timers.
 Status: Approved. docs/02_GAME_DESIGN.md §5.2 annotated accordingly.
+
+7. Trivia game feel and app layout (2026-10-27)
+
+D-VIS-03 — Category colours as design tokens
+Decision: each of the four categories has a secondary colour, used in Trivia for the die faces, the question header, the Kit icons and the category choice: Climate Science #2456A6, Extreme Weather #0F6A94, Climate Justice #6E3FA0, Disinformation #A0335F, each with a light surface. They are tokens in src/index.css (--category-*), so they can be changed in one place if the JUSTSAFE visual identity requires it. Each reaches 4.5:1 on white and on its surface; none reuses a meaning of D-VIS-01 (green, amber, gold, teal). Never the only cue: the icon and the name are always shown.
+Status: Working palette, approved provisionally; to confirm with the JUSTSAFE visual identity.
+
+D-NAV-11 — The logo goes home
+Decision: "JUSTSAFE Trivia" in the header is a button to Home. Outside a game it goes straight home (from set-up, results, information screens). During a game it asks first: "Leave this game? Your current game will be lost." with "Continue playing" (default, focused; Escape) and "Exit to home". Nothing is lost until the player confirms. The Menu stays the contextual navigation and the way to Accessibility.
+Status: Implemented (pending review).
+
+D-A11Y-06 — Text size and voice speed as sliders
+Decision: Text size (Standard, Large, Extra large — the same three levels) and Voice speed are shown as sliders with discrete positions: a native range input (keyboard: arrows, Home, End; screen readers hear the value in words), the current value written beside the label, and pressable marks under the track. Voice speed offers 0.75×, 1× (Normal), 1.25× and 1.5×; it applies to every reading (automatic reading, Listen, the sample) and is a device preference, not game state. Supersedes the earlier two speeds (Slower 0.5×, Normal 1×); a stored "Slower" becomes 0.75×.
+Status: Implemented (pending review).
+
+D-LAYOUT-01 — Full-screen app layout
+Decision: Welcome, Multiplayer, set-up and Trivia use the width of large screens and projectors (up to 1536 px), with layouts per screen size: Welcome as an app launcher centred in the screen height (fits 1366 × 768 with standard text, no scroll); set-up with the options and a sticky "Your game" summary side by side on desktop; Trivia with the turn tracker, the Kit column and the game column. The Quiz question and result screens keep their reading column. Phones keep one compact column.
+Status: Implemented (pending review).
+
+D-FLOW-03 — Trivia: the end of the game is celebrated at once
+Decision: the correct answer that completes a Resilience Kit opens a celebration dialog over its learning state, as soon as the last part has landed in the Kit (at once with reduced motion): "Game complete" · "Resilience Kit complete!" · One device: "Ana completed the Resilience Kit first!" and "Congratulations, Ana! All 4 pieces are complete." (one player: "Congratulations! All 4 pieces are complete."). Two choices: "See results" (primary) goes to the result; "OK" closes it and leaves the last explanation on screen, which keeps its own "See results" — nothing educational is lost. Escape = OK (the safe choice); a tap outside does nothing. Focus starts on the dialog title (so a player still pressing Enter from the answer does not skip it), Tab reaches the choices, OK returns focus to the verdict. Automatic reading reads it (game over, who completed the Kit, what to do next); after OK the explanation may be read again, as after any dialog. The picture (the four pieces gathering into the Kit, one gold light) is decorative and still with reduced motion.
+Status: Implemented (pending review).
+
+D-PAGE-03 — Trivia results: Player → 4 categories → questions
+Decision: on the results each player's four categories are the Kit pieces and, at the same time, the accordions with that category's questions (answer, correct answer, key message, All / Incorrect only filter). The separate "Review [name]'s questions" button, which repeated the four categories, is removed. One category is open at a time on the whole screen; all start closed. The Single Player result already had this structure.
+Status: Implemented (pending review).
+
+D-VIS-04 — Turn tracker without the overall figure
+Decision: the turn tracker no longer shows "3/8" next to each player; the four pieces already show the progress. The figure stays for screen readers ("3 of 8 Kit parts") as part of each player's entry.
+Status: Implemented (pending review).
+
+D-FLOW-04 — Trivia is the main game mode in the set-up
+Decision: in the set-up, Trivia comes first in a large card (icon, name, description) and is selected by default; the Quiz is the alternative in a compact card below. Both remain native radios in one "Game mode" group, with their description as part of the label. Coming back from a Quiz with "Change settings" keeps the Quiz selected.
+Status: Implemented (pending review).

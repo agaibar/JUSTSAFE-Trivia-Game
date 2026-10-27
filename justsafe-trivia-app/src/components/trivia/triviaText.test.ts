@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  celebrationLines,
+  celebrationSpeech,
   answerVerdict,
   categoryDetailsText,
   kitPartsText,
   kitPieceLabel,
+  nextActionLabel,
   playerKitLabel,
   pieceProgressText,
   playersResultSpeech,
@@ -18,11 +21,23 @@ import {
 } from '@/components/trivia/triviaText'
 
 describe('die result as text', () => {
-  it('shows the category, or the instruction to choose one, said once', () => {
+  it('shows the category, or "Choose", said once', () => {
     expect(rolledHeading('Climate Justice')).toBe('Climate Justice')
     expect(rolledSpeech('Climate Justice')).toBe('You rolled: Climate Justice.')
-    expect(rolledHeading(null)).toBe('Choose a category')
-    expect(rolledSpeech(null)).toBe('You rolled Choose: choose a category.')
+    expect(rolledHeading(null)).toBe('Choose')
+    expect(rolledSpeech(null)).toBe('You rolled: Choose. Choose a category.')
+  })
+})
+
+describe('the step after an answer', () => {
+  it('One device: a correct answer rolls again; a wrong one names the next player', () => {
+    expect(nextActionLabel({ multiplayer: true, next: { name: 'Ana', samePlayer: true } })).toBe('Roll again')
+    expect(nextActionLabel({ multiplayer: true, next: { name: 'Luis', samePlayer: false } })).toBe("Next: Luis's turn")
+  })
+
+  it('one player always goes on; nothing when the game ends (the button says See results)', () => {
+    expect(nextActionLabel({ multiplayer: false, next: { name: 'Player 1', samePlayer: true } })).toBe('Next turn')
+    expect(nextActionLabel({ multiplayer: true, next: undefined })).toBeUndefined()
   })
 })
 
@@ -35,11 +50,13 @@ describe('One device result', () => {
           { name: 'Ana', complete: false, parts: 5, totalParts: 8 },
           { name: 'Luis', complete: true, parts: 8, totalParts: 8 },
         ],
+        piecesCompleted: 6,
       }),
     ).toEqual([
       'Trivia complete.',
       'Luis was the first to complete the Resilience Kit!',
       "Congratulations everyone! You've learned a lot!",
+      'Together you completed 6 Kit pieces.',
       'Ana: 5 of 8 Kit parts.',
       'Luis: Resilience Kit complete.',
     ])
@@ -137,5 +154,28 @@ describe('Trivia result', () => {
   it('announces how many questions the filter shows', () => {
     expect(questionsShownText(1)).toBe('1 question shown')
     expect(questionsShownText(0)).toBe('0 questions shown')
+  })
+})
+
+describe('end-of-game celebration', () => {
+  it('one player: a congratulation, no name', () => {
+    expect(celebrationLines({ pieces: 4 })).toEqual(['Congratulations! All 4 pieces are complete.'])
+  })
+
+  it('one device: who completed the Kit first, then the congratulation to them', () => {
+    expect(celebrationLines({ firstName: 'Ana', pieces: 4 })).toEqual([
+      'Ana completed the Resilience Kit first!',
+      'Congratulations, Ana! All 4 pieces are complete.',
+    ])
+  })
+
+  it('reads that the game is over, who completed the Kit and what to do next', () => {
+    expect(celebrationSpeech({ firstName: 'Ana', pieces: 4 })).toEqual([
+      'Game complete.',
+      'Resilience Kit complete!',
+      'Ana completed the Resilience Kit first!',
+      'Congratulations, Ana! All 4 pieces are complete.',
+      'Choose See results, or OK to go back to the last explanation.',
+    ])
   })
 })

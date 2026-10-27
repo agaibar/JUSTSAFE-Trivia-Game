@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Check } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import { kitPieceLabel, shortPieceProgress } from '@/components/trivia/triviaText'
@@ -22,7 +23,8 @@ type TriviaKitPieceProps = {
 }
 
 // Each state differs by border style, fill, the parts dots and a tick — never by colour
-// alone: 0 parts dashed and neutral, a part solid and highlighted, complete gold with a tick.
+// alone: 0 parts dashed and neutral, a part solid and highlighted (the large piece fills
+// up to its parts, see trivia.css), complete gold with a tick.
 const STATE_STYLES: Record<TriviaPieceState, string> = {
   locked: 'border-dashed border-input bg-card text-muted-foreground',
   'in-progress': 'border-reward-border bg-reward-surface text-reward-foreground',
@@ -67,8 +69,10 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight }: Trivi
   return (
     <li
       {...data}
+      data-category={category.id}
+      style={{ '--parts-share': `${(piece.parts / Math.max(1, piece.partsPerPiece)) * 100}%` } as CSSProperties}
       className={cn(
-        'relative flex min-w-0 items-center justify-center rounded-xl border-2 px-1 py-1 sm:justify-start sm:px-2 sm:py-1.5',
+        'trivia-kit-piece trivia-cat relative flex min-w-0 items-center justify-center rounded-xl border-2 px-1 py-1 sm:justify-start sm:px-2 sm:py-1.5',
         // Desktop side column: one piece per row, larger, to be read from across a room.
         'lg:px-3 lg:py-3',
         STATE_STYLES[piece.state],
@@ -79,9 +83,15 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight }: Trivi
       <span className="sr-only">{kitPieceLabel(category.name, piece)}</span>
       <span
         aria-hidden="true"
-        className="flex min-w-0 flex-wrap items-center justify-center gap-x-1 gap-y-0.5 sm:flex-nowrap sm:gap-2 lg:gap-3"
+        className="relative flex min-w-0 flex-wrap items-center justify-center gap-x-1 gap-y-0.5 sm:flex-nowrap sm:gap-2 lg:gap-3"
       >
-        <Icon className="size-5 shrink-0 lg:size-7 2xl:size-8" />
+        {/* Not started: the icon keeps its category colour (waiting, not switched off). */}
+        <Icon
+          className={cn(
+            'size-5 shrink-0 lg:size-7 2xl:size-8',
+            piece.state === 'locked' && 'text-[color:var(--cat)]',
+          )}
+        />
         <span className="flex min-w-0 flex-col sm:items-start lg:gap-0.5">
           {/* Wraps (never truncated): the whole name stays visible. */}
           <span className="hidden text-sm leading-tight font-semibold text-foreground [overflow-wrap:anywhere] sm:block lg:text-base 2xl:text-lg">
