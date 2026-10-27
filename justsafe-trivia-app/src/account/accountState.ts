@@ -1,0 +1,71 @@
+// The account state of this device. Pure, so its rules are tested without React.
+//
+// - checking: asking the backend whether someone is signed in;
+// - unavailable: the backend cannot be reached — account features are off, the game is not;
+// - guest: nobody is signed in (the default: playing never needs an account);
+// - authenticated: signed in.
+//
+// The backend is only asked at start-up if someone signed in on this device before (a
+// hint kept on the device, not the session itself: that is an HttpOnly cookie). A guest
+// who never used an account therefore sends no request at all.
+import type { Account } from '@/types/account'
+
+export type AccountState =
+  | { status: 'checking' }
+  | { status: 'unavailable' }
+  | { status: 'guest' }
+  | { status: 'authenticated'; account: Account }
+
+const SIGNED_IN_HINT = 'justsafe.account'
+
+type HintStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+
+function deviceStorage(): HintStorage | undefined {
+  try {
+    return typeof window === 'undefined' ? undefined : window.localStorage
+  } catch {
+    return undefined
+  }
+}
+
+export function wasSignedInHere(storage = deviceStorage()): boolean {
+  try {
+    return storage?.getItem(SIGNED_IN_HINT) === 'signed-in'
+  } catch {
+    return false
+  }
+}
+
+export function rememberSignedIn(signedIn: boolean, storage = deviceStorage()): void {
+  try {
+    if (signedIn) storage?.setItem(SIGNED_IN_HINT, 'signed-in')
+    else storage?.removeItem(SIGNED_IN_HINT)
+  } catch {
+    // Storage blocked (private window): the session check simply happens on demand.
+  }
+}
+
+export const initialAccountState = (signedInBefore: boolean): AccountState =>
+  signedInBefore ? { status: 'checking' } : { status: 'guest' }
+
+// The answer of a session check: the account, nobody, or no backend.
+export function stateAfterSessionCheck(result: Account | null | 'unavailable'): AccountState {
+  if (result === 'unavailable') return { status: 'unavailable' }
+  return result ? { status: 'authenticated', account: result } : { status: 'guest' }
+}
+
+// A link from an account email opens the app at #verify-email/<uid>/<token> or
+// #reset-password/<uid>/<token> (a fragment: never sent to a server or in a Referer).
+export type AccountLink = { kind: 'verify-email' | 'reset-password'; uid: string; token: string }
+
+const LINK = /^#(verify-email|reset-password)\/([A-Za-z0-9_-]{1,64})\/([A-Za-z0-9-]{1,128})\/?$/
+
+export function parseAccountLink(hash: string): AccountLink | null {
+  const match = LINK.exec(hash)
+  return match ? { kind: match[1] as AccountLink['kind'], uid: match[2], token: match[3] } : null
+}
+
+// The name an account brings to a game (One Device: Player 1), if any.
+export function holderName(state: AccountState): string | undefined {
+  return state.status === 'authenticated' ? state.account.profile.displayName.trim() || undefined : undefined
+}

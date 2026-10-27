@@ -1,12 +1,14 @@
+import type { ReactNode } from 'react'
 import { Backpack, User, Users } from 'lucide-react'
-import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 
 type WelcomeViewProps = {
   onSinglePlayer: () => void
   onMultiplayer: () => void
-  onOpenAccessibility: () => void
+  // The account line ("Playing as a guest. Sign in or create an account"): secondary to
+  // the ways to play, which never need an account.
+  account?: ReactNode
 }
 
 const STEPS = ['Answer questions', 'Learn from feedback', 'Build your Resilience Kit']
@@ -15,7 +17,7 @@ const STEPS = ['Answer questions', 'Learn from feedback', 'Build your Resilience
 // ways to play — centred in the screen height. Desktop: the name and purpose beside "How
 // it works", the buttons below both (the reading order stays the same); it fits a
 // 1366 × 768 screen with standard text, without scrolling. Phones: one column.
-function WelcomeView({ onSinglePlayer, onMultiplayer, onOpenAccessibility }: WelcomeViewProps) {
+function WelcomeView({ onSinglePlayer, onMultiplayer, account }: WelcomeViewProps) {
   // Also lands keyboard and screen-reader users here after leaving a round.
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
 
@@ -63,7 +65,11 @@ function WelcomeView({ onSinglePlayer, onMultiplayer, onOpenAccessibility }: Wel
       <div className="flex w-full flex-col items-center gap-3">
         {/* The two ways to play. */}
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-          <Button size="touch" className="w-full gap-2 sm:w-auto sm:min-w-52 lg:h-16 lg:min-w-60 lg:text-xl" onClick={onSinglePlayer}>
+          <Button
+            size="touch"
+            className="w-full gap-2 sm:w-auto sm:min-w-52 lg:h-16 lg:min-w-60 lg:text-xl"
+            onClick={onSinglePlayer}
+          >
             <User aria-hidden="true" className="size-5 lg:size-6" />
             Single Player
           </Button>
@@ -77,17 +83,9 @@ function WelcomeView({ onSinglePlayer, onMultiplayer, onOpenAccessibility }: Wel
             Multiplayer
           </Button>
         </div>
-        {/* Secondary entry to the same panel as the header button: discoverable
-            right before playing, without competing with the two ways to play. */}
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={onOpenAccessibility}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-base font-semibold text-primary underline underline-offset-4 hover:no-underline"
-        >
-          <AccessibilitySymbol className="size-5" />
-          Accessibility options
-        </button>
+        {/* The state of the session only (D-NAV-12): the header already holds
+            Accessibility and Sign in / Profile. */}
+        {account}
       </div>
     </section>
   )

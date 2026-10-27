@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import AccessibilityPanel from '@/components/accessibility/AccessibilityPanel'
 import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
+import { AccountHeaderButton } from '@/components/account/AccountEntry'
 import HeaderButton from '@/components/layout/HeaderButton'
 import { cn } from '@/lib/utils'
 
@@ -16,17 +17,21 @@ type AppShellProps = {
   wide?: boolean
   // The logo goes home (App decides whether a game must be confirmed first).
   onHome: () => void
+  // Sign in / Profile: outside an active round only, so the header keeps one row on
+  // narrow phones while playing (a game is saved to the account it started with).
+  showAccount?: boolean
 }
 
-function AppShell({ children, onOpenMenu, wide = false, onHome }: AppShellProps) {
+function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = true }: AppShellProps) {
   const { setPanelOpen } = useAccessibility()
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
       <header className="border-b border-border bg-card">
-        {/* Brand on the left. On the right: Accessibility, always present, then the
-            contextual Menu (start screen: How to play, About; in a round: Continue,
-            Accessibility, How to play, Leave round).
+        {/* Brand on the left. On the right: Accessibility, always present; the account
+            (Sign in, or Profile when signed in); then the contextual Menu (start screen:
+            How to play, About; in a round: Continue, Accessibility, How to play, Leave
+            round).
             Header text keeps a fixed size; 64px is the minimum height. On narrow
             screens the brand wraps first ("Trivia" under "JUSTSAFE") to keep one row;
             only if that is not enough does the row wrap, never shrinking labels or
@@ -49,6 +54,7 @@ function AppShell({ children, onOpenMenu, wide = false, onHome }: AppShellProps)
           </div>
           <div className="ml-auto flex items-center gap-2">
             <HeaderButton icon={AccessibilitySymbol} label="Accessibility" onClick={() => setPanelOpen(true)} />
+            {showAccount && <AccountHeaderButton />}
             {onOpenMenu && <HeaderButton icon={Menu} label="Menu" onClick={onOpenMenu} />}
           </div>
         </div>

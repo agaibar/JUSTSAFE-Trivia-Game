@@ -321,8 +321,43 @@ Confirmed direction (2026-10-27, after a further conversation with Fran)
 
 Status: Direction confirmed; implementation pending (next phase).
 
-Foundation (2026-10-27, pending review)
+Foundation (2026-10-27, approved — commit df8c8e1)
 
 - `backend/` at the repository root, beside `justsafe-trivia-app/`: separate tooling (Python/pip vs npm/Vite) and separate deployment later. Django 5.2 LTS + Django REST Framework 3.16, SQLite file `backend/db.sqlite3` (git-ignored).
 - Only `GET /api/health/`; no models of our own, no authentication. The frontend has an API client and a health check that nothing in the game uses yet; the game works with the backend stopped.
 - Next: accounts + minimal persistence, then an architectural review before the visual/game-feel redesign.
+
+Accounts and saved games — phase A, backend (2026-10-27, approved)
+
+- Decided with the product owner: email accounts (custom `accounts.User`, email as login, no username or names) with an optional Profile (display name, photo, country, birth year — never a full date of birth); session authentication + CSRF, no JWT; guests are not accounts (nothing is created or stored for them; they play as before); only finished games are saved; the account holder of a One Device game is Player 1 (name prefilled from the profile, still editable in the set-up); other players' names are never stored; statistics are derived from the saved games, absolute counts only (no percentages).
+- Data: `GameRecord` (type, mode, player count, difficulty, parts per piece, date) and `GameCategoryResult` (per category: answered, correct), with non-negative counts and `correct <= answered` enforced in the database. Kit pieces, wins, totals and statistics are derived.
+- Deletion: deleting a User cascades to its Profile (and photo file), GameRecords and GameCategoryResults; `DELETE /api/account/` exists (password required). Details: backend/README.md.
+- Development and testing only, with fictitious data. **Before accounts are used in a real pilot**, review with the project lead: legal basis and consent where needed; information to users (privacy notice); data retention; rights of access and erasure; the processing of minors' data (JUSTSAFE may be used with students and other vulnerable groups; in Spain, under 14 requires parental consent); the procedure to delete an account and its data, available to users.
+- Next: phase B (frontend: account state, sign-in / create account, profile, saving finished games, statistics), reviewed separately.
+
+Accounts in the frontend — phase B (2026-10-27, approved after visual review)
+
+- Account state (checking, unavailable, guest, signed in), Sign in / Create account, Profile (photo, display name, country, birth year, statistics, recent games, sign out, delete account), saving finished games in the background to the account that started them. A guest sends nothing to the backend; with the backend stopped the game is unchanged.
+
+Email verification and password reset (2026-10-27, pending review)
+
+- Verification: a new account is unverified and receives a verification email; its link verifies it; it can be sent again. **Unverified accounts are not blocked** (product owner): they sign in, play, save games and edit the profile; the interface says the email is not verified and offers to resend.
+- Password reset: "Forgot your password?" always answers "If an account exists for this email, we have sent you a password reset link."; the link leads to a new password, then sign-in. A reset also verifies the email.
+- Django's token mechanism only (no token table); links expire (24 h by default) and work once; tokens travel in the URL fragment. Limits on email-sending requests and one reset email per address per 10 minutes.
+- Email delivery configured only through environment variables: console (default), files, or SMTP (a free local catcher such as Mailpit, or a real inbox). The production provider is not chosen.
+- Languages: emails and account texts are English and kept each in one place (backend/accounts/emails.py, marked for translation; frontend src/account/accountText.ts) so they can be localised with the interface (English, Greek, Slovak at least). No i18n is implemented yet.
+- Registration with an email that already has an account (product owner, conscious MVP decision for usability; to be reviewed in the architecture review): it says "This email is already registered." and offers Sign in and Forgot your password?. This reveals whether an address is registered; password reset still never does.
+- Local development email: Mailpit (free, local mail catcher; not a project dependency) receives Django's SMTP on 127.0.0.1:1025 and shows the emails at http://localhost:8025. The application only knows the SMTP settings (environment variables), so a real provider replaces Mailpit without code changes. Instructions: backend/README.md "Emails".
+
+Implemented now vs future (2026-10-27)
+
+- Implemented (development and testing, fictitious data): React/Vite PWA frontend; Django REST Framework backend; SQLite; guest play (no backend needed); email accounts; session authentication with CSRF; profile (display name, profile photo, country, birth year); saved finished games; statistics and recent games; account deletion; email verification; password reset; email configuration through environment variables, with Mailpit as the local development inbox; the unverified-account policy; confirmed sign-out.
+- Future / production (not done): PostgreSQL; production settings and security hardening (HTTPS, secure cookies on, hosts, CORS if needed); rate limiting with a shared store across processes; the final email provider (production SMTP, sending domain with SPF/DKIM/DMARC, a task queue for sending); definitive storage for profile images (object storage instead of the local media folder); deployment, domain and HTTPS; the personal-data review before any real pilot; full internationalisation; Multiple Devices play (rooms, QR or join codes, synchronisation between devices).
+
+Next large block: Multiple Devices (after the architecture review)
+
+- Goal: a host creates a game; a code / QR is shown; other devices join and identify themselves; the game lives in the backend; devices read and update its state; each player sees their turn; the host starts the game; everything stays in sync.
+- Must be testable for free on a local network: the computer as server, phones on the same Wi-Fi, no domain, hosting or paid service. That block will add instructions and scripts to serve the frontend and backend on the LAN (Vite and Django listening on the network, allowed hosts and trusted origins for the computer's LAN address).
+- Not started. Preparation already in place: the game rules are pure and serialisable (src/core), so the same rules can run for a game stored on the server; saved games (GameRecord) are separate from a future live game/room model; players on a device are not accounts.
+
+Order agreed: email (this step) → functional review → commit → architecture review (Antigravity, architecture only) → architectural fixes → Multiple Devices → the large visual / game-feel iteration.

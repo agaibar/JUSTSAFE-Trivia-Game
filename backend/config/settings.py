@@ -1,9 +1,10 @@
 """
 Django settings for the JUSTSAFE Trivia backend.
 
-Development foundation only: SQLite as the local database, no accounts yet. Values that
-change between machines or environments come from environment variables (see
-.env.example); the defaults are safe for local development only.
+Development and testing only: SQLite as the local database, accounts with fictitious data
+(no real pilot before the personal-data review, MVP_DECISIONS.md §9). Values that change
+between machines or environments come from environment variables (see .env.example); the
+defaults are safe for local development only.
 """
 
 import os
@@ -33,21 +34,30 @@ DEBUG = env_bool('DJANGO_DEBUG', True)
 if not DEBUG and SECRET_KEY == DEVELOPMENT_SECRET_KEY:
     raise ImproperlyConfigured('Set DJANGO_SECRET_KEY when DJANGO_DEBUG is off.')
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1'])
+# Origins allowed to send changes besides the API's own (the frontend normally reaches the
+# API on the same origin: the Vite proxy in development, a reverse proxy when deployed).
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS', [])
 
 
 INSTALLED_APPS = [
-    # Required by Django REST Framework (and later by accounts).
     'django.contrib.contenttypes',
     'django.contrib.auth',
+    'django.contrib.sessions',
     'rest_framework',
-    # The HTTP API: shared endpoints (health). Domain apps (accounts, games, players…)
-    # will be added beside it in later phases.
+    # Shared endpoints (health).
     'api',
+    # Identity: email accounts and their profile.
+    'accounts',
+    # Saved games and the statistics derived from them.
+    'games',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -76,11 +86,69 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# Django REST Framework: JSON only, no authentication yet (accounts are a later phase).
+# Accounts: the email is the login (accounts.User). Django's password hashing and the
+# standard password rules.
+AUTH_USER_MODEL = 'accounts.User'
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
+]
+
+# Session authentication: an HttpOnly session cookie, and a CSRF cookie the frontend reads
+# to send X-CSRFToken. Cookies are Secure whenever debug is off (HTTPS).
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+
+# Account emails (verification, password reset). The backend is chosen by
+# DJANGO_EMAIL_BACKEND: "console" (default: printed in the terminal running Django),
+# "file" (one .eml file per email in backend/sent-emails/, git-ignored) or "smtp" (a real
+# mail server, configured only through environment variables — never in the code). See
+# backend/README.md for local testing with a free SMTP catcher (Mailpit).
+EMAIL_BACKENDS = {
+    'console': 'django.core.mail.backends.console.EmailBackend',
+    'file': 'django.core.mail.backends.filebased.EmailBackend',
+    'smtp': 'django.core.mail.backends.smtp.EmailBackend',
+}
+EMAIL_BACKEND = EMAIL_BACKENDS[os.environ.get('DJANGO_EMAIL_BACKEND', 'console')]
+EMAIL_FILE_PATH = Path(os.environ.get('DJANGO_EMAIL_FILE_PATH', BASE_DIR / 'sent-emails'))
+EMAIL_HOST = os.environ.get('DJANGO_EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('DJANGO_EMAIL_PORT', '25'))
+EMAIL_HOST_USER = os.environ.get('DJANGO_EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = env_bool('DJANGO_EMAIL_USE_TLS', False)
+EMAIL_USE_SSL = env_bool('DJANGO_EMAIL_USE_SSL', False)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'JUSTSAFE Trivia <no-reply@localhost>')
+# Where the links in the emails lead: the frontend (its #verify-email/… and
+# #reset-password/… screens).
+FRONTEND_URL = os.environ.get('DJANGO_FRONTEND_URL', 'http://localhost:5199')
+# How long a verification or reset link works (Django's token mechanism), in seconds.
+PASSWORD_RESET_TIMEOUT = int(os.environ.get('DJANGO_LINK_TIMEOUT_SECONDS', str(24 * 60 * 60)))
+# Emails are sent off the request (see accounts/emails.py); tests send them inline.
+ACCOUNT_EMAILS_IN_BACKGROUND = True
+
+
+# Uploaded files (profile photos) through Django's storage API: the local media/ folder
+# in development (git-ignored). An external object storage replaces it later in STORAGES,
+# without changing the models. Under /api/ so one proxy rule serves the whole backend.
+MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT', BASE_DIR / 'media'))
+MEDIA_URL = '/api/media/'
+
+
+# Django REST Framework: JSON, session authentication, and every endpoint private unless
+# it says otherwise (health, session, register, login, logout are public). Sign-in and
+# registration attempts, and requests that send an email, are limited per client.
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
-    'DEFAULT_AUTHENTICATION_CLASSES': [],
-    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.AllowAny'],
-    'UNAUTHENTICATED_USER': None,
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.SessionAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.ScopedRateThrottle'],
+    # auth: sign-in, registration and links; email: requests that send an email.
+    'DEFAULT_THROTTLE_RATES': {'auth': '10/minute', 'email': '5/hour'},
 }

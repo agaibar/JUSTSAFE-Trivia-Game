@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech } from '@/accessibility/speech'
+import { useAccount } from '@/account/accountContext'
+import { holderName } from '@/account/accountState'
+import { useGameSaving, type FinishedSession } from '@/account/useGameSaving'
+import { AccountAnnouncer, WelcomeAccountLine } from '@/components/account/AccountEntry'
+import EmailLinkPanel from '@/components/account/EmailLinkPanel'
+import ProfilePanel from '@/components/account/ProfilePanel'
+import SaveNotice from '@/components/account/SaveNotice'
+import SignInPanel from '@/components/account/SignInPanel'
 import GameMenu from '@/components/game/GameMenu'
 import LeaveGameDialog from '@/components/game/LeaveGameDialog'
 import WelcomeMenu from '@/components/game/WelcomeMenu'
@@ -51,6 +59,16 @@ function App() {
   const [setupMode, setSetupMode] = useState<SetupGameMode>('trivia')
   // The logo pressed during a game: confirm before leaving it.
   const [isLeaveOpen, setLeaveOpen] = useState(false)
+  // The account (optional): Sign in / Create account / Profile, and saving finished games
+  // of a signed-in player. The game itself never waits for it.
+  const account = useAccount()
+  const finished: FinishedSession | null =
+    triviaSession?.phase === 'completed'
+      ? { kind: 'trivia', session: triviaSession }
+      : state.status === 'playing' && state.session.phase === 'completed'
+        ? { kind: 'quiz', session: state.session }
+        : null
+  const saving = useGameSaving(finished)
 
   // Contextual tab title (helps screen-reader and multi-tab users).
   const screenTitle = triviaSession
@@ -64,7 +82,7 @@ function App() {
 
   // Opening the menu or Accessibility interrupts any reading. When the last dialog
   // closes, the current screen may read again from the beginning (see useAutoRead).
-  const dialogOpen = isMenuOpen || isPanelOpen || infoPanel !== null || isLeaveOpen
+  const dialogOpen = isMenuOpen || isPanelOpen || infoPanel !== null || isLeaveOpen || account.screen !== null
   const wasDialogOpen = useRef(false)
   useEffect(() => {
     if (dialogOpen) speech.interrupt()
@@ -89,6 +107,7 @@ function App() {
     setMenuOpen(false)
     setInfoPanel(null)
     setPanelOpen(false)
+    account.openScreen(null)
     trivia.exit()
     quiz.exit()
     setHomeScreen('home')
@@ -113,6 +132,7 @@ function App() {
         state.status === 'loading'
       }
       onHome={onLogo}
+      showAccount={!inRound}
     >
       {trivia.state.status === 'playing' ? (
         <TriviaGame
@@ -126,6 +146,7 @@ function App() {
           onPlayAgain={() => {
             if (trivia.state.status !== 'playing') return
             if (settings.autoReadQuestions) speech.prime()
+            saving.gameStarted()
             trivia.start(trivia.state.session.config, trivia.state)
           }}
           onExit={exitTrivia}
@@ -152,15 +173,19 @@ function App() {
             quiz.openSetup()
           }}
           onHomeScreen={setHomeScreen}
-          onOpenAccessibility={() => setPanelOpen(true)}
+          account={<WelcomeAccountLine />}
+          accountName={holderName(account.state)}
+          signedIn={account.state.status === 'authenticated'}
           onStart={(config) => {
             // Inside the tap, so iOS allows the first question's automatic reading.
             if (settings.autoReadQuestions) speech.prime()
+            saving.gameStarted()
             quiz.start(config)
           }}
           onStartTrivia={(config) => {
             if (state.status !== 'setup') return
             if (settings.autoReadQuestions) speech.prime()
+            saving.gameStarted()
             trivia.start(config, state)
           }}
           onAnswer={(optionId) => quiz.dispatch({ type: 'ANSWER', optionId })}
@@ -168,6 +193,7 @@ function App() {
           onPlayAgain={() => {
             if (state.status !== 'playing') return
             if (settings.autoReadQuestions) speech.prime()
+            saving.gameStarted()
             quiz.start(state.session.config)
           }}
           onBackToSetup={() => {
@@ -208,6 +234,11 @@ function App() {
       <LeaveGameDialog open={isLeaveOpen} onOpenChange={setLeaveOpen} onExit={goHome} />
       <HowToPlayPanel open={infoPanel === 'how-to-play'} onOpenChange={(open) => !open && setInfoPanel(null)} />
       <AboutPanel open={infoPanel === 'about'} onOpenChange={(open) => !open && setInfoPanel(null)} />
+      <SignInPanel />
+      <ProfilePanel onSignedOut={goHome} />
+      <EmailLinkPanel />
+      <AccountAnnouncer />
+      {saving.saveFailed && <SaveNotice onRetry={saving.retrySave} onDismiss={saving.dismissSaveFailure} />}
     </AppShell>
   )
 }
@@ -257,7 +288,9 @@ type GameScreenProps = {
   setupMode: SetupGameMode
   onPlayQuiz: (variant: SetupVariant) => void
   onHomeScreen: (screen: 'home' | 'multiplayer') => void
-  onOpenAccessibility: () => void
+  account: ReactNode
+  accountName?: string
+  signedIn: boolean
   onStart: Parameters<typeof QuizSetupView>[0]['onStart']
   onStartTrivia: NonNullable<Parameters<typeof QuizSetupView>[0]['onStartTrivia']>
   onAnswer: (optionId: string) => void
@@ -277,7 +310,9 @@ function GameScreen({
   setupMode,
   onPlayQuiz,
   onHomeScreen,
-  onOpenAccessibility,
+  account,
+  accountName,
+  signedIn,
   onStart,
   onStartTrivia,
   onAnswer,
@@ -295,7 +330,7 @@ function GameScreen({
         <WelcomeView
           onSinglePlayer={() => onPlayQuiz('single')}
           onMultiplayer={() => onHomeScreen('multiplayer')}
-          onOpenAccessibility={onOpenAccessibility}
+          account={account}
         />
       )
     case 'loading':
@@ -328,6 +363,8 @@ function GameScreen({
           // Single Player is one level below Home; One device is below Multiplayer.
           onBack={setupVariant === 'single' ? onExit : onBackToMultiplayer}
           onBackToStart={setupVariant === 'one-device' ? onExit : undefined}
+          accountName={accountName}
+          signedIn={signedIn}
         />
       )
   }

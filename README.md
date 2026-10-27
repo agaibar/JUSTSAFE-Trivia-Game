@@ -14,8 +14,8 @@ All project specifications are available in the docs folder:
 
 ## Development
 
-- `justsafe-trivia-app/` — the game: React + TypeScript + Vite PWA. `npm install`, `npm run dev`. Works on its own.
-- `backend/` — Django REST Framework API (foundation: health endpoint, SQLite for development). See backend/README.md to run it.
+- `justsafe-trivia-app/` — the game: React + TypeScript + Vite PWA. `npm install`, `npm run dev -- --port 5199` (the port the account email links use). Works on its own.
+- `backend/` — Django REST Framework API: accounts (with email verification and password reset), profile, saved games and statistics (SQLite for development; development data only). Optional: the game works without it. See backend/README.md.
 
 ## MVP Objective
 

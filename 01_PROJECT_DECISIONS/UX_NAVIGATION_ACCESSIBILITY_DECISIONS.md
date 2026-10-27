@@ -64,6 +64,7 @@ D-NAV-06 — "Accessibility options" link on Welcome
 Decision: A discreet text link under Start opens the same Accessibility panel.
 Reason: Discoverability right before playing, especially for older adults; must not compete with Start.
 Status: Approved. Implemented in Phase 5a.
+Superseded by D-NAV-12 (2026-10-27): the link was removed; the header's Accessibility button (icon + visible label, every screen) remains the entry point.
 Supersedes: proposed "Read questions aloud to me" switch on Welcome.
 
 2. Accessibility settings (MVP scope)
@@ -222,4 +223,15 @@ Status: Implemented (pending review).
 
 D-FLOW-04 — Trivia is the main game mode in the set-up
 Decision: in the set-up, Trivia comes first in a large card (icon, name, description) and is selected by default; the Quiz is the alternative in a compact card below. Both remain native radios in one "Game mode" group, with their description as part of the label. Coming back from a Quiz with "Change settings" keeps the Quiz selected.
+Status: Implemented (pending review).
+
+D-NAV-12 — Welcome shows only the state of the session (no duplicated header actions)
+Decision: the header holds the actions — Accessibility, Sign in / Profile, Menu. Under the two ways to play, Welcome shows only the state of the session: "Playing as a guest · Sign in or create an account" (the link stays: it helps discover saving games), "Signed in as Adrián · Email not verified" while the email is not verified, "Signed in as Adrián" once it is. No Profile or Accessibility link there. Welcome is not a user panel; the Profile keeps the full "Your email is not verified yet" notice with "Send the verification email again".
+Reason: product owner review — the same actions twice on one screen.
+Trade-off: the "Accessibility options" link was added for discoverability before playing, especially for older adults (D-NAV-06); the header button, labelled and on every screen, now carries that role alone.
+Status: Implemented (pending review). Supersedes D-NAV-06.
+
+D-NAV-13 — Signing out is confirmed
+Decision: "Sign out" (Profile) asks first: "Sign out?" — "You will be signed out, but your account and saved game data will not be deleted." — Cancel (first, focused; Escape) and Sign out. After signing out the app returns to Welcome as a guest. Same accessible dialog as "Leave this game?".
+Reason: a small safety step against signing out by accident, and to make clear that nothing is deleted.
 Status: Implemented (pending review).

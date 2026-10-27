@@ -5,6 +5,7 @@ import OptionGroup from '@/components/accessibility/OptionGroup'
 import GameModePicker, { type SetupGameMode } from '@/components/game/GameModePicker'
 import CategoryChoice from '@/components/quiz/CategoryChoice'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
+import { initialPlayerNames, NAME_MAX_LENGTH, PLAYER_ONE_SAVED, withAccountName } from '@/components/quiz/playerNames'
 import {
   availabilityMessage,
   defaultPlayerName,
@@ -52,9 +53,12 @@ type QuizSetupViewProps = {
   onBack: () => void
   // One device only: straight back to Home.
   onBackToStart?: () => void
+  // Signed in: the account's display name, suggested for Player 1 (still editable); the
+  // game is saved to that account.
+  accountName?: string
+  signedIn?: boolean
 }
 
-const NAME_MAX_LENGTH = 20
 const MULTIPLAYER_COUNTS = Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => String(i + 2))
 
 // Both games are available in Single Player and on One device.
@@ -71,6 +75,8 @@ function QuizSetupView({
   onStartTrivia,
   onBack,
   onBackToStart,
+  accountName,
+  signedIn = false,
 }: QuizSetupViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const problemRef = useRef<HTMLParagraphElement>(null)
@@ -81,9 +87,10 @@ function QuizSetupView({
 
   const [playerCount, setPlayerCount] = useState(multiplayer ? Math.max(2, initialConfig?.players.length ?? 2) : 1)
   // All four names are kept, so lowering and raising the count does not lose them.
-  const [names, setNames] = useState(() =>
-    Array.from({ length: MAX_PLAYERS }, (_, i) => initialConfig?.players[i]?.name ?? defaultPlayerName(i + 1)),
-  )
+  const [typedNames, setNames] = useState(() => initialPlayerNames(MAX_PLAYERS, initialConfig?.players, accountName))
+  // The account's name may arrive after the set-up opened (the session was still being
+  // checked): it fills Player 1 as long as nobody has typed a name there.
+  const names = initialConfig ? typedNames : withAccountName(typedNames, accountName)
 
   const [questionsPerPlayer, setQuestionsPerPlayer] = useState<QuestionsPerPlayer>(
     initialConfig?.questionsPerPlayer ?? 5,
@@ -192,22 +199,34 @@ function QuizSetupView({
             />
             <fieldset className="flex min-w-0 flex-col gap-3">
               <legend className="text-lg font-semibold">Player names</legend>
-              {names.slice(0, playerCount).map((name, i) => (
-                <label key={i} className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2 text-base">
-                    <PlayerBadge number={i + 1} />
-                    {defaultPlayerName(i + 1)} name
-                  </span>
-                  <input
-                    type="text"
-                    value={name}
-                    maxLength={NAME_MAX_LENGTH}
-                    autoComplete="off"
-                    onChange={(e) => setNames((prev) => prev.map((n, j) => (j === i ? e.target.value : n)))}
-                    className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-2 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  />
-                </label>
-              ))}
+              {names.slice(0, playerCount).map((name, i) => {
+                // Signed in: Player 1 is the account holder, whose results are saved.
+                const holderHint = i === 0 && signedIn
+                return (
+                  <div key={i} className="flex flex-col gap-1">
+                    <label className="flex flex-col gap-1">
+                      <span className="flex items-center gap-2 text-base">
+                        <PlayerBadge number={i + 1} />
+                        {defaultPlayerName(i + 1)} name
+                      </span>
+                      <input
+                        type="text"
+                        value={name}
+                        maxLength={NAME_MAX_LENGTH}
+                        autoComplete="off"
+                        aria-describedby={holderHint ? 'player-1-account' : undefined}
+                        onChange={(e) => setNames((prev) => prev.map((n, j) => (j === i ? e.target.value : n)))}
+                        className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-2 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      />
+                    </label>
+                    {holderHint && (
+                      <p id="player-1-account" className="text-base text-muted-foreground">
+                        {PLAYER_ONE_SAVED}
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
             </fieldset>
           </>
         )}

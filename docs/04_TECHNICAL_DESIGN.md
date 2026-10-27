@@ -222,12 +222,23 @@ SQLite (development and tests) → PostgreSQL later (shared / deployed)
 - **Backend:** the API and the data that must outlive a browser tab or be shared — later accounts (guest and email), players, saved games, progress, Resilience Kit, multi-device sessions.
 - **SQLite:** a local file, no server to install; enough to build and test the API. Not the shared or final database.
 - **PostgreSQL:** expected for any deployed or shared backend (later phase).
-- **Authentication and persistent game data:** later phases (accounts + minimal persistence next).
+- **Authentication and persistent game data:** accounts (email + optional profile), session authentication + CSRF, saved finished games and derived statistics — backend done in phase A (2026-10-27, pending review), frontend in phase B. Development data only until the personal-data review (MVP_DECISIONS.md §9).
 
 
 ## Current state
 
-- `backend/` (repository root, beside the frontend): Django 5.2 LTS project `config/` and app `api/` with `GET /api/health/` → `{"status": "ok", "database": "ok"}` (503 if the database is unreachable). JSON only, no authentication yet. Tests: `python manage.py test`.
-- Frontend: `src/services/apiClient.ts` (the only place that knows the API address: `VITE_API_BASE_URL`, default `/api`) and `src/services/backendHealth.ts` (never throws; "ok" or "unavailable"). Nothing in the game calls them yet.
+- `backend/` (repository root, beside the frontend): Django 5.2 LTS project `config/`; apps `api/` (`GET /api/health/`, public), `accounts/` (User, Profile, auth endpoints) and `games/` (saved games, statistics). JSON, session authentication; everything private except health and the auth endpoints. Data model and endpoints: backend/README.md. Tests: `python manage.py test`.
+- Frontend: `src/services/apiClient.ts` (the only place that knows the API address: `VITE_API_BASE_URL`, default `/api`) and `src/services/backendHealth.ts` (never throws; "ok" or "unavailable"). The game itself never calls them.
+- Accounts in the frontend (phase B, 2026-10-27, pending review): `src/account/` (account state — checking, unavailable, guest, authenticated — its texts and rules, the provider, and saving finished games) and `src/components/account/` (Sign in / Create account, Profile with photo, statistics and recent games, the header and Welcome entries, the "could not be saved" notice). Account screens are dialogs over any screen, so they never interrupt a game. A guest sends nothing: the session is only checked at start-up on a device where someone signed in before, or when Sign in is opened. A finished game is sent in the background (`src/services/finishedGame.ts`: Player 1's results per category, never names or answers) only to the account that started it, with one automatic retry; the result never waits for it. With the backend stopped, the game works exactly as before and the account features say they are unavailable.
 - Development: the Vite server forwards `/api` to the backend (`BACKEND_URL`, default http://localhost:8000), so the browser needs no cross-origin access. Cross-origin (CORS) settings are decided with deployment.
 - How to run and check it: backend/README.md.
+- Email verification and password reset (2026-10-27, pending review): Django's token mechanism, links in the URL fragment (`#verify-email/…`, `#reset-password/…`) handled by the account provider and `src/components/account/EmailLinkPanel.tsx`; unverified accounts are not blocked. Email delivery (console, file or SMTP) and links are configured through environment variables. Details and manual test steps: backend/README.md.
+
+
+## Implemented now (development and testing)
+
+React/Vite PWA frontend · Django REST Framework backend · SQLite · email accounts with an optional profile (display name, photo, country, birth year) · guest play with no backend at all · session authentication with CSRF · saved finished games · statistics (absolute counts) and recent games · account deletion · email verification · password reset · email configuration through environment variables (Mailpit as the local development inbox) · unverified accounts allowed to play · confirmed sign-out.
+
+## Future / production (not done)
+
+PostgreSQL · production settings and security hardening (HTTPS, secure cookies, hosts, CORS if needed) · rate limiting with a shared store across processes · the final email provider (production SMTP, sending domain, a task queue for sending) · definitive storage for profile images (object storage) · deployment, domain and HTTPS · the personal-data review before a real pilot · full internationalisation (English, Greek, Slovak at least; texts already kept in one place per side) · Multiple Devices play (rooms, QR or join codes, synchronisation; tested first on a local network).

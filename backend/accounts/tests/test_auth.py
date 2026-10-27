@@ -1,0 +1,116 @@
+from accounts.models import Profile, User
+from accounts.tests.helpers import PASSWORD, ApiTestCase, BrowserClient
+
+
+class RegistrationTests(ApiTestCase):
+    def test_creates_the_account_with_its_profile_and_signs_in(self):
+        client = BrowserClient()
+        response = client.register(email='Ana@Example.org', display_name='  Ana  ')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['email'], 'ana@example.org')
+        self.assertEqual(response.json()['profile']['display_name'], 'Ana')
+        user = User.objects.get(email='ana@example.org')
+        self.assertTrue(Profile.objects.filter(user=user).exists())
+        self.assertNotEqual(user.password, PASSWORD)  # hashed
+        session = client.get('/api/auth/session/').json()
+        self.assertEqual(session, {'authenticated': True, 'account': response.json()})
+
+    def test_display_name_is_optional(self):
+        response = BrowserClient().register()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['profile']['display_name'], '')
+
+    def test_rejects_a_duplicate_email_whatever_its_case(self):
+        BrowserClient().register(email='ana@example.org')
+        response = BrowserClient().register(email='ANA@example.org')
+        self.assertEqual(response.status_code, 400)
+        # Said plainly, with a code the frontend uses to offer Sign in / Forgot your password?
+        self.assertEqual(response.json(), {'email': ['This email is already registered.'], 'code': ['email_registered']})
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_applies_the_password_rules(self):
+        response = BrowserClient().register(password='12345678')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('password', response.json())
+        self.assertNotIn('code', response.json())  # only for an already registered email
+        self.assertFalse(User.objects.exists())
+
+    def test_requires_a_valid_email(self):
+        response = BrowserClient().register(email='not-an-email')
+        self.assertEqual(response.status_code, 400)
+
+    def test_requires_the_csrf_token(self):
+        client = BrowserClient()
+        client.get('/api/auth/session/')
+        response = client.post(
+            '/api/auth/register/', {'email': 'a@example.org', 'password': PASSWORD}, format='json', HTTP_X_CSRFTOKEN='x'
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(User.objects.exists())
+
+    def test_the_user_model_stores_no_username_or_names(self):
+        fields = {f.name for f in User._meta.get_fields()}
+        self.assertFalse({'username', 'first_name', 'last_name'} & fields)
+
+
+class LoginLogoutTests(ApiTestCase):
+    def setUp(self):
+        super().setUp()
+        BrowserClient().register()
+
+    def test_signs_in_with_email_and_password(self):
+        client = BrowserClient()
+        response = client.login(email='ANA@example.org')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['email'], 'ana@example.org')
+        self.assertTrue(client.get('/api/auth/session/').json()['authenticated'])
+
+    def test_one_message_for_a_wrong_password_or_an_unknown_email(self):
+        wrong_password = BrowserClient().login(password='wrong-passphrase')
+        unknown = BrowserClient().login(email='nobody@example.org')
+        self.assertEqual(wrong_password.status_code, 400)
+        self.assertEqual(wrong_password.json(), unknown.json())
+
+    def test_a_deactivated_account_cannot_sign_in(self):
+        User.objects.update(is_active=False)
+        self.assertEqual(BrowserClient().login().status_code, 400)
+
+    def test_signs_out(self):
+        client = BrowserClient()
+        client.login()
+        self.assertEqual(client.post('/api/auth/logout/').status_code, 204)
+        self.assertEqual(client.get('/api/auth/session/').json(), {'authenticated': False, 'account': None})
+        self.assertEqual(client.get('/api/profile/').status_code, 403)
+
+    def test_login_attempts_are_limited(self):
+        client = BrowserClient()
+        statuses = [client.login(password='wrong-passphrase').status_code for _ in range(11)]
+        self.assertEqual(statuses[-1], 429)
+
+
+class GuestTests(ApiTestCase):
+    """A guest is simply not signed in: no account, nothing stored, public endpoints only."""
+
+    def test_session_says_guest_and_sets_the_csrf_cookie(self):
+        client = BrowserClient()
+        response = client.get('/api/auth/session/')
+        self.assertEqual(response.json(), {'authenticated': False, 'account': None})
+        self.assertIn('csrftoken', client.cookies)
+        self.assertFalse(User.objects.exists())
+
+    def test_private_endpoints_refuse_a_guest(self):
+        client = BrowserClient()
+        for method, path in [
+            ('get', '/api/profile/'),
+            ('patch', '/api/profile/'),
+            ('put', '/api/profile/photo/'),
+            ('delete', '/api/account/'),
+            ('get', '/api/games/'),
+            ('post', '/api/games/'),
+            ('get', '/api/stats/'),
+        ]:
+            with self.subTest(method=method, path=path):
+                self.assertEqual(getattr(client, method)(path, {}, format='json').status_code, 403)
+
+    def test_health_stays_public(self):
+        self.assertEqual(BrowserClient().get('/api/health/').json(), {'status': 'ok', 'database': 'ok'})
