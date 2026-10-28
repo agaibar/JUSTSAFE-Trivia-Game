@@ -50,6 +50,32 @@
     --color-reward-foreground: var(--reward-foreground);
     --color-reward-surface: var(--reward-surface);
     --color-reward-border: var(--reward-border);
+    /* V5.2: ink (text, outlines, main actions) and ochre (routes, Kit, rewards). */
+    --color-ink: var(--ink);
+    --color-ochre: var(--ochre);
+    --color-ochre-foreground: var(--ochre-foreground);
+    --color-ochre-surface: var(--ochre-surface);
+    /* The four categories: ui (text, icons, bands), soft/light (illustration and Kit
+       fills, always with an ink outline), pale (surfaces). */
+    --color-cs: var(--category-climate-science);
+    --color-cs-soft: var(--category-climate-science-soft);
+    --color-cs-light: var(--category-climate-science-light);
+    --color-cs-pale: var(--category-climate-science-surface);
+    --color-ew: var(--category-extreme-weather);
+    --color-ew-soft: var(--category-extreme-weather-soft);
+    --color-ew-light: var(--category-extreme-weather-light);
+    --color-ew-pale: var(--category-extreme-weather-surface);
+    --color-cj: var(--category-climate-justice);
+    --color-cj-soft: var(--category-climate-justice-soft);
+    --color-cj-light: var(--category-climate-justice-light);
+    --color-cj-pale: var(--category-climate-justice-surface);
+    --color-di: var(--category-disinformation);
+    --color-di-soft: var(--category-disinformation-soft);
+    --color-di-light: var(--category-disinformation-light);
+    --color-di-pale: var(--category-disinformation-surface);
+    /* Game cards and buttons: an ink outline with a hard offset shadow. */
+    --shadow-ink: 0 0 0 2px var(--ink), 4px 5px 0 var(--ink);
+    --shadow-ink-sm: 0 0 0 2px var(--ink), 2px 3px 0 var(--ink);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -73,27 +99,33 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* JUSTSAFE provisional palette (no official brand guidelines yet).
-   Contrast ratios are measured against white / --background. */
+/* JUSTSAFE Trivia V5.2 palette, derived from the JUSTSAFE identity (design/visual-reference):
+   aubergine ink, ochre, and the logo's green / sky / lavender plus raspberry.
+   Contrast ratios are measured against white and against --background. */
 :root {
-    --background: #F8F7F3;            /* warm off-white page ground */
-    --foreground: #1B2530;            /* ink, 14.5:1 */
+    --ink: #2B1433;                   /* aubergine ink: 16.8:1 on white, 15.2:1 on paper */
+    --ochre: #D69A1C;                 /* routes, Kit, rewards (fill only; ink on it 6.8:1) */
+    --ochre-foreground: #7A5200;      /* ochre text: 6.2:1 on its surface, 6.9:1 on white */
+    --ochre-surface: #FBF1DC;
+    --background: #F7F3EB;            /* warm paper ground */
+    --foreground: var(--ink);
     --card: #FFFFFF;
-    --card-foreground: #1B2530;
+    --card-foreground: var(--ink);
     --popover: #FFFFFF;
-    --popover-foreground: #1B2530;
-    --primary: #0B5D63;               /* deep teal, 7.6:1 with white */
+    --popover-foreground: var(--ink);
+    --primary: var(--ink);            /* main actions: white on ink 16.8:1 */
     --primary-foreground: #FFFFFF;
-    --secondary: #EEF2F3;
-    --secondary-foreground: #1B2530;
-    --muted: #EEF2F3;
-    --muted-foreground: #4A5663;      /* secondary text, 7.0:1 */
-    --accent: #EEF2F3;
-    --accent-foreground: #1B2530;
+    --primary-press: #120616;         /* the hard edge under primary game buttons */
+    --secondary: #F1ECE4;
+    --secondary-foreground: var(--ink);
+    --muted: #F1ECE4;
+    --muted-foreground: #5A4A60;      /* secondary text: 8.1:1 on white, 7.4:1 on paper */
+    --accent: #F1ECE4;
+    --accent-foreground: var(--ink);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: #D5DDE2;                /* decorative dividers only */
-    --input: #6B7885;                 /* control borders, 4.5:1 */
-    --ring: #1D4ED8;                  /* focus outline, 6.7:1 */
+    --border: #DDD6CF;                /* decorative dividers only */
+    --input: #7A6F80;                 /* control borders: 4.8:1 on white, 4.3:1 on paper */
+    --ring: #1D4ED8;                  /* focus outline: 6.1:1 on paper */
     /* Readable default for body and informative text. A future
        large-text mode only needs to override this value. */
     --text-scale: 1;
@@ -105,31 +137,38 @@
     --learning: #7A3800;              /* amber-orange (hue 28°), not red: 7.4:1 on its surface */
     --learning-surface: #FFE8D0;
     --learning-border: #C8640A;       /* 3.4:1 on its surface, 4.0:1 on white */
-    /* Earned Resilience Kit elements: sun/gold, kept apart from the amber
-       learning state. Always paired with an icon and a text label. */
-    --reward: #F5C400;                /* sun fill; ink on it 9.4:1 */
-    --reward-foreground: #5E4C00;     /* gold text, 7.8:1 on its surface */
-    --reward-surface: #FFF8D1;
-    --reward-border: #A88600;         /* 3.2:1 on its surface */
-    /* Category identity (Trivia: die faces, question header, Kit icons, category choice).
-       A working palette, to confirm with the JUSTSAFE visual identity: change the values
-       here only. Each colour reaches 4.5:1 on white and on its surface, and none reuses
-       a meaning (green correct, amber learning, gold reward, teal action). Never the only
-       cue: the icon and the name are always shown. */
-    --category-climate-science: #2456a6;
-    --category-climate-science-surface: #e8effa;
-    --category-extreme-weather: #0f6a94;
-    --category-extreme-weather-surface: #e3f1f7;
-    --category-climate-justice: #6e3fa0;
-    --category-climate-justice-surface: #f1eaf8;
-    --category-disinformation: #a0335f;
-    --category-disinformation-surface: #f8e8ef;
+    /* Earned Resilience Kit elements and rewards: the JUSTSAFE ochre, kept apart from
+       the amber-orange learning state. Always paired with an icon and a text label. */
+    --reward: var(--ochre);           /* fill; ink on it 6.8:1 */
+    --reward-foreground: var(--ochre-foreground);
+    --reward-surface: var(--ochre-surface);
+    --reward-border: #A9760F;         /* 3.5:1 on its surface, 4.0:1 on white */
+    /* The four categories (V5.2). The base colour is for text, icons and the category
+       band: 6.7–8.2:1 on white and 5.6–7.0:1 on its pale surface. Soft and light are
+       illustration and Kit fills only, always outlined in ink (ink on them 6.4–7.1:1).
+       Never the only cue: the icon and the name are always shown. */
+    --category-climate-science: #1E5A2A;
+    --category-climate-science-soft: #79B86C;
+    --category-climate-science-light: #ABD99C;
+    --category-climate-science-surface: #E3F0DC;
+    --category-extreme-weather: #1D5F86;
+    --category-extreme-weather-soft: #4CADE3;
+    --category-extreme-weather-light: #96D2F1;
+    --category-extreme-weather-surface: #DDF0FA;
+    --category-climate-justice: #4E4A8A;
+    --category-climate-justice-soft: #9C99DA;
+    --category-climate-justice-light: #C6C3EE;
+    --category-climate-justice-surface: #ECEBF8;
+    --category-disinformation: #A0335F;
+    --category-disinformation-soft: #EE7FAA;
+    --category-disinformation-light: #F6B1CB;
+    --category-disinformation-surface: #FCE6EE;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --radius: 0.75rem;                /* 12px controls, ~17px cards (radius-xl) */
+    --radius: 0.875rem;               /* 14px controls, ~25px game cards (radius-2xl) */
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);
@@ -151,10 +190,12 @@
 /* High contrast: pure ink on white, every border visible, darker state colours.
    The EU emblem and other official assets must never be recoloured here. */
 :root[data-contrast='high'] {
+    --ink: #000000;
     --background: #FFFFFF;
     --foreground: #000000;
     --card-foreground: #000000;
-    --primary: #00393E;               /* white on it 13:1 */
+    --primary: #000000;               /* white on it 21:1 */
+    --primary-press: #000000;
     --secondary: #FFFFFF;
     --secondary-foreground: #000000;
     --muted: #FFFFFF;
@@ -169,6 +210,7 @@
     --learning-border: #7A4100;
     --reward-foreground: #3D3100;
     --reward-border: #5E4C00;
+    --ochre-foreground: #4D3400;
 }
 
 .dark {
@@ -224,6 +266,34 @@
        scrolled-to content is never hidden under it. Unset: no padding. */
     scroll-padding-top: var(--sticky-top, 0px);
     }
+}
+
+/* --- V5.2 type and surface utilities (adopted screen by screen) --------------------- */
+
+/* Display titles (JUSTSAFE Trivia, screen titles): heavy and tight. Scales with the
+   text-size setting through the theme's text-* sizes it is combined with. */
+@utility display-title {
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+/* Small uppercase labels above titles and sections ("A climate resilience game",
+   "Category"). Never the only carrier of meaning. */
+@utility eyebrow {
+  font-size: calc(0.75rem * var(--text-scale));
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* A game card: white, ink outline and a hard offset shadow (the printed-board look).
+   Crisp edges only: no blur filters. */
+@utility card-game {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border-radius: calc(var(--radius) * 1.8);
+  box-shadow: 0 0 0 2px var(--ink), 4px 5px 0 var(--ink);
 }
 
 /* Settings sliders (StepSlider): a thick track and a large round thumb (a 44px target

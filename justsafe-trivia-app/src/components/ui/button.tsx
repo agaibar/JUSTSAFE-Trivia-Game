@@ -8,9 +8,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        // V5.2: white with a 2px ink outline (the game's secondary action).
         outline:
-          "border-input bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-2 border-ink bg-card text-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
@@ -32,9 +33,24 @@ const buttonVariants = cva(
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
         // Game actions: 56px target (project minimum is 44px) and 18px label.
-        touch: "h-14 gap-2 rounded-xl px-6 text-lg font-semibold [&_svg:not([class*='size-'])]:size-5",
+        touch: "h-14 gap-2 rounded-xl px-6 text-lg font-bold [&_svg:not([class*='size-'])]:size-5",
       },
     },
+    // V5.2 game actions sit on a hard ink edge and press down into it (no blur).
+    compoundVariants: [
+      {
+        variant: "default",
+        size: "touch",
+        class:
+          "shadow-[0_4px_0_var(--primary-press)] active:not-aria-[haspopup]:translate-y-[3px] active:shadow-[0_1px_0_var(--primary-press)]",
+      },
+      {
+        variant: "outline",
+        size: "touch",
+        class:
+          "shadow-[0_4px_0_var(--ink)] active:not-aria-[haspopup]:translate-y-[3px] active:shadow-[0_1px_0_var(--ink)]",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

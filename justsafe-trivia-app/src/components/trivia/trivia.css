@@ -399,7 +399,7 @@
 
 /* --- Turns ------------------------------------------------------------------------ */
 
-/* One device: the player who takes the turn gets a short teal glow (the highlighted
+/* One device: the player who takes the turn gets a short glow in the action colour (the highlighted
    border, background and "Playing now" stay). */
 .trivia-turn-in {
   animation: trivia-turn-in 900ms var(--ease-out);
