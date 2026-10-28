@@ -245,12 +245,12 @@ function PlayerRow({ player, you }: { player: RoomPlayer; you: number }) {
   )
 }
 
-// The QR (the join link), the code to type and the link itself: three ways in.
+// The QR (the join link), the code to type and the link itself: three ways in. The text
+// shows the same join link the QR encodes, room code included.
 function JoinPanel({ room }: { room: RoomSnapshot }) {
   const [copied, setCopied] = useState(false)
   // The clipboard needs a secure context (localhost, HTTPS): not on a LAN address.
   const canCopy = typeof navigator !== 'undefined' && !!navigator.clipboard && window.isSecureContext
-  const address = room.join_url.split('#')[0].replace(/\/$/, '')
 
   return (
     <section
@@ -267,7 +267,7 @@ function JoinPanel({ room }: { room: RoomSnapshot }) {
       </p>
       <p className="flex flex-col text-base text-muted-foreground">
         Join a room at
-        <span className="font-semibold break-all text-foreground">{address}</span>
+        <span className="font-semibold break-all text-foreground">{room.join_url}</span>
       </p>
       {canCopy && (
         <Button

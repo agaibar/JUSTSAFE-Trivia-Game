@@ -403,7 +403,7 @@ PWA or service worker there, no "Copy link" button); fine for testing.
 
 **Manual test of rooms (C1)** — this computer as host, one or two phones:
 1. Computer: Multiplayer › Multiple devices › Create a room (e.g. 3 players) › Create room.
-   The lobby shows the code, the QR and `Join a room at http://<LAN-IP>:5199`.
+   The lobby shows the code, the QR and `Join a room at http://<LAN-IP>:5199/#join/<CODE>` (the same link as the QR).
 2. Phone: scan the QR with the camera → Join a room with the code filled in → type a name
    → Join room. The computer shows the player at once; the phone shows "you".
 3. Second phone (or a second browser): join with the **same name** → "María (A)",

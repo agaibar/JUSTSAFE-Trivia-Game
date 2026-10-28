@@ -91,6 +91,13 @@ describe('room codes and join links', () => {
     expect(parseJoinLink('')).toBeNull()
   })
 
+  it('opens the join flow from the shown / QR link, on localhost and on the LAN', () => {
+    // The server's join_url, as the lobby shows it and the QR encodes it.
+    for (const url of ['http://localhost:5199/#join/QJMH6U', 'http://192.168.0.238:5199/#join/QJMH6U']) {
+      expect(parseJoinLink(new URL(url).hash)).toBe('QJMH6U')
+    }
+  })
+
   it('is spoken one character at a time', () => {
     expect(spokenCode('K7M4RX')).toBe('K 7 M 4 R X')
   })
