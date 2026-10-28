@@ -114,3 +114,17 @@ describe('speech controller', () => {
     expect(speech.getState().speaking).toBe(false)
   })
 })
+
+describe('automatic reading, for the local question timer', () => {
+  it('marks a reading started automatically, never one started by Listen', () => {
+    const provider = fakeProvider()
+    const speech = createSpeechController(provider)
+    speech.speak('question', ['Prompt'], { rate: 1, automatic: true })
+    expect(speech.getState()).toEqual({ speaking: true, source: 'question', automatic: true })
+    speech.speak('question', ['Prompt'], RATE)
+    expect(speech.getState()).toEqual({ speaking: true, source: 'question' })
+    provider.finish()
+    provider.finish()
+    expect(speech.getState()).toEqual({ speaking: false, source: null })
+  })
+})

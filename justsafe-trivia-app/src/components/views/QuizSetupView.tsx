@@ -13,6 +13,7 @@ import {
   PLAYERS_HINT,
   QUIZ_DESCRIPTION,
   summaryLines,
+  timeLabel,
 } from '@/components/quiz/quizText'
 import {
   TRIVIA_DESCRIPTION,
@@ -29,9 +30,11 @@ import type { Category, CategoryId, Question } from '@/types/question'
 import {
   MAX_PLAYERS,
   QUESTIONS_PER_PLAYER_OPTIONS,
+  TIME_PER_QUESTION_OPTIONS,
   type QuestionsPerPlayer,
   type QuizConfig,
   type QuizDifficulty,
+  type TimePerQuestion,
 } from '@/types/quiz'
 import { DEFAULT_PARTS_PER_PIECE, type TriviaConfig } from '@/types/trivia'
 
@@ -60,6 +63,7 @@ type QuizSetupViewProps = {
 }
 
 const MULTIPLAYER_COUNTS = Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => String(i + 2))
+const timeValue = (time: TimePerQuestion) => (time === null ? 'none' : String(time))
 
 // Both games are available in Single Player and on One device.
 // One page, in sections, like the Accessibility panel. Defaults allow starting
@@ -99,6 +103,8 @@ function QuizSetupView({
     initialConfig?.categoryIds ?? categories.map((c) => c.id),
   )
   const [difficulty, setDifficulty] = useState<QuizDifficulty>(initialConfig?.difficulty ?? 'basic')
+  // No limit by default (D9); both games, both variants.
+  const [time, setTime] = useState<TimePerQuestion>(initialConfig?.timePerQuestion ?? null)
 
   const config: QuizConfig = useMemo(
     () => ({
@@ -109,8 +115,9 @@ function QuizSetupView({
       questionsPerPlayer,
       categoryIds,
       difficulty,
+      timePerQuestion: time,
     }),
-    [names, playerCount, questionsPerPlayer, categoryIds, difficulty],
+    [names, playerCount, questionsPerPlayer, categoryIds, difficulty, time],
   )
   // Trivia: the same players as the Quiz (one, or 2–4 on One device), every category,
   // only the difficulty to choose.
@@ -120,8 +127,9 @@ function QuizSetupView({
       categoryIds: categories.map((c) => c.id),
       difficulty,
       partsPerPiece: DEFAULT_PARTS_PER_PIECE,
+      timePerQuestion: time,
     }),
-    [config.players, categories, difficulty],
+    [config.players, categories, difficulty, time],
   )
 
   const availability = trivia ? checkTriviaAvailability(bank, triviaConfig) : checkQuizAvailability(bank, config)
@@ -263,6 +271,16 @@ function QuizSetupView({
           value={difficulty}
           onChange={setDifficulty}
         />
+
+        <OptionGroup
+          legend="Time per question"
+          options={TIME_PER_QUESTION_OPTIONS.map((t) => ({
+            value: timeValue(t),
+            label: t === null ? 'No limit' : `${t} seconds`,
+          }))}
+          value={timeValue(time)}
+          onChange={(value) => setTime(value === 'none' ? null : (Number(value) as TimePerQuestion))}
+        />
       </div>
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">
@@ -272,6 +290,7 @@ function QuizSetupView({
           <div aria-live="polite" className="flex flex-col gap-1">
             <p className="text-lg font-semibold">{summary.main}</p>
             <p className="text-muted-foreground">{summary.detail}</p>
+            <p className="text-muted-foreground">{timeLabel(time)}</p>
             {problem && (
               <p
                 ref={problemRef}

@@ -10,6 +10,11 @@ export type QuestionsPerPlayer = (typeof QUESTIONS_PER_PLAYER_OPTIONS)[number]
 
 export const MAX_PLAYERS = 4
 
+// Seconds per question, or null for no limit: the same options in every mode (D9). Enforced
+// by the server in multiplayer Trivia, by this device in Single Player and One Device.
+export const TIME_PER_QUESTION_OPTIONS = [null, 30, 40, 50, 60] as const
+export type TimePerQuestion = (typeof TIME_PER_QUESTION_OPTIONS)[number]
+
 export interface Player {
   id: string
   name: string
@@ -22,6 +27,8 @@ export interface QuizConfig {
   questionsPerPlayer: QuestionsPerPlayer
   categoryIds: CategoryId[]
   difficulty: QuizDifficulty
+  // Absent: no limit (as before the timer existed).
+  timePerQuestion?: TimePerQuestion
 }
 
 // One resolved question. Progress and results are derived from these, never stored.
@@ -29,8 +36,11 @@ export interface QuizAnswer {
   playerId: string
   questionId: string
   categoryId: CategoryId
-  selectedOptionId: string
+  // Null when the time ran out before an answer was confirmed.
+  selectedOptionId: string | null
   isCorrect: boolean
+  // The time ran out (never correct). The same shape as the server's answers.
+  timedOut?: true
 }
 
 // question → feedback → question (next turn) | completed
@@ -51,3 +61,5 @@ export type QuizAction =
   // Commits the current player's answer: sent on "Confirm answer", never on selection.
   | { type: 'ANSWER'; optionId: string }
   | { type: 'CONTINUE' }
+  // The time per question ran out (sent by the device's clock, never by a player).
+  | { type: 'TIMEOUT' }

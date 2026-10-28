@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { eventAnnouncement, refusalText } from '@/multiplayer/lobbyText'
-import {
-  clockOffset,
-  secondsLeft,
-  timeAnnouncement,
-  timeLeftText,
-  TIME_UP_TEXT,
-  triviaViewFrom,
-} from '@/multiplayer/roomGame'
-import { applyEvent, initialRoomState } from '@/multiplayer/roomState'
+import { timeAnnouncement, timeLeftText, TIME_UP_TEXT } from '@/components/game/timeText'
+import { nextActionLabel } from '@/components/trivia/triviaText'
+import { getNextPlayer } from '@/core/trivia/triviaEngine'
+import { BACK_FROM_AWAY_TEXT, eventAnnouncement, refusalText } from '@/multiplayer/lobbyText'
+import { clockOffset, secondsLeft, triviaViewFrom } from '@/multiplayer/roomGame'
+import { applyEvent, gameInProgress, initialRoomState } from '@/multiplayer/roomState'
 import type { Question } from '@/types/question'
 import type { OpenQuestion, RoomEvent, RoomGame, RoomPlayer, RoomSnapshot } from '@/types/room'
 
@@ -161,8 +157,7 @@ describe('the server game as Trivia screens see it', () => {
       2,
       false,
     )
-    expect(view?.timedOut).toBe(true)
-    expect(view?.session.answers[0]).toMatchObject({ selectedOptionId: '', isCorrect: false })
+    expect(view?.session.answers[0]).toMatchObject({ selectedOptionId: null, isCorrect: false, timedOut: true })
     expect(view?.bank).toEqual([QUESTION])
   })
 
@@ -268,5 +263,251 @@ describe('game announcements', () => {
   it('explains the game refusals in plain words', () => {
     expect(refusalText('not_your_turn')).toBe('It is not your turn.')
     expect(refusalText('time_up')).toBe('Time ran out before your answer arrived.')
+  })
+})
+
+// C3 forced-disconnection polish: the next player named in the learning state, and the
+// return of a player who was away too long.
+describe('after a forced disconnection', () => {
+  const three = (extra: Partial<RoomPlayer>[] = []) =>
+    [player(1, 'Host'), player(2, 'Ana'), player(3, 'Luis')].map((p, i) => ({ ...p, ...extra[i] }))
+  const wrong = { ...TIMED_OUT, selected_option_id: 'b', timed_out: false }
+  const learning = (next: number | null) =>
+    game({
+      phase: 'feedback',
+      players: [
+        { id: 1, name: 'Host' },
+        { id: 2, name: 'Ana' },
+        { id: 3, name: 'Luis' },
+      ],
+      question: QUESTION,
+      asked: [QUESTION],
+      answers: [wrong],
+      deadline_at: null,
+      next_player_id: next,
+    })
+
+  it('"Next: X\'s turn" names the player the server will give the turn to, never one away too long', () => {
+    // Ana is away too long: the turn rule alone would name her; the server names Luis.
+    const snapshot = room(learning(3), { players: three([{}, { presence: 'inactive' }]) })
+    const view = triviaViewFrom(snapshot, 1, false)
+    expect(getNextPlayer(view!.session)?.name).toBe('Ana')
+    expect(view?.nextPlayerId).toBe('3')
+    const next = view!.session.config.players.find((p) => p.id === view!.nextPlayerId)
+    expect(nextActionLabel({ multiplayer: true, next: next && { name: next.name, samePlayer: false } })).toBe(
+      "Next: Luis's turn",
+    )
+  })
+
+  it('no next player outside the learning state or after the winning answer', () => {
+    expect(triviaViewFrom(room(game()), 1, false)?.nextPlayerId).toBeNull()
+    expect(triviaViewFrom(room(learning(null)), 1, false)?.nextPlayerId).toBeNull()
+  })
+
+  const reconnected = (you: number, payload: RoomEvent['payload'], g: RoomGame = game(), version = 6): RoomEvent => ({
+    type: 'event',
+    name: 'PLAYER_RECONNECTED',
+    version,
+    server_time: '2026-10-28T12:00:00.000Z',
+    actor: you,
+    payload,
+    state: room(g, { version }),
+  })
+
+  it('a player back after being away too long is told, on their own device only', () => {
+    const back = applyEvent(initialRoomState(2), reconnected(2, { participant_id: 2, was_inactive: true }))
+    expect(back.backFromAway).toBe(true)
+    expect(back.announcement).toBe(BACK_FROM_AWAY_TEXT)
+    // Another player's return, or a return within the 30 s: nothing to say to this device.
+    expect(applyEvent(initialRoomState(1), reconnected(2, { participant_id: 2, was_inactive: true })).backFromAway).toBe(false)
+    expect(applyEvent(initialRoomState(2), reconnected(2, { participant_id: 2 })).backFromAway).toBe(false)
+    expect(eventAnnouncement(reconnected(2, { participant_id: 2 }), null, 2)).toBeNull()
+    expect(eventAnnouncement(reconnected(2, { participant_id: 2, was_inactive: true }), null, 1)).toBe('Ana is back.')
+  })
+
+  it('the message stays until the turn comes back to them, or the game ends', () => {
+    let state = applyEvent(initialRoomState(2), reconnected(2, { participant_id: 2, was_inactive: true }))
+    const next = (g: RoomGame, version: number, extra: Partial<RoomSnapshot> = {}): RoomEvent => ({
+      ...reconnected(1, { participant_id: 1 }, g, version),
+      name: 'DICE_ROLLED',
+      state: room(g, { version, ...extra }),
+    })
+    state = applyEvent(state, next(game({ phase: 'rolled' }), 7))
+    expect(state.backFromAway).toBe(true)
+    state = applyEvent(state, next(game({ phase: 'roll', active_player_id: 2, player_index: 1 }), 8))
+    expect(state.backFromAway).toBe(false)
+    // A later change never brings it back by itself.
+    state = applyEvent(state, next(game({ phase: 'roll' }), 9))
+    expect(state.backFromAway).toBe(false)
+    const ended = applyEvent(
+      applyEvent(initialRoomState(2), reconnected(2, { participant_id: 2, was_inactive: true })),
+      next(game({ phase: 'completed', winner_id: 1 }), 7, { status: 'finished' }),
+    )
+    expect(ended.backFromAway).toBe(false)
+  })
+
+  it('after a reload the snapshot comes first, then the return: still told', () => {
+    let state = initialRoomState(2)
+    state = applyEvent(state, { ...reconnected(2, { you: 2 }), name: 'STATE_SNAPSHOT' })
+    state = applyEvent(state, reconnected(2, { participant_id: 2, was_inactive: true }))
+    expect(state.backFromAway).toBe(true)
+  })
+
+  it('the event lost (a replaced socket, a reload): the snapshot still says so, heard once', () => {
+    const snapshot = (version: number, g: RoomGame = game()): RoomEvent => ({
+      ...reconnected(2, { you: 2 }, g, version),
+      name: 'STATE_SNAPSHOT',
+      state: room(g, { version, players: [player(1, 'Host'), player(2, 'Ana', { back_from_away: true })] }),
+    })
+    let state = applyEvent(initialRoomState(2), snapshot(6))
+    expect(state.backFromAway).toBe(true)
+    expect(state.announcement).toBe(BACK_FROM_AWAY_TEXT)
+    state = applyEvent({ ...state, announcement: 'Host rolled.' }, snapshot(7))
+    expect(state.backFromAway).toBe(true)
+    expect(state.announcement).toBe('Host rolled.')
+    // Their turn: no longer shown, even before the server clears it (at their first command).
+    state = applyEvent(state, snapshot(8, game({ phase: 'roll', active_player_id: 2, player_index: 1 })))
+    expect(state.backFromAway).toBe(false)
+    // Another player's flag says nothing to this device.
+    expect(applyEvent(initialRoomState(1), { ...snapshot(6), payload: { you: 1 } }).backFromAway).toBe(false)
+  })
+})
+
+describe("players who cannot act, and the active player's choice", () => {
+  const three = (extra: Partial<RoomPlayer>[] = []) =>
+    [player(1, 'Host'), player(2, 'Ana'), player(3, 'Luis')].map((p, i) => ({ ...p, ...extra[i] }))
+  const threeGame = (extra: Partial<RoomGame> = {}) =>
+    game({
+      players: [
+        { id: 1, name: 'Host' },
+        { id: 2, name: 'Ana' },
+        { id: 3, name: 'Luis' },
+      ],
+      ...extra,
+    })
+
+  it('marks each player who cannot act now, and only them', () => {
+    const everyone = triviaViewFrom(room(threeGame(), { players: three() }), 1, false)
+    expect(everyone?.away).toEqual({})
+    const lost = triviaViewFrom(room(threeGame(), { players: three([{}, { presence: 'disconnected' }]) }), 1, false)
+    expect(lost?.away).toEqual({ '2': 'disconnected' })
+    const inactive = triviaViewFrom(room(threeGame(), { players: three([{}, {}, { presence: 'inactive' }]) }), 1, false)
+    expect(inactive?.away).toEqual({ '3': 'inactive' })
+  })
+
+  it('a player no longer in the room has left it (still in the turn order)', () => {
+    const view = triviaViewFrom(room(threeGame(), { players: [player(1, 'Host'), player(3, 'Luis')] }), 1, false)
+    expect(view?.away).toEqual({ '2': 'left' })
+    expect(view?.session.config.players.map((p) => p.name)).toEqual(['Host', 'Ana', 'Luis'])
+  })
+
+  it('back again: the normal state returns', () => {
+    const away = room(threeGame(), { players: three([{}, { presence: 'inactive' }]) })
+    const back: RoomEvent = {
+      type: 'event',
+      name: 'PLAYER_RECONNECTED',
+      version: 7,
+      server_time: '2026-10-28T12:00:00.000Z',
+      actor: null,
+      payload: { participant_id: 2, was_inactive: true },
+      state: room(threeGame(), { players: three() }),
+    }
+    expect(triviaViewFrom(away, 1, false)?.away).toEqual({ '2': 'inactive' })
+    const state = applyEvent(applyEvent(initialRoomState(1), { ...back, state: away, version: 6 }), back)
+    expect(triviaViewFrom(state.room!, 1, false)?.away).toEqual({})
+  })
+
+  it('the choice before Confirm is seen on every device while the question is open', () => {
+    const chosen = room(game({ selected_option_id: 'c' }))
+    expect(triviaViewFrom(chosen, 2, false)?.selectedOptionId).toBe('c')
+    expect(triviaViewFrom(chosen, 1, false)?.selectedOptionId).toBe('c')
+    // Nothing chosen yet (or an older server without the field): nothing shown.
+    expect(triviaViewFrom(room(game({ selected_option_id: null })), 2, false)?.selectedOptionId).toBeNull()
+    expect(triviaViewFrom(room(game()), 2, false)?.selectedOptionId).toBeNull()
+  })
+
+  it('a choice is never an answer: the session has none until the server judges one', () => {
+    const view = triviaViewFrom(room(game({ selected_option_id: 'a' })), 2, false)
+    expect(view?.session.phase).toBe('question')
+    expect(view?.session.answers).toEqual([])
+    expect(view?.canAct).toBe(false)
+  })
+
+  it('once answered, the answer is the confirmed option and no choice is shown', () => {
+    const answered = game({
+      phase: 'feedback',
+      question: QUESTION,
+      asked: [QUESTION],
+      deadline_at: null,
+      selected_option_id: 'a',
+      answers: [{ ...TIMED_OUT, selected_option_id: 'b', timed_out: false }],
+    })
+    const view = triviaViewFrom(room(answered), 2, false)
+    expect(view?.selectedOptionId).toBeNull()
+    expect(view?.session.answers.at(-1)?.selectedOptionId).toBe('b')
+  })
+
+  const choosing = (extra: Partial<RoomGame> = {}) =>
+    game({ phase: 'choose', roll: { kind: 'choose' }, category_id: null, question: null, deadline_at: null, ...extra })
+
+  it('the category before Confirm is seen on every device while choosing, and only then', () => {
+    const chosen = room(choosing({ selected_category_id: 'extreme-weather' }))
+    expect(triviaViewFrom(chosen, 2, false)?.selectedCategoryId).toBe('extreme-weather')
+    expect(triviaViewFrom(chosen, 1, false)?.selectedCategoryId).toBe('extreme-weather')
+    // Not the choice: still choosing, no category in the turn.
+    expect(triviaViewFrom(chosen, 2, false)?.session.phase).toBe('choose')
+    expect(triviaViewFrom(chosen, 2, false)?.session.turn?.categoryId).toBeUndefined()
+    expect(triviaViewFrom(room(choosing()), 2, false)?.selectedCategoryId).toBeNull()
+    expect(triviaViewFrom(room(game({ selected_category_id: 'extreme-weather' })), 2, false)?.selectedCategoryId).toBeNull()
+  })
+
+  it('a change of category is not announced (the screen shows it)', () => {
+    const event: RoomEvent = {
+      type: 'event',
+      name: 'CATEGORY_SELECTION_CHANGED',
+      version: 6,
+      server_time: '2026-10-28T12:00:00.000Z',
+      actor: 1,
+      payload: { participant_id: 1 },
+      state: room(choosing({ selected_category_id: 'climate-science' })),
+    }
+    expect(eventAnnouncement(event, room(choosing()), 2)).toBeNull()
+  })
+
+  it('a change of choice is not announced (the screen shows it)', () => {
+    const event: RoomEvent = {
+      type: 'event',
+      name: 'OPTION_SELECTED',
+      version: 6,
+      server_time: '2026-10-28T12:00:00.000Z',
+      actor: 1,
+      payload: { participant_id: 1 },
+      state: room(game({ selected_option_id: 'b' })),
+    }
+    expect(eventAnnouncement(event, room(game()), 2)).toBeNull()
+    const state = applyEvent({ ...initialRoomState(2), announcement: 'Your turn.' }, event)
+    expect(state.announcement).toBe('Your turn.')
+    expect(state.room?.game?.selected_option_id).toBe('b')
+  })
+})
+
+describe('the header during a game on several devices', () => {
+  const at = (snapshot: RoomSnapshot, extra: Partial<ReturnType<typeof initialRoomState>> = {}) => ({
+    ...initialRoomState(1),
+    room: snapshot,
+    ...extra,
+  })
+
+  it('a game being played has the Menu (with Leave the game), not the account', () => {
+    expect(gameInProgress(at(room(game())))).toBe(true)
+    expect(gameInProgress(at(room(game({ phase: 'feedback' }))))).toBe(true)
+  })
+
+  it('the lobby, the results and a room this device is out of do not', () => {
+    expect(gameInProgress(initialRoomState(1))).toBe(false)
+    expect(gameInProgress(at(room(null, { status: 'lobby' })))).toBe(false)
+    expect(gameInProgress(at(room(game({ phase: 'completed' }), { status: 'finished' })))).toBe(false)
+    expect(gameInProgress(at(room(game()), { ended: 'left' }))).toBe(false)
+    expect(gameInProgress(at(room(game(), { status: 'closed' })))).toBe(false)
   })
 })

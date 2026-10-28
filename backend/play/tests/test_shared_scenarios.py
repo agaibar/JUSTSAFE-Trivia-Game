@@ -25,6 +25,10 @@ def game_case(data):
     """A game from its start through these actions, each with its scripted random numbers."""
     state = trivia_game.new_session(data['players'], data['categoryIds'], data['difficulty'], data['partsPerPiece'])
     for step in data['steps']:
+        if step['action']['type'] == 'TIMEOUT':
+            # The server applies it from its deadline (rooms.expire), not as a command.
+            state = trivia_game.timeout(state)
+            continue
         randoms = iter(step['randoms'])
         state = trivia_game.transition(state, step['action'], data['questions'], lambda: next(randoms))
     return state

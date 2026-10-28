@@ -11,6 +11,7 @@ from rest_framework import serializers
 from games.models import Difficulty, GameType
 from play import content, rooms
 from play.models import MAX_SEATS, MIN_SEATS, NAME_MAX_LENGTH, Room
+from play.rules import trivia_game
 from play.rules.names import display_labels
 
 TIME_PER_QUESTION = [30, 40, 50, 60]
@@ -133,6 +134,23 @@ def _open(question: dict) -> dict:
     return {k: v for k, v in question.items() if k not in SECRET_KEYS}
 
 
+def _next_player_id(room: Room, state: dict) -> int | None:
+    """
+    During the learning state, who plays after Continue: the same rule as CONTINUE in
+    play/actions.py (the turn rule, then past any seat whose player is away too long or
+    left). None when the answer wins, and outside the learning state. A preview for the
+    "Next: X's turn" label only: the turn itself moves when Continue is pressed.
+    """
+    if state['phase'] != 'feedback':
+        return None
+    # CONTINUE after an answer needs no content and no randomness.
+    after = trivia_game.transition(state, {'type': 'CONTINUE'}, [], None)
+    if after['phase'] != 'roll':
+        return None
+    index = trivia_game.next_active_index(after['playerIndex'], rooms.active_flags(room, after))
+    return int(after['config']['players'][after['playerIndex'] if index is None else index]['id'])
+
+
 def game_snapshot(room: Room) -> dict | None:
     """
     The Trivia game as every device sees it (C2), from `Room.state` and the content. The
@@ -167,7 +185,14 @@ def game_snapshot(room: Room) -> dict | None:
         'roll': turn.get('roll'),
         'category_id': turn.get('categoryId'),
         'deadline_at': iso(room.deadline_at) if phase == 'question' else None,
+        # While the question is open: the option the active player has chosen but not
+        # confirmed (SELECT_OPTION). Never an answer; null once answered or timed out.
+        'selected_option_id': turn.get('selectedOptionId') if phase == 'question' else None,
+        # The same for the category after a "Choose" face (SELECT_CATEGORY), until confirmed.
+        'selected_category_id': turn.get('selectedCategoryId') if phase == 'choose' else None,
         'winner_id': int(state['winnerId']) if state.get('winnerId') else None,
+        # Learning state only: who plays after Continue (see _next_player_id).
+        'next_player_id': _next_player_id(room, state),
         'answers': [
             {
                 'player_id': int(a['playerId']),
@@ -198,6 +223,8 @@ def room_snapshot(room: Room) -> dict:
             'presence': p.presence,
             'seat': p.seat,
             'has_account': p.user_id is not None,
+            # Back after being away too long; its turns were skipped (until it plays again).
+            'back_from_away': p.back_from_away,
         }
         for p, label in zip(people, labels)
     ]

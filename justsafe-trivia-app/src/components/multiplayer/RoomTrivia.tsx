@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Info, LogOut } from 'lucide-react'
+import { Info } from 'lucide-react'
 import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
+import RoomGameMenu from '@/components/multiplayer/RoomGameMenu'
 import TriviaGame from '@/components/trivia/TriviaGame'
-import { Button } from '@/components/ui/button'
-import { refusalText } from '@/multiplayer/lobbyText'
-import { secondsLeft, timeAnnouncement, timeLeftText, triviaViewFrom } from '@/multiplayer/roomGame'
+import { BACK_FROM_AWAY_TEXT, refusalText } from '@/multiplayer/lobbyText'
+import { secondsLeft, triviaViewFrom } from '@/multiplayer/roomGame'
 import { getCategories } from '@/services/contentService'
 import type { Category, CategoryId } from '@/types/question'
 import type { RoomSnapshot } from '@/types/room'
@@ -18,11 +18,22 @@ type RoomTriviaProps = {
   announcement: string
   // The server's refusal of this device's last command, if any.
   error: string | null
+  // Back after being away too long: this player's turns were skipped meanwhile.
+  backFromAway: boolean
   commands: {
     roll: () => void
     continueTurn: () => void
     choose: (categoryId: CategoryId) => void
+    selectCategory: (categoryId: CategoryId) => void
     answer: (optionId: string) => void
+    select: (optionId: string) => void
+  }
+  // The header's Menu (its open state lives in App, like the in-round menu's).
+  menu: {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+    onOpenAccessibility: () => void
+    onOpenHowToPlay: () => void
   }
   onLeave: () => void
 }
@@ -34,7 +45,19 @@ const SILENT_REFUSALS = ['stale_turn']
 // Trivia on several devices (phase C2): the same Trivia screens as One device, rendered from
 // the server's game. Only the active player's device has the controls; the others see the
 // same screen and wait. The time left is seen as text and heard at a few moments.
-function RoomTrivia({ room, you, clockOffset, announcement, error, commands, onLeave }: RoomTriviaProps) {
+// Leaving is in the header's Menu (Leave the game, then its confirmation), not a button
+// on the game screen.
+function RoomTrivia({
+  room,
+  you,
+  clockOffset,
+  announcement,
+  error,
+  backFromAway,
+  commands,
+  menu,
+  onLeave,
+}: RoomTriviaProps) {
   // This device pressed "See results" after the winning answer (each device on its own).
   const [resultsSeen, setResultsSeen] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -62,13 +85,17 @@ function RoomTrivia({ room, you, clockOffset, announcement, error, commands, onL
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Changes in the room, and the time left at 30, 10 and 5 seconds. */}
+      {/* Changes in the room (the question screen says the time left). */}
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <p aria-live="assertive" className="sr-only">
-        {timeAnnouncement(seconds)}
-      </p>
+      {backFromAway && (
+        // Heard once through the announcement above; seen until this player's turn.
+        <p className="flex items-start gap-2 rounded-lg border-2 border-learning px-3 py-2 font-semibold">
+          <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
+          {BACK_FROM_AWAY_TEXT}
+        </p>
+      )}
       {showError && (
         <p role="alert" className="flex items-start gap-2 font-semibold text-learning">
           <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
@@ -82,26 +109,29 @@ function RoomTrivia({ room, you, clockOffset, announcement, error, commands, onL
         remote={{
           you: view.you,
           canAct,
-          timeLeft: seconds === null ? undefined : timeLeftText(seconds),
-          timedOut: view.timedOut,
+          nextPlayerId: view.nextPlayerId,
+          selectedOptionId: view.selectedOptionId,
+          selectedCategoryId: view.selectedCategoryId,
+          away: view.away,
         }}
+        secondsLeft={seconds}
         onRoll={commands.roll}
         onContinue={() => (view.over ? setResultsSeen(true) : commands.continueTurn())}
         onChoose={commands.choose}
+        onSelectCategory={commands.selectCategory}
         onAnswer={commands.answer}
+        onSelect={commands.select}
         onExit={onLeave}
       />
       {!view.over && (
         <>
-          <Button
-            variant="outline"
-            size="touch"
-            className="w-full gap-2 sm:w-auto sm:self-start"
-            onClick={() => setConfirming(true)}
-          >
-            <LogOut aria-hidden="true" className="size-5" />
-            Leave the game
-          </Button>
+          <RoomGameMenu
+            {...menu}
+            onLeave={() => {
+              menu.onOpenChange(false)
+              setConfirming(true)
+            }}
+          />
           <LeaveRoomDialog kind="leave-game" open={confirming} onOpenChange={setConfirming} onConfirm={onLeave} />
         </>
       )}

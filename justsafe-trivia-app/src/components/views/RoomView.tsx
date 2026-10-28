@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { Copy, Crown, Info, LogOut, Play, UserRound, WifiOff } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
@@ -21,7 +21,7 @@ import {
   waitingText,
 } from '@/multiplayer/lobbyText'
 import { spokenCode } from '@/multiplayer/roomCode'
-import { me } from '@/multiplayer/roomState'
+import { gameInProgress, me } from '@/multiplayer/roomState'
 import type { RoomPlayer, RoomSnapshot } from '@/types/room'
 
 type RoomViewProps = {
@@ -32,14 +32,24 @@ type RoomViewProps = {
   onExit: () => void
   // This device's place was released (too long away): join the same room again.
   onRejoin: (code: string) => void
+  // The header's Menu, used during the game (see RoomTrivia).
+  menu: ComponentProps<typeof RoomTrivia>['menu']
+  // Whether a game is being played here (not its results): App shows the Menu then,
+  // instead of the account entry, as in any round.
+  onGameActive: (active: boolean) => void
 }
 
 // A room on this device: the lobby while players gather, then the game once the host
 // starts (Trivia, phase C2), until its results. Everything shown comes from the server's
 // snapshot.
-function RoomView({ ticket, initialRoom, onExit, onRejoin }: RoomViewProps) {
+function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }: RoomViewProps) {
   const { state, start, leave, game } = useRoom(ticket, initialRoom)
   const { room } = state
+  const gameActive = gameInProgress(state)
+  useEffect(() => {
+    onGameActive(gameActive)
+  }, [gameActive, onGameActive])
+  useEffect(() => () => onGameActive(false), [onGameActive])
   // A finished game stays on screen for its results.
   const finishedGame = room?.status === 'finished' && room.game !== null
 
@@ -94,7 +104,9 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin }: RoomViewProps) {
           clockOffset={state.clockOffset}
           announcement={state.announcement}
           error={state.error}
+          backFromAway={state.backFromAway}
           commands={game}
+          menu={menu}
           onLeave={leaveAndExit}
         />
       ) : room.status === 'playing' ? (

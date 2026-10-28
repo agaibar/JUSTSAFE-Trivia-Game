@@ -276,6 +276,17 @@ export const waitingToContinueText = (name: string) => `Waiting for ${name} to c
 // The die result, seen on another device: "Ana rolled: Climate Justice".
 export const rolledByLabel = (name: string) => `${name} rolled`
 export const answerOfLabel = (name: string) => `${name}'s answer`
+// The active player's choice before Confirm, seen on the other devices (never an answer).
+export const choiceOfLabel = (name: string) => `${name}'s choice`
+// The turn tracker (several devices): a player who cannot act now, in words beside the
+// name (never shown by the grey alone).
+export const PLAYER_AWAY_TEXT = {
+  disconnected: 'Connection lost',
+  inactive: 'Away',
+  left: 'Left the game',
+} as const
 // The verdict when the time to answer ran out (a wrong answer).
 export const TIMED_OUT_VERDICT = 'You ran out of time.'
 export const timedOutVerdict = (name: string) => `${name} ran out of time.`
+// In the review, instead of the chosen answer when the time ran out.
+export const TIMED_OUT_ANSWER = 'No answer — ran out of time.'

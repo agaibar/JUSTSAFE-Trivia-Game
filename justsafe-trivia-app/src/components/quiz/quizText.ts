@@ -4,13 +4,16 @@ import type { DurationEstimate } from '@/core/quiz/duration'
 import type { QuizAvailability } from '@/core/quiz/questionPlan'
 import type { PieceState } from '@/core/quiz/quizProgress'
 import type { Category } from '@/types/question'
-import type { QuizDifficulty } from '@/types/quiz'
+import type { QuizDifficulty, TimePerQuestion } from '@/types/quiz'
 
 export const DIFFICULTY_LABELS: Record<QuizDifficulty, string> = {
   basic: 'Basic',
   challenge: 'Challenge',
   both: 'Both',
 }
+
+// The time per question, as the set-up summaries say it (every mode).
+export const timeLabel = (time: TimePerQuestion) => (time === null ? 'No time limit' : `${time} seconds per question`)
 
 const DIFFICULTY_SUMMARY: Record<QuizDifficulty, string> = {
   basic: 'Basic',

@@ -199,6 +199,41 @@ describe('trivia session', () => {
     expect(s).toMatchObject({ phase: 'roll', turnIndex: 1, turn: undefined })
     expect(getCurrentPlayer(s).id).toBe('p1')
   })
+
+  it('running out of time is a wrong answer with no option, then its learning state', () => {
+    let s = act(createTriviaSession(makeConfig({ timePerQuestion: 30 }), bank), { type: 'ROLL' }, face(1))
+    s = act(s, { type: 'CONTINUE' })
+    const questionId = s.turn?.questionId
+    s = act(s, { type: 'TIMEOUT' })
+    expect(s.phase).toBe('feedback')
+    expect(s.answers).toEqual([
+      {
+        playerId: 'p1',
+        questionId,
+        categoryId: 'extreme-weather',
+        selectedOptionId: null,
+        isCorrect: false,
+        timedOut: true,
+      },
+    ])
+    // A late answer changes nothing: the timeout stands.
+    expect(act(s, { type: 'ANSWER', optionId: CORRECT })).toBe(s)
+    expect(triviaKit(s, 'p1').every((p) => p.parts === 0)).toBe(true)
+  })
+
+  it('only an open question can run out of time', () => {
+    const start = createTriviaSession(makeConfig(), bank)
+    expect(act(start, { type: 'TIMEOUT' })).toBe(start)
+    const rolled = act(start, { type: 'ROLL' }, face(CHOOSE))
+    expect(act(rolled, { type: 'TIMEOUT' })).toBe(rolled)
+    const choose = act(rolled, { type: 'CONTINUE' })
+    expect(act(choose, { type: 'TIMEOUT' })).toBe(choose)
+    const feedback = act(act(choose, { type: 'CHOOSE_CATEGORY', categoryId: 'disinformation' }), {
+      type: 'ANSWER',
+      optionId: CORRECT,
+    })
+    expect(act(feedback, { type: 'TIMEOUT' })).toBe(feedback)
+  })
 })
 
 describe('trivia Kit', () => {

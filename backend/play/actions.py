@@ -1,6 +1,7 @@
 """
 The players' game commands (MULTIPLAYER_TECHNICAL_DESIGN.md §2, §9; C2 Trivia): ROLL,
-CONTINUE, CHOOSE_CATEGORY and ANSWER. The server is the authority: it checks who may act,
+CONTINUE, CHOOSE_CATEGORY and ANSWER, plus SELECT_CATEGORY and SELECT_OPTION (C3: the category
+or option the active player has chosen but not confirmed yet, shown on the other devices). The server is the authority: it checks who may act,
 rolls the die, draws the question, judges the answer and moves the turn on. Like
 play/rooms.py: no WebSocket formatting, the current time passed in, one transaction per
 command, and the events of what changed.
@@ -19,9 +20,16 @@ from play.rooms import Change, RoomError, _bump, _get_room, _retrying, active_fl
 from play.rules import trivia_game
 from play.serializers import iso
 
-COMMANDS = {'ROLL', 'CONTINUE', 'CHOOSE_CATEGORY', 'ANSWER'}
+COMMANDS = {'ROLL', 'CONTINUE', 'CHOOSE_CATEGORY', 'ANSWER', 'SELECT_CATEGORY', 'SELECT_OPTION'}
 # The phase each command belongs to.
-PHASES = {'ROLL': {'roll'}, 'CONTINUE': {'rolled', 'feedback'}, 'CHOOSE_CATEGORY': {'choose'}, 'ANSWER': {'question'}}
+PHASES = {
+    'ROLL': {'roll'},
+    'CONTINUE': {'rolled', 'feedback'},
+    'CHOOSE_CATEGORY': {'choose'},
+    'SELECT_CATEGORY': {'choose'},
+    'ANSWER': {'question'},
+    'SELECT_OPTION': {'question'},
+}
 
 # The server's randomness (the die, the draw). A command may be given its own (tests).
 _random = system_random.SystemRandom().random
@@ -84,6 +92,8 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
         raise RoomError('unknown_command')
     room = _get_room(code)
     state = _check(room, participant_id, name, payload)
+    # Playing again: no longer "back from away" (its device stops saying so).
+    room.participants.filter(pk=participant_id, back_from_away=True).update(back_from_away=False)
     questions = content.questions()
     random = random or _random
 
@@ -107,6 +117,29 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
                 ('QUESTION_STARTED', _question_payload(room, participant_id)),
             ],
         )
+
+    if name == 'SELECT_CATEGORY':
+        # As SELECT_OPTION, after a "Choose" face: only shown to the others. CHOOSE_CATEGORY
+        # alone chooses (with its own category).
+        category_id = payload.get('category_id')
+        if category_id not in state['config']['categoryIds']:
+            raise RoomError('invalid_category')
+        if state['turn'].get('selectedCategoryId') == category_id:
+            return Change(room, [])
+        _bump(room, state={**state, 'turn': {**state['turn'], 'selectedCategoryId': category_id}})
+        return Change(room, [('CATEGORY_SELECTION_CHANGED', {'participant_id': participant_id})])
+
+    if name == 'SELECT_OPTION':
+        # Not an answer: only shown to the others. The question's timer and the rules are
+        # untouched; ANSWER alone answers (with its own option), and the next turn drops it.
+        option_id = payload.get('option_id')
+        question = content.question(state['turn'].get('questionId'))
+        if question is None or option_id not in [o['id'] for o in question['options']]:
+            raise RoomError('invalid_option')
+        if state['turn'].get('selectedOptionId') == option_id:
+            return Change(room, [])
+        _bump(room, state={**state, 'turn': {**state['turn'], 'selectedOptionId': option_id}})
+        return Change(room, [('OPTION_SELECTED', {'participant_id': participant_id})])
 
     if name == 'ANSWER':
         option_id = payload.get('option_id')

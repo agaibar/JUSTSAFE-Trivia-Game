@@ -1,5 +1,5 @@
 import type { CategoryId, Question } from '@/types/question'
-import type { QuestionsPerPlayer, QuizDifficulty } from '@/types/quiz'
+import type { QuestionsPerPlayer, QuizDifficulty, TimePerQuestion } from '@/types/quiz'
 import type { DieFace, TriviaPhase } from '@/types/trivia'
 
 // Multiplayer on several devices (01_PROJECT_DECISIONS/MULTIPLAYER_TECHNICAL_DESIGN.md).
@@ -9,9 +9,8 @@ export type RoomStatus = 'lobby' | 'playing' | 'finished' | 'closed'
 export type CloseReason = 'host_left' | 'host_gone' | 'expired'
 export type Presence = 'connected' | 'disconnected' | 'inactive' | 'left'
 
-// Seconds per question, or null for no limit (enforced for Trivia from phase C2).
-export const TIME_PER_QUESTION_OPTIONS = [null, 30, 40, 50, 60] as const
-export type TimePerQuestion = (typeof TIME_PER_QUESTION_OPTIONS)[number]
+// Seconds per question (enforced for Trivia from phase C2): the options of every mode.
+export { TIME_PER_QUESTION_OPTIONS, type TimePerQuestion } from '@/types/quiz'
 
 // What the host chooses when creating a room.
 export type RoomConfigInput =
@@ -48,6 +47,9 @@ export interface RoomPlayer {
   // Turn order, from the start.
   seat: number | null
   has_account: boolean
+  // Back after being away too long during the game (its turns were skipped), until this
+  // player plays again.
+  back_from_away?: boolean
 }
 
 // One answer of the game, judged by the server. Running out of time is a wrong answer with
@@ -83,7 +85,15 @@ export interface RoomGame {
   category_id: CategoryId | null
   // When the open question runs out of time (server clock), or null.
   deadline_at: string | null
+  // While the question is open: the option the active player has chosen but not confirmed
+  // (never an answer), or null.
+  selected_option_id?: string | null
+  // The same for the category after a "Choose" face, until it is confirmed.
+  selected_category_id?: CategoryId | null
   winner_id: number | null
+  // In the learning state: who plays after Continue (the turn rule, past any player away
+  // too long or gone); null when the answer wins, and in the other phases.
+  next_player_id?: number | null
   answers: RoomGameAnswer[]
   // Open (phase 'question') or revealed, with its learning content.
   question: OpenQuestion | Question | null
@@ -140,8 +150,10 @@ export type RoomEventName =
   // The game (C2).
   | 'DICE_ROLLED'
   | 'CATEGORY_CHOICE'
+  | 'CATEGORY_SELECTION_CHANGED'
   | 'CATEGORY_SELECTED'
   | 'QUESTION_STARTED'
+  | 'OPTION_SELECTED'
   | 'ANSWER_SUBMITTED'
   | 'QUESTION_TIMED_OUT'
   | 'ANSWER_REVEALED'
@@ -155,6 +167,14 @@ export interface RoomEvent {
   version: number
   server_time: string
   actor: number | null
-  payload: { participant_id?: number; reason?: string; you?: number; winner_id?: number | null; is_correct?: boolean }
+  payload: {
+    participant_id?: number
+    reason?: string
+    you?: number
+    winner_id?: number | null
+    is_correct?: boolean
+    // PLAYER_RECONNECTED: back after being away too long (turns were skipped meanwhile).
+    was_inactive?: boolean
+  }
   state: RoomSnapshot
 }

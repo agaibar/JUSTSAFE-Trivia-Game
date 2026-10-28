@@ -68,7 +68,11 @@ export function useRoom(ticket: RoomTicket, initialRoom: RoomSnapshot | null) {
       roll: () => play('ROLL'),
       continueTurn: () => play('CONTINUE'),
       choose: (categoryId: CategoryId) => play('CHOOSE_CATEGORY', { category_id: categoryId }),
+      // Not the choice: the other devices see the category chosen until it is confirmed.
+      selectCategory: (categoryId: CategoryId) => play('SELECT_CATEGORY', { category_id: categoryId }),
       answer: (optionId: string) => play('ANSWER', { option_id: optionId }),
+      // Not an answer: the other devices see the option chosen until it is confirmed.
+      select: (optionId: string) => play('SELECT_OPTION', { option_id: optionId }),
     }),
     [play],
   )

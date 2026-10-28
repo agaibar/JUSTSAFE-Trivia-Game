@@ -86,6 +86,27 @@ export function quizTransition(
         ],
       }
     }
+    case 'TIMEOUT': {
+      // The question is not answered: no option, not correct; its learning state follows.
+      if (session.phase !== 'question') return session
+      const question = getCurrentQuizQuestion(session, questions)
+      if (!question) return session
+      return {
+        ...session,
+        phase: 'feedback',
+        answers: [
+          ...session.answers,
+          {
+            playerId: getCurrentTurn(session).player.id,
+            questionId: question.id,
+            categoryId: question.categoryId,
+            selectedOptionId: null,
+            isCorrect: false,
+            timedOut: true,
+          },
+        ],
+      }
+    }
     case 'CONTINUE': {
       if (session.phase !== 'feedback') return session
       if (isLastTurn(session)) return { ...session, phase: 'completed' }

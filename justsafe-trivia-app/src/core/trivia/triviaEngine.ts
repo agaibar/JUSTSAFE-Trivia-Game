@@ -113,6 +113,26 @@ export function triviaTransition(
         ],
       }
     }
+    case 'TIMEOUT': {
+      // Only an open question runs out of time: it counts as a wrong answer, then its
+      // learning state (the correct answer is shown), like any wrong answer.
+      if (session.phase !== 'question' || !session.turn?.questionId || !session.turn.categoryId) return session
+      return {
+        ...session,
+        phase: 'feedback',
+        answers: [
+          ...session.answers,
+          {
+            playerId: getCurrentPlayer(session).id,
+            questionId: session.turn.questionId,
+            categoryId: session.turn.categoryId,
+            selectedOptionId: null,
+            isCorrect: false,
+            timedOut: true,
+          },
+        ],
+      }
+    }
     case 'CONTINUE': {
       // From the die result: a category face goes to its question, "choose" to the choice.
       if (session.phase === 'rolled' && session.turn) {

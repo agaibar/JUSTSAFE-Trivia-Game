@@ -1,6 +1,7 @@
 """
 Trivia Multiplayer over the room socket (C2): a whole game on two devices, refusals, a
-reload during a question, and the wake-up that runs out the question timer.
+reload during a question, and the wake-up that runs out the question timer. C3: the active
+player's selection seen by the other device.
 """
 
 import itertools
@@ -13,7 +14,7 @@ from django.utils import timezone
 
 from play import actions, content, rooms
 from play.tests.helpers import trivia_config
-from play.tests.test_room_socket import command, join, next_named, open_socket
+from play.tests.test_room_socket import away_past_grace, command, join, next_named, open_socket
 
 CONTENT = str(Path(__file__).parent / 'content')
 
@@ -137,3 +138,46 @@ class GameSocketTests(TransactionTestCase):
         await host.disconnect()
         await ana.disconnect()
 
+    async def test_back_after_being_inactive_is_the_same_player_and_says_so(self):
+        # C3: a device gone past the 30 s comes back with its token (a fast reconnect after
+        # a wake-up): the same participant, and PLAYER_RECONNECTED says it was away.
+        code, host_id, token = await create()
+        host, _ = await open_socket(code, token)
+        ana_id, ana_token = await join(code, 'Ana')
+        ana, _ = await open_socket(code, ana_token)
+        await command(host, 'START', request_id='start')
+        await next_named(host, 'GAME_STARTED')
+        await ana.disconnect()
+        await next_named(host, 'PLAYER_DISCONNECTED')
+        await away_past_grace(code, 'Ana')
+        self.assertEqual((await next_named(host, 'PLAYER_INACTIVE'))['payload'], {'participant_id': ana_id})
+        again, snapshot = await open_socket(code, ana_token)
+        self.assertEqual(snapshot['payload'], {'you': ana_id})
+        back = await next_named(again, 'PLAYER_RECONNECTED')
+        self.assertEqual(back['payload'], {'participant_id': ana_id, 'was_inactive': True})
+        seen = await next_named(host, 'PLAYER_RECONNECTED')
+        players = seen['state']['players']
+        self.assertEqual([(p['id'], p['presence']) for p in players], [(host_id, 'connected'), (ana_id, 'connected')])
+        self.assertEqual([p['id'] for p in seen['state']['game']['players']], [host_id, ana_id])
+        await again.disconnect()
+        await host.disconnect()
+
+    async def test_the_active_players_selection_reaches_the_other_device_only_as_a_selection(self):
+        _, (host, _, _), (ana, _, _) = await started_game()
+        await command(host, 'ROLL', {'turn': 0, 'phase': 'roll'}, 'roll')
+        await next_named(ana, 'DICE_ROLLED')
+        await command(host, 'CONTINUE', {'turn': 0, 'phase': 'rolled'}, 'go')
+        await next_named(ana, 'QUESTION_STARTED')
+        for option in ('b', 'c'):
+            await command(host, 'SELECT_OPTION', {'turn': 0, 'phase': 'question', 'option_id': option}, option)
+            game = (await next_named(ana, 'OPTION_SELECTED'))['state']['game']
+            self.assertEqual((game['phase'], game['selected_option_id'], game['answers']), ('question', option, []))
+        # The other device cannot change it, or answer with it.
+        for name in ('SELECT_OPTION', 'ANSWER'):
+            await command(ana, name, {'turn': 0, 'phase': 'question', 'option_id': 'a'}, name)
+            self.assertEqual((await next_named(ana, 'error'))['code'], 'not_your_turn')
+        await command(host, 'ANSWER', {'turn': 0, 'phase': 'question', 'option_id': 'b'}, 'answer')
+        game = (await next_named(ana, 'ANSWER_REVEALED'))['state']['game']
+        self.assertEqual((game['answers'][-1]['selected_option_id'], game['selected_option_id']), ('b', None))
+        await host.disconnect()
+        await ana.disconnect()

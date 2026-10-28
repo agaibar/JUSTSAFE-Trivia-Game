@@ -18,6 +18,7 @@ import {
   connectRoom,
   HEARTBEAT_MS,
   reconnectDelay,
+  WAKE_CHECK_MS,
   type ConnectionStatus,
 } from '@/multiplayer/roomConnection'
 import { CODE_ALPHABET, normaliseCode, parseJoinLink, spokenCode } from '@/multiplayer/roomCode'
@@ -294,6 +295,8 @@ function harness() {
   const events: RoomEvent[] = []
   const errors: string[] = []
   const ended: string[] = []
+  // The page shown again / the network back, as the test says.
+  const wakeListeners = new Set<() => void>()
   const connection = connectRoom(
     'K7M4RX',
     'secret-token',
@@ -310,10 +313,15 @@ function harness() {
         sockets.push(socket)
         return socket
       },
+      onWake: (callback) => {
+        wakeListeners.add(callback)
+        return () => wakeListeners.delete(callback)
+      },
     },
   )
   const latest = () => sockets[sockets.length - 1]
-  return { connection, sockets, latest, statuses, events, errors, ended }
+  const wake = () => wakeListeners.forEach((callback) => callback())
+  return { connection, sockets, latest, statuses, events, errors, ended, wake, wakeListeners }
 }
 
 describe('room connection', () => {
@@ -405,5 +413,107 @@ describe('room connection', () => {
     vi.advanceTimersByTime(60_000)
     expect(sockets).toHaveLength(1)
     vi.useRealTimers()
+  })
+
+  // C3: back from sleep, from another app or tab, or the network back.
+  describe('on waking up', () => {
+    const live = () => {
+      const h = harness()
+      h.latest().open()
+      h.latest().receive(event('STATE_SNAPSHOT', room([HOST]), { you: 1 }))
+      return h
+    }
+
+    it('a pending reconnection happens at once, from the shortest delay again', () => {
+      const { latest, sockets, wake, statuses } = live()
+      // Several failed attempts: the next one would wait 8 s.
+      for (let i = 0; i < 3; i++) {
+        latest().drop()
+        vi.advanceTimersByTime(reconnectDelay(i))
+      }
+      latest().drop()
+      expect(sockets).toHaveLength(4)
+      wake()
+      expect(sockets).toHaveLength(5)
+      latest().open()
+      // The same device token: the server resumes the same player.
+      expect(latest().sent[0]).toMatchObject({ name: 'IDENTIFY', payload: { token: 'secret-token' } })
+      // No second socket from the cancelled retry.
+      vi.advanceTimersByTime(reconnectDelay(3))
+      expect(sockets).toHaveLength(5)
+      // Dropped again before going live: the back-off starts again from 1 s.
+      latest().drop()
+      vi.advanceTimersByTime(reconnectDelay(0))
+      expect(sockets).toHaveLength(6)
+      latest().open()
+      latest().receive(event('STATE_SNAPSHOT', room([HOST]), { you: 1 }))
+      expect(statuses.at(-1)).toBe('live')
+      vi.useRealTimers()
+    })
+
+    it('a live socket is checked at once and kept when the server answers', () => {
+      const { latest, sockets, wake } = live()
+      const before = latest().sent.length
+      wake()
+      expect(latest().sent.slice(before).map((m) => m.name)).toEqual(['HEARTBEAT'])
+      latest().receive({ type: 'ack', request_id: latest().sent.at(-1)?.request_id })
+      vi.advanceTimersByTime(WAKE_CHECK_MS)
+      expect(sockets).toHaveLength(1)
+      expect(sockets[0].closed).toBe(false)
+      vi.useRealTimers()
+    })
+
+    it('a live socket silent for 5 seconds after waking up is replaced by one new socket', () => {
+      const { latest, sockets, wake, statuses } = live()
+      wake()
+      vi.advanceTimersByTime(WAKE_CHECK_MS)
+      expect(sockets[0].closed).toBe(true)
+      expect(statuses.at(-1)).toBe('reconnecting')
+      vi.advanceTimersByTime(reconnectDelay(0))
+      expect(sockets).toHaveLength(2)
+      // The old socket closing late changes nothing.
+      sockets[0].drop()
+      vi.advanceTimersByTime(60_000)
+      expect(sockets).toHaveLength(2)
+      latest().open()
+      expect(latest().sent[0]).toMatchObject({ name: 'IDENTIFY', payload: { token: 'secret-token' } })
+      vi.useRealTimers()
+    })
+
+    it('waking up again and again never opens more than one socket', () => {
+      const { latest, sockets, wake } = live()
+      latest().drop()
+      wake()
+      wake()
+      wake()
+      expect(sockets).toHaveLength(2)
+      // Live again: each wake-up only checks it.
+      latest().open()
+      latest().receive(event('STATE_SNAPSHOT', room([HOST]), { you: 1 }))
+      wake()
+      wake()
+      expect(sockets).toHaveLength(2)
+      expect(latest().sent.filter((m) => m.name === 'HEARTBEAT')).toHaveLength(2)
+      vi.useRealTimers()
+    })
+
+    it('a connection attempt still under way is left to finish', () => {
+      const { sockets, wake } = harness()
+      wake()
+      expect(sockets).toHaveLength(1)
+      vi.useRealTimers()
+    })
+
+    it('does nothing once the room ended or the connection was closed', () => {
+      const ended = live()
+      ended.latest().drop(CLOSE_ROOM_ENDED)
+      ended.wake()
+      expect(ended.sockets).toHaveLength(1)
+      vi.useRealTimers()
+      const closed = live()
+      closed.connection.close()
+      expect(closed.wakeListeners.size).toBe(0)
+      vi.useRealTimers()
+    })
   })
 })

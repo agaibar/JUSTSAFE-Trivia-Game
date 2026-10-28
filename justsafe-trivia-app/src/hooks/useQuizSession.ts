@@ -68,6 +68,16 @@ export function useQuizSession(random: Random = Math.random) {
     )
   }, [])
 
+  // The time ran out on the question open in `session`. A late call, after the game has moved
+  // on (answered, next question, another game), changes nothing.
+  const timeOut = useCallback((session: QuizSession) => {
+    setState((prev) =>
+      prev.status === 'playing' && prev.session === session
+        ? { ...prev, session: quizTransition(prev.session, { type: 'TIMEOUT' }, prev.bank) }
+        : prev,
+    )
+  }, [])
+
   const backToSetup = useCallback(() => {
     setState((prev) =>
       prev.status === 'playing' ? { status: 'setup', ...contentOf(prev) } : prev,
@@ -79,5 +89,5 @@ export function useQuizSession(random: Random = Math.random) {
     setState({ status: 'idle' })
   }, [])
 
-  return { state, lastConfig, random, openSetup, start, dispatch, backToSetup, exit }
+  return { state, lastConfig, random, openSetup, start, dispatch, timeOut, backToSetup, exit }
 }

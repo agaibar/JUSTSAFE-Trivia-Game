@@ -1,8 +1,8 @@
 // Trivia on several devices (phase C2): the server runs the game; this turns its snapshot
 // into what the shared Trivia screens render (a TriviaSession, and only the questions this
-// device may know), plus the time left to answer. Pure: nothing here decides anything —
+// device may know), plus the deadline to answer. Pure: nothing here decides anything —
 // the die, the question, the judgement and the turn all come from the server.
-import type { Question } from '@/types/question'
+import type { CategoryId, Question } from '@/types/question'
 import type { RoomSnapshot } from '@/types/room'
 import type { TriviaPhase, TriviaSession } from '@/types/trivia'
 
@@ -13,13 +13,24 @@ export type RoomTriviaView = {
   you: string
   // The active player is this device's, connected, and the game is on.
   canAct: boolean
-  // The last answer ran out of time (shown with its learning state).
-  timedOut: boolean
   // When the open question runs out of time (server clock), or null.
   deadlineAt: string | null
+  // In the learning state: who plays after Continue, as the server will decide it (a
+  // player away too long or gone is never named), or null.
+  nextPlayerId: string | null
+  // While the question is open: the option the active player has chosen but not
+  // confirmed, seen on every device (never an answer), or null.
+  selectedOptionId: string | null
+  // The same for the category after a "Choose" face, until it is confirmed, or null.
+  selectedCategoryId: CategoryId | null
+  // The players who cannot act now, by session id: connection lost (within the 30 s),
+  // away too long (turns skipped) or gone. The others are absent.
+  away: Record<string, PlayerAway>
   // The game is over (the room is finished).
   over: boolean
 }
+
+export type PlayerAway = 'disconnected' | 'inactive' | 'left'
 
 // The open question has no correct option or learning content: it only needs to be shown.
 function openQuestion(question: NonNullable<RoomSnapshot['game']>['question']): Question | null {
@@ -66,20 +77,29 @@ export function triviaViewFrom(room: RoomSnapshot, you: number, resultsSeen: boo
       questionId: a.question_id,
       categoryId: a.category_id,
       // Ran out of time: no option was chosen (none is marked).
-      selectedOptionId: a.selected_option_id ?? '',
+      selectedOptionId: a.selected_option_id,
       isCorrect: a.is_correct,
+      ...(a.timed_out ? { timedOut: true as const } : {}),
     })),
   }
   const self = room.players.find((p) => p.id === you)
-  const last = game.answers.at(-1)
+  // A player no longer in the room's list has left it.
+  const away: Record<string, PlayerAway> = {}
+  for (const { id } of game.players) {
+    const presence = room.players.find((p) => p.id === id)?.presence ?? 'left'
+    if (presence !== 'connected') away[String(id)] = presence
+  }
   return {
     session,
     bank,
     you: String(you),
     canAct:
       room.status === 'playing' && !over && game.active_player_id === you && self?.presence === 'connected',
-    timedOut: phase === 'feedback' && last?.timed_out === true,
     deadlineAt: game.phase === 'question' ? game.deadline_at : null,
+    nextPlayerId: game.next_player_id == null ? null : String(game.next_player_id),
+    selectedOptionId: game.phase === 'question' ? (game.selected_option_id ?? null) : null,
+    selectedCategoryId: game.phase === 'choose' ? (game.selected_category_id ?? null) : null,
+    away,
     over,
   }
 }
@@ -102,19 +122,4 @@ export function secondsLeft(deadlineAt: string | null, localNow: number, offset:
   return Math.max(0, Math.ceil((deadline - (localNow + offset)) / 1000))
 }
 
-export const TIME_UP_TEXT = 'Time is up'
-
-export function timeLeftText(seconds: number): string {
-  if (seconds <= 0) return TIME_UP_TEXT
-  return seconds === 1 ? '1 second left' : `${seconds} seconds left`
-}
-
-// Screen readers hear the time left only at these moments, never every second.
-export const TIME_ANNOUNCEMENTS = [30, 10, 5] as const
-
-// What the live region holds for screen readers: the time left at a threshold, else
-// nothing (emptying a live region is not announced). A threshold skipped, e.g. by a device
-// asleep, is not said.
-export function timeAnnouncement(seconds: number | null): string {
-  return seconds !== null && (TIME_ANNOUNCEMENTS as readonly number[]).includes(seconds) ? timeLeftText(seconds) : ''
-}
+// The time left in words: see components/game/timeText.ts (the same in every mode).

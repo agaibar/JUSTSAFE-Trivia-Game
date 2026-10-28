@@ -14,6 +14,10 @@ type AnswerChoicesProps = {
   totalQuestions?: number
   // Read before the question, e.g. whose turn it is.
   intro?: string
+  // The choice it starts with (several devices: the active player's, after a reload).
+  initialSelectedId?: string | null
+  // Each choice (several devices: shown on the other devices, never an answer).
+  onSelect?: (optionId: string) => void
   onConfirm: (optionId: string) => void
 }
 
@@ -30,6 +34,8 @@ function AnswerChoices({
   questionNumber,
   totalQuestions,
   intro,
+  initialSelectedId = null,
+  onSelect,
   onConfirm,
 }: AnswerChoicesProps) {
   const name = useId()
@@ -38,7 +44,7 @@ function AnswerChoices({
     ...(intro ? [intro] : []),
     ...questionSpeech(question, questionNumber, totalQuestions, INSTRUCTION),
   ]
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId)
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
   // Mounted only while the answer is open: confirming stops the question's reading
@@ -75,6 +81,7 @@ function AnswerChoices({
                 onChange: () => {
                   setSelectedId(option.id)
                   setMissingAttempts(0)
+                  onSelect?.(option.id)
                 },
               }}
             >

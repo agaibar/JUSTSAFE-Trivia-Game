@@ -182,6 +182,21 @@ describe('quiz session', () => {
     expect(answer(answered)).toBe(answered)
   })
 
+  it('running out of time leaves the question not answered: no option, not correct', () => {
+    let s = createQuizSession(makeConfig({ players: playersOf(2), timePerQuestion: 30 }), bank, seededRandom(5))
+    const questionId = getCurrentQuizQuestion(s, bank)?.id
+    s = quizTransition(s, { type: 'TIMEOUT' }, bank)
+    expect(s.phase).toBe('feedback')
+    expect(s.answers).toEqual([
+      expect.objectContaining({ playerId: 'p1', questionId, selectedOptionId: null, isCorrect: false, timedOut: true }),
+    ])
+    expect(answer(s)).toBe(s)
+    expect(quizTransition(s, { type: 'TIMEOUT' }, bank)).toBe(s)
+    expect(playerScore(s, 'p1')).toEqual({ correct: 0, answered: 1 })
+    // The game goes on as after any answer.
+    expect(getCurrentTurn(next(s)).player.id).toBe('p2')
+  })
+
   it('completes after every player has answered all their questions', () => {
     let s = createQuizSession(makeConfig({ players: playersOf(2) }), bank, seededRandom(5))
     expect(getTotalTurns(s)).toBe(10)

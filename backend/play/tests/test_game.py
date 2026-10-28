@@ -373,3 +373,273 @@ class SnapshotTests(TestCase):
             ],
         )
         self.assertEqual(game['active_player_id'], ids['Host'])
+
+
+@override_settings(PLAY_CONTENT_DIR=str(CONTENT))
+class ForcedDisconnectionPolishTests(TestCase):
+    """C3: the next player shown in the learning state, the return after being away, and
+    a device reconnecting (fast, after a wake-up) that never becomes a second player."""
+
+    def next_shown(self, room):
+        room.refresh_from_db()
+        return room_snapshot(room)['game']['next_player_id']
+
+    def continue_goes_to(self, room, player, now):
+        return send(room, player, 'CONTINUE', now).events[0][1]['participant_id']
+
+    def test_no_next_player_outside_the_learning_state(self):
+        room, ids, _ = game_room()
+        self.assertIsNone(self.next_shown(room))
+        to_question(room, ids['Host'])
+        self.assertIsNone(self.next_shown(room))
+
+    def test_the_turn_rule_names_the_next_player_and_continue_agrees(self):
+        room, ids, _ = game_room(names=('Host', 'Ana', 'Luis'))
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
+        self.assertEqual(self.next_shown(room), ids['Host'])
+        self.assertEqual(self.continue_goes_to(room, ids['Host'], T0), ids['Host'])
+        to_question(room, ids['Host'], face=EXTREME_WEATHER)
+        send(room, ids['Host'], 'ANSWER', option_id='b')
+        self.assertEqual(self.next_shown(room), ids['Ana'])
+        self.assertEqual(self.continue_goes_to(room, ids['Host'], T0), ids['Ana'])
+
+    def test_a_player_away_too_long_or_gone_is_never_named(self):
+        room, ids, tokens = game_room(names=('Host', 'Ana', 'Luis', 'Eva'))
+        rooms.disconnect('chan-1', at(1))
+        rooms.expire(room, at(31))  # Ana: INACTIVE
+        rooms.leave_room(room.code, tokens[2], at(32))  # Luis: LEFT
+        to_question(room, ids['Host'], now=at(33))
+        send(room, ids['Host'], 'ANSWER', at(34), option_id='b')
+        self.assertEqual(self.next_shown(room), ids['Eva'])
+        self.assertEqual(self.continue_goes_to(room, ids['Host'], at(35)), ids['Eva'])
+
+    def test_a_player_who_just_lost_the_connection_keeps_their_place(self):
+        # Within the 30 s the server still gives them the turn: the label says the same.
+        room, ids, _ = game_room(names=('Host', 'Ana', 'Luis'))
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', at(1), option_id='b')
+        rooms.disconnect('chan-1', at(2))
+        self.assertEqual(self.next_shown(room), ids['Ana'])
+        self.assertEqual(self.continue_goes_to(room, ids['Host'], at(3)), ids['Ana'])
+
+    def test_the_label_follows_a_player_going_inactive_during_the_learning_state(self):
+        room, ids, _ = game_room(names=('Host', 'Ana', 'Luis'))
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', at(1), option_id='b')
+        rooms.disconnect('chan-1', at(2))
+        self.assertEqual(self.next_shown(room), ids['Ana'])
+        change = rooms.expire(room, at(32))
+        self.assertEqual(names(change), ['PLAYER_INACTIVE'])
+        # The event's snapshot already names the player who will really play.
+        self.assertEqual(room_snapshot(change.room)['game']['next_player_id'], ids['Luis'])
+        self.assertEqual(self.continue_goes_to(room, ids['Host'], at(33)), ids['Luis'])
+
+    def test_with_everyone_else_gone_the_turn_comes_back(self):
+        room, ids, tokens = game_room(names=('Host', 'Ana'))
+        rooms.leave_room(room.code, tokens[1], at(1))
+        to_question(room, ids['Host'], now=at(2))
+        send(room, ids['Host'], 'ANSWER', at(3), option_id='b')
+        self.assertEqual(self.next_shown(room), ids['Host'])
+        self.assertEqual(self.continue_goes_to(room, ids['Host'], at(4)), ids['Host'])
+
+    def test_no_next_player_after_the_winning_answer(self):
+        room, ids, _ = game_room(parts_per_piece=1)
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
+        send(room, ids['Host'], 'CONTINUE')
+        to_question(room, ids['Host'], face=EXTREME_WEATHER)
+        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
+        self.assertIsNone(self.next_shown(room))
+
+    def test_back_after_being_inactive_says_so(self):
+        room, ids, tokens = game_room(names=('Host', 'Ana', 'Luis'))
+        rooms.disconnect('chan-1', at(1))
+        rooms.expire(room, at(31))
+        change, me = rooms.identify(room.code, tokens[1], 'chan-1b', at(40))
+        self.assertEqual(change.events, [('PLAYER_RECONNECTED', {'participant_id': ids['Ana'], 'was_inactive': True})])
+        self.assertEqual(me.presence, Presence.CONNECTED)
+
+    def test_back_from_away_is_in_every_snapshot_until_that_player_plays(self):
+        # A phone back from a network drop may lose the PLAYER_RECONNECTED event (sent on a
+        # socket it then replaces): its next socket, or a reload, still gets it from the room.
+        room, ids, tokens = game_room(names=('Host', 'Ana', 'Luis'))
+        back = lambda: {p['id']: p['back_from_away'] for p in room_snapshot(room)['players']}  # noqa: E731
+        rooms.disconnect('chan-1', at(1))
+        rooms.expire(room, at(31))
+        rooms.identify(room.code, tokens[1], 'chan-1b', at(40))
+        change, _ = rooms.identify(room.code, tokens[1], 'chan-1c', at(41))
+        self.assertEqual(change.events, [])
+        room.refresh_from_db()
+        self.assertEqual(back(), {ids['Host']: False, ids['Ana']: True, ids['Luis']: False})
+        # Still so while the others play; gone once Ana plays (her first command).
+        to_question(room, ids['Host'], now=at(42))
+        send(room, ids['Host'], 'ANSWER', at(43), option_id='b')
+        send(room, ids['Host'], 'CONTINUE', at(44))
+        room.refresh_from_db()
+        self.assertTrue(back()[ids['Ana']])
+        send(room, ids['Ana'], 'ROLL', at(45), random=fixed(CLIMATE_SCIENCE))
+        room.refresh_from_db()
+        self.assertFalse(back()[ids['Ana']])
+
+    def test_a_refused_command_does_not_end_back_from_away(self):
+        room, ids, tokens = game_room()
+        rooms.disconnect('chan-1', at(1))
+        rooms.expire(room, at(31))
+        rooms.identify(room.code, tokens[1], 'chan-1b', at(40))
+        refused(self, 'not_your_turn', send, room, ids['Ana'], 'ROLL')
+        self.assertTrue(room.participants.get(pk=ids['Ana']).back_from_away)
+
+    def test_back_within_30_s_is_not_back_from_away(self):
+        room, ids, tokens = game_room()
+        rooms.disconnect('chan-1', at(1))
+        rooms.identify(room.code, tokens[1], 'chan-1b', at(20))
+        self.assertFalse(room.participants.get(pk=ids['Ana']).back_from_away)
+
+    def test_back_within_30_s_or_in_the_lobby_is_a_plain_return(self):
+        room, ids, tokens = game_room()
+        rooms.disconnect('chan-1', at(1))
+        change, _ = rooms.identify(room.code, tokens[1], 'chan-1b', at(20))
+        self.assertEqual(change.events, [('PLAYER_RECONNECTED', {'participant_id': ids['Ana']})])
+        lobby, _, token = rooms.create_room(trivia_config(2), 'Eva', None, T0)
+        connect(lobby, token, 'lobby-0')
+        rooms.disconnect('lobby-0', at(1))
+        change, _ = rooms.identify(lobby.code, token, 'lobby-0b', at(5))
+        self.assertEqual(change.events, [('PLAYER_RECONNECTED', {'participant_id': lobby.participants.get().pk})])
+
+    def test_a_fast_reconnect_is_the_same_player_never_a_second_one(self):
+        # After a wake-up the device opens a new socket before the server has seen the old
+        # one close: the same token is the same participant, with no presence change.
+        room, ids, tokens = game_room(names=('Host', 'Ana', 'Luis'))
+        change, me = rooms.identify(room.code, tokens[1], 'chan-1-wake', at(5))
+        self.assertEqual((me.pk, change.events), (ids['Ana'], []))
+        self.assertEqual(room.participants.count(), 3)
+        # The old socket closes later: still connected through the new one.
+        self.assertEqual(rooms.disconnect('chan-1', at(6)).events, [])
+        self.assertEqual(room.participants.get(pk=ids['Ana']).presence, Presence.CONNECTED)
+
+    def test_back_after_being_inactive_keeps_the_same_place(self):
+        room, ids, tokens = game_room(names=('Host', 'Ana', 'Luis'))
+        seat = room.participants.get(pk=ids['Ana']).seat
+        rooms.disconnect('chan-1', at(1))
+        rooms.expire(room, at(31))
+        for channel in ('chan-1b', 'chan-1c'):
+            _, me = rooms.identify(room.code, tokens[1], channel, at(40))
+            self.assertEqual((me.pk, me.seat), (ids['Ana'], seat))
+        self.assertEqual(room.participants.count(), 3)
+        room.refresh_from_db()
+        self.assertEqual([p['id'] for p in room.state['config']['players']], [str(ids[n]) for n in ('Host', 'Ana', 'Luis')])
+
+
+@override_settings(PLAY_CONTENT_DIR=str(CONTENT))
+class SelectionTests(TestCase):
+    """C3: the option the active player has chosen but not confirmed, seen by every device;
+    never an answer, and only the active player may set it."""
+
+    def selection(self, room):
+        room.refresh_from_db()
+        return room_snapshot(room)['game']['selected_option_id']
+
+    def test_nothing_selected_until_the_active_player_chooses(self):
+        room, ids, _ = game_room()
+        self.assertIsNone(self.selection(room))
+        to_question(room, ids['Host'])
+        self.assertIsNone(self.selection(room))
+
+    def test_a_selection_is_shared_and_follows_each_change(self):
+        room, ids, _ = game_room()
+        to_question(room, ids['Host'])
+        change = send(room, ids['Host'], 'SELECT_OPTION', option_id='b')
+        self.assertEqual(change.events, [('OPTION_SELECTED', {'participant_id': ids['Host']})])
+        self.assertEqual(self.selection(room), 'b')
+        send(room, ids['Host'], 'SELECT_OPTION', option_id='c')
+        self.assertEqual(self.selection(room), 'c')
+        # The same option again changes nothing (no event, no new version).
+        version = room.version
+        self.assertEqual(send(room, ids['Host'], 'SELECT_OPTION', option_id='c').events, [])
+        self.assertEqual(room.version, version)
+
+    def test_a_selection_is_not_an_answer(self):
+        room, ids, _ = game_room()
+        to_question(room, ids['Host'])
+        deadline = room.deadline_at
+        send(room, ids['Host'], 'SELECT_OPTION', option_id=correct_option(room))
+        self.assertEqual((room.state['phase'], room.state['answers']), ('question', []))
+        self.assertEqual(room.deadline_at, deadline)
+        self.assertFalse(RoomAnswer.objects.exists())
+
+    def test_the_confirmed_answer_is_its_own_option_and_clears_the_selection(self):
+        room, ids, _ = game_room()
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'SELECT_OPTION', option_id=correct_option(room))
+        send(room, ids['Host'], 'ANSWER', option_id='b')
+        answer = room.state['answers'][-1]
+        self.assertEqual((answer['selectedOptionId'], answer['isCorrect']), ('b', False))
+        self.assertIsNone(self.selection(room))
+        send(room, ids['Host'], 'CONTINUE')
+        to_question(room, ids['Ana'])
+        self.assertIsNone(self.selection(room))
+
+    def test_a_timeout_ignores_the_selection(self):
+        room, ids, _ = game_room(time_per_question=30)
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'SELECT_OPTION', option_id=correct_option(room))
+        rooms.expire(room, at(31))
+        room.refresh_from_db()
+        answer = room.state['answers'][-1]
+        self.assertEqual((answer['selectedOptionId'], answer['timedOut']), (None, True))
+        self.assertIsNone(self.selection(room))
+
+    def test_only_the_active_player_selects_and_only_a_real_option(self):
+        room, ids, _ = game_room()
+        to_question(room, ids['Host'])
+        refused(self, 'not_your_turn', send, room, ids['Ana'], 'SELECT_OPTION', option_id='a')
+        refused(self, 'invalid_option', send, room, ids['Host'], 'SELECT_OPTION', option_id='z')
+        self.assertIsNone(self.selection(room))
+
+    def category(self, room):
+        room.refresh_from_db()
+        return room_snapshot(room)['game']['selected_category_id']
+
+    def test_a_category_selection_is_shared_and_follows_each_change(self):
+        room, ids, _ = game_room()
+        send(room, ids['Host'], 'ROLL', random=fixed(CHOOSE))
+        send(room, ids['Host'], 'CONTINUE')
+        self.assertIsNone(self.category(room))
+        change = send(room, ids['Host'], 'SELECT_CATEGORY', category_id='extreme-weather')
+        self.assertEqual(change.events, [('CATEGORY_SELECTION_CHANGED', {'participant_id': ids['Host']})])
+        self.assertEqual(self.category(room), 'extreme-weather')
+        send(room, ids['Host'], 'SELECT_CATEGORY', category_id='climate-science')
+        self.assertEqual(self.category(room), 'climate-science')
+        version = room.version
+        self.assertEqual(send(room, ids['Host'], 'SELECT_CATEGORY', category_id='climate-science').events, [])
+        self.assertEqual(room.version, version)
+        # Still choosing: a selection is not the choice.
+        self.assertEqual(room.state['phase'], 'choose')
+        self.assertFalse(room.questions.exists())
+
+    def test_the_confirmed_category_is_its_own_and_clears_the_selection(self):
+        room, ids, _ = game_room()
+        send(room, ids['Host'], 'ROLL', random=fixed(CHOOSE))
+        send(room, ids['Host'], 'CONTINUE')
+        send(room, ids['Host'], 'SELECT_CATEGORY', category_id='climate-science')
+        change = send(room, ids['Host'], 'CHOOSE_CATEGORY', category_id='extreme-weather')
+        self.assertEqual(change.events[0], ('CATEGORY_SELECTED', {'participant_id': ids['Host'], 'category_id': 'extreme-weather'}))
+        self.assertEqual(room.state['turn']['categoryId'], 'extreme-weather')
+        self.assertIsNone(self.category(room))
+
+    def test_only_the_active_player_selects_a_category_and_only_while_choosing(self):
+        room, ids, _ = game_room()
+        refused(self, 'stale_turn', send, room, ids['Host'], 'SELECT_CATEGORY', category_id='climate-science')
+        send(room, ids['Host'], 'ROLL', random=fixed(CHOOSE))
+        send(room, ids['Host'], 'CONTINUE')
+        refused(self, 'not_your_turn', send, room, ids['Ana'], 'SELECT_CATEGORY', category_id='climate-science')
+        refused(self, 'invalid_category', send, room, ids['Host'], 'SELECT_CATEGORY', category_id='climate-justice')
+        self.assertIsNone(self.category(room))
+
+    def test_no_selection_outside_the_open_question(self):
+        room, ids, _ = game_room()
+        refused(self, 'stale_turn', send, room, ids['Host'], 'SELECT_OPTION', option_id='a')
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', option_id='b')
+        refused(self, 'stale_turn', send, room, ids['Host'], 'SELECT_OPTION', option_id='a')

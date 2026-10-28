@@ -26,14 +26,14 @@ export function useAutoRead(source: string, chunks: string[]) {
     () =>
       speech.onResume(() => {
         const { settings: now, chunks: text } = latest.current
-        if (now.autoReadQuestions) speech.speak(source, text, { rate: rateFor(now.speechRate) })
+        if (now.autoReadQuestions) speech.speak(source, text, { rate: rateFor(now.speechRate), automatic: true })
       }),
     [source],
   )
 
   useEffect(() => {
     if (!enabled) return
-    const timer = setTimeout(() => speak(source, chunks), 0)
+    const timer = setTimeout(() => speak(source, chunks, true), 0)
     return () => {
       clearTimeout(timer)
       speech.stop(source)

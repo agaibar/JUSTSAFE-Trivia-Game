@@ -35,7 +35,20 @@ export function useTriviaSession(random: Random = Math.random) {
     [random],
   )
 
+  // The time ran out on the question open in `session`. A late call, after the game has moved
+  // on (answered, next question, another game), changes nothing.
+  const timeOut = useCallback(
+    (session: TriviaSession) => {
+      setState((prev) =>
+        prev.status === 'playing' && prev.session === session
+          ? { ...prev, session: triviaTransition(prev.session, { type: 'TIMEOUT' }, prev.bank, random) }
+          : prev,
+      )
+    },
+    [random],
+  )
+
   const exit = useCallback(() => setState({ status: 'idle' }), [])
 
-  return { state, start, dispatch, exit }
+  return { state, start, dispatch, timeOut, exit }
 }

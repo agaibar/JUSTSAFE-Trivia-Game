@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Timer } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { CircleCheck, Timer } from 'lucide-react'
 import { questionSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
@@ -9,7 +9,8 @@ import type { KitRewardContent } from '@/components/game/KitReward'
 import ContentCard from '@/components/game/ContentCard'
 import LearningPanel from '@/components/game/LearningPanel'
 import QuestionPath from '@/components/game/QuestionPath'
-import { waitingToAnswerText } from '@/components/trivia/triviaText'
+import { timeAnnouncement, timeShownText } from '@/components/game/timeText'
+import { choiceOfLabel, waitingToAnswerText } from '@/components/trivia/triviaText'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
 import type { AnswerRecord } from '@/types/game'
@@ -52,9 +53,18 @@ type QuestionViewProps = {
   // Several devices, on every device but the active player's: their name. The options are
   // shown, not chosen, and the learning state has no Next button.
   waitingFor?: string
-  // Several devices, timed games: the time left to answer, e.g. "25 seconds left".
-  timeLeft?: string
+  // Several devices, while the question is open: the option the active player has chosen
+  // but not confirmed. Seen (not selectable) on the other devices; on the active player's
+  // own device, the choice it starts with (e.g. after a reload). Null: none.
+  selectedOptionId?: string | null
+  // Timed games, while the question is open: the whole seconds left to answer (the
+  // server's clock on several devices, this device's otherwise). Absent or null: no limit.
+  secondsLeft?: number | null
+  // This device's clock only: the time waits while the question is read aloud automatically.
+  timePausedForReading?: boolean
   onAnswer: (optionId: string) => void
+  // Several devices: each choice before Confirm, for the other devices to see.
+  onSelect?: (optionId: string) => void
   onNext: () => void
 }
 
@@ -72,8 +82,11 @@ function QuestionView({
   hidePathProgress = false,
   confirmed,
   waitingFor,
-  timeLeft,
+  selectedOptionId = null,
+  secondsLeft = null,
+  timePausedForReading = false,
   onAnswer,
+  onSelect,
   onNext,
 }: QuestionViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
@@ -106,14 +119,7 @@ function QuestionView({
         </h1>
       </ContentCard>
 
-      {/* Seen, never only heard: screen readers hear it at a few moments (see RoomGame),
-          not every second. */}
-      {timeLeft && !confirmed && (
-        <p className="flex items-center gap-2 self-start rounded-lg border-2 border-input px-3 py-1 text-lg font-semibold tabular-nums">
-          <Timer aria-hidden="true" className="size-5 shrink-0" />
-          {timeLeft}
-        </p>
-      )}
+      <TimeLeft seconds={confirmed ? null : secondsLeft} pausedForReading={timePausedForReading} />
 
       {confirmed ? (
         <LearningPanel
@@ -130,13 +136,20 @@ function QuestionView({
           onNext={onNext}
         />
       ) : waitingFor ? (
-        <WatchedChoices question={question} questionNumber={questionNumber} waitingFor={waitingFor} />
+        <WatchedChoices
+          question={question}
+          questionNumber={questionNumber}
+          waitingFor={waitingFor}
+          selectedId={selectedOptionId}
+        />
       ) : (
         <AnswerChoices
           question={question}
           questionNumber={questionNumber}
           totalQuestions={totalQuestions}
           intro={turnLabel && `${turnLabel}.`}
+          initialSelectedId={selectedOptionId}
+          onSelect={onSelect}
           onConfirm={onAnswer}
         />
       )}
@@ -144,13 +157,39 @@ function QuestionView({
   )
 }
 
+// The time left: seen, never only heard. Screen readers hear it at 30, 10 and 5 seconds,
+// not every second.
+function TimeLeft({ seconds, pausedForReading }: { seconds: number | null; pausedForReading: boolean }) {
+  // The live region starts empty and is filled a moment later: a region that appears
+  // with its text is often not announced (e.g. "30 seconds left" as the question opens).
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 0)
+    return () => clearTimeout(timer)
+  }, [])
+  return (
+    <>
+      <p aria-live="assertive" className="sr-only">
+        {ready ? timeAnnouncement(seconds) : ''}
+      </p>
+      {seconds !== null && (
+        <p className="flex items-center gap-2 self-start rounded-lg border-2 border-input px-3 py-1 text-lg font-semibold tabular-nums">
+          <Timer aria-hidden="true" className="size-5 shrink-0" />
+          {timeShownText(seconds, pausedForReading)}
+        </p>
+      )}
+    </>
+  )
+}
+
 const LETTERS = ['A', 'B', 'C', 'D']
 
-type WatchedChoicesProps = { question: Question; questionNumber: number; waitingFor: string }
+type WatchedChoicesProps = { question: Question; questionNumber: number; waitingFor: string; selectedId: string | null }
 
 // Another player answers (several devices): the options as they see them, never
-// selectable here.
-function WatchedChoices({ question, questionNumber, waitingFor }: WatchedChoicesProps) {
+// selectable here. The one they have chosen (not confirmed yet) is marked, and follows
+// each change; it is only an answer once they confirm it.
+function WatchedChoices({ question, questionNumber, waitingFor, selectedId }: WatchedChoicesProps) {
   const waiting = waitingToAnswerText(waitingFor)
   const chunks = [...questionSpeech(question, questionNumber, undefined), waiting]
   useAutoRead('question', chunks)
@@ -161,23 +200,42 @@ function WatchedChoices({ question, questionNumber, waitingFor }: WatchedChoices
         <ListenButton source="question" chunks={chunks} what="the question" />
       </div>
       <ul className="grid gap-3 md:standard-text:auto-rows-fr md:standard-text:grid-cols-2">
-        {question.options.map((option, index) => (
-          <li
-            key={option.id}
-            className="flex min-h-16 items-center gap-4 rounded-xl border-2 border-input bg-card px-4 py-3 text-lg font-medium"
-          >
-            <span
-              aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-lg border-2 border-input bg-secondary text-lg font-bold"
+        {question.options.map((option, index) => {
+          const chosen = option.id === selectedId
+          return (
+            <li
+              key={option.id}
+              data-chosen={chosen || undefined}
+              className={cn(
+                'flex min-h-16 items-center gap-4 rounded-xl border-2 bg-card px-4 py-3 text-lg font-medium',
+                chosen ? 'border-primary bg-primary/5' : 'border-input',
+              )}
             >
-              {LETTERS[index]}
-            </span>
-            <span>
-              <span className="sr-only">{LETTERS[index]}: </span>
-              {option.text}
-            </span>
-          </li>
-        ))}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'grid size-10 shrink-0 place-items-center rounded-lg border-2 text-lg font-bold',
+                  chosen ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-secondary',
+                )}
+              >
+                {LETTERS[index]}
+              </span>
+              <span className="flex flex-col gap-0.5">
+                {chosen && (
+                  <span className="inline-flex items-center gap-1 text-base font-bold text-primary">
+                    <CircleCheck aria-hidden="true" className="size-5" />
+                    {choiceOfLabel(waitingFor)}
+                    <span className="sr-only">: </span>
+                  </span>
+                )}
+                <span>
+                  <span className="sr-only">{LETTERS[index]}: </span>
+                  {option.text}
+                </span>
+              </span>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

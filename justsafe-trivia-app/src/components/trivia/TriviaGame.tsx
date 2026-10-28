@@ -11,6 +11,7 @@ import { triviaReview } from '@/components/trivia/triviaReview'
 import {
   answerOfLabel,
   nextActionLabel,
+  PLAYER_AWAY_TEXT,
   TIMED_OUT_VERDICT,
   timedOutVerdict,
   triviaRewardLines,
@@ -46,10 +47,15 @@ export type TriviaRemote = {
   // This device may act now (the active player, connected). Otherwise each screen shows
   // what this device waits for instead of its controls.
   canAct: boolean
-  // Timed games, while the question is open, e.g. "25 seconds left".
-  timeLeft?: string
-  // The last answer ran out of time.
-  timedOut: boolean
+  // In the learning state: who plays next, from the server (null: nobody, the game ends).
+  nextPlayerId: string | null
+  // While the question is open: the option the active player has chosen, not confirmed
+  // yet (seen on the other devices; restored on the active one after a reload), or null.
+  selectedOptionId: string | null
+  // The same for the category after a "Choose" face, until it is confirmed, or null.
+  selectedCategoryId: CategoryId | null
+  // The players who cannot act now (connection lost, away too long, gone), by id.
+  away: Record<string, keyof typeof PLAYER_AWAY_TEXT>
 }
 
 type TriviaGameProps = {
@@ -58,10 +64,19 @@ type TriviaGameProps = {
   categories: Category[]
   // Absent: Single Player and One device, played on this device.
   remote?: TriviaRemote
+  // Timed games, while the question is open: the whole seconds left. Absent or null: no
+  // limit.
+  secondsLeft?: number | null
+  // Single Player and One device: the time waits while the question is read aloud.
+  timePausedForReading?: boolean
   onRoll: () => void
   onContinue: () => void
   onChoose: (categoryId: CategoryId) => void
+  // Several devices: the active player chose a category (not the choice: only shown).
+  onSelectCategory?: (categoryId: CategoryId) => void
   onAnswer: (optionId: string) => void
+  // Several devices: the active player chose an option (not an answer: only shown).
+  onSelect?: (optionId: string) => void
   // Absent: the result offers no "Play again" (several devices).
   onPlayAgain?: () => void
   onExit: () => void
@@ -76,10 +91,14 @@ function TriviaGame({
   bank,
   categories,
   remote,
+  secondsLeft = null,
+  timePausedForReading = false,
   onRoll,
   onContinue,
   onChoose,
+  onSelectCategory,
   onAnswer,
+  onSelect,
   onPlayAgain,
   onExit,
 }: TriviaGameProps) {
@@ -185,7 +204,7 @@ function TriviaGame({
       {multiplayer && (
         <div className="lg:col-span-2">
           <TriviaPlayersPanel
-            players={players.map((p) => ({ ...p, pieces: kitOf(p.id) }))}
+            players={players.map((p) => ({ ...p, pieces: kitOf(p.id), away: remote?.away[p.id] }))}
             activePlayerId={player.id}
           />
         </div>
@@ -236,7 +255,14 @@ function TriviaGame({
         // Only the categories of this game (the engine refuses any other).
         return (
           <div key={`choose-${session.turnIndex}`} className="trivia-screen-in">
-            <TriviaChooseView options={kit} turnLabel={turn} waitingFor={waitingFor} onConfirm={onChoose} />
+            <TriviaChooseView
+              options={kit}
+              turnLabel={turn}
+              waitingFor={waitingFor}
+              selectedId={remote?.selectedCategoryId ?? null}
+              onSelect={onSelectCategory}
+              onConfirm={onChoose}
+            />
           </div>
         )
     }
@@ -250,8 +276,9 @@ function TriviaGame({
     const questionNumber = questionsPlayed(session, player.id) + (session.phase === 'question' ? 1 : 0)
     // After the answer: one player always goes on ("Next turn"); on One device a correct
     // answer keeps the turn ("Roll again") and a wrong one names the next player. The
-    // answer that completes a Kit shows "See results" (isLastQuestion).
-    const next = getNextPlayer(session)
+    // answer that completes a Kit shows "See results" (isLastQuestion). Several devices:
+    // the server names the next player, so a player away too long is never named.
+    const next = remote ? players.find((p) => p.id === remote.nextPlayerId) : getNextPlayer(session)
     const nextLabel = nextActionLabel({
       multiplayer,
       next: next && { name: next.name, samePlayer: next.id === player.id },
@@ -280,14 +307,17 @@ function TriviaGame({
               reward: rewardLines && { ...rewardLines, animate: true },
               isLastQuestion: isKitComplete(session, player.id),
               nextLabel,
-              // Several devices: running out of time, and whose answer it was.
-              verdict: remote?.timedOut ? (yours ? TIMED_OUT_VERDICT : timedOutVerdict(player.name)) : undefined,
+              // Running out of time, and whose answer it was (several devices).
+              verdict: answer.timedOut ? (yours ? TIMED_OUT_VERDICT : timedOutVerdict(player.name)) : undefined,
               answerLabel: yours ? undefined : answerOfLabel(player.name),
             }
           }
           waitingFor={waitingFor}
-          timeLeft={session.phase === 'question' ? remote?.timeLeft : undefined}
+          selectedOptionId={remote?.selectedOptionId ?? null}
+          secondsLeft={session.phase === 'question' ? secondsLeft : null}
+          timePausedForReading={timePausedForReading}
           onAnswer={onAnswer}
+          onSelect={onSelect}
           onNext={onContinue}
         />
       </div>

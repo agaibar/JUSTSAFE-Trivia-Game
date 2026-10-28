@@ -1,5 +1,5 @@
 import type { CategoryId } from '@/types/question'
-import type { Player, QuizAnswer, QuizDifficulty } from '@/types/quiz'
+import type { Player, QuizAnswer, QuizDifficulty, TimePerQuestion } from '@/types/quiz'
 
 // Trivia: roll the die, answer a question of that category, and build the Resilience
 // Kit until it is complete. Variant Normal only (Express later).
@@ -14,6 +14,8 @@ export interface TriviaConfig {
   categoryIds: CategoryId[]
   difficulty: QuizDifficulty
   partsPerPiece: number
+  // Absent: no limit (as before the timer existed).
+  timePerQuestion?: TimePerQuestion
 }
 
 // A category face, or a face that lets the player choose any category.
@@ -55,3 +57,6 @@ export type TriviaAction =
   | { type: 'ANSWER'; optionId: string }
   // After the die result, and after the learning state.
   | { type: 'CONTINUE' }
+  // The time per question ran out (sent by the clock, never by a player): a wrong answer
+  // with no option, as on the server (backend/play/rules/trivia_game.py `timeout`).
+  | { type: 'TIMEOUT' }

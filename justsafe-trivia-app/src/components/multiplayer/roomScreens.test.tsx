@@ -1,0 +1,171 @@
+// What the game screens on several devices show (C3 feedback), rendered to markup: there is
+// no DOM test library, so only what a first render shows is checked here; the taps
+// themselves are covered by the headless browser runs.
+import type { ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import RoomGameMenu from '@/components/multiplayer/RoomGameMenu'
+import TriviaPlayersPanel, { type TriviaPlayerKit } from '@/components/trivia/TriviaPlayersPanel'
+import QuestionView from '@/components/views/QuestionView'
+import TriviaChooseView from '@/components/views/TriviaChooseView'
+import { ROOM_MENU_DESCRIPTION } from '@/multiplayer/lobbyText'
+import type { Category, CategoryId, Question } from '@/types/question'
+
+// Reading aloud needs the browser's speech: not part of what is checked here.
+vi.mock('@/accessibility/useAutoRead', () => ({ useAutoRead: () => {} }))
+vi.mock('@/components/accessibility/ListenButton', () => ({ default: () => null }))
+
+// A dialog's portal needs a document: rendered in place instead.
+vi.mock('radix-ui', async (original) => {
+  const radix = await original<typeof import('radix-ui')>()
+  return { ...radix, Dialog: { ...radix.Dialog, Portal: ({ children }: { children: ReactNode }) => children } }
+})
+
+const QUESTION: Question = {
+  id: 'cs1',
+  categoryId: 'climate-science',
+  difficulty: 'basic',
+  prompt: 'Why is it warming?',
+  options: [
+    { id: 'a', text: 'Fossil fuels' },
+    { id: 'b', text: 'The Sun' },
+    { id: 'c', text: 'Volcanoes' },
+    { id: 'd', text: 'Seasons' },
+  ],
+  correctOptionId: '',
+  feedback: { explanation: '', takeaway: '', resilienceConnection: '' },
+  validationStatus: 'mock',
+}
+
+const noop = () => {}
+
+function question(props: Partial<Parameters<typeof QuestionView>[0]> = {}) {
+  return renderToStaticMarkup(
+    <QuestionView question={QUESTION} questionNumber={1} onAnswer={noop} onNext={noop} {...props} />,
+  )
+}
+
+// The markup of one option: a list item when watched, a label (with its radio) when chosen.
+function option(html: string, text: string, tag = 'li') {
+  const items = html.split(`<${tag}`).slice(1)
+  return items.find((item) => item.includes(text)) ?? ''
+}
+
+describe("the active player's choice, on the other devices", () => {
+  it('shows which option they have chosen, marked in words', () => {
+    const html = question({ waitingFor: 'Ana', selectedOptionId: 'c' })
+    expect(option(html, 'Volcanoes')).toContain('data-chosen="true"')
+    expect(option(html, 'Volcanoes')).toContain("Ana&#x27;s choice")
+    for (const other of ['Fossil fuels', 'The Sun', 'Seasons']) {
+      expect(option(html, other)).not.toContain('data-chosen')
+    }
+    expect(html.match(/s choice/g)).toHaveLength(1)
+  })
+
+  it('nothing chosen yet: no option is marked', () => {
+    const html = question({ waitingFor: 'Ana', selectedOptionId: null })
+    expect(html).not.toContain('data-chosen')
+    expect(html).not.toContain('s choice')
+  })
+
+  it('cannot be changed or confirmed from there: no radio, no Confirm', () => {
+    const html = question({ waitingFor: 'Ana', selectedOptionId: 'c' })
+    expect(html).not.toContain('<input')
+    expect(html).not.toContain('<button type="button" data-slot="button"')
+    expect(html).not.toContain('Confirm answer')
+    expect(html).toContain('Waiting for Ana to answer…')
+  })
+})
+
+describe("the active player's own device", () => {
+  it('chooses with radios and Confirm, as before', () => {
+    const html = question({ selectedOptionId: null })
+    expect(html.match(/type="radio"/g)).toHaveLength(4)
+    expect(html).not.toMatch(/type="radio"[^>]*checked/)
+    expect(html).toContain('Confirm answer')
+  })
+
+  it('after a reload, its choice is still selected (not answered)', () => {
+    const html = question({ selectedOptionId: 'b' })
+    expect(option(html, 'The Sun', 'label')).toMatch(/type="radio"[^>]*checked/)
+    expect(html).toContain('Confirm answer')
+  })
+})
+
+describe("the active player's category, before Confirm", () => {
+  const category = (id: CategoryId, name: string): Category => ({ id, name, resilienceArea: '', description: '' })
+  const options = [category('climate-science', 'Climate science'), category('extreme-weather', 'Extreme weather')].map(
+    (c) => ({ category: c, piece: { categoryId: c.id, parts: 0, partsPerPiece: 2, state: 'locked' as const } }),
+  )
+  const choose = (props: Partial<Parameters<typeof TriviaChooseView>[0]> = {}) =>
+    renderToStaticMarkup(<TriviaChooseView options={options} onConfirm={noop} {...props} />)
+
+  it('the other devices see which one, marked in words, and cannot change or confirm it', () => {
+    const html = choose({ waitingFor: 'Ana', selectedId: 'extreme-weather' })
+    expect(option(html, 'Extreme weather', 'label')).toContain('data-selected="true"')
+    expect(option(html, 'Extreme weather', 'label')).toContain("Ana&#x27;s choice")
+    expect(option(html, 'Climate science', 'label')).not.toContain('data-selected')
+    expect(html.match(/s choice/g)).toHaveLength(1)
+    expect(html.match(/type="radio"[^>]*disabled/g)).toHaveLength(2)
+    expect(html).not.toContain('Confirm category')
+  })
+
+  it('nothing chosen yet: nothing marked', () => {
+    const html = choose({ waitingFor: 'Ana', selectedId: null })
+    expect(html).not.toContain('data-selected')
+    expect(html).not.toContain('s choice')
+  })
+
+  it('the active device chooses as before; after a reload its choice is still selected', () => {
+    expect(choose()).not.toMatch(/type="radio"[^>]*checked/)
+    const html = choose({ selectedId: 'climate-science' })
+    expect(option(html, 'Climate science', 'label')).toMatch(/type="radio"[^>]*checked/)
+    expect(html).not.toContain('s choice')
+    expect(html).toContain('Confirm category')
+  })
+})
+
+describe('players who cannot act now', () => {
+  const players: TriviaPlayerKit[] = [
+    { id: '1', name: 'Host', pieces: [] },
+    { id: '2', name: 'Ana', pieces: [], away: 'disconnected' },
+    { id: '3', name: 'Luis', pieces: [], away: 'inactive' },
+    { id: '4', name: 'Eva', pieces: [], away: 'left' },
+  ]
+  const html = renderToStaticMarkup(<TriviaPlayersPanel players={players} activePlayerId="1" />)
+  const row = (name: string) => html.split('<li').find((item) => item.includes(`>${name}<`)) ?? ''
+
+  it('stay in the list, greyed out, with the reason in words', () => {
+    expect(row('Ana')).toContain('data-away="disconnected"')
+    expect(row('Ana')).toContain('opacity-60')
+    expect(row('Ana')).toContain('Connection lost')
+    expect(row('Luis')).toContain('Away')
+    expect(row('Eva')).toContain('Left the game')
+  })
+
+  it('a connected player looks as before', () => {
+    expect(row('Host')).not.toContain('data-away')
+    expect(row('Host')).not.toContain('opacity-60')
+    expect(row('Host')).toContain('Playing now')
+  })
+})
+
+describe('the Menu during a game on several devices', () => {
+  const menu = (open: boolean) =>
+    renderToStaticMarkup(
+      <RoomGameMenu open={open} onOpenChange={noop} onOpenAccessibility={noop} onOpenHowToPlay={noop} onLeave={noop} />,
+    )
+
+  it('has Leave the game, with the game options, and says it is not a pause', () => {
+    const html = menu(true)
+    for (const item of ['Back to the game', 'Accessibility', 'How to play', 'Leave the game']) {
+      expect(html).toContain(item)
+    }
+    expect(html).toContain(ROOM_MENU_DESCRIPTION)
+    expect(html).not.toContain('Game paused')
+  })
+
+  it('shows nothing until it is opened', () => {
+    expect(menu(false)).not.toContain('Leave the game')
+  })
+})

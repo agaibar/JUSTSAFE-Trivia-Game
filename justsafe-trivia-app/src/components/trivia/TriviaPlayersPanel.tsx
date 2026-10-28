@@ -1,9 +1,15 @@
 import type { CSSProperties } from 'react'
-import { Play } from 'lucide-react'
+import { LogOut, Play, WifiOff } from 'lucide-react'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { defaultPlayerName } from '@/components/quiz/quizText'
 import TriviaKitPiece from '@/components/trivia/TriviaKitPiece'
-import { kitPartsText, PLAYING_NOW, playerKitLabel, TURN_TRACKER_LABEL } from '@/components/trivia/triviaText'
+import {
+  kitPartsText,
+  PLAYER_AWAY_TEXT,
+  PLAYING_NOW,
+  playerKitLabel,
+  TURN_TRACKER_LABEL,
+} from '@/components/trivia/triviaText'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
 import type { Category } from '@/types/question'
@@ -14,6 +20,8 @@ export type TriviaPlayerKit = {
   name: string
   // The player's four Kit pieces, in Kit order.
   pieces: { category: Category; piece: TriviaPiece }[]
+  // Several devices: this player cannot act now (connection lost, away too long, gone).
+  away?: keyof typeof PLAYER_AWAY_TEXT
 }
 
 type TriviaPlayersPanelProps = {
@@ -32,6 +40,8 @@ type TriviaPlayersPanelProps = {
 // the pieces show it. The active player is marked by background, border, a
 // filled number, a play icon and the words — never colour alone; on desktop a turn
 // indicator also slides to them when the turn passes.
+// Several devices: a player who cannot act now is greyed out, like a control that cannot
+// be used, and says why beside the name ("Connection lost", "Away"). They stay in the list.
 function TriviaPlayersPanel({ players, activePlayerId }: TriviaPlayersPanelProps) {
   const activeIndex = Math.max(
     0,
@@ -54,10 +64,13 @@ function TriviaPlayersPanel({ players, activePlayerId }: TriviaPlayersPanelProps
           const number = index + 1
           const parts = player.pieces.reduce((sum, { piece }) => sum + piece.parts, 0)
           const total = player.pieces.reduce((sum, { piece }) => sum + piece.partsPerPiece, 0)
+          const dim = player.away && 'opacity-60'
+          const AwayIcon = player.away === 'left' ? LogOut : WifiOff
           return (
             <li
               key={player.id}
               aria-current={active ? 'true' : undefined}
+              data-away={player.away}
               className={cn(
                 'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border-2 px-2 py-0.5 sm:py-1',
                 // Desktop: segments of one strip, divided by a thin line.
@@ -71,13 +84,13 @@ function TriviaPlayersPanel({ players, activePlayerId }: TriviaPlayersPanelProps
                 <PlayerBadge
                   number={number}
                   active={active}
-                  className="size-6 text-sm sm:size-7 lg:size-8 lg:text-base"
+                  className={cn('size-6 text-sm sm:size-7 lg:size-8 lg:text-base', dim)}
                 />
                 {/* The name never gets narrower than its longest word: when the mini Kit does
                     not fit beside it, the Kit moves under the name instead of squeezing it
                     letter by letter. (Names are at most 20 characters, so one always fits.) */}
                 <span className="flex min-w-min flex-1 flex-wrap items-baseline gap-x-1.5 leading-snug lg:text-lg 2xl:text-xl">
-                  <span className="font-semibold">
+                  <span className={cn('font-semibold', dim)}>
                     {player.name !== defaultPlayerName(number) && (
                       <span className="sr-only">{defaultPlayerName(number)}: </span>
                     )}
@@ -89,6 +102,13 @@ function TriviaPlayersPanel({ players, activePlayerId }: TriviaPlayersPanelProps
                     <span className="text-base font-semibold text-primary lg:hidden">
                       <span aria-hidden="true">· </span>
                       {PLAYING_NOW}
+                    </span>
+                  )}
+                  {player.away && (
+                    <span className="inline-flex items-center gap-1 text-base font-semibold text-muted-foreground">
+                      <span aria-hidden="true">· </span>
+                      <AwayIcon aria-hidden="true" className="size-4 shrink-0" />
+                      {PLAYER_AWAY_TEXT[player.away]}
                     </span>
                   )}
                 </span>
@@ -105,7 +125,7 @@ function TriviaPlayersPanel({ players, activePlayerId }: TriviaPlayersPanelProps
                 </span>
               )}
               {!active && (
-                <ul aria-label={playerKitLabel(player.name)} className="ml-auto flex shrink-0 gap-1 lg:ml-0">
+                <ul aria-label={playerKitLabel(player.name)} className={cn('ml-auto flex shrink-0 gap-1 lg:ml-0', dim)}>
                   {player.pieces.map(({ category, piece }) => (
                     <TriviaKitPiece
                       key={category.id}

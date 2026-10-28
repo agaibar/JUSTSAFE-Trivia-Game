@@ -412,13 +412,18 @@ def identify(code: str, token: str | None, channel_name: str, now: datetime):
     if me.presence == Presence.CONNECTED:
         return Change(room), me
     first = me.first_connected_at is None
+    # Back after the game went on without this player (away past the 30 s): its device
+    # says so (PLAYER_RECONNECTED was_inactive).
+    was_inactive = me.presence == Presence.INACTIVE
     me.presence = Presence.CONNECTED
     me.disconnected_at = None
     me.first_connected_at = me.first_connected_at or now
-    me.save(update_fields=['presence', 'disconnected_at', 'first_connected_at'])
+    me.back_from_away = me.back_from_away or was_inactive
+    me.save(update_fields=['presence', 'disconnected_at', 'first_connected_at', 'back_from_away'])
     _bump(room)
     name = 'PLAYER_CONNECTED' if first else 'PLAYER_RECONNECTED'
-    return Change(room, _with_ready(room, was_ready, [(name, {'participant_id': me.pk})])), me
+    payload = {'participant_id': me.pk, **({'was_inactive': True} if was_inactive else {})}
+    return Change(room, _with_ready(room, was_ready, [(name, payload)])), me
 
 
 @_retrying

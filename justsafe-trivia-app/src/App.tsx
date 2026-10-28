@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech } from '@/accessibility/speech'
 import { useAccount } from '@/account/accountContext'
@@ -18,6 +18,7 @@ import AppShell from '@/components/layout/AppShell'
 import PlayersOverview from '@/components/quiz/PlayersOverview'
 import { nextTurnLabel, progressText, rewardLines, turnLabel } from '@/components/quiz/quizText'
 import TriviaGame from '@/components/trivia/TriviaGame'
+import { TIMED_OUT_VERDICT } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
 import JoinRoomView from '@/components/views/JoinRoomView'
 import MultiplayerView from '@/components/views/MultiplayerView'
@@ -32,6 +33,8 @@ import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from 
 import { getCurrentPlayer } from '@/core/trivia/triviaEngine'
 import { kitPieces, playerScore, rewardForLastAnswer } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
+import { localTimerPaused, readingQuestionAloud, useLocalQuestionTimer } from '@/hooks/useLocalQuestionTimer'
+import { usePageVisible } from '@/hooks/usePageVisible'
 import { useQuizSession, type QuizState } from '@/hooks/useQuizSession'
 import { useTriviaSession } from '@/hooks/useTriviaSession'
 import { rememberTicket, ticketFor, type RoomTicket } from '@/multiplayer/deviceTokens'
@@ -134,6 +137,16 @@ function App() {
   const onWelcome = state.status === 'idle' && trivia.state.status === 'idle' && roomFlow === null
   // In a room (lobby or started): the logo asks before leaving it.
   const inRoom = roomFlow?.screen === 'room'
+  // A game on several devices being played (RoomView says so; not the lobby or the
+  // results): like a round here, the header has the Menu (with Leave the game) instead of
+  // the account. Its Menu is not a pause: the game runs on the server.
+  const [roomGameOn, setRoomGameOn] = useState(false)
+  const roomGameActive = useCallback((active: boolean) => {
+    setRoomGameOn(active)
+    // The game ended (or this device left it) with the Menu open: nothing to return to.
+    if (!active) setMenuOpen(false)
+  }, [])
+  const inRoomGame = inRoom && roomGameOn
   // Leaving Trivia also leaves the set-up it was started from: back to Home.
   const exitTrivia = () => {
     trivia.exit()
@@ -156,13 +169,25 @@ function App() {
   // until the player confirms).
   const onLogo = () => (inRound || inRoom ? setLeaveOpen(true) : goHome())
 
-  // Pause model: any dialog over an active round pauses it (the modal blocks the
-  // game). A future timer derives isPaused = inRound && dialogOpen; the rules stay
-  // unaware.
+  // Pause model: the game's own dialogs over an active round pause it (the modal blocks
+  // the game; account screens are not part of a round). The time per question (Single
+  // Player, One device) also waits while the page is hidden and while the question is
+  // read aloud automatically; the rules stay unaware.
+  const pageVisible = usePageVisible()
+  const speaking = useSyncExternalStore(speech.subscribe, speech.getState)
+  const timerPaused = localTimerPaused({
+    gameDialogOpen: isMenuOpen || isPanelOpen || infoPanel !== null || isLeaveOpen,
+    pageHidden: !pageVisible,
+    speech: speaking,
+  })
+  const pausedForReading = readingQuestionAloud(speaking)
+  const quizSession = state.status === 'playing' ? state.session : null
+  const triviaTimer = useLocalQuestionTimer(triviaSession, timerPaused, trivia.timeOut)
+  const quizTimer = useLocalQuestionTimer(quizSession, timerPaused, quiz.timeOut)
 
   return (
     <AppShell
-      onOpenMenu={inRound || onWelcome ? () => setMenuOpen(true) : undefined}
+      onOpenMenu={inRound || onWelcome || inRoomGame ? () => setMenuOpen(true) : undefined}
       // Full-screen app layout: Welcome, Multiplayer, set-up and Trivia (also for
       // projection). The Quiz's question and result screens keep their reading column.
       wide={
@@ -173,7 +198,7 @@ function App() {
         state.status === 'loading'
       }
       onHome={onLogo}
-      showAccount={!inRound}
+      showAccount={!inRound && !inRoomGame}
     >
       {roomFlow?.screen === 'room' ? (
         <RoomView
@@ -182,6 +207,13 @@ function App() {
           initialRoom={roomFlow.initial}
           onExit={goHome}
           onRejoin={(code) => setRoomFlow({ screen: 'join', code })}
+          menu={{
+            open: isMenuOpen,
+            onOpenChange: setMenuOpen,
+            onOpenAccessibility: () => setPanelOpen(true),
+            onOpenHowToPlay: () => setInfoPanel('how-to-play'),
+          }}
+          onGameActive={roomGameActive}
         />
       ) : roomFlow?.screen === 'join' ? (
         <JoinRoomView
@@ -203,7 +235,12 @@ function App() {
           onRoll={() => trivia.dispatch({ type: 'ROLL' })}
           onContinue={() => trivia.dispatch({ type: 'CONTINUE' })}
           onChoose={(categoryId) => trivia.dispatch({ type: 'CHOOSE_CATEGORY', categoryId })}
-          onAnswer={(optionId) => trivia.dispatch({ type: 'ANSWER', optionId })}
+          // At zero the time out is already on its way: a late Confirm is not an answer.
+          onAnswer={(optionId) => {
+            if (!triviaTimer.expired) trivia.dispatch({ type: 'ANSWER', optionId })
+          }}
+          secondsLeft={triviaTimer.secondsLeft}
+          timePausedForReading={pausedForReading}
           onPlayAgain={() => {
             if (trivia.state.status !== 'playing') return
             if (settings.autoReadQuestions) speech.prime()
@@ -251,7 +288,11 @@ function App() {
             saving.gameStarted()
             trivia.start(config, state)
           }}
-          onAnswer={(optionId) => quiz.dispatch({ type: 'ANSWER', optionId })}
+          onAnswer={(optionId) => {
+            if (!quizTimer.expired) quiz.dispatch({ type: 'ANSWER', optionId })
+          }}
+          secondsLeft={quizTimer.secondsLeft}
+          timePausedForReading={pausedForReading}
           onContinue={() => quiz.dispatch({ type: 'CONTINUE' })}
           onPlayAgain={() => {
             if (state.status !== 'playing') return
@@ -383,6 +424,10 @@ type GameScreenProps = {
   onStart: Parameters<typeof QuizSetupView>[0]['onStart']
   onStartTrivia: NonNullable<Parameters<typeof QuizSetupView>[0]['onStartTrivia']>
   onAnswer: (optionId: string) => void
+  // The time per question: the whole seconds left (null: no limit), and whether it waits
+  // for the automatic reading of the question.
+  secondsLeft: number | null
+  timePausedForReading: boolean
   onContinue: () => void
   onPlayAgain: () => void
   onBackToSetup: () => void
@@ -407,6 +452,8 @@ function GameScreen({
   onStart,
   onStartTrivia,
   onAnswer,
+  secondsLeft,
+  timePausedForReading,
   onContinue,
   onPlayAgain,
   onBackToSetup,
@@ -543,8 +590,12 @@ function GameScreen({
           reward,
           isLastQuestion: isLastTurn(session),
           nextLabel: multiplayer && next ? nextTurnLabel(next.player.name) : undefined,
+          // On One device too: the active player is addressed.
+          verdict: answer.timedOut ? TIMED_OUT_VERDICT : undefined,
         }
       }
+      secondsLeft={secondsLeft}
+      timePausedForReading={timePausedForReading}
       onAnswer={onAnswer}
       onNext={onContinue}
     />

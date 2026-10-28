@@ -47,6 +47,14 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    id: 'time',
+    heading: 'Time per question',
+    paragraphs: [
+      'In Single Player and on one device, the set-up lets you choose a time per question: no limit (the default), or 30, 40, 50 or 60 seconds. The time left is shown under the question.',
+      'When the time runs out, the answer counts as wrong, even if you had chosen one without confirming it, and the correct answer and what to remember are shown. The time stops while the menu, Accessibility, How to play or the leave question is open, while the app is in the background or the screen is locked, and while the question is read aloud automatically. Pressing Listen does not stop it.',
+    ],
+  },
+  {
     id: 'multi-device',
     heading: 'Multiplayer on several devices',
     paragraphs: [

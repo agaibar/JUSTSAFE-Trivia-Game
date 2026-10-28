@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { CheckCircle2, Info } from 'lucide-react'
+import { CheckCircle2, CircleCheck, Info } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
@@ -7,6 +7,7 @@ import {
   CHOOSE_BUTTON,
   CHOOSE_MISSING,
   CHOOSE_TITLE,
+  choiceOfLabel,
   pieceProgressText,
   waitingToChooseText,
 } from '@/components/trivia/triviaText'
@@ -25,6 +26,11 @@ type TriviaChooseViewProps = {
   // Several devices, on every device but the active player's: their name. The categories
   // are shown, not chosen.
   waitingFor?: string
+  // Several devices: the category the active player has chosen, not confirmed yet. Marked
+  // on the other devices; restored on the active one after a reload.
+  selectedId?: CategoryId | null
+  // Several devices: the active player chose a category (only shown to the others).
+  onSelect?: (categoryId: CategoryId) => void
   onConfirm: (categoryId: CategoryId) => void
 }
 
@@ -32,10 +38,19 @@ type TriviaChooseViewProps = {
 // selection (as with answers). Native radios keep keyboard and screen-reader
 // behaviour standard; each tile shows the Kit progress so the choice is informed.
 // Only the categories passed in can be chosen (the engine refuses any other).
-function TriviaChooseView({ options, turnLabel, waitingFor, onConfirm }: TriviaChooseViewProps) {
+function TriviaChooseView({
+  options,
+  turnLabel,
+  waitingFor,
+  selectedId: shared = null,
+  onSelect,
+  onConfirm,
+}: TriviaChooseViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const name = useId()
-  const [selectedId, setSelectedId] = useState<CategoryId | null>(null)
+  const [chosen, setChosen] = useState<CategoryId | null>(shared)
+  // Another player chooses: theirs, as the server last said it.
+  const selectedId = waitingFor ? shared : chosen
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
   // In screen order: the heading, then each category with its Kit progress. (The turn was
@@ -94,8 +109,9 @@ function TriviaChooseView({ options, turnLabel, waitingFor, onConfirm }: TriviaC
                   disabled={waitingFor !== undefined}
                   checked={checked}
                   onChange={() => {
-                    setSelectedId(category.id)
+                    setChosen(category.id)
                     setMissingAttempts(0)
+                    onSelect?.(category.id)
                   }}
                   className="size-5 shrink-0 accent-primary focus-visible:outline-none"
                 />
@@ -106,6 +122,13 @@ function TriviaChooseView({ options, turnLabel, waitingFor, onConfirm }: TriviaC
                   <Icon className="size-6" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  {waitingFor && checked && (
+                    <span className="inline-flex items-center gap-1 text-base font-bold text-primary">
+                      <CircleCheck aria-hidden="true" className="size-5" />
+                      {choiceOfLabel(waitingFor)}
+                      <span className="sr-only">: </span>
+                    </span>
+                  )}
                   <span className="text-lg font-semibold [overflow-wrap:anywhere]">{category.name}</span>
                   {/* The Kit piece: dots and words (and a tick when complete), never colour alone. */}
                   <span className="flex items-center gap-1.5 text-base text-muted-foreground">

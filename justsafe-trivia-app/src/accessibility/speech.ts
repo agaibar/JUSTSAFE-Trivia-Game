@@ -18,6 +18,8 @@ export interface SpeechState {
   speaking: boolean
   // Which control started the reading (e.g. 'question', 'remember').
   source: string | null
+  // Started by automatic reading, not by Listen: the local question timer waits for it.
+  automatic?: true
 }
 
 const IDLE: SpeechState = { speaking: false, source: null }
@@ -37,12 +39,12 @@ export function createSpeechController(provider: SpeechProvider) {
     isSupported: () => provider.isSupported(),
 
     // Always starts from the beginning and cancels whatever was being read.
-    speak(source: string, chunks: string[], options: { rate: number }) {
+    speak(source: string, chunks: string[], options: { rate: number; automatic?: boolean }) {
       if (!provider.isSupported() || chunks.length === 0) return
       provider.cancel()
       const id = ++current
-      setState({ speaking: true, source })
-      provider.speak(chunks, options, () => {
+      setState({ speaking: true, source, ...(options.automatic ? { automatic: true as const } : {}) })
+      provider.speak(chunks, { rate: options.rate }, () => {
         if (id === current) setState(IDLE)
       })
     },
@@ -78,7 +80,7 @@ export function createSpeechController(provider: SpeechProvider) {
 
     prime: () => provider.prime(),
 
-    // Start/end transitions are what a future timer would observe.
+    // Start/end transitions are what the local question timer observes.
     getState: () => state,
     subscribe(listener: () => void) {
       listeners.add(listener)

@@ -1,6 +1,7 @@
 // The data of a player's result: their four Kit pieces, each with its figures and the
 // questions of that category (Player → 4 categories → questions). Pure, so the result
 // screens only present it and tests can check it.
+import { TIMED_OUT_ANSWER } from '@/components/trivia/triviaText'
 import {
   triviaCategoryStats,
   triviaKit,
@@ -38,11 +39,11 @@ export function triviaReview(session: TriviaSession, bank: Question[], playerId:
     .flatMap((answer, index) => {
       const question = bank.find((q) => q.id === answer.questionId)
       if (!question) return []
-      const textOf = (id: string) => question.options.find((o) => o.id === id)?.text ?? ''
+      const textOf = (id: string | null) => question.options.find((o) => o.id === id)?.text ?? ''
       const item: TriviaReviewItem = {
         number: index + 1,
         prompt: question.prompt,
-        selected: textOf(answer.selectedOptionId),
+        selected: answer.timedOut ? TIMED_OUT_ANSWER : textOf(answer.selectedOptionId),
         isCorrect: answer.isCorrect,
         correct: answer.isCorrect ? undefined : textOf(question.correctOptionId),
         takeaway: question.feedback.takeaway,

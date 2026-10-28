@@ -1,13 +1,13 @@
 // What the room screens say, as data: the lobby's lines, announcements for changes, and
 // plain-language refusals. Shared by the screen, its read-aloud and the live region, so
 // they never differ. Functional wording for phase C1; the visual iteration comes later.
-import { DIFFICULTY_LABELS } from '@/components/quiz/quizText'
+import { DIFFICULTY_LABELS, timeLabel } from '@/components/quiz/quizText'
 import { spokenCode } from '@/multiplayer/roomCode'
-import type { CloseReason, RoomEvent, RoomPlayer, RoomSnapshot, TimePerQuestion } from '@/types/room'
+import type { CloseReason, RoomEvent, RoomPlayer, RoomSnapshot } from '@/types/room'
 
 export const GAME_NAMES = { trivia: 'Trivia', quiz: 'Quiz' } as const
 
-export const timeLabel = (time: TimePerQuestion) => (time === null ? 'No time limit' : `${time} seconds per question`)
+export { timeLabel }
 
 export const playersCount = (room: Pick<RoomSnapshot, 'player_count' | 'seats'>) =>
   `${room.player_count} / ${room.seats} players`
@@ -94,7 +94,9 @@ export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null,
     case 'PLAYER_DISCONNECTED':
       return id === you ? null : `${name} lost the connection. Waiting for them to come back.`
     case 'PLAYER_RECONNECTED':
-      return id === you ? null : `${name} is back.`
+      // Back after the game went on without you: also seen until your turn (RoomTrivia).
+      if (id === you) return event.payload.was_inactive ? BACK_FROM_AWAY_TEXT : null
+      return `${name} is back.`
     case 'ROOM_READY':
       return youAreHost ? 'Everyone is here. You can start the game.' : 'Everyone is here. Waiting for the host to start.'
     case 'GAME_STARTED':
@@ -178,6 +180,14 @@ export const LEAVE_CONFIRMATIONS: Record<LeaveKind, LeaveConfirmation> = {
     confirm: 'Leave the game',
   },
 }
+
+// The Menu during a game on several devices: not a pause.
+export const ROOM_MENU_DESCRIPTION = 'The game goes on for everyone while this menu is open.'
+
+// Back on this device after being away too long during the game (PLAYER_RECONNECTED
+// was_inactive): the game went on without this player. Shown until their turn comes.
+export const BACK_FROM_AWAY_TEXT =
+  "You were away, so the game went on without you and your turns were skipped. You'll play again when the turn comes back to you."
 
 // This device was away longer than the lobby's 30 s grace: its place was given up, but
 // the room itself goes on.

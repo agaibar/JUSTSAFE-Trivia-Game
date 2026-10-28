@@ -108,6 +108,10 @@ class Participant(models.Model):
     # The first time a socket identified as this participant (then connections are
     # reconnections).
     first_connected_at = models.DateTimeField(null=True, blank=True)
+    # Back after being away too long during the game (INACTIVE: its turns were skipped),
+    # until this player plays again. In every snapshot, so its device says so even if the
+    # PLAYER_RECONNECTED event itself was lost (C3).
+    back_from_away = models.BooleanField(default=False)
     joined_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

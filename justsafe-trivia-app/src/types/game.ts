@@ -24,7 +24,8 @@ export interface SessionContent {
 
 export interface AnswerRecord {
   questionId: string
-  selectedOptionId: string
+  // Null when the time ran out before an answer was confirmed (no option is marked).
+  selectedOptionId: string | null
   isCorrect: boolean
 }
 
