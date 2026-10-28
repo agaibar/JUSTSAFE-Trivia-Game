@@ -178,7 +178,7 @@ class RoomSocketTests(TransactionTestCase):
         self.assertEqual(await ws.receive_json_from(), {'type': 'error', 'code': 'invalid_json'})
         await command(ws, 'IDENTIFY', {'token': token})
         await next_named(ws, 'STATE_SNAPSHOT')
-        await command(ws, 'ROLL', request_id='x')
+        await command(ws, 'FLY', request_id='x')
         self.assertEqual((await next_named(ws, 'error'))['code'], 'unknown_command')
         await ws.disconnect()
 

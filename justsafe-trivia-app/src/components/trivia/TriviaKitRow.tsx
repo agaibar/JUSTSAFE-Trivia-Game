@@ -12,8 +12,9 @@ type TriviaKitRowProps = {
   pieces: { category: Category; piece: TriviaPiece }[]
   // The piece the last answer improved (only while its learning state is shown).
   highlight?: { categoryId: CategoryId; kind: KitPieceHighlight }
-  // One device: whose Kit this is, shown above the pieces.
-  owner?: { name: string; number: number }
+  // One device: whose Kit this is, shown above the pieces. Several devices: `others` on
+  // every device but its player's, which then shows "Ana's Resilience Kit".
+  owner?: { name: string; number: number; others?: boolean }
 }
 
 // The Resilience Kit of the player who is playing, always visible during a Trivia game:
@@ -65,10 +66,16 @@ function TriviaKitRow({ playerId, pieces, highlight, owner }: TriviaKitRowProps)
               the context). Desktop: "Ana · Your Resilience Kit", the large Kit of the one
               player highlighted in the tracker. Screen readers: "Ana's Resilience Kit". */}
           <span className="sr-only">{playerKitLabel(owner.name)}</span>
-          <span aria-hidden="true" className="min-w-0">
-            <span className="hidden font-bold [overflow-wrap:anywhere] lg:inline">{owner.name} · </span>
-            {KIT_ROW_LABEL}
-          </span>
+          {owner.others ? (
+            <span aria-hidden="true" className="min-w-0 [overflow-wrap:anywhere]">
+              {playerKitLabel(owner.name)}
+            </span>
+          ) : (
+            <span aria-hidden="true" className="min-w-0">
+              <span className="hidden font-bold [overflow-wrap:anywhere] lg:inline">{owner.name} · </span>
+              {KIT_ROW_LABEL}
+            </span>
+          )}
         </h2>
       ) : (
         // One player: implied on a phone; a visible title in the desktop side column.

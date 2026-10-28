@@ -312,8 +312,8 @@ the simultaneous Quiz / facilitator) · HEARTBEAT. Create and join are REST.
 |---|---|---|
 | **C0 Foundation** | See below | a phone on the Wi-Fi opens the app and gets a WebSocket answer |
 | C1 Room + lobby | Room / Participant / Connection; create, join, leave; seats and start condition; code, link, QR; lobby over WebSocket; lobby disconnection rules; server content loader | two browsers + a phone in one lobby |
-| C2 Trivia multiplayer | server-authoritative turns, die, choose, questions, answers; `can_act`; synchronised screens with disabled controls | a full Trivia game on 2–4 devices |
-| C3 Timers + reconnection | time per question (all modes); timeout flow; presence, 30 s grace, INACTIVE, rejoin, skip turn | forced disconnections and timeouts |
+| C2 Trivia multiplayer | server-authoritative turns, die, choose, questions, answers; `can_act`; synchronised screens with disabled controls; **the question timer and the 30 s absence rule for multiplayer Trivia (§14.4)** | a full Trivia game on 2–4 devices |
+| C3 Timers + reconnection | time per question for Single Player and One Device; forced-disconnection testing and polish | forced disconnections and timeouts |
 | C4 Persistence | per-participant GameRecords; room history; statistics unchanged; guest / registered mix | statistics after a mixed game |
 | C5 Quiz multiplayer | by turns, on the question-centric model | a full Quiz game |
 | C6 Real-device testing | Redis / Memurai run; several people's phones; reconnections; docs | real LAN session |
@@ -434,6 +434,39 @@ themselves by headless browser, 20 / 20 checks — there is no component-test li
 lint, Django checks; the 43-check browser validation repeated (three captured runs 43 / 43;
 one earlier uncaptured run 42 / 43, most likely the timing of the 15 s-offline check).
 
+### 14.4 C2 decisions (2026-10-28)
+
+The product owner's decisions for C2, and the implementation choices made with them. They
+replace what §6, §9, §12 and the phase table said where they differ.
+
+| # | Decision |
+|---|---|
+| C2-1 | **The question timer moves into C2, for multiplayer Trivia only** (No limit / 30 / 40 / 50 / 60 s, server-authoritative). Single Player and One Device keep their timers in C3; the TypeScript engine is unchanged. Only the `question` phase is timed. The server stores the deadline once (`Room.deadline_kind`, `Room.deadline_at`) and expires it from the same idempotent `expire` and per-socket wake-up as the lobby deadlines (C1-7). **Strict deadline**, no grace: an answer handled after it is refused with `time_up` and the timeout stands. Running out of time is a wrong answer with no option (`RoomAnswer.selected_option_id = null`): the correct answer and the learning content are revealed ("You ran out of time." / "Ana ran out of time."), and the active player's Continue passes the turn (`TURN_CHANGED reason=timeout`). Devices show the time left as text, from the server's clock (`server_time` offset, so a wrong device clock does not matter), and screen readers hear it at 30, 10 and 5 s only. |
+| C2-2 | **The §4 absence rule moves into C2**: during PLAYING a player DISCONNECTED for more than 30 s becomes INACTIVE (`PLAYER_INACTIVE`) and is skipped in the turn order; if it was their turn, the turn passes at once whatever the phase (an open question gets `outcome = skipped`, nothing is revealed; `TURN_CHANGED reason=inactive`). Leave (LEFT) by the active player passes the turn the same way. Back within 30 s, the player keeps the turn (the question timer never pauses); back after, they play again the next time the turn reaches their seat. Lost turns are never replayed. If nobody is left in the game (all INACTIVE or LEFT), the room becomes FINISHED with no winner. A DISCONNECTED player inside the 30 s is not skipped. |
+| C2-3 | **The game ends at the winning answer**: the room becomes FINISHED in the same write (`GAME_FINISHED {winner_id}`), so nobody can act any more. Every device shows that answer's learning state and the celebration, then moves to the results with its own local "See results": nobody waits for the winner. The results offer no "Play again" (a new room is created for a new game). |
+| C2-4 | **Stale commands**: each game command carries the `turn` and `phase` the device was showing, checked instead of the room `version`: another player connecting or dropping never refuses a valid tap, while a double tap or an old screen is refused (`stale_turn`; the device already has the newer snapshot, so nothing is shown). Error codes: `not_your_turn`, `stale_turn`, `time_up`, `invalid_option`, `invalid_category`, `not_playing`, `no_questions`. |
+| C2-5 | **A FINISHED room still identifies** its devices (no presence change), so a reload after the end shows the game and its results, not "Room closed". It refuses every game command. |
+| C2-6 | **Server content**: `play/content.py` reads the frontend's own JSON (one source): `src/content-dev/questions` with `DEBUG`, `src/content/questions` without — as `contentService.ts`, mock and real content never mix — plus `src/content/categories.json`. `DJANGO_PLAY_CONTENT_DIR` replaces both (tests use a small fixture). At START, Trivia's categories are those with questions for the difficulty, in Kit order (`no_questions` if none). The draw mirrors `drawTriviaQuestion` (the player's least-asked questions, server randomness) and is one pure function, so the future no-repeat rule (D3) changes only it. |
+| C2-7 | **Game state** in `Room.state`, in the same camelCase shape as the TypeScript `TriviaSession` (`play/rules/trivia_game.py` mirrors `triviaTransition`; the shared scenarios run game transitions on both sides). Server-only additions: an answer's `timedOut`, and `winnerId`. `RoomQuestion` / `RoomAnswer` are appended as history (`asked_to` = the active player; null is kept for the simultaneous Quiz). |
+| C2-8 | **The snapshot's `game`** never contains the correct option, the learning content or the source of the open question (also when someone else answered it earlier); they arrive with the reveal. `asked` carries the questions already answered, for the Kit review on the results. |
+| C2-9 | **Events** added: DICE_ROLLED, CATEGORY_CHOICE (the die said Choose), CATEGORY_SELECTED, QUESTION_STARTED {deadline_at}, ANSWER_SUBMITTED, QUESTION_TIMED_OUT, ANSWER_REVEALED {is_correct}, TURN_CHANGED {participant_id, reason}, PLAYER_INACTIVE, GAME_FINISHED {winner_id}. Commands: ROLL, CONTINUE, CHOOSE_CATEGORY {category_id}, ANSWER {option_id}. The Quiz room still starts into the C1 holding screen (C5). |
+| C2-10 | **Interface**: the shared `TriviaGame` with one optional `remote` prop (this device's player, whether it may act, the time left, a timeout). On every other device each screen shows what it waits for ("Waiting for Ana to answer…") instead of its controls, and the answer as "Ana's answer". Single Player and One Device pass nothing and are unchanged. No visual redesign. |
+
+### 14.5 C2 validation (2026-10-28)
+
+- Automated: 201 backend tests (rules, services with a fixed clock, snapshot redaction,
+  WebSocket games), Django `check` and `makemigrations --check`; 305 frontend tests
+  (including the shared game scenarios), build, lint; a headless three-device browser run
+  (24 / 24 checks, three runs): waiting devices, the time left, a reload mid-question, a
+  real 30 s timeout, a player away > 30 s skipped and back, the end on every device.
+- Manual, by the product owner, on **3 real devices over the LAN**: joining by QR, full
+  link and code; all devices entered the game together; only the active player could act;
+  turns, Continue, category choice, answers and learning feedback correct; two players
+  disconnected and the game went on with the remaining active player; an inactive player
+  reconnecting returned to the current (and to the finished) room state; the game ended
+  correctly with the result on every device. No functional problem found.
+- Result: **C2 validated.** One minor visual polish item deferred (§17).
+
 ## 15. Testing
 
 - Rules: unit tests + shared scenarios (`shared/rule-scenarios/*.json`: scripted dice and
@@ -468,6 +501,9 @@ one earlier uncaptured run 42 / 43, most likely the timing of the 15 s-offline c
 5. Retention of finished rooms — personal-data review.
 6. Production: Redis provider, timer wake-ups across processes, shared throttling (audit).
 7. The no-repetition rule and bank volume — when the complete CSV is supplied (D3).
+8. Visual polish (found in the C2 validation): if the page is scrolled while a Kit
+   piece-reward animation flies to the Kit, its landing point is not aligned with the
+   Kit's new position. For the visual iteration; not a functional problem.
 
 ## 18. Implemented now vs future
 
@@ -490,8 +526,14 @@ one earlier uncaptured run 42 / 43, most likely the timing of the 15 s-offline c
   Kit) and `shared/rule-scenarios/trivia.json`, run by Vitest and by Django.
   (Implemented before phase C: Single Player and One Device Trivia and Quiz, accounts,
   profiles, saved games, statistics, email flows — MVP_DECISIONS.md §9.)
-- **Not yet:** everything of C2–C6 (Trivia and Quiz multiplayer, the server content loader,
-  timers, INACTIVE players and skipped turns, multiplayer persistence).
+- **Implemented (C2, validated on 3 real devices over the LAN — §14.4, §14.5):** Trivia on several
+  devices, server-authoritative (die, draw, judgement, turns); the server content loader;
+  the question timer and the 30 s absence rule (INACTIVE, skipped turns) for multiplayer
+  Trivia; the game ending at the winning answer; `RoomQuestion` / `RoomAnswer` history;
+  the shared `TriviaGame` screens on every device with the controls only on the active
+  player's.
+- **Not yet:** C3–C6 (timers for Single Player and One Device, Quiz multiplayer,
+  multiplayer persistence, real-device testing).
 - **Future, not in phase C:** simultaneous Quiz; Facilitator interface; next-question
   countdowns; bots; the no-repetition rule and the bank volume analysis (complete CSV);
   PostgreSQL; production Redis and infrastructure; domain and HTTPS; definitive image

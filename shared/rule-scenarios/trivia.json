@@ -118,6 +118,1020 @@
         ],
         "complete": true
       }
+    },
+    {
+      "name": "game: a category face leads to its question; a correct answer keeps the turn",
+      "rule": "game",
+      "input": {
+        "players": [
+          {
+            "id": "p1",
+            "name": "Ana"
+          },
+          {
+            "id": "p2",
+            "name": "Luis"
+          }
+        ],
+        "categoryIds": [
+          "climate-science",
+          "extreme-weather"
+        ],
+        "difficulty": "basic",
+        "partsPerPiece": 2,
+        "questions": [
+          {
+            "id": "cs1",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          },
+          {
+            "id": "cs2",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "b"
+          },
+          {
+            "id": "ew1",
+            "categoryId": "extreme-weather",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "c"
+          },
+          {
+            "id": "ew-hard",
+            "categoryId": "extreme-weather",
+            "difficulty": "challenge",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          }
+        ],
+        "steps": [
+          {
+            "action": {
+              "type": "ROLL"
+            },
+            "randoms": [
+              0.3
+            ]
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "ANSWER",
+              "optionId": "c"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": []
+          }
+        ]
+      },
+      "expected": {
+        "config": {
+          "players": [
+            {
+              "id": "p1",
+              "name": "Ana"
+            },
+            {
+              "id": "p2",
+              "name": "Luis"
+            }
+          ],
+          "categoryIds": [
+            "climate-science",
+            "extreme-weather"
+          ],
+          "difficulty": "basic",
+          "partsPerPiece": 2
+        },
+        "turnIndex": 1,
+        "playerIndex": 0,
+        "phase": "roll",
+        "answers": [
+          {
+            "playerId": "p1",
+            "questionId": "ew1",
+            "categoryId": "extreme-weather",
+            "selectedOptionId": "c",
+            "isCorrect": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "game: a Choose face, then the chosen category; a wrong answer passes the turn",
+      "rule": "game",
+      "input": {
+        "players": [
+          {
+            "id": "p1",
+            "name": "Ana"
+          },
+          {
+            "id": "p2",
+            "name": "Luis"
+          }
+        ],
+        "categoryIds": [
+          "climate-science",
+          "extreme-weather"
+        ],
+        "difficulty": "basic",
+        "partsPerPiece": 2,
+        "questions": [
+          {
+            "id": "cs1",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          },
+          {
+            "id": "cs2",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "b"
+          },
+          {
+            "id": "ew1",
+            "categoryId": "extreme-weather",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "c"
+          },
+          {
+            "id": "ew-hard",
+            "categoryId": "extreme-weather",
+            "difficulty": "challenge",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          }
+        ],
+        "steps": [
+          {
+            "action": {
+              "type": "ROLL"
+            },
+            "randoms": [
+              0.6
+            ]
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "CHOOSE_CATEGORY",
+              "categoryId": "climate-science"
+            },
+            "randoms": [
+              0.9
+            ]
+          },
+          {
+            "action": {
+              "type": "ANSWER",
+              "optionId": "a"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": []
+          }
+        ]
+      },
+      "expected": {
+        "config": {
+          "players": [
+            {
+              "id": "p1",
+              "name": "Ana"
+            },
+            {
+              "id": "p2",
+              "name": "Luis"
+            }
+          ],
+          "categoryIds": [
+            "climate-science",
+            "extreme-weather"
+          ],
+          "difficulty": "basic",
+          "partsPerPiece": 2
+        },
+        "turnIndex": 1,
+        "playerIndex": 1,
+        "phase": "roll",
+        "answers": [
+          {
+            "playerId": "p1",
+            "questionId": "cs2",
+            "categoryId": "climate-science",
+            "selectedOptionId": "a",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "game: the draw prefers the questions the player was asked least",
+      "rule": "game",
+      "input": {
+        "players": [
+          {
+            "id": "p1",
+            "name": "Ana"
+          },
+          {
+            "id": "p2",
+            "name": "Luis"
+          }
+        ],
+        "categoryIds": [
+          "climate-science",
+          "extreme-weather"
+        ],
+        "difficulty": "basic",
+        "partsPerPiece": 2,
+        "questions": [
+          {
+            "id": "cs1",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          },
+          {
+            "id": "cs2",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "b"
+          },
+          {
+            "id": "ew1",
+            "categoryId": "extreme-weather",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "c"
+          },
+          {
+            "id": "ew-hard",
+            "categoryId": "extreme-weather",
+            "difficulty": "challenge",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          }
+        ],
+        "steps": [
+          {
+            "action": {
+              "type": "ROLL"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "ANSWER",
+              "optionId": "a"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "ROLL"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": [
+              0.0
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "config": {
+          "players": [
+            {
+              "id": "p1",
+              "name": "Ana"
+            },
+            {
+              "id": "p2",
+              "name": "Luis"
+            }
+          ],
+          "categoryIds": [
+            "climate-science",
+            "extreme-weather"
+          ],
+          "difficulty": "basic",
+          "partsPerPiece": 2
+        },
+        "turnIndex": 1,
+        "playerIndex": 0,
+        "phase": "question",
+        "answers": [
+          {
+            "playerId": "p1",
+            "questionId": "cs1",
+            "categoryId": "climate-science",
+            "selectedOptionId": "a",
+            "isCorrect": true
+          }
+        ],
+        "turn": {
+          "roll": {
+            "kind": "category",
+            "categoryId": "climate-science"
+          },
+          "categoryId": "climate-science",
+          "questionId": "cs2"
+        }
+      }
+    },
+    {
+      "name": "game: actions that do not apply to the phase are ignored",
+      "rule": "game",
+      "input": {
+        "players": [
+          {
+            "id": "p1",
+            "name": "Ana"
+          },
+          {
+            "id": "p2",
+            "name": "Luis"
+          }
+        ],
+        "categoryIds": [
+          "climate-science",
+          "extreme-weather"
+        ],
+        "difficulty": "basic",
+        "partsPerPiece": 2,
+        "questions": [
+          {
+            "id": "cs1",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          },
+          {
+            "id": "cs2",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "b"
+          },
+          {
+            "id": "ew1",
+            "categoryId": "extreme-weather",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "c"
+          },
+          {
+            "id": "ew-hard",
+            "categoryId": "extreme-weather",
+            "difficulty": "challenge",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          }
+        ],
+        "steps": [
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "ANSWER",
+              "optionId": "a"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "ROLL"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "ROLL"
+            },
+            "randoms": [
+              0.9
+            ]
+          },
+          {
+            "action": {
+              "type": "CHOOSE_CATEGORY",
+              "categoryId": "extreme-weather"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "ANSWER",
+              "optionId": "z"
+            },
+            "randoms": []
+          }
+        ]
+      },
+      "expected": {
+        "config": {
+          "players": [
+            {
+              "id": "p1",
+              "name": "Ana"
+            },
+            {
+              "id": "p2",
+              "name": "Luis"
+            }
+          ],
+          "categoryIds": [
+            "climate-science",
+            "extreme-weather"
+          ],
+          "difficulty": "basic",
+          "partsPerPiece": 2
+        },
+        "turnIndex": 0,
+        "playerIndex": 0,
+        "phase": "question",
+        "answers": [],
+        "turn": {
+          "roll": {
+            "kind": "category",
+            "categoryId": "climate-science"
+          },
+          "categoryId": "climate-science",
+          "questionId": "cs1"
+        }
+      }
+    },
+    {
+      "name": "game: the answer that completes the Kit ends the game on Continue",
+      "rule": "game",
+      "input": {
+        "players": [
+          {
+            "id": "p1",
+            "name": "Ana"
+          },
+          {
+            "id": "p2",
+            "name": "Luis"
+          }
+        ],
+        "categoryIds": [
+          "climate-science",
+          "extreme-weather"
+        ],
+        "difficulty": "basic",
+        "partsPerPiece": 1,
+        "questions": [
+          {
+            "id": "cs1",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          },
+          {
+            "id": "cs2",
+            "categoryId": "climate-science",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "b"
+          },
+          {
+            "id": "ew1",
+            "categoryId": "extreme-weather",
+            "difficulty": "basic",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "c"
+          },
+          {
+            "id": "ew-hard",
+            "categoryId": "extreme-weather",
+            "difficulty": "challenge",
+            "options": [
+              {
+                "id": "a",
+                "text": "a"
+              },
+              {
+                "id": "b",
+                "text": "b"
+              },
+              {
+                "id": "c",
+                "text": "c"
+              },
+              {
+                "id": "d",
+                "text": "d"
+              }
+            ],
+            "correctOptionId": "a"
+          }
+        ],
+        "steps": [
+          {
+            "action": {
+              "type": "ROLL"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "ANSWER",
+              "optionId": "a"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "ROLL"
+            },
+            "randoms": [
+              0.3
+            ]
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": [
+              0.0
+            ]
+          },
+          {
+            "action": {
+              "type": "ANSWER",
+              "optionId": "c"
+            },
+            "randoms": []
+          },
+          {
+            "action": {
+              "type": "CONTINUE"
+            },
+            "randoms": []
+          }
+        ]
+      },
+      "expected": {
+        "config": {
+          "players": [
+            {
+              "id": "p1",
+              "name": "Ana"
+            },
+            {
+              "id": "p2",
+              "name": "Luis"
+            }
+          ],
+          "categoryIds": [
+            "climate-science",
+            "extreme-weather"
+          ],
+          "difficulty": "basic",
+          "partsPerPiece": 1
+        },
+        "turnIndex": 1,
+        "playerIndex": 0,
+        "phase": "completed",
+        "answers": [
+          {
+            "playerId": "p1",
+            "questionId": "cs1",
+            "categoryId": "climate-science",
+            "selectedOptionId": "a",
+            "isCorrect": true
+          },
+          {
+            "playerId": "p1",
+            "questionId": "ew1",
+            "categoryId": "extreme-weather",
+            "selectedOptionId": "c",
+            "isCorrect": true
+          }
+        ],
+        "turn": {
+          "roll": {
+            "kind": "category",
+            "categoryId": "extreme-weather"
+          },
+          "categoryId": "extreme-weather",
+          "questionId": "ew1"
+        }
+      }
     }
   ]
 }

@@ -3,8 +3,9 @@ Multiplayer rooms (MULTIPLAYER_TECHNICAL_DESIGN.md §3, §4, §14.2). The databa
 source of truth: every authoritative change bumps `Room.version`; open sockets and timers
 hold nothing that cannot be rebuilt from these rows.
 
-C1: Room, Participant, Connection — the lobby, joining and presence. The game state,
-questions and answers come with C2 (RoomQuestion, RoomAnswer).
+C1: Room, Participant, Connection — the lobby, joining and presence.
+C2: the Trivia game state in `Room.state`, its one pending timer (`deadline_*`), and the
+history of questions asked and answers given (RoomQuestion, RoomAnswer).
 """
 
 from django.conf import settings
@@ -31,6 +32,10 @@ class CloseReason(models.TextChoices):
     EXPIRED = 'expired', 'Nobody joined'
 
 
+class DeadlineKind(models.TextChoices):
+    QUESTION = 'question', 'Time to answer'
+
+
 class Room(models.Model):
     # Short and unambiguous (play/rooms.py); unique among all rooms, never reused.
     code = models.CharField(max_length=CODE_LENGTH, unique=True)
@@ -40,8 +45,12 @@ class Room(models.Model):
     config = models.JSONField()
     status = models.CharField(max_length=10, choices=RoomStatus.choices, default=RoomStatus.LOBBY)
     close_reason = models.CharField(max_length=10, choices=CloseReason.choices, blank=True)
-    # The authoritative game session (C2); empty in the lobby.
+    # The authoritative game session (C2, play/rules/trivia_game.py); empty in the lobby.
     state = models.JSONField(default=dict)
+    # The room's one pending game timer (§6): what it is for, and when it runs out. Stored
+    # once, never per tick; applied by play/rooms.py `expire`.
+    deadline_kind = models.CharField(max_length=10, choices=DeadlineKind.choices, blank=True)
+    deadline_at = models.DateTimeField(null=True, blank=True)
     # +1 on every authoritative change: event order for clients, optimistic concurrency.
     version = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(default=timezone.now)
@@ -73,7 +82,7 @@ class Role(models.TextChoices):
 class Presence(models.TextChoices):
     CONNECTED = 'connected', 'Connected'
     DISCONNECTED = 'disconnected', 'Disconnected'
-    # During PLAYING only (C3): not back within 30 s.
+    # During PLAYING only: not back within 30 s (skipped in the turn order until back).
     INACTIVE = 'inactive', 'Inactive'
     # During PLAYING only: pressed Leave (kept for the history).
     LEFT = 'left', 'Left'
@@ -127,3 +136,57 @@ class Connection(models.Model):
 
     def __str__(self):
         return f'{self.participant} via {self.channel_name}'
+
+
+class Outcome(models.TextChoices):
+    ANSWERED = 'answered', 'Answered'
+    TIMED_OUT = 'timed_out', 'Ran out of time'
+    # The player was away (or left) before answering: nothing was revealed.
+    SKIPPED = 'skipped', 'Skipped'
+
+
+class RoomQuestion(models.Model):
+    """One question asked in a room's game (history; `Room.state` drives the game)."""
+
+    room = models.ForeignKey(Room, on_delete=models.CASCADE, related_name='questions')
+    # 1, 2, 3… in the order asked.
+    position = models.PositiveIntegerField()
+    # Content ids (the question bank is content, not database rows).
+    question_id = models.CharField(max_length=60)
+    category_id = models.CharField(max_length=40)
+    # Trivia: the player whose turn it is. Null = asked to everyone (the future Quiz).
+    asked_to = models.ForeignKey(
+        Participant, null=True, blank=True, on_delete=models.SET_NULL, related_name='questions_asked'
+    )
+    started_at = models.DateTimeField()
+    # Null = no time limit.
+    deadline = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    # Blank while the question is open.
+    outcome = models.CharField(max_length=10, choices=Outcome.choices, blank=True)
+
+    class Meta:
+        ordering = ['position']
+        constraints = [models.UniqueConstraint(fields=['room', 'position'], name='question_position_once')]
+
+    def __str__(self):
+        return f'{self.room.code} #{self.position}: {self.question_id}'
+
+
+class RoomAnswer(models.Model):
+    """A participant's answer to a room question, judged by the server."""
+
+    room_question = models.ForeignKey(RoomQuestion, on_delete=models.CASCADE, related_name='answers')
+    participant = models.ForeignKey(Participant, on_delete=models.CASCADE, related_name='answers')
+    # Null = ran out of time.
+    selected_option_id = models.CharField(max_length=20, null=True, blank=True)
+    is_correct = models.BooleanField()
+    answered_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['room_question', 'participant'], name='one_answer_per_question'),
+        ]
+
+    def __str__(self):
+        return f'{self.participant} → {self.selected_option_id}'

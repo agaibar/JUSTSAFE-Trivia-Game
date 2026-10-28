@@ -362,15 +362,17 @@ class ExpiryTests(TestCase):
         room.refresh_from_db()
         self.assertEqual(rooms.next_deadline(room), at(40))
 
-    def test_after_the_start_a_disconnection_is_only_recorded(self):
-        # The 30 s → INACTIVE rule is C3; the lobby rules never apply to a started game.
+    def test_after_the_start_the_lobby_rules_never_apply(self):
+        # A started game never closes or frees seats like the lobby: a player away too long
+        # becomes INACTIVE (C2) and the game goes on with the others.
         room, _ = lobby()
         rooms.start_game(room.code, room.participants.get(is_host=True).pk, T0)
         rooms.disconnect('chan-0', at(1))
         rooms.expire(room, at(3600))
         room.refresh_from_db()
         self.assertEqual(room.status, RoomStatus.PLAYING)
-        self.assertEqual(presence_of(room)['Host'], Presence.DISCONNECTED)
+        self.assertEqual(presence_of(room)['Host'], Presence.INACTIVE)
+        self.assertEqual(rooms.players(room).count(), 2)
 
 
 class ConcurrencyTests(TestCase):

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "climate-science",
+    "name": "Climate Science",
+    "resilienceArea": "Climate Knowledge",
+    "description": "Test."
+  },
+  {
+    "id": "extreme-weather",
+    "name": "Extreme Weather",
+    "resilienceArea": "Adaptation Actions",
+    "description": "Test."
+  },
+  {
+    "id": "climate-justice",
+    "name": "Climate Justice",
+    "resilienceArea": "Inclusive Resilience",
+    "description": "Test."
+  }
+]

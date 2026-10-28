@@ -1,0 +1,166 @@
+"""
+The players' game commands (MULTIPLAYER_TECHNICAL_DESIGN.md §2, §9; C2 Trivia): ROLL,
+CONTINUE, CHOOSE_CATEGORY and ANSWER. The server is the authority: it checks who may act,
+rolls the die, draws the question, judges the answer and moves the turn on. Like
+play/rooms.py: no WebSocket formatting, the current time passed in, one transaction per
+command, and the events of what changed.
+
+Each command carries the turn and phase the device was showing (`turn`, `phase`), checked
+instead of the room version: another player connecting or dropping never refuses a valid
+tap, while a double tap or an old screen is refused (`stale_turn`).
+"""
+
+import random as system_random
+from datetime import datetime, timedelta
+
+from play import content
+from play.models import DeadlineKind, Outcome, Presence, Role, RoomAnswer, RoomQuestion, RoomStatus
+from play.rooms import Change, RoomError, _bump, _get_room, _retrying, active_flags, game_fields
+from play.rules import trivia_game
+from play.serializers import iso
+
+COMMANDS = {'ROLL', 'CONTINUE', 'CHOOSE_CATEGORY', 'ANSWER'}
+# The phase each command belongs to.
+PHASES = {'ROLL': {'roll'}, 'CONTINUE': {'rolled', 'feedback'}, 'CHOOSE_CATEGORY': {'choose'}, 'ANSWER': {'question'}}
+
+# The server's randomness (the die, the draw). A command may be given its own (tests).
+_random = system_random.SystemRandom().random
+
+
+def _check(room, participant_id: int, name: str, payload: dict) -> dict:
+    """The game state, if this participant may send this command now (else RoomError)."""
+    if room.status != RoomStatus.PLAYING or not room.state:
+        raise RoomError('not_playing')
+    state = room.state
+    me = room.participants.filter(pk=participant_id).first()
+    if me is None:
+        raise RoomError('not_participant')
+    # Only the active seat, on a connected device (D8); a facilitator never plays.
+    if (
+        me.role != Role.PLAYER
+        or me.presence != Presence.CONNECTED
+        or str(me.pk) != trivia_game.current_player_id(state)
+    ):
+        raise RoomError('not_your_turn')
+    if payload.get('turn') != state['turnIndex'] or payload.get('phase') != state['phase']:
+        # An answer that arrives after the question timed out: the timeout stands.
+        last = state['answers'][-1] if state['answers'] else None
+        timed_out = last is not None and last.get('timedOut') and state['phase'] == 'feedback'
+        if name == 'ANSWER' and payload.get('phase') == 'question' and timed_out and payload.get('turn') == state['turnIndex']:
+            raise RoomError('time_up')
+        raise RoomError('stale_turn')
+    if state['phase'] not in PHASES[name]:
+        raise RoomError('stale_turn')
+    return state
+
+
+def _start_question(room, state: dict, participant_id: int, now: datetime) -> dict:
+    """The question is drawn: its history row, and its timer (none for "No limit")."""
+    seconds = room.config.get('time_per_question')
+    deadline = now + timedelta(seconds=seconds) if seconds else None
+    RoomQuestion.objects.create(
+        room=room,
+        position=room.questions.count() + 1,
+        question_id=state['turn']['questionId'],
+        category_id=state['turn']['categoryId'],
+        asked_to_id=participant_id,
+        started_at=now,
+        deadline=deadline,
+    )
+    return {
+        'state': state,
+        'deadline_kind': DeadlineKind.QUESTION if deadline else '',
+        'deadline_at': deadline,
+    }
+
+
+@_retrying
+def act(code: str, participant_id: int, name: str, payload: dict, now: datetime, random=None) -> Change:
+    """
+    One game command. Refused: not_found, not_playing, not_participant, not_your_turn,
+    stale_turn, time_up, invalid_category, invalid_option, unknown_command.
+    """
+    if name not in COMMANDS:
+        raise RoomError('unknown_command')
+    room = _get_room(code)
+    state = _check(room, participant_id, name, payload)
+    questions = content.questions()
+    random = random or _random
+
+    if name == 'ROLL':
+        after = trivia_game.transition(state, {'type': 'ROLL'}, questions, random)
+        _bump(room, state=after)
+        return Change(room, [('DICE_ROLLED', {'participant_id': participant_id, 'roll': after['turn']['roll']})])
+
+    if name == 'CHOOSE_CATEGORY':
+        category_id = payload.get('category_id')
+        if category_id not in state['config']['categoryIds']:
+            raise RoomError('invalid_category')
+        after = trivia_game.transition(state, {'type': 'CHOOSE_CATEGORY', 'categoryId': category_id}, questions, random)
+        if after['phase'] != 'question':
+            raise RoomError('no_questions')
+        _bump(room, **_start_question(room, after, participant_id, now))
+        return Change(
+            room,
+            [
+                ('CATEGORY_SELECTED', {'participant_id': participant_id, 'category_id': category_id}),
+                ('QUESTION_STARTED', _question_payload(room, participant_id)),
+            ],
+        )
+
+    if name == 'ANSWER':
+        option_id = payload.get('option_id')
+        question = content.question(state['turn'].get('questionId'))
+        if question is None or option_id not in [o['id'] for o in question['options']]:
+            raise RoomError('invalid_option')
+        # Judged here, from the content: whatever else the device sent is ignored.
+        after = trivia_game.transition(state, {'type': 'ANSWER', 'optionId': option_id}, questions, random)
+        answer = after['answers'][-1]
+        asked = room.questions.filter(outcome='').order_by('-position').first()
+        if asked is not None:
+            asked.outcome = Outcome.ANSWERED
+            asked.completed_at = now
+            asked.save(update_fields=['outcome', 'completed_at'])
+            RoomAnswer.objects.create(
+                room_question=asked,
+                participant_id=participant_id,
+                selected_option_id=option_id,
+                is_correct=answer['isCorrect'],
+                answered_at=now,
+            )
+        events = [
+            ('ANSWER_SUBMITTED', {'participant_id': participant_id}),
+            ('ANSWER_REVEALED', {'participant_id': participant_id, 'is_correct': answer['isCorrect']}),
+        ]
+        # The answer that completes a Kit ends the game at once, for everyone.
+        if trivia_game.has_won(after, str(participant_id)):
+            after = trivia_game.finish(after, str(participant_id))
+            events.append(('GAME_FINISHED', {'winner_id': participant_id}))
+        _bump(room, **game_fields(after, now))
+        return Change(room, events)
+
+    # CONTINUE
+    if state['phase'] == 'rolled':
+        after = trivia_game.transition(state, {'type': 'CONTINUE'}, questions, random)
+        if after['phase'] == 'choose':
+            _bump(room, state=after)
+            return Change(room, [('CATEGORY_CHOICE', {'participant_id': participant_id})])
+        if after['phase'] != 'question':
+            raise RoomError('no_questions')
+        _bump(room, **_start_question(room, after, participant_id, now))
+        return Change(room, [('QUESTION_STARTED', _question_payload(room, participant_id))])
+
+    # After the learning state: the turn rule, then past any seat whose player is gone.
+    last = state['answers'][-1]
+    after = trivia_game.transition(state, {'type': 'CONTINUE'}, questions, random)
+    index = trivia_game.next_active_index(after['playerIndex'], active_flags(room, after))
+    if index is not None:
+        after = {**after, 'playerIndex': index}
+    _bump(room, **game_fields(after, now))
+    reason = 'timeout' if last.get('timedOut') else 'answer'
+    next_id = int(trivia_game.current_player_id(after))
+    return Change(room, [('TURN_CHANGED', {'participant_id': next_id, 'reason': reason})])
+
+
+def _question_payload(room, participant_id: int) -> dict:
+    return {'participant_id': participant_id, 'deadline_at': iso(room.deadline_at)}

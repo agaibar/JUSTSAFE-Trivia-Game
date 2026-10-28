@@ -411,9 +411,28 @@ PWA or service worker there, no "Copy link" button); fine for testing.
 4. A phone presses Leave the room → the seat is free at once; join again.
 5. Reload a phone → back in the lobby as the same player. Lock it for less than 30 s →
    back as the same player; turn Wi-Fi off for more than 30 s → its seat is freed.
-6. Host presses Start game → every device shows "The game has started" together.
+6. Host presses Start game → every device moves to the game together (a Trivia room: the
+   die; a Quiz room still shows "The game has started" until phase C5).
 7. Another device opens the link → "This game has already started. New players cannot
    join."
+
+**Manual test of Trivia on several devices (C2)** — run `python manage.py migrate` first;
+create a Trivia room with a time limit (e.g. 30 seconds) for 2–4 players:
+1. Only the player whose turn it is (the host first) can roll, choose and answer; every
+   other device shows the same screen with "Waiting for Ana to roll…", the question
+   without a Confirm button, and the time left.
+2. A wrong answer: everyone sees the correct answer and the learning content ("Ana's
+   answer" on the other devices); Next passes the turn. A correct answer: Roll again.
+3. Let the time run out: "You ran out of time." on that phone, "Ana ran out of time."
+   on the others; Continue passes the turn. An answer confirmed at zero is refused.
+4. Reload a phone during its question → the same question and the time left; it can
+   still answer.
+5. Lock a phone (or turn its Wi-Fi off) for more than 30 s during its turn → the turn
+   passes to the next player. Back → it plays again at its next turn.
+6. Play until someone completes their Kit → every device shows the celebration at once;
+   each goes to the results with its own See results. A reload then still shows the game.
+The development server plays the practice questions (4 categories); without `DEBUG` the
+server uses the real content (`DJANGO_PLAY_CONTENT_DIR` replaces both).
 
 ## Run it locally
 

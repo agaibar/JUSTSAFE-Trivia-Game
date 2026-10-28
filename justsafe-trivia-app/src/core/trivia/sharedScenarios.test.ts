@@ -2,10 +2,10 @@
 // must answer every case exactly as the server's Python rules do (backend/play/rules).
 import { describe, expect, it } from 'vitest'
 import { dieFaces, rollDie } from '@/core/trivia/die'
-import { nextPlayerIndex } from '@/core/trivia/triviaEngine'
+import { createTriviaSession, nextPlayerIndex, triviaTransition } from '@/core/trivia/triviaEngine'
 import { isKitComplete, triviaKit } from '@/core/trivia/triviaProgress'
-import type { CategoryId } from '@/types/question'
-import type { TriviaSession } from '@/types/trivia'
+import type { CategoryId, Question } from '@/types/question'
+import type { TriviaAction, TriviaConfig, TriviaSession } from '@/types/trivia'
 
 type Case = { name: string; rule: string; input: Record<string, unknown>; expected: unknown }
 type ScenarioFile = { format: number; game: string; cases: Case[] }
@@ -33,6 +33,26 @@ function sessionFor(input: KitInput): TriviaSession {
   }
 }
 
+type GameInput = {
+  players: TriviaConfig['players']
+  categoryIds: CategoryId[]
+  difficulty: TriviaConfig['difficulty']
+  partsPerPiece: number
+  questions: Question[]
+  steps: { action: TriviaAction; randoms: number[] }[]
+}
+
+// A game from its start through these actions, each with its scripted random numbers.
+function playGame(input: GameInput): TriviaSession {
+  const { players, categoryIds, difficulty, partsPerPiece, questions } = input
+  let session = createTriviaSession({ players, categoryIds, difficulty, partsPerPiece }, questions)
+  for (const step of input.steps) {
+    const randoms = [...step.randoms]
+    session = triviaTransition(session, step.action, questions, () => randoms.shift() as number)
+  }
+  return session
+}
+
 // Each rule name → the TypeScript implementation.
 const RULES: Record<string, (input: never) => unknown> = {
   die_faces: (input: { categoryIds: CategoryId[] }) => dieFaces(input.categoryIds),
@@ -47,6 +67,7 @@ const RULES: Record<string, (input: never) => unknown> = {
       complete: isKitComplete(session, input.playerId),
     }
   },
+  game: (input: GameInput) => playGame(input),
 }
 
 const trivia = Object.entries(files).filter(([, file]) => file.game === 'trivia')

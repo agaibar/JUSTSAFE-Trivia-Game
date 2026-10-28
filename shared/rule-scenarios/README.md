@@ -40,6 +40,8 @@ A rule changed on one side only makes the other suite fail.
 | `roll_die` | the face for a random number in [0, 1): `floor(r × faces)` |
 | `next_player` | a correct answer keeps the turn; a wrong one passes it, wrapping round |
 | `kit` | each piece's parts and state from the answers, and whether the Kit is complete |
+| `game` | a game from its start through scripted actions (roll, continue, choose, answer) with scripted random numbers and a tiny inline bank: the final session (C2) |
 
-More cases (game transitions, timeouts, skipped turns, Quiz) are added in the phases that
-implement them on the server (MULTIPLAYER_TECHNICAL_DESIGN.md §14).
+Timeouts and skipped turns exist only on the server (the TypeScript engine has no timer in
+C2): they are tested in Python only (`backend/play/tests/test_trivia_game.py`). Quiz cases
+come with C5 (MULTIPLAYER_TECHNICAL_DESIGN.md §14).

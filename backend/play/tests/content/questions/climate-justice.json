@@ -1,0 +1,36 @@
+[
+  {
+    "id": "climate-justice-challenge-1",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "climate-justice question 1?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Option a"
+      },
+      {
+        "id": "b",
+        "text": "Option b"
+      },
+      {
+        "id": "c",
+        "text": "Option c"
+      },
+      {
+        "id": "d",
+        "text": "Option d"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Because.",
+      "takeaway": "Remember this.",
+      "resilienceConnection": "It helps."
+    },
+    "source": {
+      "label": "Test source"
+    },
+    "validationStatus": "mock"
+  }
+]

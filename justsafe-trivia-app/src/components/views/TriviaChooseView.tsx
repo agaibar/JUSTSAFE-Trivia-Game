@@ -3,7 +3,13 @@ import { CheckCircle2, Info } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
-import { CHOOSE_BUTTON, CHOOSE_MISSING, CHOOSE_TITLE, pieceProgressText } from '@/components/trivia/triviaText'
+import {
+  CHOOSE_BUTTON,
+  CHOOSE_MISSING,
+  CHOOSE_TITLE,
+  pieceProgressText,
+  waitingToChooseText,
+} from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
@@ -16,6 +22,9 @@ type TriviaChooseViewProps = {
   // One device: whose turn it is, e.g. "Ana's turn" (heading and reading). Absent for one
   // player.
   turnLabel?: string
+  // Several devices, on every device but the active player's: their name. The categories
+  // are shown, not chosen.
+  waitingFor?: string
   onConfirm: (categoryId: CategoryId) => void
 }
 
@@ -23,7 +32,7 @@ type TriviaChooseViewProps = {
 // selection (as with answers). Native radios keep keyboard and screen-reader
 // behaviour standard; each tile shows the Kit progress so the choice is informed.
 // Only the categories passed in can be chosen (the engine refuses any other).
-function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewProps) {
+function TriviaChooseView({ options, turnLabel, waitingFor, onConfirm }: TriviaChooseViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const name = useId()
   const [selectedId, setSelectedId] = useState<CategoryId | null>(null)
@@ -32,8 +41,9 @@ function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewPro
   // In screen order: the heading, then each category with its Kit progress. (The turn was
   // read before the roll, so automatic reading does not repeat it; Listen includes it.)
   const categoryChunks = options.map(({ category, piece }) => `${category.name}: ${pieceProgressText(piece)}.`)
-  useAutoRead('choose', [`${CHOOSE_TITLE}.`, ...categoryChunks])
-  const listenChunks = [...(turnLabel ? [`${turnLabel}.`] : []), `${CHOOSE_TITLE}.`, ...categoryChunks]
+  const waiting = waitingFor ? [waitingToChooseText(waitingFor)] : []
+  useAutoRead('choose', [`${CHOOSE_TITLE}.`, ...categoryChunks, ...waiting])
+  const listenChunks = [...(turnLabel ? [`${turnLabel}.`] : []), `${CHOOSE_TITLE}.`, ...categoryChunks, ...waiting]
 
   const confirm = () => {
     if (selectedId) onConfirm(selectedId)
@@ -80,6 +90,8 @@ function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewPro
                 <input
                   type="radio"
                   name={name}
+                  // Another player chooses: seen, not chosen here.
+                  disabled={waitingFor !== undefined}
                   checked={checked}
                   onChange={() => {
                     setSelectedId(category.id)
@@ -118,24 +130,28 @@ function TriviaChooseView({ options, turnLabel, onConfirm }: TriviaChooseViewPro
         </div>
       </fieldset>
 
-      <div className="flex flex-col gap-3">
-        {/* Never silently disabled: pressing it without a choice explains why. */}
-        <Button
-          size="touch"
-          className="trivia-press w-full sm:w-auto sm:self-start lg:h-16 lg:px-10 lg:text-xl"
-          onClick={confirm}
-        >
-          {CHOOSE_BUTTON}
-        </Button>
-        <div role="alert">
-          {missingAttempts > 0 && (
-            <p key={missingAttempts} className="flex items-center gap-2 font-semibold text-learning">
-              <Info aria-hidden="true" className="size-5 shrink-0" />
-              {CHOOSE_MISSING}
-            </p>
-          )}
+      {waitingFor ? (
+        <p className="text-lg font-semibold text-muted-foreground">{waitingToChooseText(waitingFor)}</p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {/* Never silently disabled: pressing it without a choice explains why. */}
+          <Button
+            size="touch"
+            className="trivia-press w-full sm:w-auto sm:self-start lg:h-16 lg:px-10 lg:text-xl"
+            onClick={confirm}
+          >
+            {CHOOSE_BUTTON}
+          </Button>
+          <div role="alert">
+            {missingAttempts > 0 && (
+              <p key={missingAttempts} className="flex items-center gap-2 font-semibold text-learning">
+                <Info aria-hidden="true" className="size-5 shrink-0" />
+                {CHOOSE_MISSING}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }

@@ -8,9 +8,12 @@ import {
   ROLL_BUTTON,
   ROLL_AGAIN_ANNOUNCEMENT,
   ROLLED_LABEL,
+  rolledByLabel,
   rolledHeading,
   rolledSpeech,
   ROLLING_TITLE,
+  waitingToContinueText,
+  waitingToRollText,
   YOUR_TURN_TITLE,
 } from '@/components/trivia/triviaText'
 import { MOTION, reducedMotion } from '@/components/trivia/motion'
@@ -31,6 +34,9 @@ type TriviaDieViewProps = {
   turnLabel?: string
   // One device: the same player rolls again after a correct answer (said above the turn).
   rollAgain?: boolean
+  // Several devices, on every device but the active player's: their name. The die and its
+  // result are shown, and what this device waits for replaces Roll and Continue.
+  waitingFor?: string
   onRoll: () => void
   onContinue: () => void
 }
@@ -40,7 +46,16 @@ type TriviaDieViewProps = {
 // cube can spin from its resting pose to the result. The result is revealed only when the
 // die stops (at once with reduced motion): then the heading says it, takes the focus
 // (screen readers) and automatic reading starts. Nothing advances on its own.
-function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, onRoll, onContinue }: TriviaDieViewProps) {
+function TriviaDieView({
+  faces,
+  categories,
+  roll,
+  turnLabel,
+  rollAgain = false,
+  waitingFor,
+  onRoll,
+  onContinue,
+}: TriviaDieViewProps) {
   // Already revealed if the view appears with a result (e.g. after a re-mount).
   const [revealed, setRevealed] = useState(roll !== undefined)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -68,7 +83,8 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
   // answer (One device), then whose turn it is.
   const readyChunks = [...(rollAgain ? [ROLL_AGAIN_ANNOUNCEMENT] : []), `${turn}.`]
   // Listen reads the screen as it is: whose turn, then the result once it is shown.
-  const listenChunks = status === 'revealed' ? [`${turn}.`, rolledSpeech(categoryName)] : readyChunks
+  const rolled = rolledSpeech(categoryName, waitingFor)
+  const listenChunks = status === 'revealed' ? [`${turn}.`, rolled] : readyChunks
 
   return (
     <section
@@ -97,7 +113,7 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
           {/* Screen readers hear "Roll again!" with the turn, in the focused heading. */}
           {status === 'ready' && rollAgain && <span className="sr-only">{ROLL_AGAIN_ANNOUNCEMENT} </span>}
           {status === 'ready' &&
-            (turnLabel ? (
+            (turnLabel && !waitingFor ? (
               // One device. Phones: "Ana's turn". Desktop: "Your turn" (the name is in the turn
               // tracker and on the Kit beside the die). Screen readers always hear the name.
               <>
@@ -123,7 +139,9 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
               {turnLabel && <span className="sr-only">{turnLabel}. </span>}
               {/* The reveal: "You rolled:" small, then the category (or "Choose") in large
                   type and in its colour, once — the die shows its icon. */}
-              <span className="text-base font-semibold text-muted-foreground lg:text-lg">{ROLLED_LABEL}: </span>
+              <span className="text-base font-semibold text-muted-foreground lg:text-lg">
+                {waitingFor ? rolledByLabel(waitingFor) : ROLLED_LABEL}:{' '}
+              </span>
               <span
                 className="trivia-reveal trivia-cat text-3xl text-[color:var(--cat)] sm:text-4xl lg:text-5xl 2xl:text-6xl"
                 data-category={category?.id ?? 'choose'}
@@ -137,7 +155,11 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
       {status !== 'rolling' && (
         // One row, even on a phone: the main action first and wide, Listen beside it.
         <div className="flex w-full items-center justify-center gap-3 sm:w-auto">
-          {status === 'ready' ? (
+          {waitingFor ? (
+            <p className="flex-1 text-lg font-semibold text-muted-foreground sm:flex-none">
+              {status === 'ready' ? waitingToRollText(waitingFor) : waitingToContinueText(waitingFor)}
+            </p>
+          ) : status === 'ready' ? (
             <Button size="touch" className="trivia-press flex-1 gap-2 sm:flex-none lg:h-16 lg:px-10 lg:text-xl" onClick={onRoll}>
               <Dices aria-hidden="true" className="size-5 lg:size-6" />
               {ROLL_BUTTON}
@@ -153,7 +175,7 @@ function TriviaDieView({ faces, categories, roll, turnLabel, rollAgain = false, 
       {/* One device: the new turn is read aloud before the roll; the result is read once
           it is shown (it does not repeat the turn). */}
       {status === 'ready' && turnLabel && <AutoReading chunks={readyChunks} />}
-      {status === 'revealed' && <AutoReading chunks={[rolledSpeech(categoryName)]} />}
+      {status === 'revealed' && <AutoReading chunks={[rolled]} />}
     </section>
   )
 }

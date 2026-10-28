@@ -1,5 +1,6 @@
-import type { CategoryId } from '@/types/question'
+import type { CategoryId, Question } from '@/types/question'
 import type { QuestionsPerPlayer, QuizDifficulty } from '@/types/quiz'
+import type { DieFace, TriviaPhase } from '@/types/trivia'
 
 // Multiplayer on several devices (01_PROJECT_DECISIONS/MULTIPLAYER_TECHNICAL_DESIGN.md).
 // The server owns the room: these types mirror what it sends (backend/play/serializers.py).
@@ -8,7 +9,7 @@ export type RoomStatus = 'lobby' | 'playing' | 'finished' | 'closed'
 export type CloseReason = 'host_left' | 'host_gone' | 'expired'
 export type Presence = 'connected' | 'disconnected' | 'inactive' | 'left'
 
-// Seconds per question, or null for no limit (enforced from phase C3).
+// Seconds per question, or null for no limit (enforced for Trivia from phase C2).
 export const TIME_PER_QUESTION_OPTIONS = [null, 30, 40, 50, 60] as const
 export type TimePerQuestion = (typeof TIME_PER_QUESTION_OPTIONS)[number]
 
@@ -49,6 +50,47 @@ export interface RoomPlayer {
   has_account: boolean
 }
 
+// One answer of the game, judged by the server. Running out of time is a wrong answer with
+// no option.
+export interface RoomGameAnswer {
+  player_id: number
+  question_id: string
+  category_id: CategoryId
+  selected_option_id: string | null
+  is_correct: boolean
+  timed_out: boolean
+}
+
+// The question while it is open: never its correct option or learning content.
+export type OpenQuestion = Omit<Question, 'correctOptionId' | 'feedback' | 'source'>
+
+// The Trivia game the server runs (phase C2, backend/play/serializers.py game_snapshot).
+// Questions keep the content's own shape.
+export interface RoomGame {
+  // As in the TypeScript engine; 'completed' as soon as the winning answer is given (or
+  // nobody is left to play).
+  phase: TriviaPhase
+  turn_index: number
+  player_index: number
+  // Turn order.
+  players: { id: number; name: string }[]
+  active_player_id: number
+  category_ids: CategoryId[]
+  difficulty: QuizDifficulty
+  parts_per_piece: number
+  time_per_question: TimePerQuestion
+  roll: DieFace | null
+  category_id: CategoryId | null
+  // When the open question runs out of time (server clock), or null.
+  deadline_at: string | null
+  winner_id: number | null
+  answers: RoomGameAnswer[]
+  // Open (phase 'question') or revealed, with its learning content.
+  question: OpenQuestion | Question | null
+  // Every question already answered, revealed (for the Kit review).
+  asked: Question[]
+}
+
 export interface RoomSnapshot {
   code: string
   status: RoomStatus
@@ -63,6 +105,8 @@ export interface RoomSnapshot {
   // The link the QR encodes (the configured frontend address + #join/CODE).
   join_url: string
   players: RoomPlayer[]
+  // Null in the lobby (and for a game C2 does not play).
+  game: RoomGame | null
 }
 
 // Before joining: can this room be joined?
@@ -93,6 +137,17 @@ export type RoomEventName =
   | 'ROOM_READY'
   | 'GAME_STARTED'
   | 'ROOM_CLOSED'
+  // The game (C2).
+  | 'DICE_ROLLED'
+  | 'CATEGORY_CHOICE'
+  | 'CATEGORY_SELECTED'
+  | 'QUESTION_STARTED'
+  | 'ANSWER_SUBMITTED'
+  | 'QUESTION_TIMED_OUT'
+  | 'ANSWER_REVEALED'
+  | 'TURN_CHANGED'
+  | 'PLAYER_INACTIVE'
+  | 'GAME_FINISHED'
 
 export interface RoomEvent {
   type: 'event'
@@ -100,6 +155,6 @@ export interface RoomEvent {
   version: number
   server_time: string
   actor: number | null
-  payload: { participant_id?: number; reason?: string; you?: number }
+  payload: { participant_id?: number; reason?: string; you?: number; winner_id?: number | null; is_correct?: boolean }
   state: RoomSnapshot
 }

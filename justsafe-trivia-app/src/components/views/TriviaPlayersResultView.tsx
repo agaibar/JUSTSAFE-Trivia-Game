@@ -9,6 +9,7 @@ import {
   BACK_TO_START_BUTTON,
   FIRST_TO_COMPLETE_LABEL,
   firstToCompleteText,
+  NOBODY_COMPLETED_TEXT,
   GROUP_CONGRATULATIONS,
   KIT_COMPLETE_STATUS,
   kitPartsText,
@@ -39,9 +40,11 @@ export type TriviaPlayerResult = {
 type TriviaPlayersResultViewProps = {
   // Setup order, never sorted: every player's Kit, not a ranking.
   players: TriviaPlayerResult[]
-  // The player who completed their Kit first (and ended the game).
-  firstId: string
-  onPlayAgain: () => void
+  // The player who completed their Kit first (and ended the game). Absent when the game
+  // ended with nobody left to play (several devices).
+  firstId?: string
+  // Absent: no "Play again" (several devices).
+  onPlayAgain?: () => void
   onExit: () => void
 }
 
@@ -53,7 +56,7 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   // The one open category on the screen (whose and which), if any.
   const [open, setOpen] = useState<{ playerId: string; categoryId: CategoryId } | null>(null)
-  const first = players.find((p) => p.id === firstId) ?? players[0]
+  const first = players.find((p) => p.id === firstId)
   const summary = players.map((p) => {
     const parts = p.pieces.reduce((sum, { piece }) => sum + piece.parts, 0)
     const totalParts = p.pieces.reduce((sum, { piece }) => sum + piece.partsPerPiece, 0)
@@ -64,7 +67,7 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
     (sum, p) => sum + p.pieces.filter(({ piece }) => piece.state === 'complete').length,
     0,
   )
-  const chunks = playersResultSpeech({ firstName: first.name, players: summary, piecesCompleted })
+  const chunks = playersResultSpeech({ firstName: first?.name, players: summary, piecesCompleted })
   useAutoRead('result', chunks)
 
   return (
@@ -86,7 +89,7 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
           tabIndex={-1}
           className="relative text-2xl font-bold [overflow-wrap:anywhere] outline-none sm:text-3xl lg:text-4xl"
         >
-          {firstToCompleteText(first.name)}
+          {first ? firstToCompleteText(first.name) : NOBODY_COMPLETED_TEXT}
         </h1>
         <p className="relative text-lg font-semibold lg:text-xl">{GROUP_CONGRATULATIONS}</p>
         {/* What the group built together, not who lost. */}
@@ -109,7 +112,7 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
               index={index}
               player={player}
               number={index + 1}
-              isFirst={player.id === first.id}
+              isFirst={player.id === first?.id}
               openCategory={open?.playerId === player.id ? open.categoryId : null}
               // One category open on the whole screen: opening one closes the one that was
               // open (any player); pressing it again closes it.
@@ -124,10 +127,12 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button size="touch" onClick={onPlayAgain}>
-          {PLAY_AGAIN_BUTTON}
-        </Button>
-        <Button variant="outline" size="touch" onClick={onExit}>
+        {onPlayAgain && (
+          <Button size="touch" onClick={onPlayAgain}>
+            {PLAY_AGAIN_BUTTON}
+          </Button>
+        )}
+        <Button variant={onPlayAgain ? 'outline' : 'default'} size="touch" onClick={onExit}>
           {BACK_TO_START_BUTTON}
         </Button>
       </div>

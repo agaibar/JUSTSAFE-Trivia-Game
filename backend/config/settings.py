@@ -156,6 +156,11 @@ PASSWORD_RESET_TIMEOUT = int(os.environ.get('DJANGO_LINK_TIMEOUT_SECONDS', str(2
 # Emails are sent off the request (see accounts/emails.py); tests send them inline.
 ACCOUNT_EMAILS_IN_BACKGROUND = True
 
+# Multiplayer question content (play/content.py): by default the frontend's own JSON
+# (practice questions with DEBUG, the real ones without). A directory with
+# categories.json and questions/*.json replaces both.
+PLAY_CONTENT_DIR = os.environ.get('DJANGO_PLAY_CONTENT_DIR') or None
+
 
 # Uploaded files (profile photos) through Django's storage API: the local media/ folder
 # in development (git-ignored). An external object storage replaces it later in STORAGES,

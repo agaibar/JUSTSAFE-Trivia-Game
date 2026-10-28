@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { forgetTicket, type RoomTicket } from '@/multiplayer/deviceTokens'
 import { connectRoom, type RoomConnection } from '@/multiplayer/roomConnection'
 import { applyEvent, endFor, initialRoomState, type RoomViewState } from '@/multiplayer/roomState'
 import { leaveRoom } from '@/services/roomsApi'
+import type { CategoryId } from '@/types/question'
 import type { RoomSnapshot } from '@/types/room'
 
 // The room this device is in, live: the snapshot from the server, the connection's state,
-// and the two things a player can do in the lobby (the host: start; everyone: leave).
+// the two things a player can do in the lobby (the host: start; everyone: leave), and the
+// game commands (C2).
 // Every rule is checked by the server; this only sends and renders.
 export function useRoom(ticket: RoomTicket, initialRoom: RoomSnapshot | null) {
   const [state, setState] = useState<RoomViewState>(() => initialRoomState(ticket.participantId, initialRoom))
@@ -49,5 +51,27 @@ export function useRoom(ticket: RoomTicket, initialRoom: RoomSnapshot | null) {
     }
   }, [ticket.code, ticket.token])
 
-  return { state, start, leave }
+  // The game (C2). Each command says which turn and phase this device was showing, so the
+  // server refuses a double tap or an old screen; everything else is decided there.
+  const latest = useRef(state)
+  useEffect(() => {
+    latest.current = state
+  }, [state])
+  const play = useCallback((name: string, payload: Record<string, unknown> = {}) => {
+    const game = latest.current.room?.game
+    if (!game) return
+    setState((prev) => ({ ...prev, error: null }))
+    connection.current?.send(name, { turn: game.turn_index, phase: game.phase, ...payload })
+  }, [])
+  const game = useMemo(
+    () => ({
+      roll: () => play('ROLL'),
+      continueTurn: () => play('CONTINUE'),
+      choose: (categoryId: CategoryId) => play('CHOOSE_CATEGORY', { category_id: categoryId }),
+      answer: (optionId: string) => play('ANSWER', { option_id: optionId }),
+    }),
+    [play],
+  )
+
+  return { state, start, leave, game }
 }

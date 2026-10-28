@@ -4,6 +4,7 @@ import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
 import RoomQr from '@/components/multiplayer/RoomQr'
+import RoomTrivia from '@/components/multiplayer/RoomTrivia'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { useRoom } from '@/hooks/useRoom'
@@ -33,11 +34,14 @@ type RoomViewProps = {
   onRejoin: (code: string) => void
 }
 
-// A room on this device: the lobby while players gather, then (phase C1) a holding screen
-// once the host starts. Everything shown comes from the server's snapshot.
+// A room on this device: the lobby while players gather, then the game once the host
+// starts (Trivia, phase C2), until its results. Everything shown comes from the server's
+// snapshot.
 function RoomView({ ticket, initialRoom, onExit, onRejoin }: RoomViewProps) {
-  const { state, start, leave } = useRoom(ticket, initialRoom)
+  const { state, start, leave, game } = useRoom(ticket, initialRoom)
   const { room } = state
+  // A finished game stays on screen for its results.
+  const finishedGame = room?.status === 'finished' && room.game !== null
 
   // The room goes on; only this device's place was given up. Not "Room closed".
   if (state.ended === 'released') {
@@ -53,7 +57,7 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin }: RoomViewProps) {
   if (state.ended === 'left') {
     return <RoomEnded title="You left the game" text={refusalText('left')} onExit={onExit} />
   }
-  if (state.ended || room?.status === 'closed' || room?.status === 'finished') {
+  if (!finishedGame && (state.ended || room?.status === 'closed' || room?.status === 'finished')) {
     return (
       <RoomEnded
         title="Room closed"
@@ -83,7 +87,17 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin }: RoomViewProps) {
           Connection lost. Reconnecting…
         </p>
       )}
-      {room.status === 'playing' ? (
+      {room.game ? (
+        <RoomTrivia
+          room={room}
+          you={state.you}
+          clockOffset={state.clockOffset}
+          announcement={state.announcement}
+          error={state.error}
+          commands={game}
+          onLeave={leaveAndExit}
+        />
+      ) : room.status === 'playing' ? (
         <GameStarted room={room} you={state.you} onLeave={leaveAndExit} />
       ) : (
         <Lobby
@@ -285,8 +299,8 @@ function JoinPanel({ room }: { room: RoomSnapshot }) {
   )
 }
 
-// Phase C1: the host started; everyone is in the game together. Playing it on several
-// devices is the next phase (C2).
+// A started game this version cannot play on several devices yet (the Quiz, phase C5):
+// everyone is in the game together, with its turn order.
 function GameStarted({ room, you, onLeave }: { room: RoomSnapshot; you: number; onLeave: () => void }) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const [confirming, setConfirming] = useState(false)

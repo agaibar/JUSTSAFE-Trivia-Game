@@ -62,8 +62,13 @@ export const CHOOSE_FACE_LABEL = 'Choose'
 // Climate Justice").
 export const ROLLED_LABEL = 'You rolled'
 export const rolledHeading = (categoryName: string | null) => categoryName ?? CHOOSE_FACE_LABEL
-export const rolledSpeech = (categoryName: string | null) =>
-  categoryName ? `${ROLLED_LABEL}: ${categoryName}.` : `${ROLLED_LABEL}: ${CHOOSE_FACE_LABEL}. Choose a category.`
+// `by`: the player who rolled, when it is seen on another device.
+export const rolledSpeech = (categoryName: string | null, by?: string) =>
+  by
+    ? `${rolledByLabel(by)}: ${rolledHeading(categoryName)}.`
+    : categoryName
+      ? `${ROLLED_LABEL}: ${categoryName}.`
+      : `${ROLLED_LABEL}: ${CHOOSE_FACE_LABEL}. Choose a category.`
 
 // --- Choose a category ---
 
@@ -205,6 +210,8 @@ export function triviaResultSpeech({ questions, pieces }: ResultSpeechInput): st
 
 // A shared, positive ending: the first Kit is celebrated, nobody is ranked.
 export const firstToCompleteText = (name: string) => `${name} was the first to complete the Resilience Kit!`
+// Several devices: everyone else left (or was away too long) before a Kit was complete.
+export const NOBODY_COMPLETED_TEXT = 'The game ended before anyone completed the Resilience Kit.'
 export const GROUP_CONGRATULATIONS = "Congratulations everyone! You've learned a lot!"
 export const FIRST_TO_COMPLETE_LABEL = 'First to complete'
 export const PLAYERS_KITS_TITLE = "Everyone's Resilience Kit"
@@ -217,7 +224,8 @@ export const togetherText = (pieces: number) =>
   `Together you completed ${pieces} Kit ${pieces === 1 ? 'piece' : 'pieces'}.`
 
 type PlayersResultSpeechInput = {
-  firstName: string
+  // Absent when the game ended with nobody left to play (several devices).
+  firstName?: string
   players: { name: string; complete: boolean; parts: number; totalParts: number }[]
   // Complete pieces across every player.
   piecesCompleted: number
@@ -228,7 +236,7 @@ type PlayersResultSpeechInput = {
 export function playersResultSpeech({ firstName, players, piecesCompleted }: PlayersResultSpeechInput): string[] {
   return [
     `${RESULT_LABEL}.`,
-    firstToCompleteText(firstName),
+    firstName ? firstToCompleteText(firstName) : NOBODY_COMPLETED_TEXT,
     GROUP_CONGRATULATIONS,
     togetherText(piecesCompleted),
     ...players.map((p) =>
@@ -256,3 +264,18 @@ export const answerVerdict = (isCorrect: boolean) => (isCorrect ? 'Correct' : 'N
 // e.g. "2 correct of 3 questions".
 export const categoryDetailsText = progressText
 export const questionLabel = (number: number) => `Question ${number}`
+
+// --- Several devices (Multiplayer, phase C2): the turn of a player on another device ---
+
+// Instead of the controls, on every device but the active player's.
+export const waitingForText = (name: string) => `Waiting for ${name}…`
+export const waitingToRollText = (name: string) => `Waiting for ${name} to roll…`
+export const waitingToChooseText = (name: string) => `Waiting for ${name} to choose a category…`
+export const waitingToAnswerText = (name: string) => `Waiting for ${name} to answer…`
+export const waitingToContinueText = (name: string) => `Waiting for ${name} to continue…`
+// The die result, seen on another device: "Ana rolled: Climate Justice".
+export const rolledByLabel = (name: string) => `${name} rolled`
+export const answerOfLabel = (name: string) => `${name}'s answer`
+// The verdict when the time to answer ran out (a wrong answer).
+export const TIMED_OUT_VERDICT = 'You ran out of time.'
+export const timedOutVerdict = (name: string) => `${name} ran out of time.`

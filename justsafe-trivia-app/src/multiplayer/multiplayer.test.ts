@@ -59,6 +59,7 @@ function room(players: RoomPlayer[], extra: Partial<RoomSnapshot> = {}): RoomSna
     ready: false,
     join_url: 'http://frontend.test/#join/K7M4RX',
     players,
+    game: null,
     ...extra,
   }
 }

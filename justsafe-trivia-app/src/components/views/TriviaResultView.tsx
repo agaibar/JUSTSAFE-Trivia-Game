@@ -24,7 +24,8 @@ type TriviaResultViewProps = {
   // figures and questions, shown only when the piece is opened.
   pieces: { category: Category; piece: TriviaPiece; stats: TriviaCategoryStats; questions: TriviaReviewItem[] }[]
   questionsPlayed: number
-  onPlayAgain: () => void
+  // Absent: no "Play again".
+  onPlayAgain?: () => void
   onExit: () => void
 }
 
@@ -94,10 +95,12 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button size="touch" onClick={onPlayAgain}>
-          {PLAY_AGAIN_BUTTON}
-        </Button>
-        <Button variant="outline" size="touch" onClick={onExit}>
+        {onPlayAgain && (
+          <Button size="touch" onClick={onPlayAgain}>
+            {PLAY_AGAIN_BUTTON}
+          </Button>
+        )}
+        <Button variant={onPlayAgain ? 'outline' : 'default'} size="touch" onClick={onExit}>
           {BACK_TO_START_BUTTON}
         </Button>
       </div>

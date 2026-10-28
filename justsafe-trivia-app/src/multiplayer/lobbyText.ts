@@ -99,6 +99,22 @@ export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null,
       return youAreHost ? 'Everyone is here. You can start the game.' : 'Everyone is here. Waiting for the host to start.'
     case 'GAME_STARTED':
       return 'The game has started.'
+    // The game (C2). The screens say the die, the question and the result themselves;
+    // these are what happens on its own, or to someone else.
+    case 'TURN_CHANGED': {
+      const next = room.players.find((p) => p.id === id)
+      const turn = next?.id === you ? 'Your turn.' : `${next?.label ?? 'The next player'}'s turn.`
+      // `participant_id` is the next player; who was away was announced on its own.
+      return event.payload.reason === 'inactive' ? `The turn passes. ${turn}` : turn
+    }
+    case 'QUESTION_TIMED_OUT':
+      return id === you ? 'Time is up. You ran out of time.' : `Time is up. ${name} ran out of time.`
+    case 'PLAYER_INACTIVE':
+      return id === you ? null : `${name} has been away for too long. Their turns are skipped until they come back.`
+    case 'GAME_FINISHED':
+      return event.payload.winner_id == null
+        ? 'The game is over: nobody else is left to play.'
+        : null
     case 'ROOM_CLOSED':
       return closedText((event.payload.reason as CloseReason | undefined) ?? null)
     default:
@@ -122,6 +138,12 @@ export function refusalText(code: string | undefined): string {
       return 'Not everyone is here yet.'
     case 'not_host':
       return 'Only the host can start the game.'
+    case 'not_your_turn':
+      return 'It is not your turn.'
+    case 'time_up':
+      return 'Time ran out before your answer arrived.'
+    case 'no_questions':
+      return 'There are no questions for this game. Choose another difficulty.'
     default:
       return 'Something went wrong. Please try again.'
   }

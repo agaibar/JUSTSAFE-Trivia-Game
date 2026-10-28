@@ -52,6 +52,9 @@ export const SECTIONS: Section[] = [
     paragraphs: [
       'One player creates a room and becomes its host. The others join from their own phone, tablet or computer: scan the QR code, open the link, or type the room code. Everyone types their own name; two players may use the same name, and the room tells them apart with a letter, like María (A) and María (B).',
       'The game starts when every place is taken and the host presses Start game. Before the start, anyone can leave and someone else can take their place; if the host leaves, the room closes. You do not need an account to play.',
+      'In Trivia, players take turns in the order they joined, the host first. Every device shows the same game, but only the player whose turn it is can roll, choose and answer; the others watch and learn too. A correct answer lets you roll again; a wrong answer passes the turn.',
+      'If the room has a time limit, the time left is shown under the question. When it runs out, the answer counts as wrong, the correct answer is shown and the turn passes.',
+      'If your device loses the connection, come back within 30 seconds to keep your turn. After that, your turns are skipped until you are back, and you play again at your next turn. The game ends as soon as a player completes their Resilience Kit; each device then shows the results.',
     ],
   },
   {

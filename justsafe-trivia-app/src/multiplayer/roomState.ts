@@ -2,6 +2,7 @@
 // carries the full snapshot, so the screen renders from `room` and uses the event for the
 // announcement. Pure, so it is tested without a socket.
 import { eventAnnouncement } from '@/multiplayer/lobbyText'
+import { clockOffset } from '@/multiplayer/roomGame'
 import type { ConnectionStatus } from '@/multiplayer/roomConnection'
 import type { RoomEvent, RoomSnapshot } from '@/types/room'
 
@@ -16,6 +17,9 @@ export type RoomViewState = {
   error: string | null
   // Why this device is no longer in the room, once it is not (see RoomEnd).
   ended: RoomEnd | null
+  // The server's clock minus this device's (ms), from the latest event: the countdown to
+  // answer follows the server's clock.
+  clockOffset: number
 }
 
 // - closed: the room itself is over (closed, or no longer exists);
@@ -25,10 +29,10 @@ export type RoomViewState = {
 export type RoomEnd = 'closed' | 'released' | 'left' | 'refused'
 
 export function initialRoomState(you: number, room: RoomSnapshot | null = null): RoomViewState {
-  return { connection: 'connecting', room, you, announcement: '', error: null, ended: null }
+  return { connection: 'connecting', room, you, announcement: '', error: null, ended: null, clockOffset: 0 }
 }
 
-export function applyEvent(state: RoomViewState, event: RoomEvent): RoomViewState {
+export function applyEvent(state: RoomViewState, event: RoomEvent, receivedAt: number = Date.now()): RoomViewState {
   // An older picture of the room never replaces a newer one (events can cross).
   if (state.room && event.version < state.room.version) return state
   const you = event.payload.you ?? state.you
@@ -43,6 +47,7 @@ export function applyEvent(state: RoomViewState, event: RoomEvent): RoomViewStat
     announcement: announcement ?? state.announcement,
     error: null,
     ended: event.state.status === 'closed' ? 'closed' : released ? 'released' : state.ended,
+    clockOffset: clockOffset(event.server_time, receivedAt),
   }
 }
 

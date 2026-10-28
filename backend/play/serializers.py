@@ -3,11 +3,13 @@ What the rooms API accepts and what devices receive (MULTIPLAYER_TECHNICAL_DESIG
 §14.2). The snapshot is the one picture of a room every device renders from.
 """
 
+from datetime import datetime, timezone
+
 from django.conf import settings
 from rest_framework import serializers
 
 from games.models import Difficulty, GameType
-from play import rooms
+from play import content, rooms
 from play.models import MAX_SEATS, MIN_SEATS, NAME_MAX_LENGTH, Room
 from play.rules.names import display_labels
 
@@ -41,7 +43,7 @@ class RoomConfigSerializer(serializers.Serializer):
     game_type = serializers.ChoiceField(choices=GameType.values)
     seats = serializers.IntegerField(min_value=MIN_SEATS, max_value=MAX_SEATS)
     difficulty = serializers.ChoiceField(choices=Difficulty.values)
-    # Seconds per question, or null for no limit (enforced from C3).
+    # Seconds per question, or null for no limit (enforced for Trivia from C2).
     time_per_question = serializers.ChoiceField(choices=TIME_PER_QUESTION, allow_null=True, default=None)
     # Quiz only.
     questions_per_player = serializers.ChoiceField(choices=QUESTIONS_PER_PLAYER, required=False)
@@ -116,6 +118,72 @@ def room_preview(room: Room) -> dict:
     }
 
 
+def iso(moment: datetime | None) -> str | None:
+    """A moment as devices read it: UTC, milliseconds, Z (like every event's server_time)."""
+    if moment is None:
+        return None
+    return moment.astimezone(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+
+
+# What a device must not know while the question is open.
+SECRET_KEYS = ('correctOptionId', 'feedback', 'source')
+
+
+def _open(question: dict) -> dict:
+    return {k: v for k, v in question.items() if k not in SECRET_KEYS}
+
+
+def game_snapshot(room: Room) -> dict | None:
+    """
+    The Trivia game as every device sees it (C2), from `Room.state` and the content. The
+    correct option and the learning content of the current question are never included
+    while it is open (phase `question`): they come with the reveal. Questions are in the
+    content's own (camelCase) shape. None before the start, or for a game C2 cannot play.
+    """
+    state = room.state
+    if not state or 'config' not in state:
+        return None
+    turn = state.get('turn') or {}
+    phase = state['phase']
+    current_id = turn.get('questionId')
+    current = content.question(current_id)
+    # Every question already answered, with its learning content (the Kit review); not the
+    # open one, even if someone else answered it earlier.
+    answered = dict.fromkeys(a['questionId'] for a in state['answers'])
+    if phase == 'question':
+        answered.pop(current_id, None)
+    asked = [q for q in map(content.question, answered) if q is not None]
+    return {
+        'phase': phase,
+        'turn_index': state['turnIndex'],
+        'player_index': state['playerIndex'],
+        # Turn order: participant ids and labels.
+        'players': [{'id': int(p['id']), 'name': p['name']} for p in state['config']['players']],
+        'active_player_id': int(state['config']['players'][state['playerIndex']]['id']),
+        'category_ids': state['config']['categoryIds'],
+        'difficulty': state['config']['difficulty'],
+        'parts_per_piece': state['config']['partsPerPiece'],
+        'time_per_question': room.config.get('time_per_question'),
+        'roll': turn.get('roll'),
+        'category_id': turn.get('categoryId'),
+        'deadline_at': iso(room.deadline_at) if phase == 'question' else None,
+        'winner_id': int(state['winnerId']) if state.get('winnerId') else None,
+        'answers': [
+            {
+                'player_id': int(a['playerId']),
+                'question_id': a['questionId'],
+                'category_id': a['categoryId'],
+                'selected_option_id': a['selectedOptionId'],
+                'is_correct': a['isCorrect'],
+                'timed_out': bool(a.get('timedOut')),
+            }
+            for a in state['answers']
+        ],
+        'question': None if current is None else _open(current) if phase == 'question' else current,
+        'asked': asked,
+    }
+
+
 def room_snapshot(room: Room) -> dict:
     """The full picture for the room's own devices (every event carries it, §12)."""
     people = list(room.participants.order_by('joined_at', 'id'))
@@ -145,4 +213,5 @@ def room_snapshot(room: Room) -> dict:
         'ready': rooms.is_ready(room),
         'join_url': join_url(room.code),
         'players': player_list,
+        'game': game_snapshot(room),
     }

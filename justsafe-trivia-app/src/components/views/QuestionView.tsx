@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react'
+import { Timer } from 'lucide-react'
+import { questionSpeech } from '@/accessibility/speechText'
+import { useAutoRead } from '@/accessibility/useAutoRead'
+import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerChoices from '@/components/game/AnswerChoices'
 import CategoryBadge from '@/components/game/CategoryBadge'
 import type { KitRewardContent } from '@/components/game/KitReward'
 import ContentCard from '@/components/game/ContentCard'
 import LearningPanel from '@/components/game/LearningPanel'
 import QuestionPath from '@/components/game/QuestionPath'
+import { waitingToAnswerText } from '@/components/trivia/triviaText'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
 import type { AnswerRecord } from '@/types/game'
@@ -18,6 +23,10 @@ export type ConfirmedAnswer = {
   isLastQuestion: boolean
   // Label of the button to continue, e.g. "Next: Luis's turn" (default "Next question").
   nextLabel?: string
+  // Overrides "Correct!" / "Not quite.", e.g. "You ran out of time." (several devices).
+  verdict?: string
+  // Overrides "Your answer" in the recap, e.g. "Ana's answer" (several devices).
+  answerLabel?: string
 }
 
 type QuestionViewProps = {
@@ -40,6 +49,11 @@ type QuestionViewProps = {
   // under the question path is left out (the learning state keeps its own).
   hidePathProgress?: boolean
   confirmed?: ConfirmedAnswer
+  // Several devices, on every device but the active player's: their name. The options are
+  // shown, not chosen, and the learning state has no Next button.
+  waitingFor?: string
+  // Several devices, timed games: the time left to answer, e.g. "25 seconds left".
+  timeLeft?: string
   onAnswer: (optionId: string) => void
   onNext: () => void
 }
@@ -57,6 +71,8 @@ function QuestionView({
   progress,
   hidePathProgress = false,
   confirmed,
+  waitingFor,
+  timeLeft,
   onAnswer,
   onNext,
 }: QuestionViewProps) {
@@ -90,6 +106,15 @@ function QuestionView({
         </h1>
       </ContentCard>
 
+      {/* Seen, never only heard: screen readers hear it at a few moments (see RoomGame),
+          not every second. */}
+      {timeLeft && !confirmed && (
+        <p className="flex items-center gap-2 self-start rounded-lg border-2 border-input px-3 py-1 text-lg font-semibold tabular-nums">
+          <Timer aria-hidden="true" className="size-5 shrink-0" />
+          {timeLeft}
+        </p>
+      )}
+
       {confirmed ? (
         <LearningPanel
           question={question}
@@ -98,8 +123,14 @@ function QuestionView({
           progress={progress}
           isLastQuestion={confirmed.isLastQuestion}
           nextLabel={confirmed.nextLabel}
+          verdict={confirmed.verdict}
+          answerLabel={confirmed.answerLabel}
+          // The end of the game: everyone goes on to the results on their own device.
+          waitingFor={confirmed.isLastQuestion ? undefined : waitingFor}
           onNext={onNext}
         />
+      ) : waitingFor ? (
+        <WatchedChoices question={question} questionNumber={questionNumber} waitingFor={waitingFor} />
       ) : (
         <AnswerChoices
           question={question}
@@ -110,6 +141,45 @@ function QuestionView({
         />
       )}
     </section>
+  )
+}
+
+const LETTERS = ['A', 'B', 'C', 'D']
+
+type WatchedChoicesProps = { question: Question; questionNumber: number; waitingFor: string }
+
+// Another player answers (several devices): the options as they see them, never
+// selectable here.
+function WatchedChoices({ question, questionNumber, waitingFor }: WatchedChoicesProps) {
+  const waiting = waitingToAnswerText(waitingFor)
+  const chunks = [...questionSpeech(question, questionNumber, undefined), waiting]
+  useAutoRead('question', chunks)
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="min-w-[9em] flex-1 text-lg font-semibold text-muted-foreground">{waiting}</p>
+        <ListenButton source="question" chunks={chunks} what="the question" />
+      </div>
+      <ul className="grid gap-3 md:standard-text:auto-rows-fr md:standard-text:grid-cols-2">
+        {question.options.map((option, index) => (
+          <li
+            key={option.id}
+            className="flex min-h-16 items-center gap-4 rounded-xl border-2 border-input bg-card px-4 py-3 text-lg font-medium"
+          >
+            <span
+              aria-hidden="true"
+              className="grid size-10 shrink-0 place-items-center rounded-lg border-2 border-input bg-secondary text-lg font-bold"
+            >
+              {LETTERS[index]}
+            </span>
+            <span>
+              <span className="sr-only">{LETTERS[index]}: </span>
+              {option.text}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

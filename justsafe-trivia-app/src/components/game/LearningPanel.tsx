@@ -3,6 +3,7 @@ import { Backpack } from 'lucide-react'
 import { learningSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
+import { waitingToContinueText } from '@/components/trivia/triviaText'
 import AnswerOption, { type AnswerResult } from '@/components/game/AnswerOption'
 import ContentCard from '@/components/game/ContentCard'
 import FeedbackCallout from '@/components/game/FeedbackCallout'
@@ -21,6 +22,13 @@ type LearningPanelProps = {
   isLastQuestion: boolean
   // Overrides "Next question", e.g. "Next: Luis's turn" (not on the last question).
   nextLabel?: string
+  // Overrides "Correct!" / "Not quite.", e.g. "You ran out of time." (several devices).
+  verdict?: string
+  // Overrides "Your answer", e.g. "Ana's answer" (several devices).
+  answerLabel?: string
+  // Several devices, on every device but the active player's: their name, waited for
+  // instead of the Next button.
+  waitingFor?: string
   onNext: () => void
 }
 
@@ -38,6 +46,9 @@ function LearningPanel({
   progress,
   isLastQuestion,
   nextLabel = 'Next question',
+  verdict: verdictText,
+  answerLabel = 'Your answer',
+  waitingFor,
   onNext,
 }: LearningPanelProps) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -45,7 +56,7 @@ function LearningPanel({
   const recapRef = useRef<HTMLUListElement>(null)
   const selectedIndex = question.options.findIndex((o) => o.id === answer.selectedOptionId)
   const correctIndex = question.options.findIndex((o) => o.id === question.correctOptionId)
-  const verdict = answer.isCorrect ? 'Correct!' : 'Not quite.'
+  const verdict = verdictText ?? (answer.isCorrect ? 'Correct!' : 'Not quite.')
   const chunks = learningSpeech(question, answer, verdict, reward && [reward.title, reward.detail])
   // Mounted on Confirm: one automatic reading of the learning state; Next stops it.
   useAutoRead('feedback', chunks)
@@ -66,9 +77,9 @@ function LearningPanel({
 
   // Only the answers that matter: the player's, plus the correct one if different.
   const recap: RecapItem[] = answer.isCorrect
-    ? [{ index: selectedIndex, result: { tone: 'correct', label: 'Your answer' } }]
+    ? [{ index: selectedIndex, result: { tone: 'correct', label: answerLabel } }]
     : [
-        { index: selectedIndex, result: { tone: 'learning', label: 'Your answer' } },
+        { index: selectedIndex, result: { tone: 'learning', label: answerLabel } },
         { index: correctIndex, result: { tone: 'correct', label: 'Correct answer' } },
       ]
 
@@ -130,9 +141,13 @@ function LearningPanel({
         {reward && <KitReward {...reward} />}
       </div>
 
-      <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={onNext}>
-        {isLastQuestion ? 'See results' : nextLabel}
-      </Button>
+      {waitingFor ? (
+        <p className="text-lg font-semibold text-muted-foreground">{waitingToContinueText(waitingFor)}</p>
+      ) : (
+        <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={onNext}>
+          {isLastQuestion ? 'See results' : nextLabel}
+        </Button>
+      )}
     </section>
   )
 }

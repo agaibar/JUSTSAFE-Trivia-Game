@@ -9,7 +9,7 @@ from unittest import TestCase
 
 from django.conf import settings
 
-from play.rules import trivia
+from play.rules import trivia, trivia_game
 from play.rules.trivia import Answer
 
 SCENARIOS = Path(settings.BASE_DIR).parent / 'shared' / 'rule-scenarios'
@@ -21,12 +21,22 @@ def kit_case(data):
     return {'pieces': trivia.kit(*args), 'complete': trivia.is_kit_complete(*args)}
 
 
+def game_case(data):
+    """A game from its start through these actions, each with its scripted random numbers."""
+    state = trivia_game.new_session(data['players'], data['categoryIds'], data['difficulty'], data['partsPerPiece'])
+    for step in data['steps']:
+        randoms = iter(step['randoms'])
+        state = trivia_game.transition(state, step['action'], data['questions'], lambda: next(randoms))
+    return state
+
+
 # Each rule name → the Python implementation (inputs keep the scenarios' camelCase keys).
 RULES = {
     'die_faces': lambda data: trivia.die_faces(data['categoryIds']),
     'roll_die': lambda data: trivia.roll_die(trivia.die_faces(data['categoryIds']), data['random']),
     'next_player': lambda data: trivia.next_player_index(data['current'], data['playerCount'], data['lastAnswerCorrect']),
     'kit': kit_case,
+    'game': game_case,
 }
 
 

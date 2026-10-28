@@ -8,7 +8,14 @@ import TriviaQuestionHeader from '@/components/trivia/TriviaQuestionHeader'
 import TriviaRewardFlight, { type RewardFlightEvent } from '@/components/trivia/TriviaRewardFlight'
 import { reducedMotion } from '@/components/trivia/motion'
 import { triviaReview } from '@/components/trivia/triviaReview'
-import { nextActionLabel, triviaRewardLines } from '@/components/trivia/triviaText'
+import {
+  answerOfLabel,
+  nextActionLabel,
+  TIMED_OUT_VERDICT,
+  timedOutVerdict,
+  triviaRewardLines,
+  YOUR_TURN_TITLE,
+} from '@/components/trivia/triviaText'
 import QuestionView from '@/components/views/QuestionView'
 import TriviaChooseView from '@/components/views/TriviaChooseView'
 import TriviaDieView from '@/components/views/TriviaDieView'
@@ -31,15 +38,32 @@ import {
 import type { Category, CategoryId, Question } from '@/types/question'
 import type { TriviaSession } from '@/types/trivia'
 
+// Several devices (Multiplayer, RoomView): the game runs on the server and this device is
+// one of its players.
+export type TriviaRemote = {
+  // This device's player.
+  you: string
+  // This device may act now (the active player, connected). Otherwise each screen shows
+  // what this device waits for instead of its controls.
+  canAct: boolean
+  // Timed games, while the question is open, e.g. "25 seconds left".
+  timeLeft?: string
+  // The last answer ran out of time.
+  timedOut: boolean
+}
+
 type TriviaGameProps = {
   session: TriviaSession
   bank: Question[]
   categories: Category[]
+  // Absent: Single Player and One device, played on this device.
+  remote?: TriviaRemote
   onRoll: () => void
   onContinue: () => void
   onChoose: (categoryId: CategoryId) => void
   onAnswer: (optionId: string) => void
-  onPlayAgain: () => void
+  // Absent: the result offers no "Play again" (several devices).
+  onPlayAgain?: () => void
   onExit: () => void
 }
 
@@ -51,6 +75,7 @@ function TriviaGame({
   session,
   bank,
   categories,
+  remote,
   onRoll,
   onContinue,
   onChoose,
@@ -65,6 +90,9 @@ function TriviaGame({
   const player = getCurrentPlayer(session)
   const { players } = session.config
   const multiplayer = players.length > 1
+  // Several devices: is the active player this device's, and may it act now?
+  const yours = !remote || remote.you === player.id
+  const waitingFor = remote && !remote.canAct ? player.name : undefined
   const categoryOf = (id?: CategoryId) => categories.find((c) => c.id === id)
   // Items with their category, in configuration (Kit) order.
   const withCategory = <T extends { categoryId: CategoryId }>(items: T[]) =>
@@ -122,7 +150,8 @@ function TriviaGame({
           questionsPlayed: questionsPlayed(session, p.id),
           pieces: resultOf(p.id),
         }))}
-        firstId={player.id}
+        // Several devices: the game may also end with nobody left to play (no Kit complete).
+        firstId={isKitComplete(session, player.id) ? player.id : undefined}
         onPlayAgain={onPlayAgain}
         onExit={onExit}
       />
@@ -141,7 +170,8 @@ function TriviaGame({
 
   // One device: who is playing, everywhere (players panel, the Kit row's owner, the turn
   // said by each screen's heading and reading).
-  const turn = multiplayer ? turnLabel(player.name) : undefined
+  // Several devices: "Your turn" on the active player's own device.
+  const turn = multiplayer ? (remote && yours ? YOUR_TURN_TITLE : turnLabel(player.name)) : undefined
   const lastAnswer = session.answers.at(-1)
 
   // One layout, composed per screen size:
@@ -164,7 +194,7 @@ function TriviaGame({
         playerId={player.id}
         pieces={kit}
         highlight={highlight}
-        owner={multiplayer ? { name: player.name, number: session.playerIndex + 1 } : undefined}
+        owner={multiplayer ? { name: player.name, number: session.playerIndex + 1, others: !yours } : undefined}
       />
       {/* Called, not rendered as <Screen />: a nested component would be a new type on
           every render and remount the screen (the die would lose its spin). */}
@@ -194,7 +224,10 @@ function TriviaGame({
             categories={categories}
             roll={session.turn?.roll}
             turnLabel={turn}
-            rollAgain={multiplayer && lastAnswer?.isCorrect === true && lastAnswer.playerId === player.id}
+            rollAgain={
+              multiplayer && !waitingFor && lastAnswer?.isCorrect === true && lastAnswer.playerId === player.id
+            }
+            waitingFor={waitingFor}
             onRoll={onRoll}
             onContinue={onContinue}
           />
@@ -203,7 +236,7 @@ function TriviaGame({
         // Only the categories of this game (the engine refuses any other).
         return (
           <div key={`choose-${session.turnIndex}`} className="trivia-screen-in">
-            <TriviaChooseView options={kit} turnLabel={turn} onConfirm={onChoose} />
+            <TriviaChooseView options={kit} turnLabel={turn} waitingFor={waitingFor} onConfirm={onChoose} />
           </div>
         )
     }
@@ -247,8 +280,13 @@ function TriviaGame({
               reward: rewardLines && { ...rewardLines, animate: true },
               isLastQuestion: isKitComplete(session, player.id),
               nextLabel,
+              // Several devices: running out of time, and whose answer it was.
+              verdict: remote?.timedOut ? (yours ? TIMED_OUT_VERDICT : timedOutVerdict(player.name)) : undefined,
+              answerLabel: yours ? undefined : answerOfLabel(player.name),
             }
           }
+          waitingFor={waitingFor}
+          timeLeft={session.phase === 'question' ? remote?.timeLeft : undefined}
           onAnswer={onAnswer}
           onNext={onContinue}
         />

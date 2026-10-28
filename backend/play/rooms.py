@@ -1,6 +1,8 @@
 """
-Room services (MULTIPLAYER_TECHNICAL_DESIGN.md §4, §5, §7, §14.2): the lobby's rules,
-enforced here whatever any interface shows. No WebSocket formatting (play/events.py) and
+Room services (MULTIPLAYER_TECHNICAL_DESIGN.md §4, §5, §7, §14.2): the lobby's rules, and
+(C2) the start of the Trivia game and what happens to it on its own (the question timer,
+players away too long), enforced here whatever any interface shows. The players' own game
+commands are in play/actions.py. No WebSocket formatting (play/events.py) and
 no HTTP (play/views.py): every function takes the current time and returns what changed.
 
 Every change runs in one transaction and bumps `Room.version` only if nobody else changed
@@ -15,13 +17,29 @@ from datetime import datetime, timedelta
 from django.db import IntegrityError, transaction
 from django.db.models import F
 
-from play.models import CODE_LENGTH, CloseReason, Connection, Participant, Presence, Role, Room, RoomStatus
+from play import content
+from play.models import (
+    CODE_LENGTH,
+    CloseReason,
+    Connection,
+    DeadlineKind,
+    Outcome,
+    Participant,
+    Presence,
+    Role,
+    Room,
+    RoomAnswer,
+    RoomStatus,
+)
+from play.rules import trivia_game
+from play.rules.names import display_labels
 
 # Uppercase letters and digits without look-alikes: B/8, I/1, O/0, S/5, Z/2 (C1-2).
 CODE_ALPHABET = 'ACDEFGHJKLMNPQRTUVWXY234679'
 CODE_ATTEMPTS = 10
 
-# A dropped device keeps its seat this long in the lobby (§4).
+# A dropped device keeps its seat this long in the lobby; during the game, a player away
+# this long becomes INACTIVE and is skipped (§4).
 RECONNECT_GRACE = timedelta(seconds=30)
 # Lobby with the host alone this long → closed (C1-6).
 LOBBY_ALONE_TIMEOUT = timedelta(minutes=10)
@@ -113,19 +131,20 @@ def participant_for_token(room: Room, token: str | None) -> Participant | None:
 
 
 def next_deadline(room: Room) -> datetime | None:
-    """When the lobby next needs `expire` (a wake-up is scheduled for it), or None."""
+    """When the room next needs `expire` (a wake-up is scheduled for it), or None."""
     if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
         return None
     moments = []
     oldest_seen = Connection.objects.filter(participant__room=room).order_by('last_seen').first()
     if oldest_seen:
         moments.append(oldest_seen.last_seen + CONNECTION_STALE_AFTER)
-    if room.status == RoomStatus.LOBBY:
-        dropped = room.participants.filter(presence=Presence.DISCONNECTED).order_by('disconnected_at').first()
-        if dropped and dropped.disconnected_at:
-            moments.append(dropped.disconnected_at + RECONNECT_GRACE)
-        if room.alone_since:
-            moments.append(room.alone_since + LOBBY_ALONE_TIMEOUT)
+    dropped = room.participants.filter(presence=Presence.DISCONNECTED).order_by('disconnected_at').first()
+    if dropped and dropped.disconnected_at:
+        moments.append(dropped.disconnected_at + RECONNECT_GRACE)
+    if room.status == RoomStatus.LOBBY and room.alone_since:
+        moments.append(room.alone_since + LOBBY_ALONE_TIMEOUT)
+    if room.status == RoomStatus.PLAYING and room.deadline_at:
+        moments.append(room.deadline_at)
     return min(moments) if moments else None
 
 
@@ -174,6 +193,94 @@ def _with_ready(room: Room, was_ready: bool, events: list) -> list:
     if not was_ready and is_ready(room):
         events.append(('ROOM_READY', {}))
     return events
+
+
+# --- The game on its own (C2) -----------------------------------------------------------
+
+
+def in_game(participant: Participant) -> bool:
+    """Still in the turn order: not away past the 30 s, not left."""
+    return participant.presence not in (Presence.INACTIVE, Presence.LEFT)
+
+
+def active_flags(room: Room, state: dict) -> list[bool]:
+    """For each seat of the game, whether its player is still in the game."""
+    by_id = {str(p.pk): p for p in room.participants.all()}
+    return [p['id'] in by_id and in_game(by_id[p['id']]) for p in state['config']['players']]
+
+
+def open_question(room: Room):
+    return room.questions.filter(outcome='').order_by('-position').first()
+
+
+def game_fields(state: dict, now: datetime) -> dict:
+    """The room fields for a new game state: no timer outside a question; over once completed."""
+    fields = {'state': state}
+    if state['phase'] != 'question':
+        fields.update(deadline_kind='', deadline_at=None)
+    if state['phase'] == 'completed':
+        fields.update(status=RoomStatus.FINISHED, finished_at=now)
+    return fields
+
+
+def _time_out(room: Room, state: dict, now: datetime, events: list) -> dict:
+    """The question's time ran out: it counts as a wrong answer, and is revealed."""
+    if (
+        state.get('phase') != 'question'
+        or room.deadline_kind != DeadlineKind.QUESTION
+        or room.deadline_at is None
+        or room.deadline_at > now
+    ):
+        return state
+    state = trivia_game.timeout(state)
+    player_id = int(trivia_game.current_player_id(state))
+    question = open_question(room)
+    if question is not None:
+        question.outcome = Outcome.TIMED_OUT
+        question.completed_at = now
+        question.save(update_fields=['outcome', 'completed_at'])
+        RoomAnswer.objects.create(
+            room_question=question, participant_id=player_id, selected_option_id=None, is_correct=False, answered_at=now
+        )
+    events.append(('QUESTION_TIMED_OUT', {'participant_id': player_id}))
+    events.append(('ANSWER_REVEALED', {'participant_id': player_id, 'is_correct': False}))
+    return state
+
+
+def _skip_if_gone(room: Room, state: dict, now: datetime, events: list) -> dict:
+    """
+    The active player is away past the 30 s, or left: the turn passes at once (an open
+    question is set aside, nothing revealed); with nobody left, the game is over.
+    """
+    if state.get('phase') == 'completed':
+        return state
+    active = active_flags(room, state)
+    if active[state['playerIndex']]:
+        return state
+    question = open_question(room)
+    if question is not None:
+        question.outcome = Outcome.SKIPPED
+        question.completed_at = now
+        question.save(update_fields=['outcome', 'completed_at'])
+    if not any(active):
+        events.append(('GAME_FINISHED', {'winner_id': None}))
+        return trivia_game.finish(state, None)
+    state = trivia_game.skip(state, active)
+    events.append(('TURN_CHANGED', {'participant_id': int(trivia_game.current_player_id(state)), 'reason': 'inactive'}))
+    return state
+
+
+def settle_game(room: Room, now: datetime) -> tuple[dict, list]:
+    """
+    What the game does on its own, now: the overdue question timer, then a turn whose
+    player is gone. Returns the room fields to write (empty if nothing) and the events.
+    """
+    state = room.state
+    if room.status != RoomStatus.PLAYING or not state:
+        return {}, []
+    events = []
+    state = _skip_if_gone(room, _time_out(room, state, now, events), now, events)
+    return (game_fields(state, now) if events else {}), events
 
 
 # --- Changes -----------------------------------------------------------------------------
@@ -274,8 +381,10 @@ def leave_room(code: str, token: str | None, now: datetime) -> Change:
         me.connections.all().delete()
         me.presence = Presence.LEFT
         me.save(update_fields=['presence'])
-        _bump(room)
-        return Change(room, [('PLAYER_LEFT', {'participant_id': me.pk, 'reason': 'left'})])
+        # The active player leaving passes the turn at once.
+        fields, events = settle_game(room, now)
+        _bump(room, **fields)
+        return Change(room, [('PLAYER_LEFT', {'participant_id': me.pk, 'reason': 'left'}), *events])
     return Change(room)
 
 
@@ -283,16 +392,19 @@ def leave_room(code: str, token: str | None, now: datetime) -> Change:
 def identify(code: str, token: str | None, channel_name: str, now: datetime):
     """
     A socket says which participant it is (its device token). Returns (Change,
-    participant). Refused: not_found, closed, not_participant, left.
+    participant). Refused: not_found, closed, not_participant, left. A FINISHED game is
+    still identified (a reload shows the results), with no presence change.
     """
     room = _get_room(code)
-    if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
+    if room.status == RoomStatus.CLOSED:
         raise RoomError('closed')
     me = participant_for_token(room, token)
     if me is None:
         raise RoomError('not_participant')
     if me.presence == Presence.LEFT:
         raise RoomError('left')
+    if room.status == RoomStatus.FINISHED:
+        return Change(room), me
     was_ready = is_ready(room)
     Connection.objects.update_or_create(
         channel_name=channel_name, defaults={'participant': me, 'connected_at': now, 'last_seen': now}
@@ -341,8 +453,9 @@ def heartbeat(channel_name: str, now: datetime) -> Change | None:
 @_retrying
 def start_game(code: str, participant_id: int, now: datetime) -> Change:
     """
-    The host starts a full lobby (C1-3): seats are fixed in join order, host first.
-    Refused: not_host, started, closed, not_ready.
+    The host starts a full lobby (C1-3): seats are fixed in join order, host first. Trivia
+    (C2): the game begins with every category that has questions for the difficulty, in
+    Kit order. Refused: not_host, started, closed, not_ready, no_questions.
     """
     room = _get_room(code)
     me = room.participants.filter(pk=participant_id).first()
@@ -356,10 +469,25 @@ def start_game(code: str, participant_id: int, now: datetime) -> Change:
         raise RoomError('closed')
     if not is_ready(room):
         raise RoomError('not_ready')
-    for seat, player in enumerate(players(room).order_by('-is_host', 'joined_at', 'id'), start=1):
+    state = {}
+    seated = list(players(room).order_by('-is_host', 'joined_at', 'id'))
+    if room.game_type == 'trivia':
+        category_ids = content.playable_category_ids(room.config['difficulty'])
+        if not category_ids:
+            raise RoomError('no_questions')
+        # The labels everyone sees (equal names get (A), (B)…), as in the snapshot.
+        people = list(room.participants.order_by('joined_at', 'id'))
+        labels = dict(zip((p.pk for p in people), display_labels([p.display_name for p in people])))
+        state = trivia_game.new_session(
+            [{'id': str(p.pk), 'name': labels[p.pk]} for p in seated],
+            category_ids,
+            room.config['difficulty'],
+            room.config.get('parts_per_piece', 2),
+        )
+    for seat, player in enumerate(seated, start=1):
         player.seat = seat
         player.save(update_fields=['seat'])
-    _bump(room, status=RoomStatus.PLAYING, started_at=now, alone_since=None)
+    _bump(room, status=RoomStatus.PLAYING, started_at=now, alone_since=None, state=state)
     return Change(room, [('GAME_STARTED', {})])
 
 
@@ -368,7 +496,9 @@ def expire(room: Room, now: datetime) -> Change:
     """
     Apply whatever is overdue (idempotent: safe from any process, any number of times):
     stale sockets → DISCONNECTED; in the lobby, a player away > 30 s is removed, the host
-    away > 30 s or alone > 10 min closes the room (C1-5, C1-6).
+    away > 30 s or alone > 10 min closes the room (C1-5, C1-6). During the game (C2): a
+    player away > 30 s becomes INACTIVE, the question timer runs out, and a turn whose
+    player is gone passes on (settle_game).
     """
     room.refresh_from_db()
     if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
@@ -406,6 +536,18 @@ def expire(room: Room, now: datetime) -> Change:
         if changed or alone_since != room.alone_since:
             _bump(room, alone_since=alone_since)
             return Change(room, events)
+
+    if room.status == RoomStatus.PLAYING:
+        gone = room.participants.filter(presence=Presence.DISCONNECTED, disconnected_at__lte=now - RECONNECT_GRACE)
+        for me in list(gone):
+            me.presence = Presence.INACTIVE
+            me.save(update_fields=['presence'])
+            events.append(('PLAYER_INACTIVE', {'participant_id': me.pk}))
+            changed = True
+        fields, game_events = settle_game(room, now)
+        if changed or fields:
+            _bump(room, **fields)
+        return Change(room, events + game_events)
     if changed:
         _bump(room)
     return Change(room, events)

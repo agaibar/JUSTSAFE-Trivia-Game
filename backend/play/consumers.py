@@ -10,6 +10,10 @@ C1: `ws/rooms/<code>/` â€” one room's devices (MULTIPLAYER_TECHNICAL_DESIGN.md Â
 The first command identifies the device with its token (never in the URL); then HEARTBEAT
 and START. Every change reaches every device of the room as an event carrying the full
 snapshot. The rules are in play/rooms.py.
+
+C2: the Trivia game commands ROLL, CONTINUE, CHOOSE_CATEGORY and ANSWER (play/actions.py).
+The same wake-up that applies the lobby's deadlines runs out the question timer and
+passes the turn of a player away too long.
 """
 
 import asyncio
@@ -19,7 +23,7 @@ from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.utils import timezone as django_timezone
 
-from play import rooms
+from play import actions, rooms
 from play.events import broadcast_async, event_message, group_name, messages_for
 from play.models import Room
 from play.serializers import room_snapshot
@@ -66,6 +70,21 @@ def run(operation, code, *args):
     now = django_timezone.now()
     found = rooms.find_room(code, now)
     return found, operation(code, *args, now)
+
+
+@database_sync_to_async
+def run_game_command(code, participant_id, name, payload):
+    """
+    As `run`, for a game command; a refusal is returned rather than raised, so whatever
+    expired first (e.g. the question timer before a late answer: time_up) still reaches
+    every device.
+    """
+    now = django_timezone.now()
+    found = rooms.find_room(code, now)
+    try:
+        return found, actions.act(code, participant_id, name, payload, now), None
+    except rooms.RoomError as error:
+        return found, None, error
 
 
 @database_sync_to_async
@@ -157,6 +176,12 @@ class RoomConsumer(AsyncJsonWebsocketConsumer):
                 found, change = await run(rooms.start_game, self.code, self.participant_id)
                 await self.announce(found)
                 await self.announce(change, actor=self.participant_id)
+            elif name in actions.COMMANDS:
+                found, change, refused = await run_game_command(self.code, self.participant_id, name, payload)
+                await self.announce(found)
+                if refused:
+                    raise refused
+                await self.announce(change, actor=self.participant_id)
             else:
                 raise rooms.RoomError('unknown_command')
         except rooms.RoomError as error:
@@ -224,7 +249,7 @@ class RoomConsumer(AsyncJsonWebsocketConsumer):
         await self.schedule_wakeup()
 
     async def schedule_wakeup(self):
-        """Wake up at the room's next lobby deadline and apply it (idempotent, C1-7)."""
+        """Wake up at the room's next deadline and apply it (idempotent, C1-7)."""
         if self.wakeup:
             self.wakeup.cancel()
         deadline = await deadline_of(self.code)
