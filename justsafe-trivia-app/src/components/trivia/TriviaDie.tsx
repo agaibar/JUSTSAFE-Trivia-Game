@@ -38,9 +38,10 @@ function resultFaceIndex(faces: DieFace[], result: DieFace): number {
 
 // The Trivia die: a CSS 3D cube with the real faces (each category in its colour, and
 // "Choose"), a shadow on the ground and a halo for the result. Its states drive the
-// motion in trivia.css: idle (a slow breath) → rolling (lift, spin, land, settle) →
-// settled (the result face lights up). Decorative: the result is always given as text by
-// the screen. With reduced motion it simply shows the result face.
+// motion in trivia.css: idle (a slow breath) → rolling (crouch, launch, tumble, land) →
+// settled (the result face lights up; a "Choose" result lights all four colours).
+// Decorative: the result is always given as text by the screen. With reduced motion it
+// simply shows the result face.
 function TriviaDie({ faces, categories, result, settled }: TriviaDieProps) {
   const index = result ? resultFaceIndex(faces, result) : -1
   const front = FRONT[index]
@@ -48,7 +49,7 @@ function TriviaDie({ faces, categories, result, settled }: TriviaDieProps) {
   const state = !result ? 'idle' : settled ? 'settled' : 'rolling'
 
   return (
-    <div aria-hidden="true" className="trivia-die" data-state={state}>
+    <div aria-hidden="true" className="trivia-die" data-state={state} data-result={result?.kind}>
       <div className="trivia-die-halo" />
       <div className="trivia-die-shadow" />
       <div className="trivia-die-body">

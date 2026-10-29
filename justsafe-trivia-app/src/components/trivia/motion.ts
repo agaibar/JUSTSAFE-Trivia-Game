@@ -10,8 +10,8 @@ export const MOTION = {
   standard: 320,
   // Moments that matter: the category reveal, a correct answer.
   emphasis: 500,
-  // The die: lift, spin, land, settle.
-  roll: 1200,
+  // The die: crouch, launch, tumble, land, settle.
+  roll: 1600,
   // The reward: appears in the centre, holds, flies to the Kit.
   rewardAppear: 400,
   rewardHold: 300,

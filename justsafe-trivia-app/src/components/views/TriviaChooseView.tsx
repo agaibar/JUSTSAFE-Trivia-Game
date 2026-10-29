@@ -1,8 +1,9 @@
-import { useId, useState } from 'react'
+import { useId, useState, type CSSProperties } from 'react'
 import { CheckCircle2, CircleCheck, Info } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
+import { useCategoryScene } from '@/components/layout/sceneContext'
 import {
   CHOOSE_BUTTON,
   CHOOSE_MISSING,
@@ -51,6 +52,9 @@ function TriviaChooseView({
   const [chosen, setChosen] = useState<CategoryId | null>(shared)
   // Another player chooses: theirs, as the server last said it.
   const selectedId = waitingFor ? shared : chosen
+  // The selected category's world appears behind the screen (a preview; the question
+  // keeps it after Confirm). Presentation only: the choice is still made by Confirm.
+  useCategoryScene(selectedId)
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
   // In screen order: the heading, then each category with its Kit progress. (The turn was
@@ -67,7 +71,8 @@ function TriviaChooseView({
 
   return (
     // Choose a category → the four options, each with its Kit piece → Confirm.
-    <section aria-labelledby="choose-title" className="flex flex-col gap-5 lg:gap-6">
+    // On a solid panel: the selected category's world shows behind it.
+    <section aria-labelledby="choose-title" className="card-game flex flex-col gap-5 p-4 sm:p-5 lg:gap-6 lg:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1
           id="choose-title"
@@ -86,7 +91,7 @@ function TriviaChooseView({
         <legend className="sr-only">{CHOOSE_TITLE}</legend>
         {/* minmax(0, 1fr): tiles may shrink, so the page never scrolls sideways. */}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:gap-4">
-          {options.map(({ category, piece }) => {
+          {options.map(({ category, piece }, i) => {
             const checked = selectedId === category.id
             const complete = piece.state === 'complete'
             const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
@@ -95,8 +100,10 @@ function TriviaChooseView({
                 key={category.id}
                 data-category={category.id}
                 data-selected={checked || undefined}
+                // The four tiles arrive one after another (trivia.css).
+                style={{ '--i': i } as CSSProperties}
                 className={cn(
-                  'trivia-cat trivia-choice trivia-press flex min-h-20 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card p-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring lg:p-4',
+                  'trivia-cat trivia-choice trivia-choice-in trivia-press flex min-h-20 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card p-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring lg:p-4',
                   // Selected (trivia.css): a thick frame and tint in the category's colour, its
                   // icon filled, and the radio's own dot — never colour alone.
                   !checked && 'border-input hover:border-primary/60',

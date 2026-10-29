@@ -11,7 +11,7 @@
   --motion-micro: 150ms;
   --motion-standard: 320ms;
   --motion-emphasis: 500ms;
-  --motion-roll: 1200ms;
+  --motion-roll: 1600ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.25, 1);
   --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
 }
@@ -152,13 +152,13 @@
 .trivia-die {
   /* Compact on phones (the players and Kits take room above it), the centre of the
      game on desktops and projected screens. */
-  --die-size: 6rem;
+  --die-size: 6.5rem;
   position: relative;
   width: var(--die-size);
   height: var(--die-size);
   perspective: 40rem;
   /* Room for the lift and the shadow. */
-  margin-block: calc(var(--die-size) * 0.12) calc(var(--die-size) * 0.18);
+  margin-block: calc(var(--die-size) * 0.16) calc(var(--die-size) * 0.2);
 }
 
 /* Short phone screens (e.g. 320 × 568): the Roll button must stay in view. */
@@ -170,15 +170,15 @@
 }
 
 @media (min-width: 40rem) and (min-height: 40.01rem) {
-  .trivia-die { --die-size: 7.5rem; }
+  .trivia-die { --die-size: 9rem; }
 }
 
 @media (min-width: 64rem) and (min-height: 40.01rem) {
-  .trivia-die { --die-size: 11rem; }
+  .trivia-die { --die-size: 13rem; }
 }
 
 @media (min-width: 96rem) and (min-height: 50rem) {
-  .trivia-die { --die-size: 14rem; }
+  .trivia-die { --die-size: 16rem; }
 }
 
 .trivia-die-body {
@@ -192,8 +192,9 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  /* Speeds up, then slows down to the result face. */
-  transition: transform calc(var(--motion-roll) - 200ms) var(--ease-in-out) 80ms;
+  /* After the crouch (16% of the roll), speeds up, then slows down to the result face
+     as the die lands (80%). */
+  transition: transform calc(var(--motion-roll) * 0.64) var(--ease-in-out) calc(var(--motion-roll) * 0.16);
 }
 
 .trivia-die-face {
@@ -259,13 +260,25 @@
     radial-gradient(closest-side, rgb(27 37 48 / 0.12), rgb(27 37 48 / 0));
 }
 
-/* The result's halo: a soft gold light behind the die. */
+/* The result's halo: a soft gold light behind the die. A "Choose" result lights all
+   four categories instead: one quarter of the light in each category's colour. */
 .trivia-die-halo {
   position: absolute;
   inset: -45%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(245 196 0 / 0.35), rgb(245 196 0 / 0));
   opacity: 0;
+}
+.trivia-die[data-result='choose'] .trivia-die-halo {
+  background: conic-gradient(
+    from -45deg,
+    var(--category-climate-science) 0 25%,
+    var(--category-extreme-weather) 0 50%,
+    var(--category-climate-justice) 0 75%,
+    var(--category-disinformation) 0 100%
+  );
+  -webkit-mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0));
+  mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0));
 }
 
 /* Idle: a slow breath, so the die feels ready to be thrown. */
@@ -276,7 +289,9 @@
   animation: trivia-die-idle-shadow 3.2s var(--ease-in-out) infinite;
 }
 
-/* The roll: lift, spin (the cube's transition), land with a little squash, settle. */
+/* The roll, one throw: a crouch (anticipation), the launch in an arc to one side while
+   the cube spins (its transition), a tumble back, the landing with a squash and a small
+   bounce, then rest. The shadow follows: it shrinks and fades while the die is high. */
 .trivia-die[data-state='rolling'] .trivia-die-body {
   animation: trivia-die-roll var(--motion-roll) var(--ease-out) both;
 }
@@ -308,20 +323,25 @@
 }
 
 @keyframes trivia-die-roll {
-  0% { transform: translateY(0) scale(1); }
-  22% { transform: translateY(-34%) scale(1.06); }
-  62% { transform: translateY(-14%) scale(1.03); }
-  80% { transform: translateY(0) scale(1.05, 0.92); }
-  90% { transform: translateY(-2%) scale(0.98, 1.03); }
-  100% { transform: translateY(0) scale(1); }
+  0% { transform: translate(0, 0) scale(1); }
+  12% { transform: translate(0, 5%) scale(1.1, 0.86); animation-timing-function: var(--ease-out); }
+  20% { transform: translate(-4%, -14%) scale(0.92, 1.1); }
+  38% { transform: translate(-16%, -46%) scale(1.06) rotate(-6deg); animation-timing-function: var(--ease-in-out); }
+  60% { transform: translate(10%, -20%) scale(1.03) rotate(4deg); animation-timing-function: ease-in; }
+  76% { transform: translate(0, 0) scale(1.1, 0.88) rotate(0deg); animation-timing-function: var(--ease-out); }
+  84% { transform: translate(0, -7%) scale(0.97, 1.04); animation-timing-function: ease-in; }
+  91% { transform: translate(0, 0) scale(1.04, 0.95); }
+  100% { transform: translate(0, 0) scale(1); }
 }
 
 @keyframes trivia-die-roll-shadow {
-  0% { transform: scale(1); opacity: 1; }
-  22% { transform: scale(0.6); opacity: 0.45; }
-  62% { transform: scale(0.8); opacity: 0.7; }
-  80% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% { transform: translateX(0) scale(1); opacity: 1; }
+  12% { transform: translateX(0) scale(1.12); opacity: 1; }
+  38% { transform: translateX(-16%) scale(0.5); opacity: 0.35; }
+  60% { transform: translateX(10%) scale(0.75); opacity: 0.6; }
+  76% { transform: translateX(0) scale(1.15); opacity: 1; }
+  84% { transform: translateX(0) scale(0.92); opacity: 0.85; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
 }
 
 @keyframes trivia-die-halo {
@@ -600,4 +620,43 @@
 }
 @keyframes trivia-choice-pick {
   40% { transform: scale(1.025); }
+}
+
+/* --- From the die to the category (V5.2) --------------------------------------------- */
+
+/* The die screen's text panel: solid, so the category world behind never meets the text.
+   Once the result is shown, its hard edge takes the category's colour (Choose: ink). */
+.trivia-die-panel[data-category] {
+  box-shadow: 0 0 0 2px var(--ink), 4px 5px 0 var(--cat);
+  transition: box-shadow var(--motion-standard) var(--ease-out);
+}
+
+/* A "Choose" result: the four categories, one after another. */
+.trivia-four > * {
+  animation: trivia-reveal var(--motion-emphasis) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 70ms + 120ms);
+}
+
+/* Choose a category: the four tiles arrive one after another. */
+.trivia-choice-in {
+  animation: trivia-screen-in var(--motion-standard) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+/* The question's category band unfolds from the centre, as if from the die's face. */
+.trivia-band-in {
+  animation: trivia-band-in var(--motion-emphasis) var(--ease-out) both;
+}
+@keyframes trivia-band-in {
+  0% { clip-path: inset(0 40% round 1rem); opacity: 0.4; }
+  100% { clip-path: inset(0 0 round 1rem); opacity: 1; }
+}
+
+/* The global reduced-motion rule shortens durations but not delays. */
+@media (prefers-reduced-motion: reduce) {
+  .trivia-four > *,
+  .trivia-choice-in,
+  .trivia-band-in {
+    animation: none;
+  }
 }

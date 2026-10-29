@@ -6,12 +6,12 @@ import './trivia.css'
 // The category of a Trivia question, carried over from the die: the V5.2 category band,
 // in the category colour (white on it 6.7:1 or more), with its icon on a white tile and
 // its name, as the context of the question (the shared question card does not repeat
-// it). Decorative colour: the name is always there.
+// it). Decorative colour: the name is always there. It unfolds as the question arrives.
 function TriviaQuestionHeader({ category }: { category: Category }) {
   const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
   return (
     <div
-      className="trivia-cat flex items-center gap-3 rounded-2xl bg-[color:var(--cat)] px-3 py-2.5 text-white shadow-ink-sm lg:gap-4 lg:px-4 lg:py-3"
+      className="trivia-cat trivia-band-in flex items-center gap-3 rounded-2xl bg-[color:var(--cat)] px-3 py-2.5 text-white shadow-ink-sm lg:gap-4 lg:px-4 lg:py-3"
       data-category={category.id}
     >
       <span
