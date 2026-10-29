@@ -1,17 +1,21 @@
 import { useEffect, useRef } from 'react'
 import { Check } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
+import { TriviaKitPartShape } from '@/components/trivia/TriviaKitMap'
 import { EASE, MOTION } from '@/components/trivia/motion'
 import { REWARD_FLIGHT_COMPLETE, REWARD_FLIGHT_PART } from '@/components/trivia/triviaText'
 import type { Category } from '@/types/question'
 
 // A reward on its way to the Kit: whose Kit (the player who answered), which piece, and
-// whether it is a new part or the completed piece.
+// whether it is a new part or the completed piece; where it goes in the Kit (the piece's
+// position in Kit order, and which of its two parts).
 export type RewardFlightEvent = {
   key: string
   playerId: string
   category: Category
   kind: 'part' | 'complete'
+  index: number
+  part: number
 }
 
 type TriviaRewardFlightProps = {
@@ -20,12 +24,15 @@ type TriviaRewardFlightProps = {
   onLanded: (key: string) => void
 }
 
-// The reward appears in the middle of the screen, then travels to its piece in the Kit
-// of the player who answered (found by its data attributes) and lands there; the Kit
-// updates when it arrives. Decorative: the learning state already says the reward in
+// The reward appears in the middle of the screen as the real part of the Kit (its shape
+// and its world's art), shines, then travels to its place in the Kit of the player who
+// answered (found by its data attributes) and fits in; the Kit updates when it arrives.
+// Where the Kit map is not shown (phones), it flies to the piece in the Kit row. Decorative: the learning state already says the reward in
 // text and speech. Not rendered with reduced motion (the Kit updates at once).
 function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const shapeRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   // Calls the latest handler without restarting the flight on re-renders.
   const landed = useRef(onLanded)
   useEffect(() => {
@@ -34,7 +41,8 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
 
   useEffect(() => {
     const element = ref.current
-    if (!element) return
+    const shapeBox = shapeRef.current
+    if (!element || !shapeBox) return
     let cancelled = false
     const animations: Animation[] = []
     const run = async () => {
@@ -66,19 +74,34 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
       // 2. A moment to see it.
       await new Promise((resolve) => setTimeout(resolve, MOTION.rewardHold))
       if (cancelled) return
-      const target = document.querySelector<HTMLElement>(
-        `[data-kit-piece="full"][data-player-id="${CSS.escape(event.playerId)}"][data-category-id="${CSS.escape(event.category.id)}"]`,
-      )
-      const from = element.getBoundingClientRect()
-      const to = target?.getBoundingClientRect()
-      const visible = to && to.bottom > 0 && to.top < window.innerHeight && to.width > 0
+      const owner = `[data-player-id="${CSS.escape(event.playerId)}"][data-category-id="${CSS.escape(event.category.id)}"]`
+      const shown = (rect?: DOMRect) => rect && rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0
+      // Its own place in the Kit map; else its piece in the Kit row.
+      const part = document.querySelector(`[data-kit-part="large"]${owner}[data-part="${event.part}"]`)?.getBoundingClientRect()
+      const onMap = shown(part)
+      const to = onMap ? part : document.querySelector(`[data-kit-piece="full"]${owner}`)?.getBoundingClientRect()
+      const visible = shown(to)
+      // On the map, the part itself lands on its place: the card and words fade on the way.
+      const from = (onMap ? shapeBox : element).getBoundingClientRect()
+      if (onMap) {
+        const box = element.getBoundingClientRect()
+        element.style.transformOrigin = `${from.left + from.width / 2 - box.left}px ${from.top + from.height / 2 - box.top}px`
+        for (const fading of [frameRef.current, element.querySelector('[data-caption]')]) {
+          fading?.animate([{ opacity: 1 }, { opacity: 0, offset: 0.35 }, { opacity: 0 }], {
+            duration: MOTION.rewardFly,
+            fill: 'forwards',
+          })
+        }
+      }
       let fly: Animation
       if (to && visible) {
-        // 3. It flies to its piece along an arc (up, then down into the Kit), shrinking
-        // to the piece's size.
+        // 3. It flies to its place along an arc (up, then down into the Kit), shrinking
+        // to its size there.
         const dx = to.left + to.width / 2 - (from.left + from.width / 2)
         const dy = to.top + to.height / 2 - (from.top + from.height / 2)
-        const scale = Math.max(0.25, Math.min(to.width / from.width, to.height / from.height))
+        const scale = onMap
+          ? to.width / from.width
+          : Math.max(0.25, Math.min(to.width / from.width, to.height / from.height))
         const lift = Math.min(120, Math.abs(dx) * 0.25 + 40)
         fly = element.animate(
           [
@@ -88,7 +111,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
               transform: `translate(calc(-50% + ${dx * 0.45}px), calc(-50% + ${dy * 0.3 - lift}px)) scale(${(1 + scale) / 2})`,
               offset: 0.45,
             },
-            { opacity: 0.95, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})` },
+            { opacity: onMap ? 1 : 0.95, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})` },
           ],
           { duration: MOTION.rewardFly, easing: EASE.inOut, fill: 'forwards' },
         )
@@ -121,7 +144,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
       cancelled = true
       animations.forEach((a) => a.cancel())
     }
-  }, [event.key, event.playerId, event.category.id])
+  }, [event.key, event.playerId, event.category.id, event.part])
 
   const Icon = CATEGORY_ICONS[event.category.id] ?? FALLBACK_CATEGORY_ICON
   const complete = event.kind === 'complete'
@@ -129,18 +152,26 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed top-[60%] left-1/2 z-40 flex flex-col items-center gap-2 rounded-3xl border-4 border-reward-border bg-reward px-6 py-5 text-foreground opacity-0 shadow-2xl"
+      className="pointer-events-none fixed top-[60%] left-1/2 z-40 flex flex-col items-center gap-2 px-6 py-5 text-foreground opacity-0"
     >
-      <span className="relative">
-        <Icon className="size-14 lg:size-20" />
-        {complete && (
-          <span className="absolute -right-3 -bottom-2 grid size-8 place-items-center rounded-full border-2 border-card bg-primary text-primary-foreground">
-            <Check className="size-5" strokeWidth={3} />
-          </span>
-        )}
+      {/* The card behind the part (fades as the part flies into the Kit map). */}
+      <div ref={frameRef} className="absolute inset-0 rounded-3xl border-4 border-reward-border bg-reward shadow-2xl" />
+      {/* The real part, in its world's art, with the piece's icon. */}
+      <div ref={shapeRef} className="trivia-reward-shape relative w-28 lg:w-36">
+        <TriviaKitPartShape categoryId={event.category.id} index={event.index} part={event.part} className="w-full" />
+      </div>
+      <span data-caption className="relative flex flex-col items-center gap-1">
+        <span className="flex items-center gap-2 text-lg font-bold whitespace-nowrap lg:text-xl">
+          <Icon className="size-6 shrink-0 lg:size-7" />
+          {event.category.name}
+          {complete && (
+            <span className="grid size-6 place-items-center rounded-full border-2 border-card bg-primary text-primary-foreground">
+              <Check className="size-4" strokeWidth={3} />
+            </span>
+          )}
+        </span>
+        <span className="text-base font-semibold">{complete ? REWARD_FLIGHT_COMPLETE : REWARD_FLIGHT_PART}</span>
       </span>
-      <span className="text-lg font-bold whitespace-nowrap lg:text-xl">{event.category.name}</span>
-      <span className="text-base font-semibold">{complete ? REWARD_FLIGHT_COMPLETE : REWARD_FLIGHT_PART}</span>
     </div>
   )
 }

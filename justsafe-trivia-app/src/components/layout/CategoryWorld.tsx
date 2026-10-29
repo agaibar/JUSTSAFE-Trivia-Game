@@ -1,22 +1,5 @@
-import cjTall from '@/assets/worlds/climate-justice-tall.svg'
-import cjWide from '@/assets/worlds/climate-justice-wide.svg'
-import csTall from '@/assets/worlds/climate-science-tall.svg'
-import csWide from '@/assets/worlds/climate-science-wide.svg'
-import diTall from '@/assets/worlds/disinformation-tall.svg'
-import diWide from '@/assets/worlds/disinformation-wide.svg'
-import ewTall from '@/assets/worlds/extreme-weather-tall.svg'
-import ewWide from '@/assets/worlds/extreme-weather-wide.svg'
+import { WORLDS } from '@/components/layout/worlds'
 import type { CategoryId } from '@/types/question'
-
-// The four illustrated worlds (V5.2), as static SVG files: a wide frame for desktop and
-// projectors, a tall one for phones. Plain images, so they stay out of the DOM tree, the
-// focus order and the accessibility tree, and only the active one is downloaded.
-const WORLDS: Record<CategoryId, { wide: string; tall: string }> = {
-  'climate-science': { wide: csWide, tall: csTall },
-  'extreme-weather': { wide: ewWide, tall: ewTall },
-  'climate-justice': { wide: cjWide, tall: cjTall },
-  disinformation: { wide: diWide, tall: diTall },
-}
 
 type CategoryWorldProps = {
   categoryId: CategoryId | null

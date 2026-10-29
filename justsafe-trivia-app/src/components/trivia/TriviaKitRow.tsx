@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
+import TriviaKitMap from '@/components/trivia/TriviaKitMap'
 import TriviaKitPiece, { type KitPieceHighlight } from '@/components/trivia/TriviaKitPiece'
 import { KIT_ROW_LABEL, playerKitLabel } from '@/components/trivia/triviaText'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
@@ -15,13 +16,16 @@ type TriviaKitRowProps = {
   // One device: whose Kit this is, shown above the pieces. Several devices: `others` on
   // every device but its player's, which then shows "Ana's Resilience Kit".
   owner?: { name: string; number: number; others?: boolean }
+  // The category being played now (after the roll): marked in the Kit.
+  activeCategoryId?: CategoryId
 }
 
 // The Resilience Kit of the player who is playing, always visible during a Trivia game:
 // four pieces, sticky at the top of the game area so progress can be checked at any
 // moment (also while scrolling the learning state). Narrow screens show icon + progress;
-// the name appears from 640px. Every piece has a full accessible name.
-function TriviaKitRow({ playerId, pieces, highlight, owner }: TriviaKitRowProps) {
+// the name appears from 640px. Every piece has a full accessible name. Desktop: the Kit
+// itself (V5.2) above the pieces, which then name each part of it.
+function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId }: TriviaKitRowProps) {
   const ref = useRef<HTMLElement>(null)
 
   // Tells the page how tall the sticky bar is (scroll-padding-top in index.css), so
@@ -84,8 +88,18 @@ function TriviaKitRow({ playerId, pieces, highlight, owner }: TriviaKitRowProps)
           {KIT_ROW_LABEL}
         </h2>
       )}
+      {/* Desktop: the Kit as one object; decorative, the pieces below say the same. A new
+          one per player: when the turn passes, the new player's Kit arrives. */}
+      <TriviaKitMap
+        key={`map-${playerId}`}
+        pieces={pieces}
+        playerId={playerId}
+        activeCategoryId={activeCategoryId}
+        highlight={highlight}
+        className="trivia-kit-swap mx-auto mb-4 hidden w-full max-w-60 lg:block xl:mb-5 xl:max-w-68"
+      />
       {/* A new list per player: when the turn passes, the new player's Kit arrives. */}
-      <ul key={playerId} className="trivia-kit-swap grid grid-cols-4 gap-1.5 sm:gap-2 lg:grid-cols-1 lg:gap-2.5">
+      <ul key={playerId} className="trivia-kit-swap grid grid-cols-4 gap-1.5 sm:gap-2 lg:grid-cols-1 lg:gap-2">
         {pieces.map(({ category, piece }) => (
           <TriviaKitPiece
             key={category.id}
@@ -94,6 +108,7 @@ function TriviaKitRow({ playerId, pieces, highlight, owner }: TriviaKitRowProps)
             piece={piece}
             playerId={playerId}
             highlight={highlight?.categoryId === category.id ? highlight.kind : undefined}
+            active={category.id === activeCategoryId}
           />
         ))}
       </ul>

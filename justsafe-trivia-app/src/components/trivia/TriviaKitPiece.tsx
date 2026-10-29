@@ -8,8 +8,7 @@ import type { Category } from '@/types/question'
 import './trivia.css'
 
 // What the last answer did to this piece, while its learning state is shown: a short
-// pop for a new part, a bigger one with a golden glow for a completed piece. (The future
-// "piece flies to the Kit" animation will start from the same event.)
+// pop for a new part, a bigger one with a golden glow for a completed piece.
 export type KitPieceHighlight = 'part' | 'complete'
 
 type TriviaKitPieceProps = {
@@ -17,9 +16,11 @@ type TriviaKitPieceProps = {
   piece: TriviaPiece
   // Whose Kit this piece belongs to (One device: every player has their own).
   playerId: string
-  // 'full': the active Kit row · 'mini': a compact piece in another player's Kit.
+  // 'full': the active Kit row · 'mini': one icon of another player's Kit (players panel).
   variant: 'full' | 'mini'
   highlight?: KitPieceHighlight
+  // The category being played now.
+  active?: boolean
 }
 
 // Each state differs by border style, fill, the parts dots and a tick — never by colour
@@ -31,11 +32,12 @@ const STATE_STYLES: Record<TriviaPieceState, string> = {
   complete: 'border-reward-border bg-reward text-foreground shadow-sm',
 }
 
-// One Resilience Kit piece. Both variants show the category icon and the progress as
-// text ("0/2", "1/2", or a tick / "Complete"), and have the full accessible name
+// One Resilience Kit piece. The full piece shows the category icon and the progress as
+// text ("0/2", "1/2", or a tick / "Complete"); the mini one is the icon alone, its state
+// drawn by its outline and fill. Both have the full accessible name
 // ("Climate Justice: 1 of 2 parts"). The data attributes identify the piece on screen,
 // so later animations can find where a reward lands.
-function TriviaKitPiece({ category, piece, playerId, variant, highlight }: TriviaKitPieceProps) {
+function TriviaKitPiece({ category, piece, playerId, variant, highlight, active = false }: TriviaKitPieceProps) {
   const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
   const complete = piece.state === 'complete'
   const data = {
@@ -48,20 +50,24 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight }: Trivi
   }
 
   if (variant === 'mini') {
+    // 0/2 dashed and faded · 1/2 solid in its colour, half filled · 2/2 filled with a
+    // gold ring and a medal (trivia.css). Never colour alone: outline, fill and medal.
     return (
       <li
         {...data}
-        className={cn(
-          'flex items-center rounded-md border px-0.5 py-0.5 text-xs leading-tight font-bold sm:px-1 lg:px-1.5 lg:py-1 lg:text-sm',
-          STATE_STYLES[piece.state],
-        )}
+        data-category={category.id}
+        className="trivia-kit-icon trivia-cat relative grid size-7 shrink-0 place-items-center rounded-full lg:size-9"
       >
         <span className="sr-only">{kitPieceLabel(category.name, piece)}</span>
-        {/* Narrow on purpose: four of them fit beside a name on a 320px screen. */}
-        <span aria-hidden="true" className="flex items-center gap-px lg:gap-1">
-          <Icon className="size-3 shrink-0 lg:size-4" />
-          {complete ? <Check className="size-3.5 shrink-0" strokeWidth={3} /> : shortPieceProgress(piece)}
-        </span>
+        <Icon aria-hidden="true" className="relative size-4 lg:size-5" strokeWidth={2.25} />
+        {complete && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full border border-reward-border bg-reward text-foreground lg:size-4"
+          >
+            <Check className="size-2.5 lg:size-3" strokeWidth={4} />
+          </span>
+        )}
       </li>
     )
   }
@@ -70,11 +76,12 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight }: Trivi
     <li
       {...data}
       data-category={category.id}
+      data-active={active || undefined}
       style={{ '--parts-share': `${(piece.parts / Math.max(1, piece.partsPerPiece)) * 100}%` } as CSSProperties}
       className={cn(
         'trivia-kit-piece trivia-cat relative flex min-w-0 items-center justify-center rounded-xl border-2 px-1 py-1 sm:justify-start sm:px-2 sm:py-1.5',
         // Desktop side column: one piece per row, larger, to be read from across a room.
-        'lg:px-3 lg:py-3',
+        'lg:px-3 lg:py-2',
         STATE_STYLES[piece.state],
         highlight === 'part' && 'trivia-kit-gain',
         highlight === 'complete' && 'trivia-kit-complete',

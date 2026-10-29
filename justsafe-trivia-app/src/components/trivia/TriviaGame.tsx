@@ -131,6 +131,9 @@ function TriviaGame({
           playerId: answeredBy,
           category: rewardCategory,
           kind: reward.pieceCompleted ? 'complete' : 'part',
+          // Its place in the Kit: the piece's position and the part just earned.
+          index: session.config.categoryIds.indexOf(reward.piece.categoryId),
+          part: reward.piece.parts - 1,
         }
       : undefined
   // While the reward flies, its piece still shows the state before the answer; it
@@ -213,6 +216,7 @@ function TriviaGame({
         playerId={player.id}
         pieces={kit}
         highlight={highlight}
+        activeCategoryId={session.turn?.categoryId}
         owner={multiplayer ? { name: player.name, number: session.playerIndex + 1, others: !yours } : undefined}
       />
       {/* Called, not rendered as <Screen />: a nested component would be a new type on

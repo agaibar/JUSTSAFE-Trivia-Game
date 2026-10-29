@@ -34,8 +34,8 @@ type TriviaPlayersPanelProps = {
 // once, in setup order:
 // - the player whose turn it is: number, name and "Playing now" (their own Kit is the
 //   large one next to the game, so it is not repeated here);
-// - the others: number, name and a mini Kit (four pieces with icon and "0/2", "1/2" or a
-//   tick, each with its full accessible name).
+// - the others: number, name and a mini Kit (four category icons, each drawn in its
+//   progress — empty, half, complete — and with its full accessible name).
 // Each player's overall progress is said to screen readers ("3 of 8 Kit parts"); on screen,
 // the pieces show it. The active player is marked by background, border, a
 // filled number, a play icon and the words — never colour alone; on desktop a turn
@@ -126,7 +126,12 @@ function TriviaPlayersPanel({ players, activePlayerId }: TriviaPlayersPanelProps
                 </span>
               )}
               {!active && (
-                <ul aria-label={playerKitLabel(player.name)} className={cn('ml-auto flex shrink-0 gap-1 lg:ml-0', dim)}>
+                // The mini Kit: one icon per category, in Kit order, each showing its
+                // progress (and its full accessible name).
+                <ul
+                  aria-label={playerKitLabel(player.name)}
+                  className={cn('ml-auto flex shrink-0 items-center gap-1 lg:ml-0 lg:gap-1.5', dim)}
+                >
                   {player.pieces.map(({ category, piece }) => (
                     <TriviaKitPiece
                       key={category.id}

@@ -379,6 +379,37 @@
     0 0 0.9rem rgb(245 196 0 / 0.45);
 }
 
+/* The category being played now: framed in its colour (the Kit map raises it too). */
+.trivia-kit-piece[data-active] {
+  outline: 3px solid var(--cat);
+  outline-offset: 2px;
+}
+
+/* Mini Kit icons (players panel). 0/2: dashed outline, faded icon. 1/2: a solid
+   outline in the category's colour and the lower half filled. 2/2: filled, white icon,
+   a gold ring and halo, and a gold medal with a tick (TriviaKitPiece). */
+.trivia-kit-icon {
+  border: 2px dashed var(--input);
+  background: var(--card);
+  color: var(--muted-foreground);
+}
+.trivia-kit-icon[data-state='locked'] svg {
+  opacity: 0.55;
+}
+.trivia-kit-icon[data-state='in-progress'] {
+  border: 2px solid var(--cat);
+  background: linear-gradient(to top, color-mix(in oklab, var(--cat) 38%, var(--card)) 50%, var(--card) 50%);
+  color: var(--cat);
+}
+.trivia-kit-icon[data-state='complete'] {
+  border: 2px solid var(--cat);
+  background: var(--cat);
+  color: #fff;
+  box-shadow:
+    0 0 0 2px var(--reward),
+    0 0 0.55rem rgb(245 196 0 / 0.55);
+}
+
 /* --- Kit rewards --------------------------------------------------------------- */
 
 /* A new part: a short pop of the piece in the Kit row. */
@@ -659,4 +690,158 @@
   .trivia-band-in {
     animation: none;
   }
+}
+
+/* --- The Resilience Kit map (TriviaKitMap, V5.2) -----------------------------------
+   One object: a core and four territories that fit together, two parts each. A part
+   not earned is dimmed (still visible); an earned part shows its world's art; a complete
+   piece lights its icon, gets a gold halo and an outline in its colour. Never colour
+   alone: the pieces' names and "0/2", "1/2", "Complete" are always given as text. */
+
+.trivia-kitmap {
+  overflow: visible;
+}
+.trivia-kitmap path,
+.trivia-kitmap circle {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Under the art: the category's light colour (what shows in high contrast). */
+.trivia-kit-part-fill {
+  fill: var(--cat-light);
+}
+.trivia-kit-part[data-earned='false'] .trivia-kit-part-fill {
+  fill: var(--card);
+}
+/* Not earned: the art shows through a veil of paper, so the piece waits, visible. */
+.trivia-kit-part-dim {
+  fill: var(--background);
+  opacity: 0.74;
+}
+.trivia-kit-part-seam {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1px;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 3 3;
+}
+.trivia-kit-part[data-earned='true'] .trivia-kit-part-seam {
+  stroke-dasharray: none;
+}
+.trivia-kit-outline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* The category colours of the map (light: the base of a part; the rest from .trivia-cat). */
+.trivia-kit-territory[data-category='climate-science'],
+.trivia-kitmap[data-category='climate-science'] { --cat-light: var(--category-climate-science-light); }
+.trivia-kit-territory[data-category='extreme-weather'],
+.trivia-kitmap[data-category='extreme-weather'] { --cat-light: var(--category-extreme-weather-light); }
+.trivia-kit-territory[data-category='climate-justice'],
+.trivia-kitmap[data-category='climate-justice'] { --cat-light: var(--category-climate-justice-light); }
+.trivia-kit-territory[data-category='disinformation'],
+.trivia-kitmap[data-category='disinformation'] { --cat-light: var(--category-disinformation-light); }
+
+/* The icon of each piece, on a white medallion; lit when the piece is complete. */
+.trivia-kit-medal circle {
+  fill: var(--card);
+  stroke: var(--cat);
+  stroke-width: 2px;
+}
+.trivia-kit-medal svg {
+  color: var(--cat);
+}
+.trivia-kit-territory[data-state='complete'] .trivia-kit-medal circle {
+  fill: var(--cat);
+  stroke: var(--reward);
+  stroke-width: 4px;
+}
+.trivia-kit-territory[data-state='complete'] .trivia-kit-medal svg {
+  color: #fff;
+}
+
+/* Complete: an outline in the piece's colour and a gold halo around it. */
+.trivia-kit-territory[data-state='complete'] .trivia-kit-outline {
+  stroke: var(--cat);
+  stroke-width: 3.5px;
+}
+.trivia-kit-halo {
+  fill: none;
+  stroke: var(--reward);
+  stroke-width: 11px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.55;
+}
+
+/* The category being played: raised (TriviaKitMap moves it out) with a thick ink edge. */
+.trivia-kit-territory[data-active] .trivia-kit-outline {
+  stroke: var(--ink);
+  stroke-width: 4px;
+}
+.trivia-kit-territory[data-active][data-state='complete'] .trivia-kit-outline {
+  stroke: var(--cat);
+}
+.trivia-kit-territory {
+  transition: transform var(--motion-standard) var(--ease-out);
+}
+
+/* The core: the Kit itself; gold when every piece is complete. */
+.trivia-kit-core circle {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.trivia-kit-core svg {
+  color: var(--ink);
+}
+.trivia-kitmap[data-complete] .trivia-kit-core circle {
+  fill: var(--reward);
+  stroke: var(--reward-border);
+  stroke-width: 3px;
+}
+
+/* High contrast: no art, the plain colours and edges only. */
+:root[data-contrast='high'] .trivia-kit-art {
+  display: none;
+}
+
+/* A reward lands: its part fits into place; a completed piece lights up. */
+.trivia-kit-part,
+.trivia-kit-medal {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.trivia-kit-part[data-gain] {
+  animation: trivia-kit-snap 520ms var(--ease-out);
+}
+.trivia-kit-territory[data-lit] .trivia-kit-medal {
+  animation: trivia-kit-pop-big 900ms ease-out;
+}
+.trivia-kit-territory[data-lit] .trivia-kit-halo {
+  animation: trivia-kit-halo-in 1100ms var(--ease-out);
+}
+@keyframes trivia-kit-snap {
+  0% { transform: scale(1.12); }
+  55% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+@keyframes trivia-kit-halo-in {
+  0% { stroke-width: 2px; stroke-opacity: 1; }
+  45% { stroke-width: 22px; stroke-opacity: 0.8; }
+  100% { stroke-width: 11px; stroke-opacity: 0.55; }
+}
+
+/* The reward's part: it shines while it waits to fly. */
+.trivia-reward-shape {
+  animation: trivia-reward-shine 1200ms var(--ease-in-out) infinite;
+}
+@keyframes trivia-reward-shine {
+  0%, 100% { filter: drop-shadow(0 0 0.25rem rgb(245 196 0 / 0.55)); }
+  50% { filter: drop-shadow(0 0 0.9rem rgb(245 196 0 / 0.95)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trivia-kit-territory { transition: none; }
 }
