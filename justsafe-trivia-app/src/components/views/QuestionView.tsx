@@ -10,6 +10,7 @@ import ContentCard from '@/components/game/ContentCard'
 import LearningPanel from '@/components/game/LearningPanel'
 import QuestionPath from '@/components/game/QuestionPath'
 import { timeAnnouncement, timeShownText } from '@/components/game/timeText'
+import { useCategoryScene } from '@/components/layout/sceneContext'
 import { choiceOfLabel, waitingToAnswerText } from '@/components/trivia/triviaText'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
@@ -90,11 +91,14 @@ function QuestionView({
   onNext,
 }: QuestionViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
+  // The question's category world fills the screen behind it (V5.2), in Quiz and Trivia.
+  useCategoryScene(question.categoryId)
 
   return (
     <section aria-labelledby="question-prompt" className="flex flex-col gap-5">
       {overview}
-      <div className="flex flex-col gap-1">
+      {/* Every part of the screen sits on a solid surface, never on the world itself. */}
+      <div className="flex flex-col gap-1 rounded-2xl bg-card px-4 py-2 shadow-ink-sm">
         <QuestionPath current={questionNumber} total={totalQuestions} />
         {/* After Confirm the updated line moves under the result. */}
         {progress && !confirmed && !hidePathProgress && (
@@ -121,38 +125,41 @@ function QuestionView({
 
       <TimeLeft seconds={confirmed ? null : secondsLeft} pausedForReading={timePausedForReading} />
 
-      {confirmed ? (
-        <LearningPanel
-          question={question}
-          answer={confirmed.answer}
-          reward={confirmed.reward}
-          progress={progress}
-          isLastQuestion={confirmed.isLastQuestion}
-          nextLabel={confirmed.nextLabel}
-          verdict={confirmed.verdict}
-          answerLabel={confirmed.answerLabel}
-          // The end of the game: everyone goes on to the results on their own device.
-          waitingFor={confirmed.isLastQuestion ? undefined : waitingFor}
-          onNext={onNext}
-        />
-      ) : waitingFor ? (
-        <WatchedChoices
-          question={question}
-          questionNumber={questionNumber}
-          waitingFor={waitingFor}
-          selectedId={selectedOptionId}
-        />
-      ) : (
-        <AnswerChoices
-          question={question}
-          questionNumber={questionNumber}
-          totalQuestions={totalQuestions}
-          intro={turnLabel && `${turnLabel}.`}
-          initialSelectedId={selectedOptionId}
-          onSelect={onSelect}
-          onConfirm={onAnswer}
-        />
-      )}
+      {/* The answers and the learning state: one paper tray over the world. */}
+      <div className="rounded-3xl bg-background p-4 shadow-ink-sm sm:p-5">
+        {confirmed ? (
+          <LearningPanel
+            question={question}
+            answer={confirmed.answer}
+            reward={confirmed.reward}
+            progress={progress}
+            isLastQuestion={confirmed.isLastQuestion}
+            nextLabel={confirmed.nextLabel}
+            verdict={confirmed.verdict}
+            answerLabel={confirmed.answerLabel}
+            // The end of the game: everyone goes on to the results on their own device.
+            waitingFor={confirmed.isLastQuestion ? undefined : waitingFor}
+            onNext={onNext}
+          />
+        ) : waitingFor ? (
+          <WatchedChoices
+            question={question}
+            questionNumber={questionNumber}
+            waitingFor={waitingFor}
+            selectedId={selectedOptionId}
+          />
+        ) : (
+          <AnswerChoices
+            question={question}
+            questionNumber={questionNumber}
+            totalQuestions={totalQuestions}
+            intro={turnLabel && `${turnLabel}.`}
+            initialSelectedId={selectedOptionId}
+            onSelect={onSelect}
+            onConfirm={onAnswer}
+          />
+        )}
+      </div>
     </section>
   )
 }
@@ -173,7 +180,7 @@ function TimeLeft({ seconds, pausedForReading }: { seconds: number | null; pause
         {ready ? timeAnnouncement(seconds) : ''}
       </p>
       {seconds !== null && (
-        <p className="flex items-center gap-2 self-start rounded-lg border-2 border-input px-3 py-1 text-lg font-semibold tabular-nums">
+        <p className="flex items-center gap-2 self-start rounded-lg border-2 border-input bg-card px-3 py-1 text-lg font-semibold tabular-nums">
           <Timer aria-hidden="true" className="size-5 shrink-0" />
           {timeShownText(seconds, pausedForReading)}
         </p>

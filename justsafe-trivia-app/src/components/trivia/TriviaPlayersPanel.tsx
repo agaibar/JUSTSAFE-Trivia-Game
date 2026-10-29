@@ -76,7 +76,8 @@ function TriviaPlayersPanel({ players, activePlayerId }: TriviaPlayersPanelProps
                 // Desktop: segments of one strip, divided by a thin line.
                 'lg:flex-col lg:items-stretch lg:gap-2 lg:rounded-none lg:border-0 lg:border-l lg:border-border lg:px-4 lg:py-3 lg:first:border-l-0',
                 active
-                  ? 'trivia-turn-in min-h-10 border-primary bg-primary/10 lg:bg-primary/10'
+                  ? // The tint is mixed opaque, so the world behind never shows through.
+                    'trivia-turn-in min-h-10 border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]'
                   : 'border-transparent bg-card',
               )}
             >

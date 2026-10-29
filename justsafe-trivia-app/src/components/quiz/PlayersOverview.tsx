@@ -29,7 +29,8 @@ function PlayersOverview({ players, activePlayerId }: PlayersOverviewProps) {
             aria-current={active ? 'true' : undefined}
             className={cn(
               'flex min-h-11 items-center gap-2 rounded-lg border-2 px-2 py-1',
-              active ? 'border-primary bg-primary/10' : 'border-transparent bg-card',
+              // Opaque tint: the category world behind never shows through.
+              active ? 'border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]' : 'border-transparent bg-card',
             )}
           >
             <PlayerBadge number={number} active={active} className="size-7 text-sm" />

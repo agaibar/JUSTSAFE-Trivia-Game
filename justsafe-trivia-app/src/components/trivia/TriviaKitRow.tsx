@@ -48,9 +48,10 @@ function TriviaKitRow({ playerId, pieces, highlight, owner }: TriviaKitRowProps)
       aria-labelledby="kit-row-title"
       className={cn(
         // Phones and tablets: a full-width bar stuck to the top of the screen.
-        'sticky top-0 z-10 -mx-4 border-b border-border bg-background/95 px-4 py-1 backdrop-blur-sm sm:-mx-6 sm:px-6 sm:py-2',
+        // Opaque, never blurred: the category world behind it stays crisp (V5.2).
+        'sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-1 sm:-mx-6 sm:px-6 sm:py-2',
         // Desktop: a card in the left column, stuck while the game column scrolls.
-        'lg:top-6 lg:mx-0 lg:rounded-2xl lg:border-2 lg:bg-card lg:p-4 lg:backdrop-blur-none xl:p-5',
+        'lg:top-6 lg:mx-0 lg:rounded-2xl lg:border-2 lg:bg-card lg:p-4 xl:p-5',
       )}
     >
       {owner ? (
