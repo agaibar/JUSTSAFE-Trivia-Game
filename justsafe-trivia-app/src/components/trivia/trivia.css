@@ -558,12 +558,8 @@
 @media (max-height: 36rem) {
   .trivia-assembly { --a: 8rem; }
 }
-.trivia-assembly-kit {
-  width: calc(var(--a) * 0.42);
-  height: calc(var(--a) * 0.42);
-}
 .trivia-assembly-ring {
-  inset: 22%;
+  inset: 8%;
 }
 /* Behind the Kit: a soft gold light (it stays, as the end state). */
 .trivia-assembly::before {
@@ -574,21 +570,18 @@
   background: radial-gradient(closest-side, rgb(245 196 0 / 0.3), rgb(245 196 0 / 0));
   animation: trivia-fade-in 900ms var(--ease-out) 500ms both;
 }
-.trivia-assembly-piece {
-  width: calc(var(--a) * 0.3);
-  height: calc(var(--a) * 0.3);
-  top: 50%;
-  left: 50%;
-  translate: calc(-50% + var(--x) * var(--r)) calc(-50% + var(--y) * var(--r));
-  border-color: var(--cat);
-  background: var(--cat-surface);
-  color: var(--cat);
-  box-shadow: 0 6px 14px rgb(0 0 0 / 0.14);
+/* The complete Kit (TriviaKitMap): its four pieces come together from the corners
+   (Kit order: top left, top right, bottom right, bottom left), then the core lights up. */
+.trivia-assembly .trivia-kit-territory {
   animation: trivia-piece-gather 600ms var(--ease-out) both;
-  animation-delay: calc(150ms + var(--i, 0) * 90ms);
 }
-.trivia-assembly-kit {
-  position: relative;
+.trivia-assembly .trivia-kit-territory:nth-of-type(1) { --x: -1; --y: -1; animation-delay: 150ms; }
+.trivia-assembly .trivia-kit-territory:nth-of-type(2) { --x: 1; --y: -1; animation-delay: 240ms; }
+.trivia-assembly .trivia-kit-territory:nth-of-type(3) { --x: 1; --y: 1; animation-delay: 330ms; }
+.trivia-assembly .trivia-kit-territory:nth-of-type(4) { --x: -1; --y: 1; animation-delay: 420ms; }
+.trivia-assembly .trivia-kit-core {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: trivia-kit-arrive 600ms var(--ease-out) 650ms both;
 }
 .trivia-assembly-ring {
@@ -603,12 +596,12 @@
 @keyframes trivia-piece-gather {
   from {
     opacity: 0;
-    transform: translate(calc(var(--x) * 3rem), calc(var(--y) * 3rem)) scale(0.5) rotate(calc(var(--x) * -18deg));
+    transform: translate(calc(var(--x) * 28px), calc(var(--y) * 28px)) scale(0.8);
   }
 }
 @keyframes trivia-kit-arrive {
-  0% { transform: scale(0.85); box-shadow: 0 0 0 0 rgb(245 196 0 / 0); }
-  45% { transform: scale(1.1); box-shadow: 0 0 0 12px rgb(245 196 0 / 0.35); }
+  0% { transform: scale(0.6); }
+  45% { transform: scale(1.18); }
   100% { transform: scale(1); }
 }
 @keyframes trivia-assembly-ring {
@@ -622,11 +615,18 @@
   .trivia-complete,
   .trivia-complete-text,
   .trivia-assembly::before,
-  .trivia-assembly-piece,
-  .trivia-assembly-kit,
+  .trivia-assembly .trivia-kit-territory,
+  .trivia-assembly .trivia-kit-core,
   .trivia-assembly-ring {
     animation: none;
   }
+}
+
+/* --- End of the game: the result (TriviaResultView, TriviaPlayersResultView) ---
+   A piece on the result: its category's colour on the edge, and its icon in the same
+   states as the players panel (.trivia-kit-icon: 0/2, 1/2, 2/2 with its medal). */
+.trivia-review-piece {
+  border-left-color: var(--cat);
 }
 
 /* --- Choose a category: the tiles --- */

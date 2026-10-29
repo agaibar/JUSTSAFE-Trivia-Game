@@ -4,6 +4,7 @@ import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { defaultPlayerName } from '@/components/quiz/quizText'
+import TriviaKitMap from '@/components/trivia/TriviaKitMap'
 import TriviaPieceReview, { type TriviaReviewItem } from '@/components/trivia/TriviaPieceReview'
 import {
   BACK_TO_START_BUTTON,
@@ -73,21 +74,21 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
   return (
     // Desktop / projection: wider, the player cards side by side.
     <section aria-labelledby="trivia-result-title" className="mx-auto flex w-full max-w-5xl flex-col gap-8 lg:gap-10">
-      <div className="relative flex flex-col items-center gap-3 overflow-hidden rounded-3xl border-2 border-border bg-card px-4 py-8 text-center lg:py-10">
+      <div className="card-game relative flex flex-col items-center gap-3 overflow-hidden px-4 py-8 text-center lg:py-10">
         {/* The final moment: the trophy arrives in a soft gold light (once). */}
         <span aria-hidden="true" className="trivia-final-light" />
         <span
           aria-hidden="true"
-          className="trivia-celebrate relative grid size-20 place-items-center rounded-full border-4 border-reward-border bg-reward text-foreground shadow-md lg:size-24"
+          className="trivia-celebrate relative grid size-20 place-items-center rounded-full border-4 border-reward-border bg-reward text-foreground shadow-ink-sm lg:size-24"
         >
           <Trophy className="size-10 lg:size-12" />
         </span>
-        <p className="text-base font-bold tracking-wider text-reward-foreground uppercase">{RESULT_LABEL}</p>
+        <p className="eyebrow relative text-reward-foreground">{RESULT_LABEL}</p>
         <h1
           id="trivia-result-title"
           ref={headingRef}
           tabIndex={-1}
-          className="relative text-2xl font-bold [overflow-wrap:anywhere] outline-none sm:text-3xl lg:text-4xl"
+          className="display-title relative text-3xl [overflow-wrap:anywhere] outline-none sm:text-4xl lg:text-5xl"
         >
           {first ? firstToCompleteText(first.name) : NOBODY_COMPLETED_TEXT}
         </h1>
@@ -151,8 +152,8 @@ type PlayerCardProps = {
   onToggle: (categoryId: CategoryId) => void
 }
 
-// One player's final Kit: name and status (complete, or parts so far), then the four
-// categories — each is both a Kit piece and the way into its questions (Player → 4
+// One player's final Kit: the Kit itself (V5.2, as far as they built it), name and status
+// (complete, or parts so far), then the four categories — each is both a Kit piece and the way into its questions (Player → 4
 // categories → questions), as on the Single Player result.
 function PlayerCard({ player, number, index, isFirst, openCategory, onToggle }: PlayerCardProps) {
   const titleId = useId()
@@ -161,13 +162,15 @@ function PlayerCard({ player, number, index, isFirst, openCategory, onToggle }: 
     <li
       style={{ '--i': index } as CSSProperties}
       className={cn(
-        'trivia-piece-in flex flex-col gap-3 rounded-2xl border-2 bg-card p-3 lg:p-4',
-        isFirst ? 'trivia-first border-reward-border ring-2 ring-reward-border/40' : 'border-border',
+        'trivia-piece-in card-game flex flex-col gap-3 p-3 lg:p-4',
+        // The first Kit: a gold frame (and the label below), never a rank.
+        isFirst && 'trivia-first outline-3 outline-offset-3 outline-reward-border',
       )}
     >
       <section aria-labelledby={titleId} className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <PlayerBadge number={number} active={isFirst} />
+          <TriviaKitMap pieces={player.pieces} playerId={player.id} className="block size-24 shrink-0 lg:size-28" />
+          <PlayerBadge number={number} active={isFirst} className="self-start" />
           <div className="flex min-w-0 flex-1 flex-col">
             <h3 id={titleId} className="text-lg font-bold [overflow-wrap:anywhere]">
               {player.name !== defaultPlayerName(number) && (

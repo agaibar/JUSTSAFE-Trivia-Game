@@ -1,8 +1,7 @@
-import { useRef, type CSSProperties } from 'react'
+import { useRef } from 'react'
 import { Dialog } from 'radix-ui'
-import { Backpack, Check } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
-import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
+import TriviaKitMap from '@/components/trivia/TriviaKitMap'
 import {
   CELEBRATION_HINT,
   CELEBRATION_OK_BUTTON,
@@ -27,8 +26,8 @@ type TriviaGameCompleteProps = {
   onClose: () => void
 }
 
-// The end of the game, over the learning state of the last question: the Kit's four
-// pieces come together into the Kit, then the message and two choices.
+// The end of the game, over the learning state of the last question: the complete Kit
+// (8/8) comes together, then the message and two choices.
 // - See results (primary) goes on to the result.
 // - OK, Escape included, closes it: the last explanation stays on screen, with its own
 //   "See results". Nothing is lost by closing it.
@@ -105,32 +104,18 @@ function CelebrationReading({ firstName, pieces }: { firstName?: string; pieces:
   return null
 }
 
-// The picture (decorative; the text says it): the four complete pieces, each in its
-// category colour with a tick, gather around the Kit, which then lights up once.
+// The picture (decorative; the text says it): the complete Resilience Kit, its four
+// pieces coming together from the corners, then its core lighting up once (trivia.css).
 function KitAssembly({ categories }: { categories: Category[] }) {
+  // Every piece is complete when the game ends.
+  const pieces = categories.map((category) => ({
+    category,
+    piece: { categoryId: category.id, parts: 2, partsPerPiece: 2, state: 'complete' as const },
+  }))
   return (
     <div aria-hidden="true" className="trivia-assembly relative grid shrink-0 place-items-center">
       <span className="trivia-assembly-ring absolute rounded-full" />
-      <span className="trivia-assembly-kit grid place-items-center rounded-full border-4 border-reward-border bg-reward text-foreground shadow-lg">
-        <Backpack className="size-1/2" />
-      </span>
-      {categories.map((category, i) => {
-        const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
-        return (
-          <span
-            key={category.id}
-            data-category={category.id}
-            // The four corners around the Kit: (-1,-1), (1,-1), (-1,1), (1,1).
-            style={{ '--i': i, '--x': i % 2 ? 1 : -1, '--y': i < 2 ? -1 : 1 } as CSSProperties}
-            className="trivia-cat trivia-assembly-piece absolute grid place-items-center rounded-2xl border-[3px]"
-          >
-            <Icon className="size-1/2" />
-            <span className="absolute -right-1.5 -bottom-1.5 grid size-6 place-items-center rounded-full border-2 border-card bg-success text-white lg:size-7">
-              <Check className="size-4" strokeWidth={3} />
-            </span>
-          </span>
-        )
-      })}
+      <TriviaKitMap pieces={pieces} playerId="celebration" className="relative block size-full" />
     </div>
   )
 }

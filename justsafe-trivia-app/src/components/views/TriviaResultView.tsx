@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Backpack, Trophy } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
+import TriviaKitMap from '@/components/trivia/TriviaKitMap'
 import TriviaPieceReview, { type TriviaReviewItem } from '@/components/trivia/TriviaPieceReview'
 import {
   BACK_TO_START_BUTTON,
@@ -29,9 +30,9 @@ type TriviaResultViewProps = {
   onExit: () => void
 }
 
-// The end of a Trivia game: a clean celebration of the complete Resilience Kit. Gold
-// marks the reward only (trophy, piece icons, accent, "Complete"); the cards stay
-// neutral. Each piece opens its own questions (see TriviaPieceReview), so the result
+// The end of a Trivia game: a clean celebration of the complete Resilience Kit (V5.2):
+// the Kit itself, 8 of 8 parts, with the trophy as its medal, beside the title. Gold marks
+// the reward only (trophy, the Kit's core and halos, "Complete"). Each piece opens its own questions (see TriviaPieceReview), so the result
 // stays short.
 function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: TriviaResultViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
@@ -45,30 +46,36 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
 
   return (
     <section aria-labelledby="trivia-result-title" className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-border bg-card px-4 py-6 text-center">
-        <span
-          aria-hidden="true"
-          className="trivia-celebrate grid size-20 place-items-center rounded-full border-4 border-reward-border bg-reward text-foreground shadow-md"
-        >
-          <Trophy className="size-10" />
-        </span>
-        <p className="text-base font-bold tracking-wider text-reward-foreground uppercase">{RESULT_LABEL}</p>
-        <h1
-          id="trivia-result-title"
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-3xl font-bold outline-none sm:text-4xl"
-        >
-          {RESULT_TITLE}
-        </h1>
-        <div className="flex flex-col gap-1">
-          <p className="text-xl font-semibold">{RESULT_KIT_COMPLETE}</p>
-          <p className="text-lg text-muted-foreground">{resultSummary(pieces.length, questionsPlayed)}</p>
+      {/* The Kit, complete, then the title and summary (side by side from 640px). */}
+      <div className="card-game relative flex flex-col items-center gap-5 overflow-hidden px-4 py-6 text-center sm:flex-row sm:gap-8 sm:px-8 sm:text-left lg:py-8">
+        <span aria-hidden="true" className="trivia-final-light" />
+        <div aria-hidden="true" className="relative w-44 shrink-0 lg:w-52">
+          <TriviaKitMap pieces={pieces} playerId="result" className="block w-full" />
+          {/* The trophy: the Kit's medal. */}
+          <span className="trivia-celebrate absolute -right-1 -bottom-1 grid size-14 place-items-center rounded-full border-4 border-reward-border bg-reward text-foreground shadow-ink-sm lg:size-16">
+            <Trophy className="size-7 lg:size-8" />
+          </span>
         </div>
-        <ListenButton source="result" chunks={chunks} what="your results" />
+        <div className="relative flex flex-col items-center gap-3 sm:items-start">
+          <p className="eyebrow text-reward-foreground">{RESULT_LABEL}</p>
+          <h1
+            id="trivia-result-title"
+            ref={headingRef}
+            tabIndex={-1}
+            className="display-title text-4xl outline-none sm:text-5xl"
+          >
+            {RESULT_TITLE}
+          </h1>
+          <div className="flex flex-col gap-1">
+            <p className="text-xl font-semibold">{RESULT_KIT_COMPLETE}</p>
+            <p className="text-lg text-muted-foreground">{resultSummary(pieces.length, questionsPlayed)}</p>
+          </div>
+          <ListenButton source="result" chunks={chunks} what="your results" />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-3">
+      {/* The review, on a solid panel. */}
+      <div className="card-game flex flex-col gap-3 p-4 sm:p-5">
         <div className="flex flex-col gap-1">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Backpack aria-hidden="true" className="size-5 text-primary" />

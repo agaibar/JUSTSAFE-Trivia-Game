@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
-import { ChevronDown, CircleCheck, CircleCheckBig, Lightbulb } from 'lucide-react'
+import { Check, ChevronDown, CircleCheck, CircleCheckBig, Lightbulb } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import {
   answerVerdict,
@@ -40,24 +40,13 @@ type TriviaPieceReviewProps = {
   onToggle: () => void
 }
 
-// The piece's state on the result: gold marks a reward only. Complete: tick + "Complete";
-// otherwise its parts ("1 of 2 parts", "0 of 2 parts") — never colour alone.
-const PIECE_STYLES: Record<TriviaPieceState, { accent: string; badge: string; status: string }> = {
-  complete: {
-    accent: 'border-l-reward-border',
-    badge: 'border-reward-border bg-reward text-foreground',
-    status: 'text-reward-foreground',
-  },
-  'in-progress': {
-    accent: 'border-l-reward-border',
-    badge: 'border-reward-border bg-reward-surface text-reward-foreground',
-    status: 'text-reward-foreground',
-  },
-  locked: {
-    accent: 'border-l-input',
-    badge: 'border-dashed border-input bg-muted text-muted-foreground',
-    status: 'text-muted-foreground',
-  },
+// The piece's state on the result, in words: complete with a tick and "Complete";
+// otherwise its parts ("1 of 2 parts", "0 of 2 parts"). The icon beside it draws the
+// same state as in the game (empty, half, complete with its medal) — never colour alone.
+const STATUS_STYLES: Record<TriviaPieceState, string> = {
+  complete: 'text-reward-foreground',
+  'in-progress': 'text-foreground',
+  locked: 'text-muted-foreground',
 }
 
 // A Kit piece on the result, and the entry to its questions: the piece is an accordion
@@ -77,7 +66,6 @@ function TriviaPieceReview({
   const panelId = useId()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
-  const style = PIECE_STYLES[piece.state]
 
   // Opening this piece may close a longer one above it: keep this piece in view (the
   // focus stays on its button).
@@ -88,7 +76,8 @@ function TriviaPieceReview({
   return (
     <li
       style={{ '--i': index } as CSSProperties}
-      className={cn('trivia-piece-in flex flex-col rounded-xl border-2 border-l-8 border-border bg-card', style.accent)}
+      data-category={category.id}
+      className="trivia-piece-in trivia-review-piece trivia-cat flex flex-col rounded-xl border-2 border-l-8 border-ink bg-card"
     >
       <Heading>
         <button
@@ -101,14 +90,20 @@ function TriviaPieceReview({
         >
           <span
             aria-hidden="true"
-            className={cn('grid size-11 shrink-0 place-items-center rounded-lg border-2', style.badge)}
+            data-state={piece.state}
+            className="trivia-kit-icon relative grid size-11 shrink-0 place-items-center rounded-full"
           >
-            <Icon className="size-6" />
+            <Icon className="relative size-6" strokeWidth={2.25} />
+            {piece.state === 'complete' && (
+              <span className="absolute -right-1 -bottom-1 grid size-4.5 place-items-center rounded-full border border-reward-border bg-reward text-foreground">
+                <Check className="size-3" strokeWidth={4} />
+              </span>
+            )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-semibold [overflow-wrap:anywhere]">{category.name}</span>
             {/* The state is said by the tick and the words, not by the gold alone. */}
-            <span className={cn('inline-flex items-center gap-1 font-semibold', style.status)}>
+            <span className={cn('inline-flex items-center gap-1 font-semibold', STATUS_STYLES[piece.state])}>
               {piece.state === 'complete' && <CircleCheckBig aria-hidden="true" className="size-4 shrink-0" />}
               {pieceProgressText(piece)}
             </span>
