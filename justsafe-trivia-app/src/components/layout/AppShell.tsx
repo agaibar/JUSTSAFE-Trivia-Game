@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Menu } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import AccessibilityPanel from '@/components/accessibility/AccessibilityPanel'
 import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
 import { AccountHeaderButton } from '@/components/account/AccountEntry'
+import CategoryWorld from '@/components/layout/CategoryWorld'
 import HeaderButton from '@/components/layout/HeaderButton'
+import { SceneContext } from '@/components/layout/sceneContext'
+import type { CategoryId } from '@/types/question'
 import { cn } from '@/lib/utils'
 
 type AppShellProps = {
@@ -24,9 +27,13 @@ type AppShellProps = {
 
 function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = true }: AppShellProps) {
   const { setPanelOpen } = useAccessibility()
+  // The category world behind the screen (V5.2); set by the screens with useCategoryScene.
+  const [scene, setScene] = useState<CategoryId | null>(null)
 
   return (
-    <div className="flex min-h-svh flex-col bg-background text-foreground">
+    // isolate: the world layer (z -1) stays above this page ground and below the content.
+    <div className="isolate flex min-h-svh flex-col bg-background text-foreground">
+      <CategoryWorld categoryId={scene} />
       <header className="border-b border-border bg-card">
         {/* Brand on the left. On the right: Accessibility, always present; the account
             (Sign in, or Profile when signed in); then the contextual Menu (start screen:
@@ -66,7 +73,7 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
           wide ? 'max-w-screen-2xl py-2 sm:py-6 lg:px-8' : 'max-w-2xl py-8',
         )}
       >
-        {children}
+        <SceneContext.Provider value={setScene}>{children}</SceneContext.Provider>
       </main>
 
       <AccessibilityPanel />

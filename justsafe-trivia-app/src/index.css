@@ -296,6 +296,29 @@
   box-shadow: 0 0 0 2px var(--ink), 4px 5px 0 var(--ink);
 }
 
+/* The category world (CategoryWorld): fixed behind the header and content, full bleed,
+   cropped to cover the viewport. A new world fades in (instant with reduced motion). */
+.category-world {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.category-world img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: category-world-in 500ms ease-out;
+}
+@keyframes category-world-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* High contrast: the plain ground only. */
+:root[data-contrast='high'] .category-world {
+  display: none;
+}
+
 /* Settings sliders (StepSlider): a thick track and a large round thumb (a 44px target
    with the input's height), a clear focus ring, and a thumb that never relies on colour
    alone (white border, its position, and the value written beside the label). */
