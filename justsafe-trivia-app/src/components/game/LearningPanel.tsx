@@ -91,7 +91,7 @@ function LearningPanel({
             id="verdict"
             ref={verdictRef}
             tabIndex={-1}
-            className="text-2xl font-bold outline-none sm:text-3xl"
+            className="text-2xl font-black tracking-tight outline-none sm:text-3xl"
           >
             {verdict}
           </h2>
@@ -117,12 +117,12 @@ function LearningPanel({
       {/* The key message and its explanation read as one unit. */}
       <ContentCard
         label={
-          <h2 className="text-base font-bold tracking-wider text-muted-foreground uppercase">
+          <h2 className="eyebrow text-muted-foreground">
             Remember
           </h2>
         }
       >
-        <p className="text-xl leading-snug font-semibold sm:text-2xl">
+        <p className="text-xl leading-snug font-bold sm:text-2xl">
           {question.feedback.takeaway}
         </p>
         <div className="flex flex-col gap-1">
@@ -133,7 +133,7 @@ function LearningPanel({
 
       {/* How this builds resilience, then the Kit reward for a correct answer. */}
       <div className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
           <Backpack aria-hidden="true" className="size-5 text-primary" />
           Building resilience
         </h2>

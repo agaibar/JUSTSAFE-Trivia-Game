@@ -32,12 +32,13 @@ function AnswerOption({ letter, children, choice, result }: AnswerOptionProps) {
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-lg border-2 text-lg font-bold transition-colors',
+          // V5.2: a round ink key, filled once chosen.
+          'grid size-10 shrink-0 place-items-center rounded-full border-2 text-lg font-black transition-colors',
           !result && selected && 'border-primary bg-primary text-primary-foreground',
           !result &&
             !selected &&
-            'border-input bg-secondary group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground',
-          result?.tone === 'correct' && 'border-success-border bg-card text-success',
+            'border-ink bg-card group-hover:bg-primary group-hover:text-primary-foreground',
+          result?.tone === 'correct' && 'border-success bg-success text-primary-foreground',
           result?.tone === 'learning' && 'border-learning-border bg-card text-learning',
         )}
       >
@@ -71,7 +72,7 @@ function AnswerOption({ letter, children, choice, result }: AnswerOptionProps) {
   )
 
   const base =
-    'flex h-full min-h-16 w-full items-center gap-4 rounded-xl border-2 px-4 py-3 text-left text-lg font-medium'
+    'flex h-full min-h-16 w-full items-center gap-4 rounded-xl border-2 px-4 py-3 text-left text-lg font-semibold'
 
   if (result) {
     return (
@@ -79,8 +80,8 @@ function AnswerOption({ letter, children, choice, result }: AnswerOptionProps) {
         className={cn(
           base,
           result.tone === 'correct'
-            ? 'border-success-border bg-success-surface'
-            : 'border-learning-border bg-learning-surface',
+            ? 'border-3 border-success-border bg-success-surface shadow-[0_3px_0_var(--success-border)]'
+            : 'border-3 border-learning-border bg-learning-surface shadow-[0_3px_0_var(--learning-border)]',
         )}
       >
         {content}
@@ -89,15 +90,14 @@ function AnswerOption({ letter, children, choice, result }: AnswerOptionProps) {
   }
 
   // Selected: thicker primary outline, filled letter, check icon and "Selected" text,
-  // so the choice never depends on colour alone.
+  // so the choice never depends on colour alone. V5.2: ink outline on a hard ink edge.
   return (
     <label
       className={cn(
         base,
         'group cursor-pointer text-card-foreground transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-        selected
-          ? 'border-primary bg-primary/10 ring-2 ring-primary'
-          : 'border-input bg-card hover:border-primary hover:bg-primary/5',
+        'shadow-[0_3px_0_var(--ink)]',
+        selected ? 'border-primary bg-primary/10 ring-2 ring-primary' : 'border-ink bg-card hover:bg-primary/5',
       )}
     >
       <input

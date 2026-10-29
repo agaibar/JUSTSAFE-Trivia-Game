@@ -112,7 +112,7 @@ function QuestionView({
           ref={headingRef}
           tabIndex={-1}
           className={cn(
-            'leading-snug font-bold outline-none',
+            'leading-snug font-extrabold outline-none',
             // Smaller once answered, so the result needs less scrolling.
             confirmed ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl',
           )}
@@ -214,15 +214,16 @@ function WatchedChoices({ question, questionNumber, waitingFor, selectedId }: Wa
               key={option.id}
               data-chosen={chosen || undefined}
               className={cn(
-                'flex min-h-16 items-center gap-4 rounded-xl border-2 bg-card px-4 py-3 text-lg font-medium',
-                chosen ? 'border-primary bg-primary/5' : 'border-input',
+                // The same V5.2 tiles as AnswerOption, never pressable here.
+                'flex min-h-16 items-center gap-4 rounded-xl border-2 bg-card px-4 py-3 text-lg font-semibold shadow-[0_3px_0_var(--ink)]',
+                chosen ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'border-ink',
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  'grid size-10 shrink-0 place-items-center rounded-lg border-2 text-lg font-bold',
-                  chosen ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-secondary',
+                  'grid size-10 shrink-0 place-items-center rounded-full border-2 text-lg font-black',
+                  chosen ? 'border-primary bg-primary text-primary-foreground' : 'border-ink bg-card',
                 )}
               >
                 {LETTERS[index]}
