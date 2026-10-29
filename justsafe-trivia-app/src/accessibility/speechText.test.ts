@@ -79,6 +79,15 @@ describe('spoken text', () => {
     expect(learningSpeech(question, right, 'Correct!')).toEqual(feedbackSpeech(question, right, 'Correct!'))
   })
 
+  it('learning state without a Kit (Quiz): the connection is read as "In practice"', () => {
+    const question = makeQuestion('q1')
+    question.feedback = { takeaway: 'Plan.', explanation: 'Because.', resilienceConnection: 'Adapt.' }
+    const right = { questionId: 'q1', selectedOptionId: CORRECT, isCorrect: true }
+    const lines = learningSpeech(question, right, 'Correct!', [], 'In practice')
+    expect(lines).toContain('In practice: Adapt.')
+    expect(lines.join(' ')).not.toMatch(/Building resilience|Kit/)
+  })
+
   it('result: label, title, progress, count, then collected elements by name only', () => {
     const got = { ...makeElement('e1', 20), name: 'Heat Plan' }
     const input = {

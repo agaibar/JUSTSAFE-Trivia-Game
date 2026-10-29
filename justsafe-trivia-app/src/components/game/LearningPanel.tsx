@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Backpack } from 'lucide-react'
+import { Backpack, ShieldCheck } from 'lucide-react'
 import { learningSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
@@ -17,6 +17,9 @@ type LearningPanelProps = {
   answer: AnswerRecord
   // Kit reward after a correct answer (absent after a wrong one).
   reward?: KitRewardContent
+  // Games with a Resilience Kit (Trivia) say how the answer builds resilience; the Quiz
+  // has no Kit, so the same content is presented as practical information.
+  withKit?: boolean
   // Learning progress including this answer, e.g. "3 correct of 5 questions".
   progress?: string
   isLastQuestion: boolean
@@ -38,11 +41,13 @@ const LETTERS = ['A', 'B', 'C', 'D']
 type RecapItem = { index: number; result: AnswerResult }
 
 // The question screen after "Confirm answer" (D-FLOW-01): what happened, the correct
-// answer, what to remember and why, how it builds resilience, and the Kit reward.
+// answer, what to remember and why, how it builds resilience (in practice, in the
+// Quiz), and the Kit reward.
 function LearningPanel({
   question,
   answer,
   reward,
+  withKit = true,
   progress,
   isLastQuestion,
   nextLabel = 'Next question',
@@ -57,7 +62,9 @@ function LearningPanel({
   const selectedIndex = question.options.findIndex((o) => o.id === answer.selectedOptionId)
   const correctIndex = question.options.findIndex((o) => o.id === question.correctOptionId)
   const verdict = verdictText ?? (answer.isCorrect ? 'Correct!' : 'Not quite.')
-  const chunks = learningSpeech(question, answer, verdict, reward && [reward.title, reward.detail])
+  const connectionHeading = withKit ? 'Building resilience' : 'In practice'
+  const ConnectionIcon = withKit ? Backpack : ShieldCheck
+  const chunks = learningSpeech(question, answer, verdict, reward && [reward.title, reward.detail], connectionHeading)
   // Mounted on Confirm: one automatic reading of the learning state; Next stops it.
   useAutoRead('feedback', chunks)
 
@@ -134,8 +141,8 @@ function LearningPanel({
       {/* How this builds resilience, then the Kit reward for a correct answer. */}
       <div className="flex flex-col gap-3">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Backpack aria-hidden="true" className="size-5 text-primary" />
-          Building resilience
+          <ConnectionIcon aria-hidden="true" className="size-5 text-primary" />
+          {connectionHeading}
         </h2>
         <p>{question.feedback.resilienceConnection}</p>
         {reward && <KitReward {...reward} />}

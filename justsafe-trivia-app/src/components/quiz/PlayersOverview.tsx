@@ -14,8 +14,9 @@ type PlayersOverviewProps = {
 
 // All players and their progress, always visible during a One Device game, as compact
 // rows (number · name · score) so the question stays high on a phone. The
-// active player is marked by a thick border, background, filled number, a play icon
-// and the words "Playing now" in the same row — never by colour alone.
+// active player is marked by the ink border with its hard edge (V5.2), background,
+// filled number, a play icon and the words "Playing now" in the same row — never by
+// colour alone.
 function PlayersOverview({ players, activePlayerId }: PlayersOverviewProps) {
   return (
     <ul aria-label="Players" className="grid grid-cols-[minmax(0,1fr)] gap-1.5 sm:grid-cols-2 sm:gap-2">
@@ -28,9 +29,11 @@ function PlayersOverview({ players, activePlayerId }: PlayersOverviewProps) {
             key={player.id}
             aria-current={active ? 'true' : undefined}
             className={cn(
-              'flex min-h-11 items-center gap-2 rounded-lg border-2 px-2 py-1',
-              // Opaque tint: the category world behind never shows through.
-              active ? 'border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]' : 'border-transparent bg-card',
+              'flex min-h-11 items-center gap-2 rounded-xl border-2 px-2 py-1',
+              // Opaque surfaces: the category world behind never shows through.
+              active
+                ? 'border-ink bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] shadow-[0_3px_0_var(--ink)]'
+                : 'border-border bg-card',
             )}
           >
             <PlayerBadge number={number} active={active} className="size-7 text-sm" />

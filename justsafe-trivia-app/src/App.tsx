@@ -16,7 +16,7 @@ import AboutPanel from '@/components/info/AboutPanel'
 import HowToPlayPanel from '@/components/info/HowToPlayPanel'
 import AppShell from '@/components/layout/AppShell'
 import PlayersOverview from '@/components/quiz/PlayersOverview'
-import { nextTurnLabel, progressText, rewardLines, turnLabel } from '@/components/quiz/quizText'
+import { nextTurnLabel, progressText, turnLabel } from '@/components/quiz/quizText'
 import TriviaGame from '@/components/trivia/TriviaGame'
 import { TIMED_OUT_VERDICT } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
@@ -31,7 +31,7 @@ import RoomView from '@/components/views/RoomView'
 import WelcomeView from '@/components/views/WelcomeView'
 import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from '@/core/quiz/quizEngine'
 import { getCurrentPlayer } from '@/core/trivia/triviaEngine'
-import { kitPieces, playerScore, rewardForLastAnswer } from '@/core/quiz/quizProgress'
+import { kitPieces, playerScore } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
 import { localTimerPaused, readingQuestionAloud, useLocalQuestionTimer } from '@/hooks/useLocalQuestionTimer'
 import { usePageVisible } from '@/hooks/usePageVisible'
@@ -554,16 +554,6 @@ function GameScreen({
   const next = getNextTurn(session)
   const answer = session.phase === 'feedback' ? session.answers.at(-1) : undefined
   const score = playerScore(session, turn.player.id)
-  // Correct answer → progress on (or completion of) this category's Kit piece.
-  const piece = answer && rewardForLastAnswer(session, bank, turn.player.id)
-  const pieceCategory = piece && categories.find((c) => c.id === piece.categoryId)
-  const reward =
-    piece && pieceCategory
-      ? {
-          ...rewardLines({ ...piece, name: pieceCategory.name, area: pieceCategory.resilienceArea }),
-          complete: piece.state === 'complete',
-        }
-      : undefined
   return (
     // key remounts the view so focus and reading start over for each turn.
     // Confirming keeps the same view: the question turns into its learning state.
@@ -584,10 +574,11 @@ function GameScreen({
       }
       progress={score.answered > 0 ? progressText(score) : undefined}
       hidePathProgress={multiplayer}
+      // The Quiz is a climate literacy quiz, not a Kit game: no Kit reward after an answer.
+      withKit={false}
       confirmed={
         answer && {
           answer,
-          reward,
           isLastQuestion: isLastTurn(session),
           nextLabel: multiplayer && next ? nextTurnLabel(next.player.name) : undefined,
           // On One device too: the active player is addressed.

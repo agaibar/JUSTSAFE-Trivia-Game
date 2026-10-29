@@ -50,6 +50,8 @@ type QuestionViewProps = {
   // One device: the players overview already shows every score, so the progress line
   // under the question path is left out (the learning state keeps its own).
   hidePathProgress?: boolean
+  // The Quiz has no Resilience Kit: its learning state speaks of practice, not the Kit.
+  withKit?: boolean
   confirmed?: ConfirmedAnswer
   // Several devices, on every device but the active player's: their name. The options are
   // shown, not chosen, and the learning state has no Next button.
@@ -81,6 +83,7 @@ function QuestionView({
   overview,
   progress,
   hidePathProgress = false,
+  withKit = true,
   confirmed,
   waitingFor,
   selectedOptionId = null,
@@ -132,6 +135,7 @@ function QuestionView({
             question={question}
             answer={confirmed.answer}
             reward={confirmed.reward}
+            withKit={withKit}
             progress={progress}
             isLastQuestion={confirmed.isLastQuestion}
             nextLabel={confirmed.nextLabel}

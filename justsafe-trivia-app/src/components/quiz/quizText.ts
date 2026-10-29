@@ -27,7 +27,7 @@ export const nextTurnLabel = (name: string) => `Next: ${turnLabel(name)}`
 
 // Short description of the selected game mode on the set-up page.
 export const QUIZ_DESCRIPTION =
-  "Answer the questions and learn how you build your Resilience Kit. At the end, you'll see your results by category."
+  "A climate literacy quiz: answer questions from the four categories and learn from each answer. At the end, you'll see how you did in each category."
 export const PLAYERS_HINT = 'Players take turns on this device. Each player answers their own questions.'
 export const NO_ANSWERS_YET = 'No questions yet'
 export const progressText = ({ correct, answered }: { correct: number; answered: number }) =>
@@ -89,31 +89,34 @@ export const RESULT_LABEL = 'Round complete'
 export function encouragement({ correct, answered }: { correct: number; answered: number }): string {
   if (answered > 0 && correct === answered) return 'Excellent! You answered every question correctly.'
   if (correct * 2 >= answered) return 'Well done! You are building strong climate knowledge.'
-  return 'Every question is a chance to learn. Play again to keep building your Resilience Kit.'
+  return 'Every question is a chance to learn. Play again to keep growing your climate knowledge.'
 }
 
 export const categoryResultText = ({ correct, total }: { correct: number; total: number }) =>
   `${correct} correct of ${total}`
 
-// --- Resilience Kit: one piece per category (names pending validation with the
-// partners, so the category name and its resilience area are used for now) ---
+// The Quiz has no Resilience Kit: its result is the score in each category. Internally
+// each category's result is still a "piece" of quizProgress (state 'complete' = every
+// question of the category right); only the wording below reaches the player.
 
-// The only state label shown on the Result: a piece with 0 or partial progress shows
-// just its score.
-export const COMPLETE_LABEL = 'Complete'
+export const RESULTS_BY_CATEGORY = 'Results by category'
 
-export const MASTERED_MESSAGE = "You've mastered this category and completed its Kit piece."
+// The only state label shown on the Result: a category with 0 or some correct answers
+// shows just its score.
+export const COMPLETE_LABEL = 'All correct'
 
-// "Mastered" is only meaningful with enough questions: below this, a complete piece is
-// simply "Complete". Used on the final result only, never during the round.
+export const MASTERED_MESSAGE = "You've mastered this category."
+
+// "Mastered" is only meaningful with enough questions: below this, a category with every
+// answer right is simply "All correct". Used on the final result only.
 export const MIN_QUESTIONS_FOR_MASTERY = 3
 export const isMastered = ({ state, total }: { state: PieceState; total: number }) =>
   state === 'complete' && total >= MIN_QUESTIONS_FOR_MASTERY
 
 type PieceInput = { name: string; area: string; correct: number; total: number; state: PieceState }
 
-// The small reward after a correct answer. Kept modest during the round: "mastered"
-// is reserved for the final result.
+// Kit reward lines after a correct answer. No longer shown in the Quiz (it has no Kit);
+// kept with its tests until the reward logic is retired.
 export function rewardLines(piece: PieceInput): { title: string; detail: string } {
   return piece.state === 'complete'
     ? {
@@ -131,19 +134,19 @@ type ResultSpeechInput = {
   pieces: PieceInput[]
 }
 
-// Only the pieces with progress are read: nothing for categories without a correct
-// answer (not started, or not in this game), name and score while in progress, and
-// "Complete" when complete. Nothing is read after the pieces. The screen shows all four.
+// Every category of the game is read, as on the screen: its name and score, plus
+// "All correct" when every answer was right. Categories not in this game are not shown,
+// so not read. Nothing is read after the categories.
 function pieceSpeech(p: PieceInput): string[] {
-  if (p.state === 'in-progress') return [`${p.name}. ${categoryResultText(p)}.`]
+  if (p.state === 'not-in-game') return []
   if (p.state === 'complete') return [`${p.name}. ${categoryResultText(p)}. ${COMPLETE_LABEL}.`]
-  return []
+  return [`${p.name}. ${categoryResultText(p)}.`]
 }
 
 type PlayerResultInput = { name: string; score: { correct: number; answered: number }; pieces: PieceInput[] }
 
 // Multiplayer result, in screen order: for each player (setup order), their name and
-// total, then their Kit pieces with progress — the same piece wording as Single Player.
+// total, then their categories — the same wording as Single Player.
 export function multiplayerResultSpeech(players: PlayerResultInput[]): string[] {
   return [
     `${RESULT_LABEL}.`,
@@ -151,13 +154,13 @@ export function multiplayerResultSpeech(players: PlayerResultInput[]): string[] 
   ]
 }
 
-// Read in screen order: what happened, then the Resilience Kit.
+// Read in screen order: what happened, then the results by category.
 export function quizResultSpeech(input: ResultSpeechInput): string[] {
   return [
     `${RESULT_LABEL}.`,
     `${progressText(input.score)}.`,
     encouragement(input.score),
-    'Your Resilience Kit.',
+    `${RESULTS_BY_CATEGORY}.`,
     ...input.pieces.flatMap(pieceSpeech),
   ]
 }

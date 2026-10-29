@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLORS } from '@/components/game/categoryColors'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import { cn } from '@/lib/utils'
 import type { Category, CategoryId } from '@/types/question'
@@ -11,8 +12,9 @@ type CategoryChoiceProps = {
   error?: string | null
 }
 
-// Native checkboxes shown as large tiles with the category icon. Checked state is
-// carried by the box and a thicker border, never by colour alone.
+// Native checkboxes shown as large V5.2 tiles, each with its category icon on its
+// category colour. Checked state is carried by the box, the ink border and its hard
+// edge, never by colour alone.
 function CategoryChoice({ categories, selected, onChange, error }: CategoryChoiceProps) {
   const id = useId()
   const hintId = `${id}-hint`
@@ -37,17 +39,19 @@ function CategoryChoice({ categories, selected, onChange, error }: CategoryChoic
       <p id={hintId} className="text-base text-muted-foreground">
         Choose one or more.
       </p>
-      {/* minmax(0, 1fr): tiles may shrink, so the page never scrolls sideways. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+      {/* minmax(0, 1fr): tiles may shrink, so the page never scrolls sideways. Two
+          columns on wide screens at the standard text size only. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:standard-text:grid-cols-2">
         {categories.map((category) => {
           const checked = selected.includes(category.id)
           const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
+          const colors = CATEGORY_COLORS[category.id] ?? FALLBACK_CATEGORY_COLORS
           return (
             <label
               key={category.id}
               className={cn(
-                'flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-                checked ? 'border-primary font-semibold' : 'border-input',
+                'flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                checked ? 'border-ink font-semibold shadow-[0_3px_0_var(--ink)]' : 'border-input hover:bg-muted',
               )}
             >
               <input
@@ -56,7 +60,12 @@ function CategoryChoice({ categories, selected, onChange, error }: CategoryChoic
                 onChange={() => toggle(category.id)}
                 className="size-5 shrink-0 accent-primary focus-visible:outline-none"
               />
-              <Icon aria-hidden="true" className="size-6 shrink-0 text-primary" />
+              <span
+                aria-hidden="true"
+                className={cn('grid size-10 shrink-0 place-items-center rounded-full text-white', colors.band)}
+              >
+                <Icon className="size-5" />
+              </span>
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{category.name}</span>
             </label>
           )

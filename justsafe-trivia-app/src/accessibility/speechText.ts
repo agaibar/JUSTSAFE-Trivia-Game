@@ -70,15 +70,21 @@ export function resultSpeech(input: ResultSpeechInput): string[] {
 
 // The feedback for automatic reading: the verdict, the correct answer (never a
 // repetition of the player's choice), then the learning content. The verdict wording
-// comes from the interface, which owns it.
-export function feedbackSpeech(question: Question, answer: AnswerRecord, verdict: string): string[] {
+// comes from the interface, which owns it, as does the heading of the resilience
+// connection ("Building resilience" in games with a Kit, "In practice" in the Quiz).
+export function feedbackSpeech(
+  question: Question,
+  answer: AnswerRecord,
+  verdict: string,
+  connectionHeading = 'Building resilience',
+): string[] {
   const correct = optionSpeech(question, question.correctOptionId)
   return [
     verdict,
     // After a correct answer the player has just chosen it: no need to repeat it.
     ...(answer.isCorrect ? [] : [`The correct answer is ${correct}`]),
     ...rememberSpeech(question),
-    `Building resilience: ${question.feedback.resilienceConnection}`,
+    `${connectionHeading}: ${question.feedback.resilienceConnection}`,
   ]
 }
 
@@ -89,6 +95,7 @@ export function learningSpeech(
   answer: AnswerRecord,
   verdict: string,
   reward: string[] = [],
+  connectionHeading?: string,
 ): string[] {
-  return [...feedbackSpeech(question, answer, verdict), ...reward]
+  return [...feedbackSpeech(question, answer, verdict, connectionHeading), ...reward]
 }

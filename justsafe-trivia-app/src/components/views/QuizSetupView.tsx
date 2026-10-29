@@ -284,8 +284,9 @@ function QuizSetupView({
       </div>
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">
-        <div className="flex flex-col gap-4 rounded-2xl border-2 border-primary/40 bg-card p-5">
-          <h2 className="text-lg font-semibold">Your game</h2>
+        {/* A V5.2 game card: the game that will be played, and Start. */}
+        <div className="card-game flex flex-col gap-4 p-5">
+          <h2 className="eyebrow text-muted-foreground">Your game</h2>
           {/* Live: screen readers hear every change of the configuration. */}
           <div aria-live="polite" className="flex flex-col gap-1">
             <p className="text-lg font-semibold">{summary.main}</p>

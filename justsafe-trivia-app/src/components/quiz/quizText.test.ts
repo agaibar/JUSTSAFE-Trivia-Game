@@ -79,6 +79,7 @@ describe('live set-up summary', () => {
     expect(encouragement({ correct: 5, answered: 5 })).toMatch(/every question correctly/)
     expect(encouragement({ correct: 3, answered: 5 })).toMatch(/Well done/)
     expect(encouragement({ correct: 1, answered: 5 })).toMatch(/chance to learn/)
+    expect(encouragement({ correct: 1, answered: 5 })).not.toMatch(/Kit/)
   })
 
   it('reward after a correct answer: progress, or the completed piece', () => {
@@ -93,7 +94,7 @@ describe('live set-up summary', () => {
     expect(complete.detail).not.toMatch(/master/i)
   })
 
-  it('result reads the Kit pieces with progress only, and stops there', () => {
+  it('result reads every category of the game, with no Kit, and stops there', () => {
     expect(
       quizResultSpeech({
         score: { correct: 4, answered: 6 },
@@ -108,11 +109,12 @@ describe('live set-up summary', () => {
       'Round complete.',
       '4 correct of 6 questions.',
       'Well done! You are building strong climate knowledge.',
-      'Your Resilience Kit.',
-      'Disinformation. 3 correct of 3. Complete.',
-      // In progress: name and score only.
+      'Results by category.',
+      'Disinformation. 3 correct of 3. All correct.',
+      // Otherwise: name and score only, 0 correct included.
       'Climate Justice. 1 correct of 2.',
-      // Nothing for 0 correct (not started) or not in this game; no summary after.
+      'Extreme Weather. 0 correct of 1.',
+      // Nothing for a category not in this game; no summary after.
     ])
   })
   it('multiplayer: next turn label and the result per player, in setup order', () => {
@@ -136,12 +138,13 @@ describe('live set-up summary', () => {
     ).toEqual([
       'Round complete.',
       'Ana. 3 correct of 5 questions.',
-      'Disinformation. 2 correct of 2. Complete.',
+      'Disinformation. 2 correct of 2. All correct.',
+      'Extreme Weather. 0 correct of 3.',
       'Luis. 1 correct of 5 questions.',
       'Climate Justice. 1 correct of 2.',
     ])
   })
-  it('result speech names no state except Complete (no "Not started" or "In progress")', () => {
+  it('result speech names no state except All correct, and never the Kit', () => {
     const lines = quizResultSpeech({
       score: { correct: 1, answered: 5 },
       pieces: [
@@ -149,7 +152,7 @@ describe('live set-up summary', () => {
         { name: 'Extreme Weather', area: 'Adaptation Actions', correct: 1, total: 3, state: 'in-progress' },
       ],
     }).join(' ')
-    expect(lines).not.toMatch(/Not started|In progress/)
+    expect(lines).not.toMatch(/Not started|In progress|Kit/)
     expect(lines).toContain('Extreme Weather. 1 correct of 3.')
   })
 })
