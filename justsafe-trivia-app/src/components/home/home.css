@@ -1,0 +1,133 @@
+/* The Home illustration (V5.2): the JUSTSAFE world as a game board. The four category
+   worlds form its top, tilted in 3D like a board on a table, over layers of earth; the
+   Trivia die rests beside it. No motion of its own (the die keeps its idle), except the
+   die's spin when a mouse reaches it. */
+
+.home-world {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  perspective: 90rem;
+}
+
+/* The blob outline shared by the top and the earth layers. */
+.home-world-board,
+.home-world-top,
+.home-world-earth {
+  border-radius: 46% 40% 44% 38% / 40% 46% 38% 44%;
+}
+
+.home-world-board {
+  position: absolute;
+  left: 15%;
+  top: -2%;
+  width: 74%;
+  aspect-ratio: 1;
+  transform: rotateX(50deg) rotateZ(-36deg);
+  transform-style: preserve-3d;
+}
+
+/* Earth: the same outline repeated below the top, in ochre strata outlined in ink. */
+.home-world-earth {
+  position: absolute;
+  inset: 0;
+  background: var(--ochre-surface);
+  box-shadow: 0 0 0 2px var(--ink);
+  transform: translateZ(calc(var(--layer) * -0.7rem));
+}
+.home-world-earth[data-layer='2'] { background: var(--ochre); }
+.home-world-earth[data-layer='4'] { background: var(--ink); }
+
+.home-world-top {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+/* Each quarter: its category world, over the category's pale colour. */
+.home-world-cell {
+  min-width: 0;
+  min-height: 0;
+  background: var(--cell);
+}
+
+.home-world-cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* High contrast: no art (as the world layer and the Kit), the pale colours only. */
+:root[data-contrast='high'] .home-world-cell img {
+  display: none;
+}
+
+.home-world-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The ground shadow under the board. */
+.home-world-shadow {
+  position: absolute;
+  inset: auto 12% 4%;
+  height: 11%;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ink) 16%, transparent);
+}
+
+/* The die, resting on the left edge of the board. Sized here, not in TriviaDie. */
+.home-world-die {
+  position: absolute;
+  left: 4%;
+  top: 36%;
+}
+.home-world-die .trivia-die {
+  --die-size: 4rem;
+  margin: 0;
+}
+@media (min-width: 40rem) {
+  .home-world-die .trivia-die { --die-size: 5.5rem; }
+}
+@media (min-width: 80rem) {
+  .home-world-die .trivia-die { --die-size: 7rem; }
+}
+
+/* The spin (V5.2): one turn like a top, with a small hop and its shadow shrinking, then
+   back to rest. Started by HomeWorld (a mouse only); off with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-world-die[data-spin='true'] .trivia-die-cube {
+    animation: home-die-spin 900ms var(--ease-in-out);
+  }
+  .home-world-die[data-spin='true'] .trivia-die[data-state='idle'] .trivia-die-body {
+    animation: home-die-hop 900ms var(--ease-out);
+  }
+  .home-world-die[data-spin='true'] .trivia-die[data-state='idle'] .trivia-die-shadow {
+    animation: home-die-hop-shadow 900ms var(--ease-out);
+  }
+}
+
+/* From and back to the die's resting tilt (IDLE in TriviaDie). */
+@keyframes home-die-spin {
+  from { transform: rotateX(-22deg) rotateY(-32deg); }
+  to { transform: rotateX(-22deg) rotateY(328deg); }
+}
+
+@keyframes home-die-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-14%); }
+  80% { transform: translateY(0) scale(1.04, 0.96); }
+}
+
+@keyframes home-die-hop-shadow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(0.8); opacity: 0.6; }
+}

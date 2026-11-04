@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import justsafeLogo from '@/assets/brand/justsafe-logo.png'
 import { Menu } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import AccessibilityPanel from '@/components/accessibility/AccessibilityPanel'
@@ -35,28 +36,26 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
     <div className="isolate flex min-h-svh flex-col bg-background text-foreground">
       <CategoryWorld categoryId={scene} />
       <header className="border-b border-border bg-card">
-        {/* Brand on the left. On the right: Accessibility, always present; the account
-            (Sign in, or Profile when signed in); then the contextual Menu (start screen:
-            How to play, About; in a round: Continue, Accessibility, How to play, Leave
-            round).
-            Header text keeps a fixed size; 64px is the minimum height. On narrow
-            screens the brand wraps first ("Trivia" under "JUSTSAFE") to keep one row;
-            only if that is not enough does the row wrap, never shrinking labels or
-            targets (D-A11Y-03). */}
+        {/* Brand on the left: the official JUSTSAFE logo (V5.2), on every screen. On the
+            right: Accessibility, always present; the account (Sign in, or Profile when
+            signed in); then the contextual Menu (start screen: How to play, About; in a
+            round: Continue, Accessibility, How to play, Leave round).
+            Header text keeps a fixed size; 64px is the minimum height. The logo never
+            shrinks or distorts: on narrow screens the row wraps instead, never
+            shrinking labels or targets (D-A11Y-03). */}
         {/* The header spans the app's full width on every screen (an application, not a
             page column). */}
         <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:px-8">
-          {/* The logo is the way home, like a web app's. Its name keeps the visible text. */}
+          {/* The logo is the way home, like a web app's. */}
           <div className="flex flex-1 basis-0">
             <button
               type="button"
               onClick={onHome}
-              className="-mx-1.5 flex min-h-11 flex-wrap items-baseline gap-x-2 rounded-lg px-1.5 text-left transition-colors hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="-mx-1.5 flex min-h-11 items-center rounded-lg px-1.5 text-left transition-colors hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <span className="text-[1.25rem] font-extrabold tracking-wide text-primary">JUSTSAFE</span>
-              <span className="text-[1rem] font-semibold text-muted-foreground">
-                Trivia<span className="sr-only">, home</span>
-              </span>
+              {/* The official file, unmodified; the button keeps the name "JUSTSAFE Trivia". */}
+              <img src={justsafeLogo} alt="" className="h-10 w-auto max-w-none shrink-0 self-center sm:h-12" />
+              <span className="sr-only">JUSTSAFE Trivia, home</span>
             </button>
           </div>
           <div className="ml-auto flex items-center gap-2">

@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react'
+import euEmblem from '@/assets/eu/funded-by-eu-en.jpg'
 import ScreenDialog from '@/components/layout/ScreenDialog'
 
 type AboutPanelProps = {
@@ -9,11 +10,9 @@ type AboutPanelProps = {
 // Project facts come from the Grant Agreement (101215174) in 00_SOURCE_OF_TRUTH/GA.
 const PROJECT_WEBSITE = 'https://www.justsafe-project.eu/'
 
-// Official "Funded by the European Union" emblem (GA Art. 17.2). The asset has not
-// been supplied yet: it must be the official file, never redrawn or recoloured
-// (high contrast must not alter it). When available, import it here, e.g.
-// `import euEmblem from '@/assets/eu/funded-by-eu-en.svg'`, and set EU_EMBLEM.
-const EU_EMBLEM: string | null = null
+// The official "Funded by the European Union" emblem (GA Art. 17.2), the same file as
+// on Home: never redrawn or recoloured (high contrast must not alter it), on white as
+// supplied.
 
 // GA Art. 17.3 disclaimer, verbatim, with the granting authority named.
 const DISCLAIMER =
@@ -77,9 +76,7 @@ function AboutPanel({ open, onOpenChange }: AboutPanelProps) {
           <h3 id="about-funding" className="text-xl font-bold">
             Funding
           </h3>
-          {EU_EMBLEM && (
-            <img src={EU_EMBLEM} alt="Funded by the European Union" className="h-16 w-auto self-start" />
-          )}
+          <img src={euEmblem} alt="Funded by the European Union" className="h-16 w-auto self-start bg-white" />
           <p className="text-base">Horizon Europe · Grant Agreement No. 101215174</p>
           <p className="text-base">{DISCLAIMER}</p>
         </section>

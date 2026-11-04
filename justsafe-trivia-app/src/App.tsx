@@ -273,6 +273,8 @@ function App() {
           onJoinRoom={() => setRoomFlow({ screen: 'join', code: null })}
           onRoomCreated={enterRoom}
           onHomeScreen={setHomeScreen}
+          onOpenHowToPlay={() => setInfoPanel('how-to-play')}
+          onOpenAbout={() => setInfoPanel('about')}
           account={<WelcomeAccountLine />}
           accountName={holderName(account.state)}
           signedIn={account.state.status === 'authenticated'}
@@ -418,6 +420,9 @@ type GameScreenProps = {
   onJoinRoom: () => void
   onRoomCreated: (membership: RoomMembership) => void
   onHomeScreen: (screen: 'home' | 'multiplayer') => void
+  // Home's links: the same How to play and About as the menu.
+  onOpenHowToPlay: () => void
+  onOpenAbout: () => void
   account: ReactNode
   accountName?: string
   signedIn: boolean
@@ -446,6 +451,8 @@ function GameScreen({
   onJoinRoom,
   onRoomCreated,
   onHomeScreen,
+  onOpenHowToPlay,
+  onOpenAbout,
   account,
   accountName,
   signedIn,
@@ -473,6 +480,8 @@ function GameScreen({
         <WelcomeView
           onSinglePlayer={() => onPlayQuiz('single')}
           onMultiplayer={() => onHomeScreen('multiplayer')}
+          onOpenHowToPlay={onOpenHowToPlay}
+          onOpenAbout={onOpenAbout}
           account={account}
         />
       )
