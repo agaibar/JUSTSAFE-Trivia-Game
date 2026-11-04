@@ -6,6 +6,7 @@ POST /api/rooms/               create a room; the creator is its host (returns t
 GET  /api/rooms/<code>/        can this room be joined? (anyone with the code)
 POST /api/rooms/<code>/join/   join, or resume this device's / account's participant
 POST /api/rooms/<code>/leave/  leave (the device's token)
+POST /api/rooms/<code>/remove/ the host removes a player from the lobby (B9)
 
 The room's flow (start, later the game) is on the WebSocket: play/consumers.py.
 """
@@ -20,6 +21,7 @@ from play.events import broadcast
 from play.serializers import (
     CreateRoomSerializer,
     JoinRoomSerializer,
+    RemovePlayerSerializer,
     TokenSerializer,
     room_preview,
     room_snapshot,
@@ -28,6 +30,8 @@ from play.serializers import (
 ERROR_STATUS = {
     'not_found': status.HTTP_404_NOT_FOUND,
     'not_participant': status.HTTP_403_FORBIDDEN,
+    'not_host': status.HTTP_403_FORBIDDEN,
+    'not_in_room': status.HTTP_404_NOT_FOUND,
     'busy': status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
@@ -39,6 +43,8 @@ ERROR_TEXT = {
     'full': 'This room is full.',
     'left': 'You left this game.',
     'not_participant': 'You are not in this room.',
+    'not_host': 'Only the host can do this.',
+    'not_in_room': 'This player is no longer in the room.',
     'busy': 'Please try again.',
 }
 
@@ -122,6 +128,22 @@ class LeaveRoomView(APIView):
         try:
             prepared(code)
             change = rooms.leave_room(code, serializer.validated_data['token'], timezone.now())
+        except rooms.RoomError as error:
+            return refused(error)
+        broadcast(change)
+        return Response({'status': change.room.status})
+
+
+class RemovePlayerView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request, code):
+        serializer = RemovePlayerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            prepared(code)
+            change = rooms.remove_player(code, data['token'], data['participant_id'], timezone.now())
         except rooms.RoomError as error:
             return refused(error)
         broadcast(change)

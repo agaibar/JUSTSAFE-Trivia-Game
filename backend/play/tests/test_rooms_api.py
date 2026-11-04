@@ -69,7 +69,6 @@ class RoomsApiTests(ApiTestCase):
             {**TRIVIA, 'seats': 5},
             {**TRIVIA, 'game_type': 'bingo'},
             {**TRIVIA, 'time_per_question': 45},
-            {**TRIVIA, 'facilitated': True},
             {**QUIZ, 'category_ids': []},
             {k: v for k, v in QUIZ.items() if k != 'questions_per_player'},
         ]
@@ -79,6 +78,42 @@ class RoomsApiTests(ApiTestCase):
         quiz = self.create(config=QUIZ).json()['room']['config']
         self.assertEqual(quiz['category_ids'], QUIZ['category_ids'])
         self.assertEqual(quiz['questions_per_player'], 10)
+
+    def test_a_facilitated_room_has_its_creator_as_facilitator(self):
+        data = self.create(config={**TRIVIA, 'facilitated': True}, name='Lucía').json()
+        self.assertTrue(data['room']['config']['facilitated'])
+        self.assertEqual(data['room']['players'][0]['role'], 'facilitator')
+        self.assertEqual(data['room']['player_count'], 0)
+
+    def remove(self, code, token, participant_id):
+        return BrowserClient().post(
+            f'/api/rooms/{code}/remove/', {'token': token, 'participant_id': participant_id}, format='json'
+        )
+
+    def test_the_host_removes_a_player_from_the_lobby(self):
+        created = self.create().json()
+        code, host_token = created['room']['code'], created['token']
+        ana = self.join(code).json()
+        response = self.remove(code, host_token, ana['participant_id'])
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json(), {'status': 'lobby'})
+        self.assertFalse(Participant.objects.filter(pk=ana['participant_id']).exists())
+
+    def test_removing_is_refused_with_plain_reasons(self):
+        created = self.create().json()
+        code, host_token = created['room']['code'], created['token']
+        ana = self.join(code).json()
+        not_host = self.remove(code, ana['token'], created['participant_id'])
+        self.assertEqual((not_host.status_code, not_host.json()['code']), (403, 'not_host'))
+        gone = self.remove(code, host_token, 999999)
+        self.assertEqual((gone.status_code, gone.json()['code']), (404, 'not_in_room'))
+        self.assertEqual(self.remove(code, host_token, 'Ana').status_code, 400)
+        room = Room.objects.get(code=code)
+        connect(room, host_token, 'chan-0')
+        connect(room, ana['token'], 'chan-1')
+        rooms.start_game(code, created['participant_id'], timezone.now())
+        started = self.remove(code, host_token, ana['participant_id'])
+        self.assertEqual((started.status_code, started.json()['code']), (409, 'started'))
 
     def test_names_are_required_and_limited(self):
         for name in ('', '   ', 'x' * 21):

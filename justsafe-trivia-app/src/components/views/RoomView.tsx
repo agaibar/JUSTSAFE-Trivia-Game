@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react'
-import { Copy, Crown, Info, LogOut, Play, UserRound, WifiOff } from 'lucide-react'
+import { Copy, Crown, Info, LogOut, Play, Presentation, UserMinus, UserRound, WifiOff } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
+import RemovePlayerDialog from '@/components/multiplayer/RemovePlayerDialog'
 import RoomQr from '@/components/multiplayer/RoomQr'
 import RoomTrivia from '@/components/multiplayer/RoomTrivia'
 import { Button } from '@/components/ui/button'
@@ -12,12 +13,17 @@ import type { RoomTicket } from '@/multiplayer/deviceTokens'
 import {
   closedText,
   configSummary,
+  facilitatorLine,
+  facilitatorOf,
   lobbySpeech,
   PLACE_RELEASED_TEXT,
   PLACE_RELEASED_TITLE,
   playersCount,
+  playersOf,
   playerTags,
   refusalText,
+  REMOVED_TEXT,
+  REMOVED_TITLE,
   waitingText,
 } from '@/multiplayer/lobbyText'
 import { spokenCode } from '@/multiplayer/roomCode'
@@ -43,7 +49,7 @@ type RoomViewProps = {
 // starts (Trivia, phase C2), until its results. Everything shown comes from the server's
 // snapshot.
 function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }: RoomViewProps) {
-  const { state, start, leave, game } = useRoom(ticket, initialRoom)
+  const { state, start, leave, remove, game } = useRoom(ticket, initialRoom)
   const { room } = state
   const gameActive = gameInProgress(state)
   useEffect(() => {
@@ -66,6 +72,10 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
   }
   if (state.ended === 'left') {
     return <RoomEnded title="You left the game" text={refusalText('left')} onExit={onExit} />
+  }
+  // The host removed this player from the lobby (B9); the room goes on without them.
+  if (state.ended === 'removed') {
+    return <RoomEnded title={REMOVED_TITLE} text={REMOVED_TEXT} onExit={onExit} />
   }
   if (!finishedGame && (state.ended || room?.status === 'closed' || room?.status === 'finished')) {
     return (
@@ -120,6 +130,7 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
           error={state.error}
           onStart={start}
           onLeave={leaveAndExit}
+          onRemove={remove}
         />
       )}
     </div>
@@ -134,19 +145,23 @@ type LobbyProps = {
   error: string | null
   onStart: () => void
   onLeave: () => void
+  // The host removes a player who joined by mistake (B9).
+  onRemove: (participantId: number) => void
 }
 
 // Room → players → QR / join → waiting → start. Phones: one column in that order.
 // Desktop: the QR in a column beside the players and the actions, for the host's screen
-// to be scanned from the room.
-function Lobby({ room, you, isHost, announcement, error, onStart, onLeave }: LobbyProps) {
+// to be scanned from the room. The host can remove any other player, after confirming.
+function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRemove }: LobbyProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const [confirming, setConfirming] = useState(false)
+  const [removing, setRemoving] = useState<RoomPlayer | null>(null)
   const waitingRef = useRef<HTMLParagraphElement>(null)
   const chunks = lobbySpeech(room, you)
   useAutoRead('lobby', chunks)
   const waiting = waitingText(room, isHost)
   const freeSeats = Math.max(0, room.seats - room.player_count)
+  const facilitator = facilitatorOf(room)
 
   return (
     <section
@@ -164,12 +179,28 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave }: Lob
       </div>
 
       <section aria-labelledby="players-title" className="flex min-w-0 flex-col gap-3 lg:col-start-1">
+        {/* Facilitator mode (B9): the facilitator runs the session and takes no seat, so it
+            is shown apart from the players, never counted among them. */}
+        {facilitator && (
+          <p className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 border-ink bg-ochre-surface px-4 py-2">
+            <Presentation aria-hidden="true" className="size-5 shrink-0" />
+            <span className="min-w-0 flex-1 text-lg font-semibold break-words">{facilitatorLine(facilitator)}</span>
+            <span className="text-base text-muted-foreground">
+              {facilitator.id === you ? 'you · ' : ''}does not play
+            </span>
+          </p>
+        )}
         <h2 id="players-title" className="text-xl font-semibold">
           {playersCount(room)}
         </h2>
         <ul className="flex flex-col gap-2">
-          {room.players.map((player) => (
-            <PlayerRow key={player.id} player={player} you={you} />
+          {playersOf(room).map((player) => (
+            <PlayerRow
+              key={player.id}
+              player={player}
+              you={you}
+              onRemove={isHost && player.id !== you && player.role === 'player' ? () => setRemoving(player) : undefined}
+            />
           ))}
           {Array.from({ length: freeSeats }, (_, i) => (
             <li
@@ -231,6 +262,14 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave }: Lob
         onOpenChange={setConfirming}
         onConfirm={onLeave}
       />
+      <RemovePlayerDialog
+        label={removing?.label ?? null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        onConfirm={() => {
+          if (removing) onRemove(removing.id)
+          setRemoving(null)
+        }}
+      />
     </section>
   )
 }
@@ -247,12 +286,19 @@ function RoomCode({ code, className = 'font-mono tracking-[0.15em]' }: { code: s
   )
 }
 
-function PlayerRow({ player, you }: { player: RoomPlayer; you: number }) {
+type PlayerRowProps = {
+  player: RoomPlayer
+  you: number
+  // The host's Remove (another player, in the lobby); absent otherwise.
+  onRemove?: () => void
+}
+
+function PlayerRow({ player, you, onRemove }: PlayerRowProps) {
   const tags = playerTags(player, you)
   const away = player.presence !== 'connected'
   return (
     <li
-      className={`flex min-h-12 items-center gap-3 rounded-xl border-2 px-4 py-2 ${
+      className={`flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border-2 px-4 py-2 ${
         player.id === you ? 'border-primary bg-primary/5' : 'border-input bg-card'
       }`}
     >
@@ -267,6 +313,18 @@ function PlayerRow({ player, you }: { player: RoomPlayer; you: number }) {
         {player.label}
       </span>
       {tags.length > 0 && <span className="text-base text-muted-foreground">{tags.join(' · ')}</span>}
+      {onRemove && (
+        <Button
+          variant="outline"
+          aria-haspopup="dialog"
+          aria-label={`Remove ${player.label}`}
+          className="h-auto min-h-11 shrink-0 gap-1.5 px-3 text-base"
+          onClick={onRemove}
+        >
+          <UserMinus aria-hidden="true" className="size-5" />
+          Remove
+        </Button>
+      )}
     </li>
   )
 }

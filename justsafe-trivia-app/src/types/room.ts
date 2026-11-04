@@ -12,26 +12,28 @@ export type Presence = 'connected' | 'disconnected' | 'inactive' | 'left'
 // Seconds per question (enforced for Trivia from phase C2): the options of every mode.
 export { TIME_PER_QUESTION_OPTIONS, type TimePerQuestion } from '@/types/quiz'
 
-// What the host chooses when creating a room.
+// What the host chooses when creating a room. `facilitated`: facilitator mode (B9), the
+// creator runs the session from this device and does not play (no seat).
 export type RoomConfigInput =
   | {
       game_type: 'trivia'
       seats: number
       difficulty: QuizDifficulty
       time_per_question: TimePerQuestion
+      facilitated: boolean
     }
   | {
       game_type: 'quiz'
       seats: number
       difficulty: QuizDifficulty
       time_per_question: TimePerQuestion
+      facilitated: boolean
       questions_per_player: QuestionsPerPlayer
       category_ids: CategoryId[]
     }
 
 export type RoomConfig = RoomConfigInput & {
   next_question: 'manual'
-  facilitated: false
   parts_per_piece?: number
 }
 
@@ -169,6 +171,7 @@ export interface RoomEvent {
   actor: number | null
   payload: {
     participant_id?: number
+    // PLAYER_LEFT: left, timeout (away too long in the lobby) or removed (by the host, B9).
     reason?: string
     you?: number
     winner_id?: number | null

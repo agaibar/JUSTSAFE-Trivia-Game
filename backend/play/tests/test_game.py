@@ -100,6 +100,43 @@ class StartTests(TestCase):
 
 
 @override_settings(PLAY_CONTENT_DIR=str(CONTENT))
+class FacilitatorGameTests(TestCase):
+    """Facilitator mode (B9): the facilitator runs the session; only the players play."""
+
+    def facilitated_game(self):
+        room, facilitator, token = rooms.create_room(trivia_config(2, facilitated=True), 'Lucía', None, T0)
+        connect(room, token, 'chan-0')
+        for i, name in enumerate(['Ana', 'Pablo'], start=1):
+            _, _, player_token = rooms.join_room(room.code, name, None, None, T0)
+            connect(room, player_token, f'chan-{i}')
+        ids = {p.display_name: p.pk for p in room.participants.all()}
+        rooms.start_game(room.code, facilitator.pk, T0)
+        room.refresh_from_db()
+        return room, ids, token
+
+    def test_the_game_seats_only_the_players(self):
+        room, ids, _ = self.facilitated_game()
+        self.assertEqual(
+            room.state['config']['players'],
+            [{'id': str(ids['Ana']), 'name': 'Ana'}, {'id': str(ids['Pablo']), 'name': 'Pablo'}],
+        )
+        self.assertIsNone(room.participants.get(display_name='Lucía').seat)
+        self.assertEqual(room_snapshot(room)['game']['active_player_id'], ids['Ana'])
+
+    def test_the_facilitator_never_plays(self):
+        room, ids, _ = self.facilitated_game()
+        refused(self, 'not_your_turn', send, room, ids['Lucía'], 'ROLL')
+        self.assertEqual(names(send(room, ids['Ana'], 'ROLL', random=fixed(EXTREME_WEATHER))), ['DICE_ROLLED'])
+
+    def test_the_game_goes_on_when_the_facilitator_leaves(self):
+        room, ids, token = self.facilitated_game()
+        rooms.leave_room(room.code, token, at(1))
+        room.refresh_from_db()
+        self.assertEqual(room.status, RoomStatus.PLAYING)
+        self.assertEqual(names(send(room, ids['Ana'], 'ROLL', at(2), fixed(EXTREME_WEATHER))), ['DICE_ROLLED'])
+
+
+@override_settings(PLAY_CONTENT_DIR=str(CONTENT))
 class TurnTests(TestCase):
     def test_only_the_active_connected_player_may_act(self):
         room, ids, _ = game_room()

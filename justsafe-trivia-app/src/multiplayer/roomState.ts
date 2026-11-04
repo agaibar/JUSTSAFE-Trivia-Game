@@ -30,7 +30,7 @@ export type RoomViewState = {
 // - released: this device's place was given up after too long away (the room goes on);
 // - left: this player left the started game earlier;
 // - refused: any other refusal.
-export type RoomEnd = 'closed' | 'released' | 'left' | 'refused'
+export type RoomEnd = 'closed' | 'released' | 'removed' | 'left' | 'refused'
 
 export function initialRoomState(you: number, room: RoomSnapshot | null = null): RoomViewState {
   return {
@@ -53,6 +53,9 @@ export function applyEvent(state: RoomViewState, event: RoomEvent, receivedAt: n
   // Away past the lobby's 30 s grace while still listening: the server freed the place.
   const released =
     event.name === 'PLAYER_LEFT' && event.payload.participant_id === you && event.payload.reason === 'timeout'
+  // The host removed this device's player from the lobby (B9).
+  const removed =
+    event.name === 'PLAYER_LEFT' && event.payload.participant_id === you && event.payload.reason === 'removed'
   const back =
     event.name === 'PLAYER_RECONNECTED' && event.payload.participant_id === you && event.payload.was_inactive === true
   const flagged = event.state.players.find((p) => p.id === you)?.back_from_away === true
@@ -67,7 +70,7 @@ export function applyEvent(state: RoomViewState, event: RoomEvent, receivedAt: n
     // Heard once, when it first shows (e.g. a reload's snapshot, with no event of its own).
     announcement: (backFromAway && !state.backFromAway ? BACK_FROM_AWAY_TEXT : announcement) ?? state.announcement,
     error: null,
-    ended: event.state.status === 'closed' ? 'closed' : released ? 'released' : state.ended,
+    ended: event.state.status === 'closed' ? 'closed' : released ? 'released' : removed ? 'removed' : state.ended,
     clockOffset: clockOffset(event.server_time, receivedAt),
     backFromAway,
   }

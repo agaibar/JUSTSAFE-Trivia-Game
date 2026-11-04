@@ -287,7 +287,11 @@ def settle_game(room: Room, now: datetime) -> tuple[dict, list]:
 
 
 def create_room(config: dict, display_name: str, user, now: datetime) -> tuple[Room, Participant, str]:
-    """A room in LOBBY with its host as the first player; the host's device token."""
+    """
+    A room in LOBBY with its host as the first player, or (facilitator mode, B9) as its
+    facilitator: an extra device with no seat that runs the session and never plays.
+    Returns the room, the host and the host's device token.
+    """
     token = new_token()
     for _ in range(CODE_ATTEMPTS):
         try:
@@ -302,6 +306,7 @@ def create_room(config: dict, display_name: str, user, now: datetime) -> tuple[R
                 host = Participant.objects.create(
                     room=room,
                     is_host=True,
+                    role=Role.FACILITATOR if config.get('facilitated') else Role.PLAYER,
                     display_name=display_name,
                     user=user,
                     token_hash=hash_token(token),
@@ -386,6 +391,33 @@ def leave_room(code: str, token: str | None, now: datetime) -> Change:
         _bump(room, **fields)
         return Change(room, [('PLAYER_LEFT', {'participant_id': me.pk, 'reason': 'left'}), *events])
     return Change(room)
+
+
+@_retrying
+def remove_player(code: str, token: str | None, participant_id: int, now: datetime) -> Change:
+    """
+    The host removes a player from the lobby (B9): someone who joined by mistake. As when
+    it leaves, the participant is deleted and its seat is free at once; its device is told
+    (PLAYER_LEFT, reason removed) and may join again with the code (no block list).
+    Refused: not_participant, not_host, started, closed, not_in_room (not one of this
+    room's players, or the host itself).
+    """
+    room = _get_room(code)
+    me = participant_for_token(room, token)
+    if me is None:
+        raise RoomError('not_participant')
+    if not me.is_host:
+        raise RoomError('not_host')
+    if room.status == RoomStatus.PLAYING:
+        raise RoomError('started')
+    if room.status != RoomStatus.LOBBY:
+        raise RoomError('closed')
+    removed = players(room).filter(pk=participant_id).exclude(pk=me.pk).first()
+    if removed is None:
+        raise RoomError('not_in_room')
+    removed.delete()
+    _bump(room, alone_since=_alone_since(room, now))
+    return Change(room, [('PLAYER_LEFT', {'participant_id': participant_id, 'reason': 'removed'})])
 
 
 @_retrying

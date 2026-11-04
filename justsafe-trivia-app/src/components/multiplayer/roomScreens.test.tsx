@@ -4,11 +4,13 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import RemovePlayerDialog from '@/components/multiplayer/RemovePlayerDialog'
 import RoomGameMenu from '@/components/multiplayer/RoomGameMenu'
 import TriviaPlayersPanel, { type TriviaPlayerKit } from '@/components/trivia/TriviaPlayersPanel'
 import QuestionView from '@/components/views/QuestionView'
+import RoomSetupView from '@/components/views/RoomSetupView'
 import TriviaChooseView from '@/components/views/TriviaChooseView'
-import { ROOM_MENU_DESCRIPTION } from '@/multiplayer/lobbyText'
+import { FACILITATOR_MODE_DESCRIPTION, ROOM_MENU_DESCRIPTION } from '@/multiplayer/lobbyText'
 import type { Category, CategoryId, Question } from '@/types/question'
 
 // Reading aloud needs the browser's speech: not part of what is checked here.
@@ -167,5 +169,28 @@ describe('the Menu during a game on several devices', () => {
 
   it('shows nothing until it is opened', () => {
     expect(menu(false)).not.toContain('Leave the game')
+  })
+})
+
+describe('facilitator mode and removing a player (B9)', () => {
+  it('the room set-up offers Facilitator mode, off, with what it changes', () => {
+    const html = renderToStaticMarkup(<RoomSetupView categories={[]} bank={[]} onCreated={noop} onBack={noop} />)
+    expect(html).toContain('Facilitator mode')
+    expect(html).toContain(FACILITATOR_MODE_DESCRIPTION.replace(/'/g, '&#x27;'))
+    expect(html).toMatch(/<input type="checkbox"(?![^>]*checked)/)
+    // Off: the host is one of the players.
+    expect(html).toContain('You included.')
+  })
+
+  it('asks before removing, keeping the player as the first choice', () => {
+    const html = renderToStaticMarkup(<RemovePlayerDialog label="Leo" onOpenChange={noop} onConfirm={noop} />)
+    expect(html).toContain('Remove Leo from the room?')
+    expect(html.indexOf('Keep Leo in the room')).toBeLessThan(html.indexOf('>Remove Leo<'))
+  })
+
+  it('shows nothing while no player is being removed', () => {
+    expect(renderToStaticMarkup(<RemovePlayerDialog label={null} onOpenChange={noop} onConfirm={noop} />)).not.toContain(
+      'from the room?',
+    )
   })
 })

@@ -17,3 +17,9 @@ export const joinRoom = (code: string, displayName: string, token?: string) =>
 
 export const leaveRoom = (code: string, token: string) =>
   apiRequest<{ status: string }>('POST', `/rooms/${encodeURIComponent(code)}/leave/`, { body: { token } })
+
+// The host removes a player from the lobby (B9): the host's token, and who.
+export const removePlayer = (code: string, token: string, participantId: number) =>
+  apiRequest<{ status: string }>('POST', `/rooms/${encodeURIComponent(code)}/remove/`, {
+    body: { token, participant_id: participantId },
+  })

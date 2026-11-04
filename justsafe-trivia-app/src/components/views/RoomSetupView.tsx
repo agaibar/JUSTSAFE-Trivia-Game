@@ -8,8 +8,15 @@ import { availabilityMessage, DIFFICULTY_LABELS, QUIZ_DESCRIPTION } from '@/comp
 import { TRIVIA_DESCRIPTION_ONE_DEVICE, triviaAvailabilityMessage } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
 import { checkQuizAvailability } from '@/core/quiz/questionPlan'
+import { cn } from '@/lib/utils'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
-import { refusalText, SERVER_UNAVAILABLE, timeLabel } from '@/multiplayer/lobbyText'
+import {
+  FACILITATOR_LABEL,
+  FACILITATOR_MODE_DESCRIPTION,
+  refusalText,
+  SERVER_UNAVAILABLE,
+  timeLabel,
+} from '@/multiplayer/lobbyText'
 import { ApiError } from '@/services/apiClient'
 import { createRoom } from '@/services/roomsApi'
 import type { Category, CategoryId, Question } from '@/types/question'
@@ -30,12 +37,14 @@ const timeValue = (time: TimePerQuestion) => (time === null ? 'none' : String(ti
 
 // Multiplayer · Multiple devices: the host sets up the game and creates the room. The same
 // choices as One device (without the other players' names: each player types their own
-// when joining), plus the time per question. Functional layout for phase C1.
+// when joining), plus the time per question and Facilitator mode (B9: this device runs the
+// session and does not play; every seat is for a player). Functional layout for phase C1.
 function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: RoomSetupViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const problemRef = useRef<HTMLParagraphElement>(null)
   const [name, setName] = useState(accountName ?? '')
   const [mode, setMode] = useState<SetupGameMode>('trivia')
+  const [facilitated, setFacilitated] = useState(false)
   const [seats, setSeats] = useState(2)
   const [difficulty, setDifficulty] = useState<QuizDifficulty>('basic')
   const [time, setTime] = useState<TimePerQuestion>(null)
@@ -50,7 +59,8 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
     categoryIds: trivia ? categories.map((c) => c.id) : categoryIds,
     difficulty,
   })
-  const nameMissing = name.trim() === ''
+  // A facilitator may leave the name empty: the room then shows "Facilitator".
+  const nameMissing = name.trim() === '' && !facilitated
   const problem = nameMissing
     ? 'Enter your name.'
     : trivia
@@ -64,19 +74,20 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
       return
     }
     const config: RoomConfigInput = trivia
-      ? { game_type: 'trivia', seats, difficulty, time_per_question: time }
+      ? { game_type: 'trivia', seats, difficulty, time_per_question: time, facilitated }
       : {
           game_type: 'quiz',
           seats,
           difficulty,
           time_per_question: time,
+          facilitated,
           questions_per_player: questionsPerPlayer,
           category_ids: categoryIds,
         }
     setBusy(true)
     setFailure(null)
     try {
-      onCreated(await createRoom(name.trim(), config))
+      onCreated(await createRoom(name.trim() || FACILITATOR_LABEL, config))
     } catch (error) {
       setFailure(error instanceof ApiError && error.kind === 'rejected' ? refusalText(undefined) : SERVER_UNAVAILABLE)
       setBusy(false)
@@ -107,7 +118,13 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
       </div>
 
       <div className="flex min-w-0 flex-col gap-8">
-        <NameField value={name} onChange={setName} hint="Shown to the other players." />
+        <NameField
+          value={name}
+          onChange={setName}
+          hint={
+            facilitated ? 'Optional. Shown to the players next to "Facilitator".' : 'Shown to the other players.'
+          }
+        />
 
         <GameModePicker
           value={mode}
@@ -115,9 +132,33 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
           descriptions={{ trivia: TRIVIA_DESCRIPTION_ONE_DEVICE, quiz: QUIZ_DESCRIPTION }}
         />
 
+        {/* Facilitator mode: an option of this room, not a game mode. A native checkbox
+            whose description is part of its label. */}
+        <label
+          className={cn(
+            'flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-card px-4 py-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+            facilitated ? 'border-ink shadow-[0_3px_0_var(--ink)]' : 'border-input hover:bg-muted',
+          )}
+        >
+          <input
+            type="checkbox"
+            checked={facilitated}
+            onChange={(event) => setFacilitated(event.target.checked)}
+            className="mt-1 size-5 shrink-0 accent-primary focus-visible:outline-none"
+          />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-lg font-bold">Facilitator mode</span>
+            <span className="text-base text-muted-foreground">{FACILITATOR_MODE_DESCRIPTION}</span>
+          </span>
+        </label>
+
         <OptionGroup
           legend="Players"
-          hint="You included. The game starts when everyone has joined."
+          hint={
+            facilitated
+              ? 'Not counting you: you do not play. The game starts when every player has joined.'
+              : 'You included. The game starts when everyone has joined.'
+          }
           options={SEAT_OPTIONS.map((value) => ({ value, label: value }))}
           value={String(seats)}
           onChange={(value) => setSeats(Number(value))}
@@ -175,6 +216,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
             <p className="text-muted-foreground">
               {DIFFICULTY_LABELS[difficulty]} · {timeLabel(time)}
             </p>
+            {facilitated && <p className="text-muted-foreground">With a facilitator: you don't play</p>}
             {problem && (
               <p
                 ref={problemRef}

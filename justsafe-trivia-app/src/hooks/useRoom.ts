@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { forgetTicket, type RoomTicket } from '@/multiplayer/deviceTokens'
 import { connectRoom, type RoomConnection } from '@/multiplayer/roomConnection'
 import { applyEvent, endFor, initialRoomState, type RoomViewState } from '@/multiplayer/roomState'
-import { leaveRoom } from '@/services/roomsApi'
+import { ApiError } from '@/services/apiClient'
+import { leaveRoom, removePlayer } from '@/services/roomsApi'
 import type { CategoryId } from '@/types/question'
 import type { RoomSnapshot } from '@/types/room'
 
 // The room this device is in, live: the snapshot from the server, the connection's state,
-// the two things a player can do in the lobby (the host: start; everyone: leave), and the
-// game commands (C2).
+// what can be done in the lobby (the host: start, remove a player; everyone: leave), and
+// the game commands (C2).
 // Every rule is checked by the server; this only sends and renders.
 export function useRoom(ticket: RoomTicket, initialRoom: RoomSnapshot | null) {
   const [state, setState] = useState<RoomViewState>(() => initialRoomState(ticket.participantId, initialRoom))
@@ -51,6 +52,21 @@ export function useRoom(ticket: RoomTicket, initialRoom: RoomSnapshot | null) {
     }
   }, [ticket.code, ticket.token])
 
+  // The host removes a player who joined by mistake (B9): a request, like leaving. The
+  // room's event updates every device; a refusal is shown as the lobby's error.
+  const remove = useCallback(
+    async (participantId: number) => {
+      setState((prev) => ({ ...prev, error: null }))
+      try {
+        await removePlayer(ticket.code, ticket.token, participantId)
+      } catch (error) {
+        const code = error instanceof ApiError ? (error.fields.code?.[0] ?? 'unavailable') : 'unavailable'
+        setState((prev) => ({ ...prev, error: code }))
+      }
+    },
+    [ticket.code, ticket.token],
+  )
+
   // The game (C2). Each command says which turn and phase this device was showing, so the
   // server refuses a double tap or an old screen; everything else is decided there.
   const latest = useRef(state)
@@ -77,5 +93,5 @@ export function useRoom(ticket: RoomTicket, initialRoom: RoomSnapshot | null) {
     [play],
   )
 
-  return { state, start, leave, game }
+  return { state, start, leave, remove, game }
 }

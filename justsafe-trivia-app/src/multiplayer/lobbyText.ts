@@ -20,10 +20,24 @@ export function configSummary(room: RoomSnapshot): string {
   const parts: string[] = [GAME_NAMES[room.game_type], DIFFICULTY_LABELS[room.config.difficulty]]
   if (room.config.game_type === 'quiz') parts.push(`${room.config.questions_per_player} questions each`)
   parts.push(timeLabel(room.config.time_per_question))
+  if (room.config.facilitated) parts.push('With a facilitator')
   return parts.join(' · ')
 }
 
 export const hostOf = (room: RoomSnapshot) => room.players.find((p) => p.is_host)
+
+// Facilitator mode (B9): the facilitator is shown apart, never as one of the players.
+export const facilitatorOf = (room: RoomSnapshot) => room.players.find((p) => p.role === 'facilitator')
+export const playersOf = (room: RoomSnapshot) => room.players.filter((p) => p.role === 'player')
+
+// The name a facilitator gets when none is typed (the name is optional in that mode).
+export const FACILITATOR_LABEL = 'Facilitator'
+
+// "Facilitator", with the name if one was typed: "Facilitator · Lucía".
+export function facilitatorLine(facilitator: RoomPlayer): string {
+  const named = facilitator.name !== FACILITATOR_LABEL
+  return named ? `${FACILITATOR_LABEL} · ${facilitator.label}` : FACILITATOR_LABEL
+}
 
 // Under the list: what the room is waiting for, from this device's point of view.
 export function waitingText(room: RoomSnapshot, youAreHost: boolean): string {
@@ -32,6 +46,7 @@ export function waitingText(room: RoomSnapshot, youAreHost: boolean): string {
   const away = room.players.filter((p) => p.role === 'player' && p.presence !== 'connected')
   if (away.length > 0) return `Waiting for ${away.map((p) => p.label).join(', ')} to reconnect…`
   if (youAreHost) return 'Everyone is here. You can start the game.'
+  if (facilitatorOf(room)) return 'Everyone is here. Waiting for the facilitator to start the game.'
   const host = hostOf(room)
   return `Everyone is here. Waiting for ${host?.label ?? 'the host'} to start the game.`
 }
@@ -53,10 +68,15 @@ export function playerLine(player: RoomPlayer, you: number | null): string {
 // Read when the lobby appears (and by Listen).
 export function lobbySpeech(room: RoomSnapshot, you: number | null): string[] {
   const youAreHost = room.players.find((p) => p.id === you)?.is_host ?? false
+  const facilitator = facilitatorOf(room)
+  const players = playersOf(room)
   return [
     `Room ${spokenCode(room.code)}.`,
     `${configSummary(room)}.`,
-    `${playersCountSpoken(room)}: ${room.players.map((p) => playerLine(p, you)).join(', ')}.`,
+    ...(facilitator ? [`${facilitatorLine(facilitator)}${facilitator.id === you ? ' (you)' : ''}.`] : []),
+    players.length > 0
+      ? `${playersCountSpoken(room)}: ${players.map((p) => playerLine(p, you)).join(', ')}.`
+      : `${playersCountSpoken(room)}.`,
     waitingText(room, youAreHost),
   ]
 }
@@ -88,6 +108,7 @@ export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null,
       return id === you ? null : `${name} joined. ${playersCountSpoken(room)}.`
     case 'PLAYER_LEFT':
       if (id === you) return null
+      if (event.payload.reason === 'removed') return `${name} was removed from the room. ${playersCountSpoken(room)}.`
       return event.payload.reason === 'timeout'
         ? `${name} lost the connection and left the room. ${playersCountSpoken(room)}.`
         : `${name} left. ${playersCountSpoken(room)}.`
@@ -146,6 +167,10 @@ export function refusalText(code: string | undefined): string {
       return 'Time ran out before your answer arrived.'
     case 'no_questions':
       return 'There are no questions for this game. Choose another difficulty.'
+    case 'not_in_room':
+      return 'This player is no longer in the room.'
+    case 'unavailable':
+      return SERVER_UNAVAILABLE
     default:
       return 'Something went wrong. Please try again.'
   }
@@ -180,6 +205,26 @@ export const LEAVE_CONFIRMATIONS: Record<LeaveKind, LeaveConfirmation> = {
     confirm: 'Leave the game',
   },
 }
+
+// The host removes a player who joined by mistake (B9), lobby only. Never one tap: what
+// the confirmation says. The player can join again with the code (no block list).
+export function removeConfirmation(label: string): LeaveConfirmation {
+  return {
+    title: `Remove ${label} from the room?`,
+    description: `${label} will leave the room and their place will be free. They can join again with the room code.`,
+    stay: `Keep ${label} in the room`,
+    confirm: `Remove ${label}`,
+  }
+}
+
+// This device's player was removed from the lobby by the host.
+export const REMOVED_TITLE = 'You were removed from the room'
+export const REMOVED_TEXT =
+  'The host removed you from this room. If this was a mistake, you can join again with the room code.'
+
+// Facilitator mode (B9), on the set-up: what changes when it is on.
+export const FACILITATOR_MODE_DESCRIPTION =
+  "You run the session from this device and don't play. The players join with their own devices; this screen follows the game."
 
 // The Menu during a game on several devices: not a pause.
 export const ROOM_MENU_DESCRIPTION = 'The game goes on for everyone while this menu is open.'

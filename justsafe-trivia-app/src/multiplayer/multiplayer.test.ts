@@ -3,6 +3,7 @@ import { forgetTicket, rememberTicket, ticketFor } from '@/multiplayer/deviceTok
 import {
   closedText,
   configSummary,
+  facilitatorLine,
   LEAVE_CONFIRMATIONS,
   PLACE_RELEASED_TEXT,
   eventAnnouncement,
@@ -10,6 +11,8 @@ import {
   playerLine,
   playersCount,
   refusalText,
+  REMOVED_TEXT,
+  removeConfirmation,
   waitingText,
 } from '@/multiplayer/lobbyText'
 import {
@@ -194,6 +197,46 @@ describe('lobby texts', () => {
     )
   })
 
+  it('shows the facilitator apart, never as one of the players (B9)', () => {
+    const facilitator = player(1, 'Lucía', { is_host: true, role: 'facilitator' })
+    const config = { ...room([]).config, seats: 2, facilitated: true }
+    const lobby = room([facilitator, player(2, 'Leo')], { player_count: 1, seats: 2, config })
+    expect(facilitatorLine(facilitator)).toBe('Facilitator · Lucía')
+    expect(facilitatorLine(player(1, 'Facilitator', { is_host: true, role: 'facilitator' }))).toBe('Facilitator')
+    expect(configSummary(lobby)).toBe('Trivia · Basic · 30 seconds per question · With a facilitator')
+    expect(playersCount(lobby)).toBe('1 / 2 players')
+    expect(waitingText(lobby, true)).toBe('Waiting for 1 more player…')
+    expect(lobbySpeech(lobby, 1)).toEqual([
+      'Room K 7 M 4 R X.',
+      'Trivia · Basic · 30 seconds per question · With a facilitator.',
+      'Facilitator · Lucía (you).',
+      '1 of 2 players: Leo.',
+      'Waiting for 1 more player…',
+    ])
+    // Nobody yet: "0 of 2 players", the facilitator not among them.
+    const empty = room([facilitator], { player_count: 0, seats: 2, config })
+    expect(playersCount(empty)).toBe('0 / 2 players')
+    expect(lobbySpeech(empty, 1)[3]).toBe('0 of 2 players.')
+    const full = room([facilitator, player(2, 'Leo'), player(3, 'Eva')], { player_count: 2, seats: 2, config })
+    expect(waitingText(full, false)).toBe('Everyone is here. Waiting for the facilitator to start the game.')
+  })
+
+  it('announces a removal and asks before removing (B9)', () => {
+    const before = room([HOST, player(2, 'María (A)')], { seats: 3 })
+    const after = room([HOST], { seats: 3, version: 2 })
+    expect(eventAnnouncement(event('PLAYER_LEFT', after, { participant_id: 2, reason: 'removed' }), before, 1)).toBe(
+      'María (A) was removed from the room. 1 of 3 players.',
+    )
+    // The removed device hears nothing here: it shows its own screen.
+    expect(eventAnnouncement(event('PLAYER_LEFT', after, { participant_id: 2, reason: 'removed' }), before, 2)).toBeNull()
+    const ask = removeConfirmation('María (A)')
+    expect(ask.title).toBe('Remove María (A) from the room?')
+    expect(ask.confirm).toBe('Remove María (A)')
+    expect(ask.stay).not.toBe(ask.confirm)
+    expect(ask.description).toContain('can join again with the room code')
+    expect(refusalText('not_in_room')).toBe('This player is no longer in the room.')
+  })
+
   it('asks before leaving or closing, and says what closing does', () => {
     expect(LEAVE_CONFIRMATIONS['leave-lobby']).toMatchObject({ title: 'Leave the room?', confirm: 'Leave the room' })
     expect(LEAVE_CONFIRMATIONS['close-room'].title).toBe('Close the room for everyone?')
@@ -238,6 +281,23 @@ describe('room state on this device', () => {
       event('PLAYER_LEFT', room([HOST], { version: 4 }), { participant_id: 2, reason: 'timeout' }),
     )
     expect(state.ended).toBe('released')
+  })
+
+  it('knows when the host removed it from the lobby (B9)', () => {
+    const state = applyEvent(
+      initialRoomState(2),
+      event('PLAYER_LEFT', room([HOST], { version: 4 }), { participant_id: 2, reason: 'removed' }),
+    )
+    expect(state.ended).toBe('removed')
+    // The socket closing next keeps what the event said.
+    expect(endFor('room_ended', null, state.ended)).toBe('removed')
+    // Another player removed: this device stays in the room.
+    const other = applyEvent(
+      initialRoomState(1),
+      event('PLAYER_LEFT', room([HOST], { version: 4 }), { participant_id: 2, reason: 'removed' }),
+    )
+    expect(other.ended).toBeNull()
+    expect(REMOVED_TEXT).toContain('join again with the room code')
   })
 
   it('a refused return after the place was released is "released", not "closed"', () => {

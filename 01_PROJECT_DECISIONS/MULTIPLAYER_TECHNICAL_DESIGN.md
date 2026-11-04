@@ -99,7 +99,8 @@ Room 1──N GameRecord (games app, one per registered participant, at the end)
 - `token_hash` — device credential for reconnection (random token given once to the device,
   stored only as a hash).
 - `presence` — CONNECTED | DISCONNECTED | INACTIVE | LEFT (§4); `disconnected_at`, `joined_at`.
-- Never deleted once the game started (history; bots or removal are future decisions).
+- Never deleted once the game started (history; bots are a future decision). Before the
+  start, the host may remove a player (B9-4, §14.6).
 
 **Connection** — `participant`, `channel_name`, `connected_at`, `last_seen` (heartbeat).
 A participant is connected while it has a recent connection; shared by all processes.
@@ -257,7 +258,7 @@ The same model supports the future simultaneous mode without rework:
 
 Turn events are only added on top for Trivia; the Quiz never depends on them.
 
-## 11. Facilitator (prepared, D7)
+## 11. Facilitator (prepared, D7; Facilitator mode built in B9, §14.6)
 
 - `Participant.role = FACILITATOR`, `seat = null`, `is_host = true`; `config.facilitated`.
   Seats count players only: 4 players + facilitator = 5 devices, 4 participants with seats.
@@ -467,6 +468,20 @@ replace what §6, §9, §12 and the phase table said where they differ.
   correctly with the result on every device. No functional problem found.
 - Result: **C2 validated.** One minor visual polish item deferred (§17).
 
+### 14.6 B9 decisions: Facilitator mode and removing a player (2026-11-04)
+
+The product owner's decisions for B9 (preparation for the Demo 4 pilots). They replace what
+§3, §4 and §11 said where they differ. Quiz on several devices is still C5.
+
+| # | Decision |
+|---|---|
+| B9-1 | **Facilitator mode is an option of Multiplayer → Multiple devices → Create a room** (a checkbox, off by default), never a game mode and never a separate flow (D-FAC-03). `config.facilitated` is accepted by the server (it was refused until B9). |
+| B9-2 | **ON = Facilitator only.** The creator is the room's host with `role = FACILITATOR` and no seat: an extra device that runs the session and never rolls, chooses or answers (already refused by the server's turn check). Every seat is for a player: with 4 players there are 5 devices. *Facilitator + Player* is out of B9 (OFF already lets the host play and start). |
+| B9-3 | **The facilitator's device during the game** shows the same screens as a player waiting for their turn, with no controls: the base for a projection / control screen. No facilitation controls yet (no Next, pause, skip, live statistics). In the lobby the facilitator is the host: Start, Close the room, and the lobby's rules (leaving or being away > 30 s closes the room). During the game, the facilitator leaving does not stop it. A facilitator never gets a GameRecord (C4). |
+| B9-4 | **Remove a player: the host, in the lobby only**, with or without Facilitator mode: a player who joined by mistake. Asked first ("Remove Ana from the room?"; keeping the player is the default). As when leaving, the participant is deleted and the seat is free at once (`PLAYER_LEFT reason=removed`); the removed device is told ("You were removed from the room"), its socket is closed and it forgets the room. Never after the start (refused `started`), never the host itself (`not_in_room`). REST, like leaving (C1-10): `POST /api/rooms/<code>/remove/` with the host's token and the player's id. |
+| B9-5 | **No block list.** A removed player may join again with the code; the host can remove them again. No extra identifiers are stored to prevent it (data protection is a later step). |
+| B9-6 | **Interface**: only what makes this clear in the current design: the option and its explanation on the set-up ("Players: not counting you"), "With a facilitator" in the room's summary; the facilitator shown apart from the players ("Facilitator", with the name if one was typed — the name is optional in this mode — and "does not play"), never in the players' list or count ("0 / 2 players"); Remove on each other player's row for the host. Announced to screen readers; How to play explains both. No visual redesign of the multiplayer screens. |
+
 ## 15. Testing
 
 - Rules: unit tests + shared scenarios (`shared/rule-scenarios/*.json`: scripted dice and
@@ -532,9 +547,12 @@ replace what §6, §9, §12 and the phase table said where they differ.
   Trivia; the game ending at the winning answer; `RoomQuestion` / `RoomAnswer` history;
   the shared `TriviaGame` screens on every device with the controls only on the active
   player's.
+- **Implemented (B9 — §14.6):** Facilitator mode (Facilitator only) as an option of Create
+  a room; the host removing a player from the lobby.
 - **Not yet:** C3–C6 (timers for Single Player and One Device, Quiz multiplayer,
   multiplayer persistence, real-device testing).
-- **Future, not in phase C:** simultaneous Quiz; Facilitator interface; next-question
+- **Future, not in phase C:** simultaneous Quiz; facilitation controls and Facilitator +
+  Player (beyond B9); next-question
   countdowns; bots; the no-repetition rule and the bank volume analysis (complete CSV);
   PostgreSQL; production Redis and infrastructure; domain and HTTPS; definitive image
   storage; distributed rate limiting; full internationalisation; the major visual

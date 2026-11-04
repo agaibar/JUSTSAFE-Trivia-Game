@@ -291,6 +291,114 @@ class StartTests(TestCase):
         self.assertEqual(refused.exception.code, 'started')
 
 
+class FacilitatorLobbyTests(TestCase):
+    """Facilitator mode (B9): the creator runs the session from an extra device, with no seat."""
+
+    def facilitated(self, seats=2):
+        room, host, token = rooms.create_room(trivia_config(seats, facilitated=True), 'Lucía', None, T0)
+        connect(room, token, 'chan-0')
+        return room, host, token
+
+    def test_the_creator_is_the_facilitator_and_takes_no_seat(self):
+        room, host, _ = self.facilitated()
+        self.assertTrue(host.is_host)
+        self.assertEqual(host.role, 'facilitator')
+        self.assertIsNone(host.seat)
+        self.assertEqual(rooms.players(room).count(), 0)
+        snapshot = room_snapshot(room)
+        self.assertEqual(snapshot['player_count'], 0)
+        self.assertTrue(snapshot['config']['facilitated'])
+        self.assertEqual(snapshot['players'][0]['role'], 'facilitator')
+
+    def test_the_seats_are_all_for_players(self):
+        room, _, _ = self.facilitated(seats=2)
+        for i, name in enumerate(['Ana', 'Pablo'], start=1):
+            _, _, token = rooms.join_room(room.code, name, None, None, T0)
+            connect(room, token, f'chan-{i}')
+        self.assertTrue(rooms.is_ready(room))
+        with self.assertRaises(RoomError) as refused:
+            rooms.join_room(room.code, 'María', None, None, T0)
+        self.assertEqual(refused.exception.code, 'full')
+
+    def test_the_facilitator_leaving_the_lobby_closes_the_room(self):
+        room, _, token = self.facilitated()
+        rooms.join_room(room.code, 'Ana', None, None, T0)
+        change = rooms.leave_room(room.code, token, at(1))
+        self.assertEqual(change.events, [('ROOM_CLOSED', {'reason': CloseReason.HOST_LEFT})])
+
+
+class RemoveTests(TestCase):
+    """The host removes a player who joined by mistake (B9): lobby only, no block list."""
+
+    def test_the_host_removes_a_player_and_the_seat_is_free_at_once(self):
+        room, tokens = lobby(seats=2)
+        ana = room.participants.get(display_name='Ana')
+        self.assertTrue(rooms.is_ready(room))
+        change = rooms.remove_player(room.code, tokens[0], ana.pk, at(1))
+        self.assertEqual(change.events, [('PLAYER_LEFT', {'participant_id': ana.pk, 'reason': 'removed'})])
+        self.assertFalse(Participant.objects.filter(pk=ana.pk).exists())
+        self.assertFalse(Connection.objects.filter(participant_id=ana.pk).exists())
+        self.assertFalse(rooms.is_ready(change.room))
+        self.assertEqual(change.room.alone_since, at(1))
+        self.assertEqual(change.room.status, RoomStatus.LOBBY)
+
+    def test_a_removed_player_can_join_again_with_the_code(self):
+        room, tokens = lobby(seats=2)
+        ana = room.participants.get(display_name='Ana')
+        rooms.remove_player(room.code, tokens[0], ana.pk, at(1))
+        # Its old token is no longer a participant: the device joins as someone new.
+        _, again, _ = rooms.join_room(room.code, 'Ana', None, tokens[1], at(2))
+        self.assertNotEqual(again.pk, ana.pk)
+        self.assertEqual(rooms.players(room).count(), 2)
+
+    def test_the_facilitator_removes_players_too(self):
+        room, _, token = rooms.create_room(trivia_config(2, facilitated=True), 'Lucía', None, T0)
+        _, ana, _ = rooms.join_room(room.code, 'Ana', None, None, T0)
+        change = rooms.remove_player(room.code, token, ana.pk, at(1))
+        self.assertEqual(change.events[0][1], {'participant_id': ana.pk, 'reason': 'removed'})
+        self.assertEqual(rooms.players(room).count(), 0)
+
+    def test_only_the_host_removes_and_never_itself(self):
+        room, tokens = lobby(seats=3, names=('Host', 'Ana', 'Pablo'))
+        host = room.participants.get(is_host=True)
+        pablo = room.participants.get(display_name='Pablo')
+        cases = [
+            ('not_host', tokens[1], pablo.pk),
+            ('not_participant', 'forged', pablo.pk),
+            ('not_in_room', tokens[0], host.pk),
+            ('not_in_room', tokens[0], 999999),
+        ]
+        for code, token, target in cases:
+            with self.subTest(code=code, target=target):
+                with self.assertRaises(RoomError) as refused:
+                    rooms.remove_player(room.code, token, target, at(1))
+                self.assertEqual(refused.exception.code, code)
+        self.assertEqual(rooms.players(room).count(), 3)
+
+    def test_a_player_of_another_room_is_not_in_this_room(self):
+        room, tokens = lobby(seats=2)
+        other, _ = lobby(seats=2, names=('Eva', 'Juan'))
+        juan = other.participants.get(display_name='Juan')
+        with self.assertRaises(RoomError) as refused:
+            rooms.remove_player(room.code, tokens[0], juan.pk, at(1))
+        self.assertEqual(refused.exception.code, 'not_in_room')
+        self.assertTrue(Participant.objects.filter(pk=juan.pk).exists())
+
+    def test_nobody_is_removed_once_the_game_started_or_the_room_closed(self):
+        room, tokens = lobby(seats=2)
+        ana = room.participants.get(display_name='Ana')
+        rooms.start_game(room.code, room.participants.get(is_host=True).pk, T0)
+        with self.assertRaises(RoomError) as refused:
+            rooms.remove_player(room.code, tokens[0], ana.pk, at(1))
+        self.assertEqual(refused.exception.code, 'started')
+        closed, closed_tokens = lobby(seats=2, names=('Eva', 'Juan'))
+        juan = closed.participants.get(display_name='Juan')
+        rooms.leave_room(closed.code, closed_tokens[0], at(1))
+        with self.assertRaises(RoomError) as refused:
+            rooms.remove_player(closed.code, closed_tokens[0], juan.pk, at(2))
+        self.assertEqual(refused.exception.code, 'closed')
+
+
 class ExpiryTests(TestCase):
     def test_a_player_away_more_than_30_seconds_loses_the_seat(self):
         room, _ = lobby(seats=3)

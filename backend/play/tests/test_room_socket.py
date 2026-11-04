@@ -37,6 +37,11 @@ def leave(code, token):
     broadcast(rooms.leave_room(code, token, timezone.now()))
 
 
+@database_sync_to_async
+def remove(code, token, participant_id):
+    broadcast(rooms.remove_player(code, token, participant_id, timezone.now()))
+
+
 async def command(ws, name, payload=None, request_id='r1'):
     await ws.send_json_to({'type': 'command', 'name': name, 'request_id': request_id, 'payload': payload or {}})
 
@@ -111,6 +116,20 @@ class RoomSocketTests(TransactionTestCase):
         self.assertFalse(left['state']['ready'])
         await next_named(ana, 'PLAYER_LEFT')
         self.assertEqual((await ana.receive_output(timeout=2))['type'], 'websocket.close')
+        await host.disconnect()
+
+    async def test_a_removal_updates_everyone_and_ends_the_removed_players_socket(self):
+        code, _, token = await create(seats=2)
+        host, _ = await open_socket(code, token)
+        ana_id, ana_token = await join(code, 'Ana')
+        ana, _ = await open_socket(code, ana_token)
+        await remove(code, token, ana_id)
+        removed = await next_named(host, 'PLAYER_LEFT')
+        self.assertEqual(removed['payload'], {'participant_id': ana_id, 'reason': 'removed'})
+        self.assertEqual(removed['state']['player_count'], 1)
+        self.assertEqual((await next_named(ana, 'PLAYER_LEFT'))['payload']['reason'], 'removed')
+        close = await ana.receive_output(timeout=2)
+        self.assertEqual((close['type'], close['code']), ('websocket.close', CLOSE_ROOM_ENDED))
         await host.disconnect()
 
     async def test_the_host_starts_and_everyone_moves_to_the_game(self):

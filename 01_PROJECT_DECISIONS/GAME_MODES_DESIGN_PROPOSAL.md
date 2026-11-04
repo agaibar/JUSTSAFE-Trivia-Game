@@ -352,7 +352,7 @@ D-QUIZ-03 — Questions per player, round-robin turns, different questions per p
 D-QUIZ-04 — Quiz progress as "X correct of Y questions", text only, learning progress not Kit (DECIDED).
 D-QUIZ-09 — Quiz Resilience Kit: four pieces, one per category; piece progress = the category result; states not started / in progress / complete; short reward after a correct answer; four pieces on Result (DECIDED 2026-10-09, product owner; supersedes the 12-element model in Quiz).
 D-ENTRY-01 — Home structure Single Player / Multiplayer (One Device / Multiple Devices) (DECIDED direction; FUTURE implementation).
-D-FAC-03 — Facilitator is not a game mode: OFF / ON option of Multiple Devices only; ON = "Facilitator only" (does not play; control / projection screen) or "Facilitator + Player"; no advantage over players (DECIDED direction; FUTURE).
+D-FAC-03 — Facilitator is not a game mode: OFF / ON option of Multiple Devices only; ON = "Facilitator only" (does not play; control / projection screen) or "Facilitator + Player"; no advantage over players (DECIDED direction; FUTURE). **B9 (2026-11-04): "Facilitator only" implemented as the Create a room option, with no facilitation controls yet; "Facilitator + Player" out of B9 — MULTIPLAYER_TECHNICAL_DESIGN.md §14.6.**
 D-MP-01 — Multiple Devices round rule: results revealed to everyone at the same time once all players have answered or the timer ends; nobody, including the facilitator, sees aggregated results earlier (DECIDED direction; FUTURE).
 D-QUIZ-05 — Live multiplayer progress, unsorted, not a leaderboard (DECIDED; placement PROPOSED).
 D-QUIZ-06 — Timer No timer / 30 / 60 / 90 with single resolution model and pauses (DECIDED; needs D-SCORE-01 revision).

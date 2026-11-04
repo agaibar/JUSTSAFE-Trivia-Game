@@ -51,13 +51,8 @@ class RoomConfigSerializer(serializers.Serializer):
     category_ids = serializers.ListField(child=serializers.SlugField(max_length=40), required=False, max_length=20)
     # Trivia only.
     parts_per_piece = serializers.IntegerField(min_value=1, max_value=5, required=False)
-    # Prepared (D7): not available until the Facilitator interface exists.
+    # Facilitator mode (B9): the creator runs the session and does not play (D7, §11).
     facilitated = serializers.BooleanField(default=False)
-
-    def validate_facilitated(self, value):
-        if value:
-            raise serializers.ValidationError('The facilitator mode is not available yet.')
-        return value
 
     def validate(self, data):
         config = {
@@ -67,7 +62,7 @@ class RoomConfigSerializer(serializers.Serializer):
             'time_per_question': data['time_per_question'],
             # Manual in the MVP; 5 / 10 s countdowns are prepared only (D10).
             'next_question': 'manual',
-            'facilitated': False,
+            'facilitated': data['facilitated'],
         }
         if data['game_type'] == GameType.QUIZ:
             categories = list(dict.fromkeys(data.get('category_ids') or []))
@@ -95,6 +90,11 @@ class JoinRoomSerializer(serializers.Serializer):
 
 class TokenSerializer(serializers.Serializer):
     token = serializers.CharField(max_length=100)
+
+
+class RemovePlayerSerializer(TokenSerializer):
+    # The host's token, and the player to remove from the lobby (B9).
+    participant_id = serializers.IntegerField(min_value=1)
 
 
 def join_url(code: str) -> str:
