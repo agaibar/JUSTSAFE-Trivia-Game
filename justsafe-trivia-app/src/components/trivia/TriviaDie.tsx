@@ -1,7 +1,9 @@
+import { lazy, Suspense, useState } from 'react'
 import { Pointer } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import { WORLDS } from '@/components/layout/worlds'
 import { CHOOSE_FACE_LABEL } from '@/components/trivia/triviaText'
+import { resultFaceIndex } from '@/components/trivia/dieResult'
 import type { Category } from '@/types/question'
 import type { DieFace } from '@/types/trivia'
 import './trivia.css'
@@ -20,7 +22,10 @@ const IDLE = 'rotateX(-22deg) rotateY(-32deg)'
 // Whole turns added to the final rotation, so the cube visibly spins.
 const SPIN = 720
 
-type TriviaDieProps = {
+// The 3D die and three.js: a separate chunk, loaded only where a die is shown.
+const TriviaDie3D = lazy(() => import('@/components/trivia/die3d/TriviaDie3D'))
+
+export type TriviaDieProps = {
   // The six faces, in die order (one per category, then the "choose" faces).
   faces: DieFace[]
   categories: Category[]
@@ -28,31 +33,26 @@ type TriviaDieProps = {
   result?: DieFace
   // The cube has stopped: the result face lights up.
   settled: boolean
+  // Home: one short spin at rest (the CSS die spins through home.css instead); `onSpinEnd`
+  // when it is over.
+  spin?: boolean
+  onSpinEnd?: () => void
 }
 
-// Which face position shows the result (the first "choose" face for a "choose" roll).
-function resultFaceIndex(faces: DieFace[], result: DieFace): number {
-  return faces.findIndex((f) =>
-    result.kind === 'choose' ? f.kind === 'choose' : f.kind === 'category' && f.categoryId === result.categoryId,
-  )
-}
-
-// The Trivia die: a CSS 3D cube with the real faces (each category on its world art, as
+// The CSS die, without WebGL (and while the 3D die loads): a CSS 3D cube with the real faces (each category on its world art, as
 // in the Kit, with its icon and name; "Choose" in gold), a shadow on the ground and a
 // halo for the result. Its states drive the
 // motion in trivia.css: idle (a slow breath) → rolling (crouch, launch, tumble, land) →
 // settled (the result face lights up; a "Choose" result lights all four colours).
 // Decorative: the result is always given as text by the screen. With reduced motion it
 // simply shows the result face.
-function TriviaDie({ faces, categories, result, settled }: TriviaDieProps) {
+function CssDie({ faces, categories, result, settled }: TriviaDieProps) {
   const index = result ? resultFaceIndex(faces, result) : -1
   const front = FRONT[index]
   const transform = front ? `rotateX(${front.x + SPIN}deg) rotateY(${front.y + SPIN}deg)` : IDLE
-  const state = !result ? 'idle' : settled ? 'settled' : 'rolling'
 
   return (
-    <div aria-hidden="true" className="trivia-die" data-state={state} data-result={result?.kind}>
-      <div className="trivia-die-halo" />
+    <>
       <div className="trivia-die-shadow" />
       <div className="trivia-die-body">
         <div className="trivia-die-cube" style={{ transform }}>
@@ -78,6 +78,53 @@ function TriviaDie({ faces, categories, result, settled }: TriviaDieProps) {
           })}
         </div>
       </div>
+    </>
+  )
+}
+
+// WebGL, checked once (never in tests: jsdom has none).
+let webgl: boolean | undefined
+function supportsWebGL(): boolean {
+  if (webgl === undefined) {
+    try {
+      const canvas = document.createElement('canvas')
+      webgl =
+        typeof WebGLRenderingContext !== 'undefined' && !!(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
+    } catch {
+      webgl = false
+    }
+  }
+  return webgl
+}
+
+// The Trivia die (V5.2): a real 3D die (WebGL) — rounded edges and corners, each face one
+// coloured surface with its world, its icon and its name, a fine ink line along the
+// edges; "Choose" in gold. Without WebGL, the CSS die. Its states drive the motion: idle
+// (a slow breath) → rolling (crouch, launch, tumble, land) → settled (a "Choose" result
+// lights all four colours behind it). It only shows what the game decided. Decorative:
+// the result is always given as text by the screen. With reduced motion it simply shows
+// the result face.
+function TriviaDie(props: TriviaDieProps) {
+  const { result, settled } = props
+  const [threeD, setThreeD] = useState(supportsWebGL)
+  const state = !result ? 'idle' : settled ? 'settled' : 'rolling'
+
+  return (
+    <div
+      aria-hidden="true"
+      className="trivia-die"
+      data-state={state}
+      data-result={result?.kind}
+      data-engine={threeD ? '3d' : 'css'}
+    >
+      <div className="trivia-die-halo" />
+      {threeD ? (
+        <Suspense fallback={<CssDie {...props} />}>
+          <TriviaDie3D {...props} onFail={() => setThreeD(false)} />
+        </Suspense>
+      ) : (
+        <CssDie {...props} />
+      )}
     </div>
   )
 }

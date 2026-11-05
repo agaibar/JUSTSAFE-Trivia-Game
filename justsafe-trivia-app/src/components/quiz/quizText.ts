@@ -6,11 +6,15 @@ import type { PieceState } from '@/core/quiz/quizProgress'
 import type { Category } from '@/types/question'
 import type { QuizDifficulty, TimePerQuestion } from '@/types/quiz'
 
+// "both" is Basic + Challenge, not a third difficulty.
 export const DIFFICULTY_LABELS: Record<QuizDifficulty, string> = {
   basic: 'Basic',
   challenge: 'Challenge',
-  both: 'Both',
+  both: 'Basic + Challenge',
 }
+
+// The secondary action of the difficulty choice that ticks both difficulties.
+export const BOTH_DIFFICULTIES_BUTTON = 'Both'
 
 // The time per question, as the set-up summaries say it (every mode).
 export const timeLabel = (time: TimePerQuestion) => (time === null ? 'No time limit' : `${time} seconds per question`)

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CircleCheck, Dices } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
@@ -39,6 +39,9 @@ type TriviaDieViewProps = {
   // Several devices, on every device but the active player's: their name. The die and its
   // result are shown, and what this device waits for replaces Roll and Continue.
   waitingFor?: string
+  // "Choose": the category choice, shown under the die in this same view (no Continue
+  // in between). Passed once the game is in its choose phase.
+  choice?: ReactNode
   onRoll: () => void
   onContinue: () => void
 }
@@ -47,7 +50,8 @@ type TriviaDieViewProps = {
 // Continue), with Listen beside it. The same view stays mounted for the whole turn so the
 // cube can spin from its resting pose to the result. The result is revealed only when the
 // die stops (at once with reduced motion): then the heading says it, takes the focus
-// (screen readers) and automatic reading starts. Nothing advances on its own.
+// (screen readers) and automatic reading starts. A category result waits for Continue;
+// "Choose" opens the choice of category right under the die, in this same view.
 function TriviaDieView({
   faces,
   categories,
@@ -55,6 +59,7 @@ function TriviaDieView({
   turnLabel,
   rollAgain = false,
   waitingFor,
+  choice,
   onRoll,
   onContinue,
 }: TriviaDieViewProps) {
@@ -78,6 +83,17 @@ function TriviaDieView({
     headingRef.current?.focus()
   }, [status])
 
+  // "Choose", on the device whose turn it is: once the die shows it, the game moves on to
+  // the choice by itself (the Continue of a category result), once. The other devices
+  // follow the game.
+  const toChoice = status === 'revealed' && roll?.kind === 'choose' && !waitingFor && !choice
+  const choiceOpened = useRef(false)
+  useEffect(() => {
+    if (!toChoice || choiceOpened.current) return
+    choiceOpened.current = true
+    onContinue()
+  }, [toChoice, onContinue])
+
   const category = roll?.kind === 'category' ? categories.find((c) => c.id === roll.categoryId) : undefined
   const categoryName = category?.name ?? null
   // The die lands → its category's world appears behind the screen; the question keeps
@@ -93,125 +109,136 @@ function TriviaDieView({
 
   return (
     <section
-      aria-labelledby="die-title"
-      // Desktop: the die is the centre of the game column, in the height available.
-      className="trivia-screen-in flex flex-col items-center justify-center gap-3 py-1 text-center sm:gap-5 sm:py-2 lg:min-h-[min(36rem,calc(100dvh-16rem))] lg:gap-6"
+      aria-labelledby={choice ? 'choose-title' : 'die-title'}
+      // The stage of the turn: it takes the height left in the viewport and centres the die
+      // and its panel in it, at every size (trivia.css: side by side on a short, wide
+      // screen). The die's size follows the viewport (trivia.css, --die-size).
+      className={cn(
+        'trivia-die-stage trivia-screen-in flex flex-1 flex-col items-center justify-center py-1 text-center sm:py-2',
+        // "Choose": the die steps back (smaller, trivia.css) so the choice and Confirm fit.
+        // A short desktop screen (a laptop): die and panel closer, so both stay in view.
+        choice ? 'trivia-die-choosing gap-2 sm:gap-3' : 'gap-3 sm:gap-5 lg:gap-6 [@media(max-height:44rem)]:lg:gap-3',
+      )}
     >
-      <div className="sm:py-4">
+      <div className={cn('trivia-die-spot', choice ? 'sm:py-1' : 'sm:py-4 [@media(max-height:44rem)]:lg:py-1')}>
         <TriviaDie faces={faces} categories={categories} result={roll} settled={revealed} />
       </div>
+      {/* "Choose": the die stays on its face; the categories to choose from below it. */}
+      {choice && <div className="trivia-die-side w-full text-left">{choice}</div>}
       {/* The text and actions on a solid panel (the category world appears behind once
           the die lands); its edge takes the category's colour with the result. */}
-      <div
-        className={cn(
-          'trivia-die-panel card-game flex w-full max-w-xl flex-col items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:py-5',
-          status === 'revealed' && 'trivia-cat',
-        )}
-        data-category={status === 'revealed' ? (category?.id ?? 'choose') : undefined}
-      >
-        {/* Fixed minimum height: the actions below do not jump while the die spins. */}
-        <div className="flex min-h-12 flex-col items-center justify-center sm:min-h-16">
-          {status === 'ready' && rollAgain && (
-            <p aria-hidden="true" className="trivia-roll-again mb-1 inline-flex items-center gap-1.5 text-base font-semibold text-success lg:text-lg">
-              <CircleCheck className="size-5 shrink-0" />
-              {ROLL_AGAIN_ANNOUNCEMENT}
-            </p>
+      {!choice && (
+        <div
+          className={cn(
+            'trivia-die-panel trivia-die-side card-game flex w-full max-w-2xl flex-col items-center gap-3 px-4 py-5 sm:gap-4 sm:px-8 sm:py-6 lg:py-7 [@media(max-height:32rem)]:py-3',
+            status === 'revealed' && 'trivia-cat',
           )}
-          <h1
-            key={status}
-            id="die-title"
-            ref={headingRef}
-            tabIndex={-1}
-            className="flex flex-col items-center text-2xl font-bold outline-none sm:text-3xl lg:text-4xl 2xl:text-5xl"
-          >
-            {/* Screen readers hear "Roll again!" with the turn, in the focused heading. */}
-            {status === 'ready' && rollAgain && <span className="sr-only">{ROLL_AGAIN_ANNOUNCEMENT} </span>}
-            {status === 'ready' &&
-              (turnLabel && !waitingFor ? (
-                // One device. Phones: "Ana's turn". Desktop: "Your turn" (the name is in the turn
-                // tracker and on the Kit beside the die). Screen readers always hear the name.
+          data-category={status === 'revealed' ? (category?.id ?? 'choose') : undefined}
+        >
+          {/* Fixed minimum height: the actions below do not jump while the die spins. */}
+          <div className="flex min-h-12 flex-col items-center justify-center sm:min-h-16">
+            {status === 'ready' && rollAgain && (
+              <p aria-hidden="true" className="trivia-roll-again mb-1 inline-flex items-center gap-1.5 text-base font-semibold text-success lg:text-lg">
+                <CircleCheck className="size-5 shrink-0" />
+                {ROLL_AGAIN_ANNOUNCEMENT}
+              </p>
+            )}
+            <h1
+              key={status}
+              id="die-title"
+              ref={headingRef}
+              tabIndex={-1}
+              className="flex flex-col items-center text-3xl font-bold outline-none md:text-4xl 2xl:text-5xl"
+            >
+              {/* Screen readers hear "Roll again!" with the turn, in the focused heading. */}
+              {status === 'ready' && rollAgain && <span className="sr-only">{ROLL_AGAIN_ANNOUNCEMENT} </span>}
+              {status === 'ready' &&
+                (turnLabel && !waitingFor ? (
+                  // One device. Phones: "Ana's turn". Desktop: "Your turn" (the name is in the turn
+                  // tracker and on the Kit beside the die). Screen readers always hear the name.
+                  <>
+                    <span className="sr-only">{turnLabel}</span>
+                    <span aria-hidden="true" className="lg:hidden">
+                      {turnLabel}
+                    </span>
+                    <span aria-hidden="true" className="hidden lg:inline">
+                      {YOUR_TURN_TITLE}
+                    </span>
+                  </>
+                ) : (
+                  turn
+                ))}
+              {status === 'rolling' && (
                 <>
-                  <span className="sr-only">{turnLabel}</span>
-                  <span aria-hidden="true" className="lg:hidden">
-                    {turnLabel}
+                  {turnLabel && <span className="sr-only">{turnLabel}. </span>}
+                  {ROLLING_TITLE}
+                </>
+              )}
+              {status === 'revealed' && (
+                <>
+                  {turnLabel && <span className="sr-only">{turnLabel}. </span>}
+                  {/* The reveal: "You rolled:" small, then the category (or "Choose") in large
+                      type and in its colour, once — the die shows its icon. */}
+                  <span className="text-base font-semibold text-muted-foreground lg:text-lg">
+                    {waitingFor ? rolledByLabel(waitingFor) : ROLLED_LABEL}:{' '}
                   </span>
-                  <span aria-hidden="true" className="hidden lg:inline">
-                    {YOUR_TURN_TITLE}
+                  <span
+                    className="trivia-reveal trivia-cat text-3xl text-[color:var(--cat)] sm:text-4xl lg:text-5xl 2xl:text-6xl"
+                    data-category={category?.id ?? 'choose'}
+                  >
+                    {rolledHeading(categoryName)}
                   </span>
                 </>
+              )}
+            </h1>
+            {/* "Choose": the four categories that can be chosen (decorative; the next screen
+                lists them by name). */}
+            {status === 'revealed' && !category && (
+              <ul aria-hidden="true" className="trivia-four mt-3 flex justify-center gap-2 sm:gap-3">
+                {categories.map((c, i) => {
+                  const Icon = CATEGORY_ICONS[c.id] ?? FALLBACK_CATEGORY_ICON
+                  return (
+                    <li
+                      key={c.id}
+                      data-category={c.id}
+                      style={{ '--i': i } as CSSProperties}
+                      className="trivia-cat trivia-choice-icon grid size-11 place-items-center rounded-full border-2 lg:size-14"
+                    >
+                      <Icon className="size-5 lg:size-7" />
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+          {/* While the die rolls: the actions' room, so the panel keeps its size. */}
+          {status === 'rolling' && <div aria-hidden="true" className="h-12 lg:h-16" />}
+          {status !== 'rolling' && (
+            // One row, even on a phone: the main action first and wide, Listen beside it.
+            <div className="flex w-full items-center justify-center gap-3 sm:w-auto">
+              {waitingFor ? (
+                <p className="flex-1 text-lg font-semibold text-muted-foreground sm:flex-none">
+                  {status === 'ready' ? waitingToRollText(waitingFor) : waitingToContinueText(waitingFor)}
+                </p>
+              ) : status === 'ready' ? (
+                <Button size="touch" className="trivia-press flex-1 gap-2 sm:flex-none md:h-16 md:px-10 md:text-xl" onClick={onRoll}>
+                  <Dices aria-hidden="true" className="size-5 md:size-6" />
+                  {ROLL_BUTTON}
+                </Button>
               ) : (
-                turn
-              ))}
-            {status === 'rolling' && (
-              <>
-                {turnLabel && <span className="sr-only">{turnLabel}. </span>}
-                {ROLLING_TITLE}
-              </>
-            )}
-            {status === 'revealed' && (
-              <>
-                {turnLabel && <span className="sr-only">{turnLabel}. </span>}
-                {/* The reveal: "You rolled:" small, then the category (or "Choose") in large
-                    type and in its colour, once — the die shows its icon. */}
-                <span className="text-base font-semibold text-muted-foreground lg:text-lg">
-                  {waitingFor ? rolledByLabel(waitingFor) : ROLLED_LABEL}:{' '}
-                </span>
-                <span
-                  className="trivia-reveal trivia-cat text-3xl text-[color:var(--cat)] sm:text-4xl lg:text-5xl 2xl:text-6xl"
-                  data-category={category?.id ?? 'choose'}
-                >
-                  {rolledHeading(categoryName)}
-                </span>
-              </>
-            )}
-          </h1>
-          {/* "Choose": the four categories that can be chosen (decorative; the next screen
-              lists them by name). */}
-          {status === 'revealed' && !category && (
-            <ul aria-hidden="true" className="trivia-four mt-3 flex justify-center gap-2 sm:gap-3">
-              {categories.map((c, i) => {
-                const Icon = CATEGORY_ICONS[c.id] ?? FALLBACK_CATEGORY_ICON
-                return (
-                  <li
-                    key={c.id}
-                    data-category={c.id}
-                    style={{ '--i': i } as CSSProperties}
-                    className="trivia-cat trivia-choice-icon grid size-11 place-items-center rounded-full border-2 lg:size-14"
-                  >
-                    <Icon className="size-5 lg:size-7" />
-                  </li>
-                )
-              })}
-            </ul>
+                <Button size="touch" className="trivia-press flex-1 sm:flex-none md:h-16 md:px-10 md:text-xl" onClick={onContinue}>
+                  {CONTINUE_BUTTON}
+                </Button>
+              )}
+              <ListenButton source="die" chunks={listenChunks} what="the die" />
+            </div>
           )}
         </div>
-        {/* While the die rolls: the actions' room, so the panel keeps its size. */}
-        {status === 'rolling' && <div aria-hidden="true" className="h-12 lg:h-16" />}
-        {status !== 'rolling' && (
-          // One row, even on a phone: the main action first and wide, Listen beside it.
-          <div className="flex w-full items-center justify-center gap-3 sm:w-auto">
-            {waitingFor ? (
-              <p className="flex-1 text-lg font-semibold text-muted-foreground sm:flex-none">
-                {status === 'ready' ? waitingToRollText(waitingFor) : waitingToContinueText(waitingFor)}
-              </p>
-            ) : status === 'ready' ? (
-              <Button size="touch" className="trivia-press flex-1 gap-2 sm:flex-none lg:h-16 lg:px-10 lg:text-xl" onClick={onRoll}>
-                <Dices aria-hidden="true" className="size-5 lg:size-6" />
-                {ROLL_BUTTON}
-              </Button>
-            ) : (
-              <Button size="touch" className="trivia-press flex-1 sm:flex-none lg:h-16 lg:px-10 lg:text-xl" onClick={onContinue}>
-                {CONTINUE_BUTTON}
-              </Button>
-            )}
-            <ListenButton source="die" chunks={listenChunks} what="the die" />
-          </div>
-        )}
-      </div>
+      )}
       {/* One device: the new turn is read aloud before the roll; the result is read once
-          it is shown (it does not repeat the turn). */}
+          it is shown (it does not repeat the turn). "Choose" is read by the choice. */}
       {status === 'ready' && turnLabel && <AutoReading chunks={readyChunks} />}
-      {status === 'revealed' && <AutoReading chunks={[rolled]} />}
+      {status === 'revealed' && category && <AutoReading chunks={[rolled]} />}
     </section>
   )
 }

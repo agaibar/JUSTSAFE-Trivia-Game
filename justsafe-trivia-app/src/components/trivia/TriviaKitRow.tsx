@@ -18,6 +18,8 @@ type TriviaKitRowProps = {
   owner?: { name: string; number: number; others?: boolean }
   // The category being played now (after the roll): marked in the Kit.
   activeCategoryId?: CategoryId
+  // Desktop, before the roll and on its result: the die screen beside the Kit.
+  besideDie?: boolean
 }
 
 // The Resilience Kit of the player who is playing, always visible during a Trivia game:
@@ -25,7 +27,7 @@ type TriviaKitRowProps = {
 // moment (also while scrolling the learning state). Narrow screens show icon + progress;
 // the name appears from 640px. Every piece has a full accessible name. Desktop: the Kit
 // itself (V5.2) above the pieces, which then name each part of it.
-function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId }: TriviaKitRowProps) {
+function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, besideDie = false }: TriviaKitRowProps) {
   const ref = useRef<HTMLElement>(null)
 
   // Tells the page how tall the sticky bar is (scroll-padding-top in index.css), so
@@ -55,7 +57,10 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId }: 
         // Opaque, never blurred: the category world behind it stays crisp (V5.2).
         'sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-1 sm:-mx-6 sm:px-6 sm:py-2',
         // Desktop: a card in the left column, stuck while the game column scrolls.
-        'lg:top-6 lg:mx-0 lg:rounded-2xl lg:border-2 lg:bg-card lg:p-4 xl:p-5',
+        'lg:top-6 lg:mx-0 lg:self-start lg:rounded-2xl lg:border-2 lg:bg-card lg:p-4 xl:p-5',
+        // Beside the die: centred in the height, as the die and its panel, so the two
+        // columns read as one composition.
+        besideDie && 'lg:self-center',
       )}
     >
       {owner ? (
@@ -96,7 +101,9 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId }: 
         playerId={playerId}
         activeCategoryId={activeCategoryId}
         highlight={highlight}
-        className="trivia-kit-swap mx-auto mb-4 hidden w-full max-w-60 lg:block xl:mb-5 xl:max-w-68"
+        // Its size follows the screen's height (what the four pieces leave of it), so the
+        // Kit matches the die and its panel beside it and still fits a short laptop screen.
+        className="trivia-kit-swap mx-auto mb-4 hidden w-full max-w-[min(16rem,46svh_-_8rem)] lg:block xl:mb-5 xl:max-w-[min(18rem,50svh_-_9rem)]"
       />
       {/* A new list per player: when the turn passes, the new player's Kit arrives. */}
       <ul key={playerId} className="trivia-kit-swap grid grid-cols-4 gap-1.5 sm:gap-2 lg:grid-cols-1 lg:gap-2">

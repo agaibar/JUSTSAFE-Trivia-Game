@@ -150,9 +150,11 @@
    for the result. States (data-state on .trivia-die): idle → rolling → settled. */
 
 .trivia-die {
-  /* Compact on phones (the players and Kits take room above it), the centre of the
-     game on desktops and projected screens. */
-  --die-size: 6.5rem;
+  /* One size from the viewport, not per device: a share of the width (phones) or of the
+     height (wide and short screens), whichever is smaller, kept between a compact
+     minimum and a maximum that stays an object, not a poster. rem bounds follow the
+     text size. */
+  --die-size: clamp(5rem, min(40vw, 27svh), 18rem);
   position: relative;
   width: var(--die-size);
   height: var(--die-size);
@@ -163,24 +165,52 @@
   margin-block: calc(var(--die-size) * 0.16) calc(var(--die-size) * 0.2);
 }
 
-/* Short phone screens (e.g. 320 × 568): the Roll button must stay in view. */
-@media (max-height: 40rem) {
+/* Desktop: the die beside the Kit, a little larger (a larger share of the height). */
+@media (min-width: 64rem) {
   .trivia-die {
-    --die-size: 4.5rem;
-    margin-block: calc(var(--die-size) * 0.04) calc(var(--die-size) * 0.1);
+    --die-size: clamp(5rem, min(40vw, 31svh), 20rem);
   }
 }
 
-@media (min-width: 40rem) and (min-height: 40.01rem) {
-  .trivia-die { --die-size: 9rem; }
+/* The size is a registered length, so it can change smoothly (the "Choose" step back
+   below); without @property support it simply changes at once. */
+@property --die-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 6.5rem;
 }
 
-@media (min-width: 64rem) and (min-height: 40.01rem) {
-  .trivia-die { --die-size: 13rem; }
+/* "Choose": once the categories appear under it, the die steps back to a smaller size so
+   they and Confirm category stay in view. Instant with reduced motion. */
+.trivia-die-choosing .trivia-die {
+  --die-size: clamp(4rem, min(24vw, 15svh), 9rem);
+  transition: --die-size var(--motion-standard) var(--ease-out);
 }
 
-@media (min-width: 96rem) and (min-height: 50rem) {
-  .trivia-die { --die-size: 16rem; }
+/* A wide, short screen (a phone held sideways, a small window): the die and its panel
+   (or the categories) side by side, so neither has to scroll out of view. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .trivia-die-stage {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+  .trivia-die-stage .trivia-die-spot {
+    flex: none;
+  }
+  .trivia-die-stage .trivia-die-side {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .trivia-die {
+    --die-size: clamp(4.5rem, 30svh, 9rem);
+  }
+  .trivia-die-choosing .trivia-die {
+    --die-size: clamp(4rem, 26svh, 7rem);
+  }
+  /* "Choose": the categories are taller than the screen; the die stays at their top. */
+  .trivia-die-stage.trivia-die-choosing {
+    align-items: flex-start;
+  }
 }
 
 .trivia-die-body {
@@ -350,6 +380,20 @@
 }
 :root[data-contrast='high'] .trivia-die-face[data-category='choose'] {
   background: var(--ochre-surface);
+}
+
+/* The 3D die (WebGL, TriviaDie3D): a canvas larger than the die's box, so the throw,
+   the shadow and the rounded edges have room; the box keeps the layout of the CSS die.
+   The canvas draws its own shadow and motion. */
+.trivia-die-3d {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+}
+.trivia-die-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* The shadow on the ground: smaller and lighter while the die is in the air. */

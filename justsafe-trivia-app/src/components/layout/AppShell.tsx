@@ -69,7 +69,11 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
       <main
         className={cn(
           'mx-auto flex w-full flex-1 flex-col px-4 sm:px-6',
-          wide ? 'max-w-screen-2xl py-2 sm:py-6 lg:px-8' : 'max-w-2xl py-8',
+          // Wide screens (the game): less air above and below on a short screen (a laptop
+          // at 1366 × 650, a phone held sideways).
+          wide
+            ? 'max-w-screen-2xl py-2 sm:py-6 lg:px-8 [@media(max-height:44rem)]:sm:py-3 [@media(max-height:32rem)]:sm:py-2'
+            : 'max-w-2xl py-8',
         )}
       >
         <SceneContext.Provider value={setScene}>{children}</SceneContext.Provider>

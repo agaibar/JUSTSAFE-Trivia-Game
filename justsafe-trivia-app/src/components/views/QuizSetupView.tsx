@@ -4,12 +4,12 @@ import { useAccessibility } from '@/accessibility/accessibilityContext'
 import OptionGroup from '@/components/accessibility/OptionGroup'
 import GameModePicker, { type SetupGameMode } from '@/components/game/GameModePicker'
 import CategoryChoice from '@/components/quiz/CategoryChoice'
+import DifficultyChoice from '@/components/quiz/DifficultyChoice'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { initialPlayerNames, NAME_MAX_LENGTH, PLAYER_ONE_SAVED, withAccountName } from '@/components/quiz/playerNames'
 import {
   availabilityMessage,
   defaultPlayerName,
-  DIFFICULTY_LABELS,
   PLAYERS_HINT,
   QUIZ_DESCRIPTION,
   summaryLines,
@@ -262,15 +262,7 @@ function QuizSetupView({
           </>
         )}
 
-        <OptionGroup
-          legend="Difficulty"
-          options={(['basic', 'challenge', 'both'] as QuizDifficulty[]).map((value) => ({
-            value,
-            label: DIFFICULTY_LABELS[value],
-          }))}
-          value={difficulty}
-          onChange={setDifficulty}
-        />
+        <DifficultyChoice value={difficulty} onChange={setDifficulty} />
 
         <OptionGroup
           legend="Time per question"

@@ -84,7 +84,7 @@ function RoomTrivia({
   const showError = error && !SILENT_REFUSALS.includes(error)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4">
       {/* Changes in the room (the question screen says the time left). */}
       <p aria-live="polite" className="sr-only">
         {announcement}

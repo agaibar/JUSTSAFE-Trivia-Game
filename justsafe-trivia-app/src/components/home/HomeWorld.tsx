@@ -90,7 +90,13 @@ function HomeWorld() {
       </div>
       {categories.length > 0 && (
         <div className="home-world-die" data-spin={spinning} onPointerEnter={startSpin} onAnimationEnd={endSpin}>
-          <TriviaDie faces={dieFaces(categories.map((c) => c.id))} categories={categories} settled={false} />
+          <TriviaDie
+            faces={dieFaces(categories.map((c) => c.id))}
+            categories={categories}
+            settled={false}
+            spin={spinning}
+            onSpinEnd={() => setSpinning(false)}
+          />
         </div>
       )}
     </div>

@@ -36,6 +36,7 @@ import {
   triviaRewardForLastAnswer,
   type TriviaPiece,
 } from '@/core/trivia/triviaProgress'
+import { cn } from '@/lib/utils'
 import type { Category, CategoryId, Question } from '@/types/question'
 import type { TriviaSession } from '@/types/trivia'
 
@@ -202,8 +203,15 @@ function TriviaGame({
   // - from 1024px (desktop, projection): the players across the top as the game state,
   //   then two columns — the active Kit on the left (sticky) and the game on the right,
   //   at a readable width.
+  // At every size the game takes the height left in the viewport (flex-1 down to the
+  // screen), so the die and its panel sit in that space instead of leaving it empty.
   return (
-    <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:gap-y-6 xl:grid-cols-[22rem_minmax(0,1fr)] xl:gap-x-14">
+    <div
+      className={cn(
+        'flex flex-1 flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-6 xl:grid-cols-[22rem_minmax(0,1fr)] xl:gap-x-14',
+        multiplayer ? 'lg:grid-rows-[auto_1fr]' : 'lg:grid-rows-[1fr]',
+      )}
+    >
       {multiplayer && (
         <div className="lg:col-span-2">
           <TriviaPlayersPanel
@@ -217,12 +225,13 @@ function TriviaGame({
         pieces={kit}
         highlight={highlight}
         activeCategoryId={session.turn?.categoryId}
+        besideDie={session.phase === 'roll' || session.phase === 'rolled'}
         owner={multiplayer ? { name: player.name, number: session.playerIndex + 1, others: !yours } : undefined}
       />
       {/* Called, not rendered as <Screen />: a nested component would be a new type on
           every render and remount the screen (the die would lose its spin). */}
-      <div className="min-w-0 pt-1 sm:pt-2 lg:pt-0">
-        <div className="mx-auto w-full max-w-3xl 2xl:max-w-4xl">{screen()}</div>
+      <div className="flex min-w-0 flex-1 flex-col pt-1 sm:pt-2 lg:pt-0">
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col 2xl:max-w-4xl">{screen()}</div>
       </div>
       {flying && rewardEvent && <TriviaRewardFlight event={rewardEvent} onLanded={setLandedKey} />}
       <TriviaGameComplete
@@ -239,8 +248,10 @@ function TriviaGame({
     switch (session.phase) {
       case 'roll':
       case 'rolled':
+      case 'choose':
         return (
-          // Kept for the whole turn (roll → result), so the die spins to its result.
+          // Kept for the whole turn (roll → result → choice), so the die spins to its result
+          // and, after "Choose", stays on it above the categories.
           <TriviaDieView
             key={`die-${session.turnIndex}`}
             faces={dieFaces(session.config.categoryIds)}
@@ -251,23 +262,23 @@ function TriviaGame({
               multiplayer && !waitingFor && lastAnswer?.isCorrect === true && lastAnswer.playerId === player.id
             }
             waitingFor={waitingFor}
+            choice={
+              session.phase === 'choose' ? (
+                // Only the categories of this game (the engine refuses any other).
+                <TriviaChooseView
+                  options={kit}
+                  turnLabel={turn}
+                  waitingFor={waitingFor}
+                  selectedId={remote?.selectedCategoryId ?? null}
+                  onSelect={onSelectCategory}
+                  afterRoll
+                  onConfirm={onChoose}
+                />
+              ) : undefined
+            }
             onRoll={onRoll}
             onContinue={onContinue}
           />
-        )
-      case 'choose':
-        // Only the categories of this game (the engine refuses any other).
-        return (
-          <div key={`choose-${session.turnIndex}`} className="trivia-screen-in">
-            <TriviaChooseView
-              options={kit}
-              turnLabel={turn}
-              waitingFor={waitingFor}
-              selectedId={remote?.selectedCategoryId ?? null}
-              onSelect={onSelectCategory}
-              onConfirm={onChoose}
-            />
-          </div>
         )
     }
 

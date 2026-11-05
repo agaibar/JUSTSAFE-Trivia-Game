@@ -4,6 +4,7 @@ import OptionGroup from '@/components/accessibility/OptionGroup'
 import GameModePicker, { type SetupGameMode } from '@/components/game/GameModePicker'
 import NameField from '@/components/multiplayer/NameField'
 import CategoryChoice from '@/components/quiz/CategoryChoice'
+import DifficultyChoice from '@/components/quiz/DifficultyChoice'
 import { availabilityMessage, DIFFICULTY_LABELS, QUIZ_DESCRIPTION } from '@/components/quiz/quizText'
 import { TRIVIA_DESCRIPTION_ONE_DEVICE, triviaAvailabilityMessage } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
@@ -183,15 +184,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
           </>
         )}
 
-        <OptionGroup
-          legend="Difficulty"
-          options={(['basic', 'challenge', 'both'] as QuizDifficulty[]).map((value) => ({
-            value,
-            label: DIFFICULTY_LABELS[value],
-          }))}
-          value={difficulty}
-          onChange={setDifficulty}
-        />
+        <DifficultyChoice value={difficulty} onChange={setDifficulty} />
 
         <OptionGroup
           legend="Time per question"

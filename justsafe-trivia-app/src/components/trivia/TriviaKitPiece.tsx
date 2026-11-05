@@ -100,8 +100,10 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight, active 
           )}
         />
         <span className="flex min-w-0 flex-col sm:items-start lg:gap-0.5">
-          {/* Wraps (never truncated): the whole name stays visible. */}
-          <span className="hidden text-sm leading-tight font-semibold text-foreground [overflow-wrap:anywhere] sm:block lg:text-base 2xl:text-lg">
+          {/* Wraps (never truncated): the whole name stays visible. A short screen below
+              desktop (a phone held sideways) keeps the phone's compact bar: icon and parts
+              (the full label is read by screen readers). */}
+          <span className="hidden text-sm leading-tight font-semibold text-foreground [overflow-wrap:anywhere] sm:block max-lg:[@media(max-height:32rem)]:hidden lg:text-base 2xl:text-lg">
             {category.name}
           </span>
           <span className="flex items-center gap-1 text-sm leading-tight font-bold lg:gap-1.5 lg:text-base 2xl:text-lg">

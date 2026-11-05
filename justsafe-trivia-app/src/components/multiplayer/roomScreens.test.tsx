@@ -10,6 +10,8 @@ import TriviaPlayersPanel, { type TriviaPlayerKit } from '@/components/trivia/Tr
 import QuestionView from '@/components/views/QuestionView'
 import RoomSetupView from '@/components/views/RoomSetupView'
 import TriviaChooseView from '@/components/views/TriviaChooseView'
+import TriviaDieView from '@/components/views/TriviaDieView'
+import { dieFaces } from '@/core/trivia/die'
 import { FACILITATOR_MODE_DESCRIPTION, ROOM_MENU_DESCRIPTION } from '@/multiplayer/lobbyText'
 import type { Category, CategoryId, Question } from '@/types/question'
 
@@ -124,6 +126,31 @@ describe("the active player's category, before Confirm", () => {
     expect(option(html, 'Climate science', 'label')).toMatch(/type="radio"[^>]*checked/)
     expect(html).not.toContain('s choice')
     expect(html).toContain('Confirm category')
+  })
+
+  it('under the die after "Choose": the categories, their progress and Confirm, with no Continue', () => {
+    const faces = dieFaces(options.map((o) => o.category.id))
+    const html = renderToStaticMarkup(
+      <TriviaDieView
+        faces={faces}
+        categories={options.map((o) => o.category)}
+        roll={{ kind: 'choose' }}
+        choice={<TriviaChooseView options={options} afterRoll onConfirm={noop} />}
+        onRoll={noop}
+        onContinue={noop}
+      />,
+    )
+    expect(html).toContain('data-result="choose"')
+    expect(html).toContain('aria-labelledby="choose-title"')
+    expect(html).toContain('<span class="sr-only">You rolled: Choose. </span>Choose a category')
+    expect(html.match(/type="radio"/g)).toHaveLength(2)
+    expect(html).toContain('0 of 2 parts')
+    expect(html).toContain('Confirm category')
+    expect(html).not.toContain('>Continue<')
+  })
+
+  it('on another device, says who rolled "Choose"', () => {
+    expect(choose({ waitingFor: 'Ana', afterRoll: true })).toContain('<span class="sr-only">Ana rolled: Choose. </span>')
   })
 })
 

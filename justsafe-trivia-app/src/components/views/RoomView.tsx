@@ -100,7 +100,8 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
     onExit()
   }
   return (
-    <div className="flex flex-col gap-4">
+    // flex-1: a game takes the height left in the viewport (see TriviaGame).
+    <div className="flex flex-1 flex-col gap-4">
       {state.connection === 'reconnecting' && (
         <p role="status" className="flex items-center gap-2 rounded-lg border-2 border-learning px-3 py-2 font-semibold">
           <WifiOff aria-hidden="true" className="size-5 shrink-0" />
