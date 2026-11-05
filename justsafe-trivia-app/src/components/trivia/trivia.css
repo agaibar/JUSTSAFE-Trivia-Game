@@ -183,7 +183,7 @@
 /* "Choose": once the categories appear under it, the die steps back to a smaller size so
    they and Confirm category stay in view. Instant with reduced motion. */
 .trivia-die-choosing .trivia-die {
-  --die-size: clamp(4rem, min(24vw, 15svh), 9rem);
+  --die-size: clamp(4.5rem, min(27vw, 17svh), 10rem);
   transition: --die-size var(--motion-standard) var(--ease-out);
 }
 
@@ -258,7 +258,8 @@
 }
 
 /* Illustrated faces (V5.2): the category's world art fills the face (as in the Kit);
-   its icon sits on a white disc and its name on a pill in its colour, above the art. */
+   its icon, large, sits on a white disc and its name on a label in its colour, both
+   outlined in ink with a hard ink shadow, like a printed tag (as the 3D die's faces). */
 .trivia-die-art {
   position: absolute;
   inset: 0;
@@ -272,7 +273,7 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 44%;
+  width: 50%;
   aspect-ratio: 1;
   border: 2px solid var(--ink);
   border-radius: 50%;
@@ -281,8 +282,8 @@
 }
 
 .trivia-die-icon {
-  width: 62%;
-  height: 62%;
+  width: 72%;
+  height: 72%;
   color: var(--cat);
 }
 
@@ -290,8 +291,10 @@
   position: relative;
   max-width: 100%;
   padding: 0.15em 0.5em;
+  border: 2px solid var(--ink);
   border-radius: 0.7em;
   background: var(--cat);
+  box-shadow: 0 2px 0 var(--ink);
   color: #ffffff;
   line-height: 1.1;
   /* A long name breaks with a hyphen ("Disin-formation"), not at any letter. */
@@ -305,7 +308,7 @@
     display: none;
   }
   .trivia-die-emblem {
-    width: 56%;
+    width: 60%;
   }
 }
 
@@ -384,10 +387,11 @@
 
 /* The 3D die (WebGL, TriviaDie3D): a canvas larger than the die's box, so the throw,
    the shadow and the rounded edges have room; the box keeps the layout of the CSS die.
-   The canvas draws its own shadow and motion. */
+   The canvas draws its own shadow and motion. It reaches further up and to the sides
+   than the die's view (DieScene) so the top of the throw is never cut by its edge. */
 .trivia-die-3d {
   position: absolute;
-  inset: -25%;
+  inset: -80% -50% -25%;
   pointer-events: none;
 }
 .trivia-die-3d canvas {
@@ -407,6 +411,33 @@
   background:
     radial-gradient(closest-side, rgb(27 37 48 / 0.34), rgb(27 37 48 / 0) 70%),
     radial-gradient(closest-side, rgb(27 37 48 / 0.12), rgb(27 37 48 / 0));
+}
+
+/* Where the die lands (game screens only, not Home): a quiet patch of ground under it,
+   drawn as the common map draws its land, a faint ink patch and two contour lines.
+   Painted first in the die's box, so it stays behind the halo, the die and its own
+   shadow (either die); sized from the die and kept inside its bottom margin, so it
+   follows the die's size and never reaches the panel. Neutral ink: it sits on the common
+   map and on every category's world alike. */
+.trivia-die-spot .trivia-die::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: calc(var(--die-size) * 2);
+  height: calc(var(--die-size) * 0.5);
+  translate: -50% -60%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cg transform='translate(200 50)' stroke='%232B1433' stroke-width='1.5'%3E%3Cpath d='M100 0C100 48 62 96 4 98C-52 100-104 58-98 4C-92-48-52-94 2-96C58-98 100-52 100 0Z' transform='scale(1.92 0.46) rotate(-4)' fill='%232B1433' fill-opacity='0.05' stroke-opacity='0.16' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M100 0C100 48 62 96 4 98C-52 100-104 58-98 4C-92-48-52-94 2-96C58-98 100-52 100 0Z' transform='scale(1.42 0.33) rotate(6)' fill='none' stroke-opacity='0.2' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M100 0C100 48 62 96 4 98C-52 100-104 58-98 4C-92-48-52-94 2-96C58-98 100-52 100 0Z' transform='scale(0.95 0.22) rotate(-8)' fill='%232B1433' fill-opacity='0.06' stroke-opacity='0.24' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+/* The ground answers the landing a little: it tightens while the die is up and settles
+   as it lands (the same moment as the die's landing, 76% of the roll). */
+.trivia-die-spot .trivia-die[data-state='rolling']::before {
+  animation: trivia-die-ground var(--motion-roll) var(--ease-out) both;
+}
+:root[data-contrast='high'] .trivia-die-spot .trivia-die::before {
+  display: none;
 }
 
 /* The result's halo: a soft gold light behind the die. A "Choose" result lights all
@@ -455,6 +486,12 @@
 }
 .trivia-die[data-state='settled'] .trivia-die-halo {
   animation: trivia-die-halo var(--motion-emphasis) var(--ease-out) forwards;
+}
+
+@keyframes trivia-die-ground {
+  0%, 100% { scale: 1; opacity: 1; }
+  38% { scale: 0.92; opacity: 0.7; }
+  76% { scale: 1.04; opacity: 1; }
 }
 
 @keyframes trivia-die-settle {

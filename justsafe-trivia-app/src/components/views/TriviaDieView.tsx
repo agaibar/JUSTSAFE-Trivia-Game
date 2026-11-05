@@ -96,9 +96,11 @@ function TriviaDieView({
 
   const category = roll?.kind === 'category' ? categories.find((c) => c.id === roll.categoryId) : undefined
   const categoryName = category?.name ?? null
-  // The die lands → its category's world appears behind the screen; the question keeps
-  // the same world, so die → question reads as one action. "Choose": the plain ground.
-  useCategoryScene(status === 'revealed' ? category?.id : null)
+  // Before the roll and while it spins (also on the other devices): the common JUSTSAFE
+  // map. The die lands → its category's world appears behind the screen; the question
+  // keeps the same world, so die → question reads as one action. "Choose": the common map
+  // until a category is selected — once the choice is shown, it alone sets the scene.
+  useCategoryScene((status === 'revealed' && category?.id) || 'common', !choice)
   const turn = turnLabel ?? YOUR_TURN_TITLE
   // Before the roll: "Roll again!" first when the same player goes on after a correct
   // answer (One device), then whose turn it is.

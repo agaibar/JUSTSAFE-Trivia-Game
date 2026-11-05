@@ -19,6 +19,8 @@ const FRONT: { x: number; y: number }[] = [
 ]
 // Before the roll: tilted, so it reads as a die (three faces visible).
 const IDLE = 'rotateX(-22deg) rotateY(-32deg)'
+// Home: a more frontal view (less from above), as home.css's spin.
+const HOME_IDLE = 'rotateX(-12deg) rotateY(-32deg)'
 // Whole turns added to the final rotation, so the cube visibly spins.
 const SPIN = 720
 
@@ -37,6 +39,8 @@ export type TriviaDieProps = {
   // when it is over.
   spin?: boolean
   onSpinEnd?: () => void
+  // Home: the die at rest beside the board, seen more from the front.
+  home?: boolean
 }
 
 // The CSS die, without WebGL (and while the 3D die loads): a CSS 3D cube with the real faces (each category on its world art, as
@@ -46,10 +50,10 @@ export type TriviaDieProps = {
 // settled (the result face lights up; a "Choose" result lights all four colours).
 // Decorative: the result is always given as text by the screen. With reduced motion it
 // simply shows the result face.
-function CssDie({ faces, categories, result, settled }: TriviaDieProps) {
+function CssDie({ faces, categories, result, settled, home = false }: TriviaDieProps) {
   const index = result ? resultFaceIndex(faces, result) : -1
   const front = FRONT[index]
-  const transform = front ? `rotateX(${front.x + SPIN}deg) rotateY(${front.y + SPIN}deg)` : IDLE
+  const transform = front ? `rotateX(${front.x + SPIN}deg) rotateY(${front.y + SPIN}deg)` : home ? HOME_IDLE : IDLE
 
   return (
     <>

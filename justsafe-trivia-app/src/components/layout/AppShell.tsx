@@ -7,8 +7,7 @@ import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
 import { AccountHeaderButton } from '@/components/account/AccountEntry'
 import CategoryWorld from '@/components/layout/CategoryWorld'
 import HeaderButton from '@/components/layout/HeaderButton'
-import { SceneContext } from '@/components/layout/sceneContext'
-import type { CategoryId } from '@/types/question'
+import { SceneContext, type Scene } from '@/components/layout/sceneContext'
 import { cn } from '@/lib/utils'
 
 type AppShellProps = {
@@ -29,12 +28,12 @@ type AppShellProps = {
 function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = true }: AppShellProps) {
   const { setPanelOpen } = useAccessibility()
   // The category world behind the screen (V5.2); set by the screens with useCategoryScene.
-  const [scene, setScene] = useState<CategoryId | null>(null)
+  const [scene, setScene] = useState<Scene>(null)
 
   return (
     // isolate: the world layer (z -1) stays above this page ground and below the content.
     <div className="isolate flex min-h-svh flex-col bg-background text-foreground">
-      <CategoryWorld categoryId={scene} />
+      <CategoryWorld scene={scene} />
       <header className="border-b border-border bg-card">
         {/* Brand on the left: the official JUSTSAFE logo (V5.2), on every screen. On the
             right: Accessibility, always present; the account (Sign in, or Profile when

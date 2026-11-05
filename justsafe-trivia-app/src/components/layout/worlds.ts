@@ -6,6 +6,8 @@ import diTall from '@/assets/worlds/disinformation-tall.svg'
 import diWide from '@/assets/worlds/disinformation-wide.svg'
 import ewTall from '@/assets/worlds/extreme-weather-tall.svg'
 import ewWide from '@/assets/worlds/extreme-weather-wide.svg'
+import commonTall from '@/assets/worlds/justsafe-common-tall.svg'
+import commonWide from '@/assets/worlds/justsafe-common-wide.svg'
 import type { CategoryId } from '@/types/question'
 
 // The four illustrated worlds (V5.2), as static SVG files: a wide frame for desktop and
@@ -18,3 +20,8 @@ export const WORLDS: Record<CategoryId, { wide: string; tall: string }> = {
   'climate-justice': { wide: cjWide, tall: cjTall },
   disinformation: { wide: diWide, tall: diTall },
 }
+
+// The common JUSTSAFE map, before the die has chosen a category: paper, ink lines, the
+// ochre route and small accents of the four worlds, with a clearing for the die.
+// A prototype frame: it can be replaced by a final illustration without code changes.
+export const COMMON_WORLD = { wide: commonWide, tall: commonTall }

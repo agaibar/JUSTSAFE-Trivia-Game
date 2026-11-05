@@ -63,7 +63,16 @@ function drawFaces(key: string, faces: DieFace[], categories: Category[], highCo
 }
 
 // The 3D die on its canvas (see TriviaDie): it follows the game's result and timing.
-function TriviaDie3D({ faces, categories, result, settled, spin = false, onSpinEnd, onFail }: TriviaDie3DProps) {
+function TriviaDie3D({
+  faces,
+  categories,
+  result,
+  settled,
+  spin = false,
+  onSpinEnd,
+  home = false,
+  onFail,
+}: TriviaDie3DProps) {
   const holderRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<DieScene | null>(null)
   const [ready, setReady] = useState(false)
@@ -92,7 +101,7 @@ function TriviaDie3D({ faces, categories, result, settled, spin = false, onSpinE
     if (!holder) return
     let scene: DieScene
     try {
-      scene = new DieScene(holder, { highContrast, reducedMotion, rollMs: MOTION.roll })
+      scene = new DieScene(holder, { highContrast, reducedMotion, rollMs: MOTION.roll, home })
     } catch {
       latest.current.onFail()
       return
@@ -115,7 +124,7 @@ function TriviaDie3D({ faces, categories, result, settled, spin = false, onSpinE
       setReady(false)
       scene.dispose()
     }
-  }, [key, highContrast])
+  }, [key, highContrast, home])
 
   // The result, as the game gives it: thrown when it comes, at once if it is already
   // there (reduced motion, or the die appears mid-turn); "Choose" lights up once landed.

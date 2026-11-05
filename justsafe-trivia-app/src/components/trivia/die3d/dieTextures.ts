@@ -101,7 +101,7 @@ export async function faceCanvas(face: FaceArt, highContrast: boolean): Promise<
   if (highContrast) {
     ctx.fillStyle = choose ? token('--ochre-surface', '#FBF1DC') : palette(face.id).surface
     ctx.fillRect(0, 0, SIZE, SIZE)
-    await title(ctx, face, words, { deep: ink, text: ink, disc: '#ffffff', mark: ink, ink, glow: false })
+    await title(ctx, face, words, { mark: ink, label: ink, text: '#ffffff', ink })
     edgeLine(ctx, choose ? token('--reward-border', '#A9760F') : palette(face.id).base, ink)
     return canvas
   }
@@ -127,7 +127,14 @@ export async function faceCanvas(face: FaceArt, highContrast: boolean): Promise<
     }
     ctx.restore()
     ground(ctx, deep, 0.5)
-    await title(ctx, face, words, { deep, text: '#ffffff', disc: deep, mark: '#ffffff', ink, strokeWidth: 1.75 })
+    // As the CSS die: the hand in the deep gold, the name on an ink label.
+    await title(ctx, face, words, {
+      mark: deep,
+      label: ink,
+      text: token('--ochre-surface', '#FBF1DC'),
+      ink,
+      strokeWidth: 1.75,
+    })
     edgeLine(ctx, deep, ink)
     return canvas
   }
@@ -159,7 +166,7 @@ export async function faceCanvas(face: FaceArt, highContrast: boolean): Promise<
   sheen.addColorStop(1, 'rgba(255,255,255,0)')
   ctx.fillStyle = sheen
   ctx.fillRect(0, 0, SIZE, SIZE)
-  await title(ctx, face, words, { deep: c.base, text: '#ffffff', disc: c.base, mark: '#ffffff', ink })
+  await title(ctx, face, words, { mark: c.base, label: c.base, text: '#ffffff', ink })
   edgeLine(ctx, c.base, ink)
   return canvas
 }
@@ -185,31 +192,48 @@ function edgeLine(ctx: CanvasRenderingContext2D, deep: string, ink: string) {
 }
 
 type TitleStyle = {
-  deep: string
-  text: string
-  disc: string
+  // The icon's colour (on the white disc), the label's fill and its text.
   mark: string
+  label: string
+  text: string
   ink: string
-  glow?: boolean
   strokeWidth?: number
 }
 
-// Icon and name as one centred block in the lower middle of the face: the icon on a small
-// disc of the face's deep colour, the name large below it (two-word names on two lines),
-// white with a soft outline of that same colour. No box behind it.
+// The game's printed look (as its cards): an ink outline and a hard ink shadow below.
+const OUTLINE = 9
+const DROP = 12
+
+function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+// Icon and name as one centred block in the lower middle of the face, like a small
+// printed tag: the icon large, in the category's colour, on a white disc; the name below
+// it on a label of that colour (two-word names on two lines). Both outlined in ink with a
+// hard ink shadow, so they sit on the world as part of the die, not over it.
 async function title(
   ctx: CanvasRenderingContext2D,
   face: FaceArt,
   words: string[],
-  { deep, text, disc, mark, ink, glow = true, strokeWidth = 2 }: TitleStyle,
+  { mark, label, text, ink, strokeWidth = 2 }: TitleStyle,
 ) {
-  // A long single word (Disinformation) may run a little wider and narrower.
-  const maxWidth = SIZE - 2 * (words.length > 1 ? FLAT : 0.1 * SIZE)
-  let size = words.length > 1 ? 156 : 172
+  // The label never runs into the rounded edge; a long single word (Disinformation) may
+  // be set a little narrower.
+  const pad = { x: 46, y: 20 }
+  const maxWidth = SIZE - 2 * FLAT - 2 * pad.x
+  let size = words.length > 1 ? 112 : 124
   let squeeze = 1
+  let width = 0
   for (;;) {
     ctx.font = `850 ${size}px ${FONT}`
-    const width = Math.max(...words.map((word) => ctx.measureText(word).width))
+    width = Math.max(...words.map((word) => ctx.measureText(word).width))
     if (width <= maxWidth || size <= 60) break
     if (width * 0.8 <= maxWidth) {
       squeeze = maxWidth / width
@@ -217,53 +241,55 @@ async function title(
     }
     size -= 4
   }
-  const lineHeight = size * 0.98
-  const r = words.length > 1 ? 82 : 96
-  // Held up off the bottom edge: the block sits in the lower middle, not on the edge.
-  const textTop = SIZE - FLAT - 44 - lineHeight * words.length
-  const iconY = textTop - 30 - r
+  const lineHeight = size * 1.02
+  const labelW = Math.min(SIZE - 2 * FLAT, width * squeeze + 2 * pad.x)
+  const labelH = lineHeight * words.length + 2 * pad.y
+  // Held up off the bottom edge: the block sits in the lower middle, not on the edge;
+  // the world stays in view above it.
+  const labelTop = SIZE - FLAT - 14 - DROP - labelH
+  const r = words.length > 1 ? 150 : 164
+  const iconY = labelTop - 34 - DROP - r
 
-  if (glow) {
-    const g = ctx.createRadialGradient(CENTRE, iconY, r * 0.8, CENTRE, iconY, r * 2)
-    g.addColorStop(0, hexA(disc, 0.35))
-    g.addColorStop(1, hexA(disc, 0))
-    ctx.fillStyle = g
-    ctx.fillRect(CENTRE - r * 2, iconY - r * 2, r * 4, r * 4)
-  }
+  // The disc: its shadow, white, the ink outline, then the icon.
+  ctx.fillStyle = ink
+  ctx.beginPath()
+  ctx.arc(CENTRE, iconY + DROP, r + OUTLINE / 2, 0, Math.PI * 2)
+  ctx.fill()
   ctx.beginPath()
   ctx.arc(CENTRE, iconY, r, 0, Math.PI * 2)
-  ctx.fillStyle = disc
+  ctx.fillStyle = '#ffffff'
   ctx.fill()
-  ctx.lineWidth = 10
-  ctx.strokeStyle = text === '#ffffff' ? 'rgba(255,255,255,0.92)' : ink
+  ctx.lineWidth = OUTLINE
+  ctx.strokeStyle = ink
   ctx.stroke()
   try {
     const icon = await svgImage(face.icon(mark, strokeWidth))
-    const s = r * 1.3
+    const s = r * 1.5
     ctx.drawImage(icon, CENTRE - s / 2, iconY - s / 2, s, s)
   } catch {
     // The name still says it.
   }
 
+  // The label: its shadow, the colour, the ink outline, then the name.
+  const x = CENTRE - labelW / 2
+  const radius = Math.min(labelH / 2, 64)
+  roundedRect(ctx, x, labelTop + DROP, labelW, labelH, radius)
+  ctx.fillStyle = ink
+  ctx.fill()
+  roundedRect(ctx, x, labelTop, labelW, labelH, radius)
+  ctx.fillStyle = label
+  ctx.fill()
+  ctx.lineWidth = OUTLINE
+  ctx.strokeStyle = ink
+  ctx.stroke()
+
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.lineJoin = 'round'
+  ctx.fillStyle = text
   words.forEach((word, i) => {
     ctx.save()
-    ctx.translate(CENTRE, textTop + lineHeight * (i + 0.5) + size * 0.04)
+    ctx.translate(CENTRE, labelTop + pad.y + lineHeight * (i + 0.5) + size * 0.04)
     ctx.scale(squeeze, 1)
-    if (text === '#ffffff') {
-      // A soft outline and shadow of the face's deep colour: legible over any part of
-      // the world, without a box.
-      ctx.shadowColor = hexA(deep, 0.7)
-      ctx.shadowBlur = 20
-      ctx.shadowOffsetY = 5
-      ctx.strokeStyle = deep
-      ctx.lineWidth = 14
-      ctx.strokeText(word, 0, 0)
-      ctx.shadowColor = 'transparent'
-    }
-    ctx.fillStyle = text
     ctx.fillText(word, 0, 0)
     ctx.restore()
   })

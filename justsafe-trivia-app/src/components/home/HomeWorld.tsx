@@ -96,6 +96,7 @@ function HomeWorld() {
             settled={false}
             spin={spinning}
             onSpinEnd={() => setSpinning(false)}
+            home
           />
         </div>
       )}

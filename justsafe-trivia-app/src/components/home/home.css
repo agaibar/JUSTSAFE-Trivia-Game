@@ -90,15 +90,17 @@
   left: 4%;
   top: 36%;
 }
+/* Its own sizes: an object of its own beside the board, not a small token on it (the 3D
+   die draws the cube a little inside its box, so the box is a size up from the cube). */
 .home-world-die .trivia-die {
-  --die-size: 4rem;
+  --die-size: 5rem;
   margin: 0;
 }
 @media (min-width: 40rem) {
-  .home-world-die .trivia-die { --die-size: 5.5rem; }
+  .home-world-die .trivia-die { --die-size: 7rem; }
 }
 @media (min-width: 80rem) {
-  .home-world-die .trivia-die { --die-size: 7rem; }
+  .home-world-die .trivia-die { --die-size: 9rem; }
 }
 
 /* The spin (V5.2): one turn like a top, with a small hop and its shadow shrinking, then
@@ -115,10 +117,10 @@
   }
 }
 
-/* From and back to the die's resting tilt (IDLE in TriviaDie). */
+/* From and back to the die's resting tilt on Home (HOME_IDLE in TriviaDie). */
 @keyframes home-die-spin {
-  from { transform: rotateX(-22deg) rotateY(-32deg); }
-  to { transform: rotateX(-22deg) rotateY(328deg); }
+  from { transform: rotateX(-12deg) rotateY(-32deg); }
+  to { transform: rotateX(-12deg) rotateY(328deg); }
 }
 
 @keyframes home-die-hop {

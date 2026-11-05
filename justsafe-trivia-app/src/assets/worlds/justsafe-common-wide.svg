@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<!-- JUSTSAFE common map (prototype): one shared territory before the die picks a world.
+     Paper, ink lines, the ochre route of Home and small accents of the four worlds,
+     mixed along the route, never grouped by category. A clearing is kept for the die. -->
+<defs>
+  <path id="blob" d="M100 0C100 48 62 96 4 98C-52 100-104 58-98 4C-92-48-52-94 2-96C58-98 100-52 100 0Z"/>
+  <radialGradient id="clear">
+    <stop offset="0" stop-color="#F7F3EB" stop-opacity="1"/>
+    <stop offset="0.55" stop-color="#F7F3EB" stop-opacity="0.92"/>
+    <stop offset="1" stop-color="#F7F3EB" stop-opacity="0"/>
+  </radialGradient>
+  <g id="house"><path d="M-16 2L0-13L16 2V18H-16Z" fill="#FFFFFF"/><path d="M-4 18V8H4V18"/></g>
+  <g id="houses"><use href="#house" transform="translate(-13 4)"/><use href="#house" transform="translate(13 -2) scale(1.15)"/></g>
+  <g id="tree"><path d="M0 20V4"/><circle cy="-6" r="12" fill="#ABD99C"/></g>
+  <g id="pine"><path d="M0-20L13 6H-13Z" fill="#79B86C"/><path d="M0 6V18"/></g>
+  <g id="trees"><use href="#tree" transform="translate(-16 4)"/><use href="#pine" transform="translate(6 -4)"/><use href="#tree" transform="translate(24 8) scale(.8)"/></g>
+  <g id="person"><circle cy="-10" r="6" fill="#FFFFFF"/><path d="M-11 14C-11-1 11-1 11 14Z" fill="#C6C3EE"/></g>
+  <g id="people"><use href="#person" transform="translate(-16 3)"/><use href="#person" transform="translate(16 3)"/><use href="#person" transform="scale(1.15)"/></g>
+  <g id="thermo"><rect x="-6" y="-24" width="12" height="32" rx="6" fill="#FFFFFF"/><circle cy="13" r="9" fill="#D69A1C"/><path d="M0 12V-12M8-18H13M8-10H13M8-2H13"/></g>
+  <g id="cloud"><path d="M-20 6C-29 6-29-8-18-8C-17-20 0-22 3-12C8-20 23-15 19-4C29-4 28 6 19 6Z" fill="#FFFFFF"/><path d="M-10 13L-13 21M0 13L-3 21M10 13L7 21" stroke="#4CADE3"/></g>
+  <g id="wind"><path d="M-24-6H8C17-6 17-17 8-17"/><path d="M-24 4H14C24 4 24 15 14 15"/><path d="M-16 12H-2"/></g>
+  <g id="tower"><path d="M-10 22L0-8L10 22M-6 10H6M-8 16H8"/><circle cy="-11" r="4" fill="#EE7FAA"/><path d="M-9-21A13 13 0 0 0-9-1M9-21A13 13 0 0 1 9-1M-16-27A22 22 0 0 0-16 5M16-27A22 22 0 0 1 16 5"/></g>
+  <g id="bubble"><path d="M-18-14H18Q22-14 22-10V6Q22 10 18 10H-4L-12 18V10H-18Q-22 10-22 6V-10Q-22-14-18-14Z" fill="#FFFFFF"/><path d="M-12-4H12M-12 3H4"/></g>
+  <g id="bubble2"><path d="M18-14H-18Q-22-14-22-10V6Q-22 10-18 10H4L12 18V10H18Q22 10 22 6V-10Q22-14 18-14Z" fill="#FCE6EE"/><circle cx="-8" cy="-2" r="1.5" fill="#2B1433"/><circle cy="-2" r="1.5" fill="#2B1433"/><circle cx="8" cy="-2" r="1.5" fill="#2B1433"/></g>
+  <g id="turbine"><path d="M0 24V-6M0-6V-28M0-6L19 5M0-6L-19 5"/><circle cy="-6" r="3.5" fill="#FFFFFF"/></g>
+  <g id="chart"><rect x="-20" y="-17" width="40" height="34" rx="4" fill="#FFFFFF"/><path d="M-13 9L-5-1L3 5L13-9"/><path d="M-13 13H13" stroke-width="2"/></g>
+  <g id="flask"><path d="M-4-20H4M-3-20V-7L-15 13Q-16 18-11 18H11Q16 18 15 13L3-7V-20" fill="#FFFFFF"/><path d="M-10 8H10" stroke="#79B86C" stroke-width="4"/></g>
+  <g id="wave"><path d="M-26 0C-20-7-13-7-7 0S6 7 13 0S20-7 26 0"/></g>
+  <g id="stop"><circle r="11" fill="#D69A1C"/></g>
+  <g id="stopw"><circle r="11" fill="#FFFFFF"/></g>
+</defs>
+
+<rect width="1600" height="1000" fill="#F7F3EB"/>
+
+<!-- Soft land: small patches of the four worlds' palest tones, mixed across the map. -->
+<g opacity="0.95">
+  <use href="#blob" fill="#E3F0DC" transform="translate(190 840) scale(2.6 1.5) rotate(-8)"/>
+  <use href="#blob" fill="#E3F0DC" transform="translate(1420 130) scale(1.7 1.1) rotate(14)"/>
+  <use href="#blob" fill="#DDF0FA" transform="translate(250 360) scale(1.4 0.9) rotate(20)"/>
+  <use href="#blob" fill="#DDF0FA" transform="translate(1500 760) scale(1.5 1.2)"/>
+  <use href="#blob" fill="#ECEBF8" transform="translate(800 960) scale(2.4 1.1) rotate(4)"/>
+  <use href="#blob" fill="#ECEBF8" transform="translate(1540 470) scale(1.1 1.4)"/>
+  <use href="#blob" fill="#FCE6EE" transform="translate(1180 960) scale(1.5 0.9) rotate(-10)"/>
+  <use href="#blob" fill="#FCE6EE" transform="translate(120 110) scale(1.5 1.1)"/>
+  <use href="#blob" fill="#FBF1DC" transform="translate(640 120) scale(1.8 0.9) rotate(-6)"/>
+</g>
+
+<!-- Contour lines: hills of one territory. -->
+<g fill="none" stroke="#2B1433" stroke-opacity="0.2" stroke-width="1.8" vector-effect="non-scaling-stroke">
+  <g transform="translate(240 250)">
+    <use href="#blob" transform="scale(2.3 1.8) rotate(10)" vector-effect="non-scaling-stroke"/>
+    <use href="#blob" transform="scale(1.75 1.35) rotate(18)" vector-effect="non-scaling-stroke"/>
+    <use href="#blob" transform="scale(1.2 0.92) rotate(26)" vector-effect="non-scaling-stroke"/>
+    <use href="#blob" transform="scale(0.65 0.5) rotate(34)" vector-effect="non-scaling-stroke"/>
+  </g>
+  <g transform="translate(1450 880)">
+    <use href="#blob" transform="scale(2.5 1.7) rotate(-6)" vector-effect="non-scaling-stroke"/>
+    <use href="#blob" transform="scale(1.85 1.25) rotate(2)" vector-effect="non-scaling-stroke"/>
+    <use href="#blob" transform="scale(1.2 0.8) rotate(10)" vector-effect="non-scaling-stroke"/>
+  </g>
+  <g transform="translate(1560 260)">
+    <use href="#blob" transform="scale(1.6 1.2)" vector-effect="non-scaling-stroke"/>
+    <use href="#blob" transform="scale(1.05 0.8) rotate(12)" vector-effect="non-scaling-stroke"/>
+  </g>
+  <g transform="translate(700 980)">
+    <use href="#blob" transform="scale(2.2 1.2)" vector-effect="non-scaling-stroke"/>
+    <use href="#blob" transform="scale(1.5 0.8) rotate(6)" vector-effect="non-scaling-stroke"/>
+  </g>
+</g>
+
+<!-- Connections: thin dotted links between places (information travelling). -->
+<g fill="none" stroke="#2B1433" stroke-opacity="0.4" stroke-width="2.5" stroke-dasharray="1 10" stroke-linecap="round">
+  <path d="M1500 330C1560 460 1520 600 1480 690"/>
+  <path d="M1500 330C1420 300 1350 280 1310 268"/>
+  <path d="M160 600C230 700 260 760 330 800"/>
+  <path d="M150 245C200 270 230 290 300 320"/>
+  <path d="M1205 850C1300 870 1450 870 1530 850"/>
+</g>
+
+<!-- The river (as on Home): ink banks, light water. -->
+<g fill="none" stroke-linecap="round">
+  <path d="M440-40C540 120 360 260 440 420S640 640 540 800S420 960 470 1060" stroke="#2B1433" stroke-opacity="0.6" stroke-width="26"/>
+  <path d="M440-40C540 120 360 260 440 420S640 640 540 800S420 960 470 1060" stroke="#96D2F1" stroke-width="17"/>
+  <path d="M410 340C350 360 300 360 250 340" stroke="#2B1433" stroke-opacity="0.6" stroke-width="14"/>
+  <path d="M410 340C350 360 300 360 250 340" stroke="#96D2F1" stroke-width="7"/>
+</g>
+<g fill="none" stroke="#1D5F86" stroke-opacity="0.45" stroke-width="2.5" stroke-linecap="round">
+  <use href="#wave" transform="translate(250 395) scale(.9)"/>
+  <use href="#wave" transform="translate(300 425) scale(.7)"/>
+  <use href="#wave" transform="translate(1480 790) scale(.9)"/>
+  <use href="#wave" transform="translate(1530 820) scale(.7)"/>
+</g>
+
+<!-- The route of the game (ochre, as on Home): around the clearing, with its stops.
+     Safe area: desktop screens are wider than this frame, so it is cropped at the top and
+     bottom (up to about 100 each at 2:1) and the header covers the top. Places and stops
+     stay between y 190 and 865; only the land, the river and the route's ends run off. -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-40 840C120 880 300 890 470 860C640 830 760 885 1000 880C1250 875 1380 820 1440 700C1500 580 1500 420 1460 300C1420 180 1350 90 1260 30" stroke="#2B1433" stroke-opacity="0.75" stroke-width="13"/>
+  <path d="M-40 840C120 880 300 890 470 860C640 830 760 885 1000 880C1250 875 1380 820 1440 700C1500 580 1500 420 1460 300C1420 180 1350 90 1260 30" stroke="#D69A1C" stroke-width="7"/>
+  <path d="M1460 300C1520 280 1570 290 1640 260" stroke="#D69A1C" stroke-width="4" stroke-dasharray="10 10"/>
+  <path d="M650 230C570 210 510 200 470 190" stroke="#D69A1C" stroke-width="4" stroke-dasharray="10 10"/>
+</g>
+<!-- A bridge where the route crosses the river. -->
+<g stroke="#2B1433" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.8">
+  <path d="M484 845L478 831M520 849L526 835M484 878L478 892M520 882L526 896"/>
+</g>
+<g stroke="#2B1433" stroke-width="3">
+  <use href="#stop" transform="translate(211 876)"/>
+  <use href="#stopw" transform="translate(709 861)"/>
+  <use href="#stop" transform="translate(1420 734)"/>
+  <use href="#stopw" transform="translate(1488 500)"/>
+  <use href="#stop" transform="translate(1425 216)"/>
+</g>
+
+<!-- Places along the route: science, weather, community and information side by side. -->
+<g fill="none" stroke="#2B1433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85">
+  <use href="#houses" transform="translate(760 835) scale(1.3)"/>
+  <use href="#people" transform="translate(880 845) scale(1.1)"/>
+  <use href="#bubble" transform="translate(1180 845) scale(1.1)"/>
+  <use href="#trees" transform="translate(1560 650) scale(1.2)"/>
+  <use href="#tower" transform="translate(1530 380) scale(1.3)"/>
+  <use href="#thermo" transform="translate(1365 235) scale(1.2)"/>
+  <use href="#cloud" transform="translate(1275 255) scale(1.3)"/>
+  <use href="#turbine" transform="translate(1545 225) scale(1.3)"/>
+  <use href="#chart" transform="translate(560 225) scale(1.1)"/>
+  <use href="#flask" transform="translate(150 225) scale(1.2)"/>
+  <use href="#trees" transform="translate(575 420) scale(1.2)"/>
+  <use href="#wind" transform="translate(790 220) scale(1.2)"/>
+  <use href="#houses" transform="translate(120 620) scale(1.2)"/>
+  <use href="#bubble2" transform="translate(290 560) scale(1.1)"/>
+  <use href="#people" transform="translate(330 780) scale(1)"/>
+  <use href="#trees" transform="translate(600 560) scale(1)"/>
+  <use href="#cloud" transform="translate(110 420) scale(1.1)"/>
+  <use href="#turbine" transform="translate(620 760) scale(1.1)"/>
+  <use href="#bubble2" transform="translate(1555 840) scale(1)"/>
+  <use href="#chart" transform="translate(1060 845) scale(.9)"/>
+  <use href="#houses" transform="translate(680 300) scale(1.2)"/>
+  <use href="#bubble" transform="translate(690 610) scale(1.1)"/>
+</g>
+
+<!-- The clearing for the die: the ground opens up around it. -->
+<ellipse cx="1028" cy="415" rx="400" ry="360" fill="url(#clear)"/>
+</svg>

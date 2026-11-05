@@ -36,14 +36,20 @@ const IDLE_TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, -0.5
 const RESULT_TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.2, -0.24, 0, 'XYZ'))
 const pose = (tilt: THREE.Quaternion, side: number) => tilt.clone().multiply(frontOf(side))
 const REST = pose(IDLE_TILT, POSITION_SIDE[0])
+// Home: less from above (the top face a narrower band), the die more from the front.
+const HOME_TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.22, -0.58, 0, 'XYZ'))
+const HOME_REST = pose(HOME_TILT, POSITION_SIDE[0])
+const HOME_CAMERA: [number, number] = [0.2, 0.04]
 
 // The throw, as the CSS keyframes (trivia-die-roll): [time, height, sideways, squash x, y].
+// Heights as the CSS die's: the top of the throw is 46% of the die's box (0.58 here),
+// so the die stays in the space above it on every screen.
 const KEYS = [
   [0, 0, 0, 1, 1],
   [0.12, -0.05, 0, 1.1, 0.86],
   [0.2, 0.14, -0.04, 0.94, 1.08],
-  [0.38, 0.95, -0.22, 1, 1],
-  [0.6, 0.42, 0.14, 1, 1],
+  [0.38, 0.58, -0.22, 1, 1],
+  [0.6, 0.26, 0.14, 1, 1],
   [0.76, 0, 0, 1.1, 0.88],
   [0.84, 0.12, 0, 0.97, 1.04],
   [0.91, 0, 0, 1.04, 0.95],
@@ -65,12 +71,15 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 
 const SPIN_MS = 900 // the Home spin, as home-die-spin
 const FRONTAL = window.matchMedia('(min-width: 64rem)') // desktop view (see resize)
+const FRAME = 1.5 // the view: a square this many times the die's box (see resize)
 const GLOW_MS = 900 // the "Choose" glow
 
 export type DieSceneOptions = {
   highContrast: boolean
   reducedMotion: () => boolean
   rollMs: number
+  // Home: its own resting pose and view (HOME_TILT, HOME_CAMERA); never thrown there.
+  home?: boolean
 }
 
 type Material = THREE.MeshStandardMaterial
@@ -95,9 +104,11 @@ export class DieScene {
 
   private container: HTMLElement
   private options: DieSceneOptions
+  private restPose: THREE.Quaternion
 
   constructor(container: HTMLElement, options: DieSceneOptions) {
     this.container = container
+    this.restPose = options.home ? HOME_REST : REST
     this.options = options
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
@@ -173,7 +184,7 @@ export class DieScene {
       // A real rounded box: segments round every edge and corner (radius 0.14 of the side).
       this.mesh = new THREE.Mesh(new RoundedBoxGeometry(1, 1, 1, 7, 0.14), this.materials)
       this.mesh.castShadow = true
-      this.mesh.quaternion.copy(REST)
+      this.mesh.quaternion.copy(this.restPose)
       this.holder.add(this.mesh)
     } else {
       this.mesh.material = this.materials
@@ -186,7 +197,7 @@ export class DieScene {
     this.state = 'idle'
     this.roll = null
     this.glow = null
-    this.mesh?.quaternion.copy(REST)
+    this.mesh?.quaternion.copy(this.restPose)
     this.holder.position.set(0, 0, 0)
     this.holder.scale.set(1, 1, 1)
     this.materials.forEach((m) => (m.emissiveIntensity = 0))
@@ -252,10 +263,25 @@ export class DieScene {
     this.renderer.setSize(w, h, false)
     // Desktop (the die's size changes across 1024px, so this runs then): the camera a
     // little lower, so the die reads more from the front. Phones keep the higher view.
-    const [y, target] = FRONTAL.matches ? [0.45, 0.06] : [0.9, 0.12]
+    // Home: lower still, at every size.
+    const [y, target] = this.options.home ? HOME_CAMERA : FRONTAL.matches ? [0.45, 0.06] : [0.9, 0.12]
     this.camera.position.set(0, y, 3.8)
     this.camera.lookAt(0, target, 0)
-    this.camera.aspect = w / h
+    // The die is framed in a square 1.5 times its box, centred on it. The canvas reaches
+    // beyond that square (trivia.css) only so the throw has room; the view is the same
+    // square, widened to the canvas, so the die keeps its size and place.
+    const box = this.container.parentElement?.clientWidth || w / FRAME
+    const frame = box * FRAME
+    const margin = (frame - box) / 2
+    this.camera.aspect = 1
+    this.camera.setViewOffset(
+      frame,
+      frame,
+      this.container.offsetLeft + margin,
+      this.container.offsetTop + margin,
+      w,
+      h,
+    )
     this.camera.updateProjectionMatrix()
     this.request()
   }
@@ -291,12 +317,12 @@ export class DieScene {
     } else if (this.spin) {
       const p = Math.min(1, (now - this.spin.start) / SPIN_MS)
       const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), easeInOut(p) * Math.PI * 2)
-      this.mesh.quaternion.copy(REST).premultiply(turn)
+      this.mesh.quaternion.copy(this.restPose).premultiply(turn)
       this.holder.position.y = Math.sin(p * Math.PI) * 0.12
       if (p >= 1) {
         const { done } = this.spin
         this.spin = null
-        this.mesh.quaternion.copy(REST)
+        this.mesh.quaternion.copy(this.restPose)
         this.holder.position.y = 0
         done()
       } else {

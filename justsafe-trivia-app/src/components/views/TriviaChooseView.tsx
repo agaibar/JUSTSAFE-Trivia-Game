@@ -60,8 +60,9 @@ function TriviaChooseView({
   // Another player chooses: theirs, as the server last said it.
   const selectedId = waitingFor ? shared : chosen
   // The selected category's world appears behind the screen (a preview; the question
-  // keeps it after Confirm). Presentation only: the choice is still made by Confirm.
-  useCategoryScene(selectedId)
+  // keeps it after Confirm). Presentation only: the choice is still made by Confirm. No
+  // selection yet: the common JUSTSAFE map.
+  useCategoryScene(selectedId ?? 'common')
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
   // In screen order: the heading, then each category with its Kit progress. (The turn was
