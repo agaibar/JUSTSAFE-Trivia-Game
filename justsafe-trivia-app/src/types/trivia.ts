@@ -2,7 +2,8 @@ import type { CategoryId } from '@/types/question'
 import type { Player, QuizAnswer, QuizDifficulty, TimePerQuestion } from '@/types/quiz'
 
 // Trivia: roll the die, answer a question of that category, and build the Resilience
-// Kit until it is complete. Variant Normal only (Express later).
+// Kit; with its four pieces, the final die gives a final question, and answering it right
+// completes the Kit and wins. Variant Normal only (Express later).
 
 // Each Kit piece is complete after this many correct answers in its category.
 export const DEFAULT_PARTS_PER_PIECE = 2
@@ -21,8 +22,8 @@ export interface TriviaConfig {
 // A category face, or a face that lets the player choose any category.
 export type DieFace = { kind: 'category'; categoryId: CategoryId } | { kind: 'choose' }
 
-// The answer record is the same as in the Quiz.
-export type TriviaAnswer = QuizAnswer
+// The answer record is the Quiz's, marked when it answered the final question.
+export type TriviaAnswer = QuizAnswer & { final?: true }
 
 // The current turn, from the roll on.
 export interface TriviaTurn {
@@ -31,6 +32,8 @@ export interface TriviaTurn {
   categoryId?: CategoryId
   // Drawn as soon as the category is known.
   questionId?: string
+  // Rolled with the four pieces: the final die (categories only) and its final question.
+  final?: true
 }
 
 // roll → rolled (the result is shown; Continue) → (choose →) question → feedback →

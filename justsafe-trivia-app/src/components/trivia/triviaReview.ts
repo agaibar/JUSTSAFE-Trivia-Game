@@ -18,6 +18,8 @@ export type TriviaReviewItem = {
   prompt: string
   selected: string
   isCorrect: boolean
+  // A final question (the player had the four Kit pieces).
+  final?: boolean
   // Only after a wrong answer: a correct answer is not repeated.
   correct?: string
   // The key message of the question's feedback ("Remember").
@@ -45,6 +47,7 @@ export function triviaReview(session: TriviaSession, bank: Question[], playerId:
         prompt: question.prompt,
         selected: answer.timedOut ? TIMED_OUT_ANSWER : textOf(answer.selectedOptionId),
         isCorrect: answer.isCorrect,
+        ...(answer.final ? { final: true } : {}),
         correct: answer.isCorrect ? undefined : textOf(question.correctOptionId),
         takeaway: question.feedback.takeaway,
       }

@@ -14,6 +14,11 @@ export function dieFaces(categoryIds: CategoryId[]): DieFace[] {
   ]
 }
 
+// The final die (rolled with the four Kit pieces): one face per category, no "choose".
+export function finalDieFaces(categoryIds: CategoryId[]): DieFace[] {
+  return categoryIds.map((categoryId): DieFace => ({ kind: 'category', categoryId }))
+}
+
 // Every face is equally likely.
 export function rollDie(faces: DieFace[], random: Random): DieFace {
   return faces[Math.floor(random() * faces.length)]

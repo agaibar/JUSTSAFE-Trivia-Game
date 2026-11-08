@@ -19,6 +19,11 @@ import type { Category, CategoryId, Question } from '@/types/question'
 vi.mock('@/accessibility/useAutoRead', () => ({ useAutoRead: () => {} }))
 vi.mock('@/components/accessibility/ListenButton', () => ({ default: () => null }))
 vi.mock('@/audio/useSoundCue', () => ({ useSoundCue: () => () => {} }))
+// The screens read the game-sounds setting (to time their readings): the defaults.
+vi.mock('@/accessibility/accessibilityContext', async () => {
+  const { DEFAULT_SETTINGS } = await import('@/accessibility/settings')
+  return { useAccessibility: () => ({ settings: DEFAULT_SETTINGS }) }
+})
 
 // A dialog's portal needs a document: rendered in place instead.
 vi.mock('radix-ui', async (original) => {

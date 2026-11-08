@@ -28,6 +28,7 @@ import {
   playerResultText,
 } from '@/history/historyText'
 import { playerTitle, useOneOpen } from '@/components/review/reviewState'
+import { FINAL_QUESTION_LABEL } from '@/components/trivia/triviaText'
 import { cn } from '@/lib/utils'
 import type { GameRecord, RecordedQuestion } from '@/types/gameRecord'
 
@@ -282,6 +283,12 @@ function QuestionItem({ question, chosenLabel }: { question: RecordedQuestion; c
   const Verdict = question.timedOut ? Clock : question.isCorrect ? CircleCheck : CircleX
   return (
     <li className="flex flex-col gap-2 rounded-xl border-2 border-border bg-background p-3">
+      {/* Trivia: the question that came with the four Kit pieces. */}
+      {question.final && (
+        <p className="self-start rounded-full bg-reward px-2 py-0.5 text-sm font-bold text-foreground">
+          {FINAL_QUESTION_LABEL}
+        </p>
+      )}
       <p className="font-semibold">{question.prompt}</p>
       <ul className="flex flex-col gap-1.5">
         {question.options.map((option) => {

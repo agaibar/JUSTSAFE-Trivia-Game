@@ -71,7 +71,10 @@ export function recordLines(record: GameRecord): { title: string; date: string; 
     ? record.players.length === 1
       ? 'Resilience Kit complete'
       : 'First to complete the Resilience Kit'
-    : `${formatCount(kitPieces.completed)} of ${kitPieces.total} Kit pieces`
+    : kitPieces.completed === kitPieces.total
+      ? // The four pieces, but someone else answered their final question first.
+        `${formatCount(kitPieces.completed)} of ${kitPieces.total} Kit pieces, final question not answered`
+      : `${formatCount(kitPieces.completed)} of ${kitPieces.total} Kit pieces`
   return { title: 'Trivia', date, mode, result: `${kit} · ${questions}` }
 }
 

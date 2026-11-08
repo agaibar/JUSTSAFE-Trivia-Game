@@ -26,6 +26,8 @@ export interface RecordedQuestion {
   selectedOptionId: string | null
   isCorrect: boolean
   timedOut?: true
+  // Trivia: a final question (the player had the four Kit pieces).
+  final?: true
   // The key message of the question's feedback ("Remember"), as shown after answering.
   takeaway?: string
 }
@@ -52,4 +54,7 @@ export interface GameRecord {
   categories: { id: CategoryId; name: string }[]
   // In play order.
   questions: RecordedQuestion[]
+  // Trivia played with the final question (2026-11-08): the game is won by answering it
+  // right. Absent on older records: won with the four pieces, as they were played.
+  finalRule?: true
 }

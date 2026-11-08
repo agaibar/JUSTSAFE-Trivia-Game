@@ -183,6 +183,8 @@ def game_snapshot(room: Room) -> dict | None:
         'parts_per_piece': state['config']['partsPerPiece'],
         'time_per_question': room.config.get('time_per_question'),
         'roll': turn.get('roll'),
+        # The final die and its final question (the player has the four Kit pieces).
+        'final': bool(turn.get('final')),
         'category_id': turn.get('categoryId'),
         'deadline_at': iso(room.deadline_at) if phase == 'question' else None,
         # Learning state only: when the game goes on by itself (null: held, or no timer).
@@ -205,6 +207,7 @@ def game_snapshot(room: Room) -> dict | None:
                 'selected_option_id': a['selectedOptionId'],
                 'is_correct': a['isCorrect'],
                 'timed_out': bool(a.get('timedOut')),
+                'final': bool(a.get('final')),
             }
             for a in state['answers']
         ],

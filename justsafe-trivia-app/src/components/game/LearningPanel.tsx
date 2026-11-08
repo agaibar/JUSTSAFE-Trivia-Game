@@ -3,6 +3,7 @@ import { Backpack, ShieldCheck } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { learningSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import { afterCue } from '@/audio/cues'
 import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { waitingToContinueText } from '@/components/trivia/triviaText'
@@ -38,11 +39,11 @@ type LearningPanelProps = {
   waitingFor?: string
   // The game goes on by itself after this learning state (absent: it waits for Next).
   autoContinue?: AutoContinue
+  // With game sounds, the automatic reading waits this long (default: the verdict's sound).
+  readingDelayMs?: number
   onNext: () => void
 }
 
-// The verdict's sound lasts under half a second: the reading starts after it.
-const AFTER_SOUND_MS = 450
 
 // Letters follow display order, as on the question screen.
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -64,6 +65,7 @@ function LearningPanel({
   answerLabel = 'Your answer',
   waitingFor,
   autoContinue,
+  readingDelayMs,
   onNext,
 }: LearningPanelProps) {
   const nextRef = useRef<HTMLButtonElement>(null)
@@ -80,14 +82,16 @@ function LearningPanel({
   // of time), then its automatic reading, a moment later so the two do not overlap.
   const play = useSoundCue()
   const { settings } = useAccessibility()
+  // No option chosen: the time ran out.
+  const cue = answer.selectedOptionId === null ? 'timeout' : answer.isCorrect ? 'correct' : 'learning'
   useEffect(() => {
-    // No option chosen: the time ran out.
-    play(answer.selectedOptionId === null ? 'timeout' : answer.isCorrect ? 'correct' : 'learning')
+    play(cue)
     // Once, as the learning state appears.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  // Mounted on Confirm: one automatic reading of the learning state; Next stops it.
-  useAutoRead('feedback', chunks, settings.gameSounds ? AFTER_SOUND_MS : 0)
+  // Mounted on Confirm: one automatic reading of the learning state, once the game's
+  // sounds are over (never over them); Next stops it.
+  useAutoRead('feedback', chunks, settings.gameSounds ? (readingDelayMs ?? afterCue(cue)) : 0)
 
   // Tell keyboard and screen-reader users the answer was evaluated: focus the verdict.
   // Keep the question in view when the result (verdict and answers) still fits below

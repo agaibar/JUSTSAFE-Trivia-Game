@@ -26,6 +26,8 @@ class GameInputSerializer(serializers.Serializer):
         min_value=1, max_value=services.MAX_PARTS_PER_PIECE, required=False, allow_null=True
     )
     categories = CategoryResultInputSerializer(many=True, allow_empty=False, max_length=services.MAX_CATEGORIES)
+    # Trivia: the account holder answered their final question right.
+    won = serializers.BooleanField(required=False, allow_null=True)
 
     def validate(self, data):
         try:

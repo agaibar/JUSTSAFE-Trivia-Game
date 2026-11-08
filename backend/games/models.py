@@ -54,6 +54,10 @@ class GameRecord(models.Model):
     difficulty = models.CharField(max_length=10, choices=Difficulty.choices)
     # Trivia: correct answers that complete one Kit piece. Quiz: none.
     parts_per_piece = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Trivia since the final question (2026-11-08): the account holder answered their final
+    # question right. Null: a Quiz, or a Trivia game saved before the final question (then
+    # won with the four pieces: services.won).
+    won = models.BooleanField(null=True, blank=True)
     finished_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

@@ -63,6 +63,17 @@ def correct_option(room):
     return content.question(room.state['turn']['questionId'])['correctOptionId']
 
 
+def to_final(room, player):
+    """From `player`'s first question (parts_per_piece=1, two categories): both pieces, then
+    the final die and the final question, still open."""
+    send(room, player, 'ANSWER', option_id=correct_option(room))
+    send(room, player, 'CONTINUE')
+    to_question(room, player, face=EXTREME_WEATHER)
+    send(room, player, 'ANSWER', option_id=correct_option(room))
+    send(room, player, 'CONTINUE')
+    to_question(room, player)
+
+
 def refused(test, code, operation, *args, **kwargs):
     with test.assertRaises(RoomError) as error:
         operation(*args, **kwargs)
@@ -203,9 +214,7 @@ class TurnTests(TestCase):
     def test_the_winning_answer_ends_the_game_at_once(self):
         room, ids, _ = game_room(parts_per_piece=1)
         to_question(room, ids['Host'])
-        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
-        send(room, ids['Host'], 'CONTINUE')
-        to_question(room, ids['Host'], face=EXTREME_WEATHER)
+        to_final(room, ids['Host'])
         change = send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
         self.assertEqual(names(change), ['ANSWER_SUBMITTED', 'ANSWER_REVEALED', 'GAME_FINISHED'])
         self.assertEqual(change.events[2][1], {'winner_id': ids['Host']})
@@ -410,6 +419,7 @@ class SnapshotTests(TestCase):
                     'selected_option_id': 'b',
                     'is_correct': False,
                     'timed_out': False,
+                    'final': False,
                 }
             ],
         )
@@ -489,9 +499,7 @@ class ForcedDisconnectionPolishTests(TestCase):
     def test_no_next_player_after_the_winning_answer(self):
         room, ids, _ = game_room(parts_per_piece=1)
         to_question(room, ids['Host'])
-        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
-        send(room, ids['Host'], 'CONTINUE')
-        to_question(room, ids['Host'], face=EXTREME_WEATHER)
+        to_final(room, ids['Host'])
         send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
         self.assertIsNone(self.next_shown(room))
 
@@ -777,10 +785,64 @@ class AutoContinueTests(TestCase):
     def test_the_winning_answer_has_no_automatic_continue(self):
         room, ids, _ = game_room(parts_per_piece=1)
         to_question(room, ids['Host'])
-        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
-        send(room, ids['Host'], 'CONTINUE')
-        to_question(room, ids['Host'], face=EXTREME_WEATHER)
+        to_final(room, ids['Host'])
         send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
         self.assertEqual(room.state['phase'], 'completed')
         self.assertIsNone(room.deadline_at)
         self.assertIsNone(room_snapshot(room)['game']['continue_at'])
+
+
+@override_settings(PLAY_CONTENT_DIR=str(CONTENT))
+class FinalQuestionTests(TestCase):
+    """With the four pieces, the final die and its final question; only that one wins."""
+
+    def test_the_four_pieces_bring_the_final_die_not_the_end(self):
+        room, ids, _ = game_room(parts_per_piece=1)
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
+        send(room, ids['Host'], 'CONTINUE')
+        to_question(room, ids['Host'], face=EXTREME_WEATHER)
+        change = send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
+        self.assertNotIn('GAME_FINISHED', names(change))
+        self.assertEqual(room.status, RoomStatus.PLAYING)
+        send(room, ids['Host'], 'CONTINUE')
+        # The final die: categories only (0.6 would be Choose on the normal die).
+        change = send(room, ids['Host'], 'ROLL', random=fixed(0.6))
+        self.assertEqual(
+            change.events,
+            [('DICE_ROLLED', {'participant_id': ids['Host'], 'roll': {'kind': 'category', 'categoryId': 'extreme-weather'}, 'final': True})],
+        )
+        self.assertTrue(room_snapshot(room)['game']['final'])
+        send(room, ids['Host'], 'CONTINUE', random=fixed(0.0))
+        self.assertEqual(room.state['phase'], 'question')
+
+    def test_a_missed_final_question_keeps_the_pieces_and_passes_the_turn(self):
+        room, ids, _ = game_room(parts_per_piece=1)
+        to_question(room, ids['Host'])
+        to_final(room, ids['Host'])
+        change = send(room, ids['Host'], 'ANSWER', option_id='b' if correct_option(room) != 'b' else 'c')
+        self.assertNotIn('GAME_FINISHED', names(change))
+        self.assertTrue(room_snapshot(room)['game']['answers'][-1]['final'])
+        # Its learning state goes on as any other (the automatic continue included).
+        self.assertEqual(room.deadline_kind, DeadlineKind.FEEDBACK)
+        self.assertEqual(names(send(room, ids['Host'], 'CONTINUE')), ['TURN_CHANGED'])
+        # Ana plays a normal turn; when the turn comes back, Host rolls the final die again.
+        send(room, ids['Ana'], 'ROLL', random=fixed(0.6))
+        self.assertNotIn('final', room.state['turn'])
+        send(room, ids['Ana'], 'CONTINUE')
+        send(room, ids['Ana'], 'CHOOSE_CATEGORY', random=fixed(0.0), category_id='climate-science')
+        send(room, ids['Ana'], 'ANSWER', option_id='b')
+        send(room, ids['Ana'], 'CONTINUE')
+        send(room, ids['Host'], 'ROLL', random=fixed(0.0))
+        self.assertTrue(room.state['turn']['final'])
+
+    def test_a_timed_out_final_question_is_a_miss(self):
+        room, ids, _ = game_room(parts_per_piece=1, time_per_question=30)
+        to_question(room, ids['Host'])
+        to_final(room, ids['Host'])
+        room.refresh_from_db()
+        rooms.expire(room, at(31))
+        room.refresh_from_db()
+        last = room.state['answers'][-1]
+        self.assertEqual((last['timedOut'], last['final'], last['isCorrect']), (True, True, False))
+        self.assertEqual(room.status, RoomStatus.PLAYING)

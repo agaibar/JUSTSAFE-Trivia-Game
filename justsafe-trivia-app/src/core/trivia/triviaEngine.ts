@@ -2,9 +2,9 @@
 // randomness are passed in, so the same logic can later run on a host or a server.
 import { checkQuizAvailability } from '@/core/quiz/questionPlan'
 import type { Random } from '@/core/random'
-import { dieFaces, rollDie } from '@/core/trivia/die'
+import { dieFaces, finalDieFaces, rollDie } from '@/core/trivia/die'
 import { drawTriviaQuestion } from '@/core/trivia/questionDraw'
-import { isKitComplete } from '@/core/trivia/triviaProgress'
+import { hasWon, isKitComplete } from '@/core/trivia/triviaProgress'
 import type { CategoryId, Question } from '@/types/question'
 import type { Player } from '@/types/quiz'
 import type { TriviaAction, TriviaConfig, TriviaSession } from '@/types/trivia'
@@ -42,18 +42,18 @@ function playerIndexAfter(session: TriviaSession, lastAnswerCorrect: boolean): n
 export function getNextPlayer(session: TriviaSession): Player | undefined {
   const last = session.answers.at(-1)
   if (session.phase !== 'feedback' || !last) return undefined
-  if (isKitComplete(session, getCurrentPlayer(session).id)) return undefined
+  if (hasWon(session, getCurrentPlayer(session).id)) return undefined
   return session.config.players[playerIndexAfter(session, last.isCorrect)]
 }
 
-// While the learning state of an answer is shown: the player whose Kit that answer just
-// completed (the game is over and ends on Continue), or undefined. The interface celebrates
-// it; the learning state stays available until the player goes on to the results.
+// While the learning state of an answer is shown: the player whose final question that
+// answer got right (their Kit is complete; the game is over and ends on Continue), or
+// undefined. The interface celebrates it; the learning state stays available until the
+// player goes on to the results.
 export function getKitCompletedBy(session: TriviaSession): Player | undefined {
   const last = session.answers.at(-1)
-  if (session.phase !== 'feedback' || !last?.isCorrect) return undefined
-  const player = getCurrentPlayer(session)
-  return isKitComplete(session, player.id) ? player : undefined
+  if (session.phase !== 'feedback' || !last?.final || !last.isCorrect) return undefined
+  return getCurrentPlayer(session)
 }
 
 export function getCurrentTriviaQuestion(session: TriviaSession, questions: Question[]): Question | undefined {
@@ -86,6 +86,11 @@ export function triviaTransition(
   switch (action.type) {
     case 'ROLL': {
       if (session.phase !== 'roll') return session
+      // With the four pieces: the final die (categories only) for the final question.
+      if (isKitComplete(session, getCurrentPlayer(session).id)) {
+        const roll = rollDie(finalDieFaces(session.config.categoryIds), random)
+        return { ...session, phase: 'rolled', turn: { roll, final: true } }
+      }
       const roll = rollDie(dieFaces(session.config.categoryIds), random)
       return { ...session, phase: 'rolled', turn: { roll } }
     }
@@ -109,6 +114,7 @@ export function triviaTransition(
             categoryId: question.categoryId,
             selectedOptionId: action.optionId,
             isCorrect: question.correctOptionId === action.optionId,
+            ...(session.turn?.final && { final: true as const }),
           },
         ],
       }
@@ -129,6 +135,7 @@ export function triviaTransition(
             selectedOptionId: null,
             isCorrect: false,
             timedOut: true,
+            ...(session.turn.final && { final: true as const }),
           },
         ],
       }
@@ -143,9 +150,10 @@ export function triviaTransition(
       }
       const last = session.answers.at(-1)
       if (session.phase !== 'feedback' || !last) return session
-      // The game ends as soon as the player who just answered has completed their Kit
-      // (no further roll).
-      if (isKitComplete(session, getCurrentPlayer(session).id)) return { ...session, phase: 'completed' }
+      // The game ends as soon as the player who just answered got their final question
+      // right (no further roll). A missed final question keeps the four pieces: the turn
+      // rule applies, and that player's next turn rolls the final die again.
+      if (hasWon(session, getCurrentPlayer(session).id)) return { ...session, phase: 'completed' }
       return {
         ...session,
         phase: 'roll',

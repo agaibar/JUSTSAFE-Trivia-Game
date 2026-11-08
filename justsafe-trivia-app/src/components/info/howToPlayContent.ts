@@ -45,6 +45,14 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    id: 'trivia-final',
+    heading: 'Trivia: the final question',
+    paragraphs: [
+      'In Trivia, roll the die to get a category, then answer its question. Each piece of your Kit has two parts; a correct answer earns one.',
+      'With all four pieces, your next turn rolls the final die: its faces are hidden until it lands on a category, with no Choose face. Answer that final question correctly to complete your Resilience Kit and finish the game. If you miss it, you keep your four pieces: the game goes on as after any answer, and your next turn brings a new final question. With several players, the first to answer their final question correctly completes the Kit first.',
+    ],
+  },
+  {
     id: 'one-device',
     heading: 'Multiplayer on one device',
     paragraphs: [
@@ -77,7 +85,7 @@ export const SECTIONS: Section[] = [
       'In Trivia, players take turns in the order they joined, the host first. Every device shows the same game, but only the player whose turn it is can roll, choose and answer; the others watch and learn too. A correct answer lets you roll again; a wrong answer passes the turn.',
       'If the room has a time limit, the time left is shown under the question. When it runs out, the answer counts as wrong, the correct answer is shown and the turn passes.',
       'A facilitator finds the session in their Profile, under Recent games, marked Facilitator: every player’s questions and answers can be reviewed there. It is not counted as a game they played.',
-      'If your device loses the connection, come back within 30 seconds to keep your turn. After that, your turns are skipped until you are back, and you play again at your next turn. The game ends as soon as a player completes their Resilience Kit; each device then shows the results.',
+      'If your device loses the connection, come back within 30 seconds to keep your turn. After that, your turns are skipped until you are back, and you play again at your next turn. The game ends as soon as a player answers their final question correctly; each device then shows the results.',
     ],
   },
   {

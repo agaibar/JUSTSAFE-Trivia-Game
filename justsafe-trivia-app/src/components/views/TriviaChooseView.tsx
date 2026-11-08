@@ -1,6 +1,10 @@
-import { useId, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { CheckCircle2, CircleCheck, Info } from 'lucide-react'
+import { useAccessibility } from '@/accessibility/accessibilityContext'
+import { speech } from '@/accessibility/speech'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import { afterCue } from '@/audio/cues'
+import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import { useCategoryScene } from '@/components/layout/sceneContext'
@@ -71,7 +75,29 @@ function TriviaChooseView({
   const waiting = waitingFor ? [waitingToChooseText(waitingFor)] : []
   // "You rolled: Choose." (or "Ana rolled: Choose.") before the instruction.
   const rolled = afterRoll ? [`${waitingFor ? rolledByLabel(waitingFor) : ROLLED_LABEL}: ${CHOOSE_FACE_LABEL}.`] : []
-  useAutoRead('choose', [...rolled, `${CHOOSE_TITLE}.`, ...categoryChunks, ...waiting])
+  // After the die: once its landing's sound is over.
+  const { settings } = useAccessibility()
+  useAutoRead(
+    'choose',
+    [...rolled, `${CHOOSE_TITLE}.`, ...categoryChunks, ...waiting],
+    afterRoll && settings.gameSounds ? afterCue('landChoose') : 0,
+  )
+  // Selecting a category plays its short accent (on every device of a room, from the
+  // shared choice); confirming it plays it once more. Very short, so they never pile up;
+  // not over a reading in progress (the selection is said by the radio itself).
+  const play = useSoundCue()
+  const playPick = useCallback(
+    (id: CategoryId) => {
+      const state = speech.getState()
+      if (!state.speaking) play(`pick-${id}`)
+    },
+    [play],
+  )
+  const picked = useRef(selectedId)
+  useEffect(() => {
+    if (selectedId && selectedId !== picked.current) playPick(selectedId)
+    picked.current = selectedId
+  }, [selectedId, playPick])
   const listenChunks = [
     ...(turnLabel ? [`${turnLabel}.`] : []),
     ...rolled,
@@ -81,8 +107,10 @@ function TriviaChooseView({
   ]
 
   const confirm = () => {
-    if (selectedId) onConfirm(selectedId)
-    else setMissingAttempts((n) => n + 1)
+    if (selectedId) {
+      play(`pick-${selectedId}`)
+      onConfirm(selectedId)
+    } else setMissingAttempts((n) => n + 1)
   }
 
   return (

@@ -13,6 +13,8 @@ import {
   triviaTransition,
 } from '@/core/trivia/triviaEngine'
 import {
+  hasWon,
+  isInFinal,
   isKitComplete,
   questionsPlayed,
   triviaCategoryStats,
@@ -275,7 +277,7 @@ describe('trivia Kit', () => {
     expect(triviaRewardForLastAnswer(s, 'p1')).toMatchObject({ kind: 'already-complete' })
   })
 
-  it('the game ends after the answer that completes the Kit', () => {
+  it('the four pieces bring the final die; only the final question answered right ends the game', () => {
     let s = createTriviaSession(makeConfig(), bank)
     const plays: [number, string, CategoryId?][] = [
       [0, CORRECT],
@@ -295,18 +297,55 @@ describe('trivia Kit', () => {
     s = turn(s, ...plays.at(-1)!)
     expect(triviaRewardForLastAnswer(s, 'p1')).toMatchObject({ kind: 'part', pieceCompleted: true, kitCompleted: true })
     expect(isKitComplete(s, 'p1')).toBe(true)
-    // The learning state of the last answer is shown before the game ends.
+    // The four pieces are not the end: no celebration yet, the game goes on.
+    expect(getKitCompletedBy(s)).toBeUndefined()
+    expect(hasWon(s, 'p1')).toBe(false)
+    s = next(s)
+    expect(s.phase).toBe('roll')
+
+    // The final die: categories only (face 4 would be "choose" on the normal die).
+    s = triviaTransition(s, { type: 'ROLL' }, bank, face(CHOOSE))
+    expect(s.turn).toEqual({ roll: { kind: 'category', categoryId: 'disinformation' }, final: true })
+    s = triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
+    expect(s.phase).toBe('question')
+    // Missed: the pieces stay, its learning state as usual, then the final die again.
+    s = triviaTransition(s, { type: 'ANSWER', optionId: WRONG }, bank, seededRandom(1))
+    expect(s.answers.at(-1)).toMatchObject({ final: true, isCorrect: false })
+    expect(triviaRewardForLastAnswer(s, 'p1')).toEqual({ kind: 'final', correct: false })
+    expect(isInFinal(s, 'p1')).toBe(true)
+    expect(getKitCompletedBy(s)).toBeUndefined()
+    s = next(s)
+    expect(s.phase).toBe('roll')
+    s = turn(s, 0, CORRECT)
+    expect(s.turn?.final).toBe(true)
+    expect(triviaRewardForLastAnswer(s, 'p1')).toEqual({ kind: 'final', correct: true })
+    expect(getKitCompletedBy(s)?.id).toBe('p1')
+    expect(hasWon(s, 'p1')).toBe(true)
+    // The learning state of the final answer is shown before the game ends.
     expect(s.phase).toBe('feedback')
     s = next(s)
     expect(s.phase).toBe('completed')
-    expect(questionsPlayed(s, 'p1')).toBe(9)
-    // Per category, in configuration order: Extreme Weather had one wrong answer.
+    expect(questionsPlayed(s, 'p1')).toBe(11)
+    // Per category, in configuration order: Extreme Weather had one wrong answer; the
+    // final questions count in their category (Disinformation missed, Climate Science right).
     expect(triviaCategoryStats(s, 'p1')).toEqual([
-      { categoryId: 'climate-science', correct: 2, answered: 2 },
+      { categoryId: 'climate-science', correct: 3, answered: 3 },
       { categoryId: 'extreme-weather', correct: 2, answered: 3 },
       { categoryId: 'climate-justice', correct: 2, answered: 2 },
-      { categoryId: 'disinformation', correct: 2, answered: 2 },
+      { categoryId: 'disinformation', correct: 2, answered: 3 },
     ])
+  })
+
+  it('a timed-out final question is a miss: marked final, the pieces stay', () => {
+    let s = createTriviaSession(makeConfig({ partsPerPiece: 1 }), bank)
+    for (const faceIndex of [0, 1, 2]) s = next(turn(s, faceIndex, CORRECT))
+    s = next(turn(s, 3, CORRECT))
+    s = triviaTransition(s, { type: 'ROLL' }, bank, face(0))
+    s = triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
+    s = triviaTransition(s, { type: 'TIMEOUT' }, bank, seededRandom(1))
+    expect(s.answers.at(-1)).toMatchObject({ final: true, timedOut: true, isCorrect: false })
+    expect(isKitComplete(s, 'p1')).toBe(true)
+    expect(next(s).phase).toBe('roll')
   })
 
   it('a whole game with random rolls and answers always completes the Kit', () => {
@@ -393,13 +432,14 @@ describe('One device: turns and independent Kits', () => {
     expect(order).toEqual(['p1', 'p1', 'p2', 'p3', 'p3', 'p3', 'p4', 'p1'])
   })
 
-  it('the player who completes their Kit ends the game at once (no further roll)', () => {
+  it('the player who answers their final question right ends the game at once (no further roll)', () => {
     let s = createTriviaSession(makeConfig({ players: playersOf(3) }), bank)
     // p1 answers everything right: eight parts, never losing the turn.
-    const faces = [0, 0, 1, 1, 2, 2, 3, 3]
-    for (const faceIndex of faces.slice(0, -1)) s = next(play(s, faceIndex, CORRECT))
-    s = play(s, 3, CORRECT)
+    for (const faceIndex of [0, 0, 1, 1, 2, 2, 3, 3]) s = next(play(s, faceIndex, CORRECT))
     expect(isKitComplete(s, 'p1')).toBe(true)
+    // Still p1 (the correct answer kept the turn): the final die.
+    expect(who(s)).toBe('p1')
+    s = play(s, 1, CORRECT)
     expect(getNextPlayer(s)).toBeUndefined()
     s = next(s)
     expect(s.phase).toBe('completed')
@@ -407,12 +447,31 @@ describe('One device: turns and independent Kits', () => {
     expect(questionsPlayed(s, 'p2')).toBe(0)
   })
 
-  it('the answer that completes a Kit is known during its learning state (for the celebration)', () => {
+  it('a missed final question passes the turn; the others play normally; the final die comes back', () => {
     let s = createTriviaSession(makeConfig({ players: playersOf(2) }), bank)
-    const faces = [0, 0, 1, 1, 2, 2, 3, 3]
-    for (const faceIndex of faces.slice(0, -1)) {
+    for (const faceIndex of [0, 0, 1, 1, 2, 2, 3, 3]) s = next(play(s, faceIndex, CORRECT))
+    s = play(s, 0, WRONG)
+    expect(s.answers.at(-1)?.final).toBe(true)
+    expect(getNextPlayer(s)?.id).toBe('p2')
+    s = next(s)
+    // p2 rolls the normal die ("choose" is still on it) and keeps playing while right.
+    s = triviaTransition(s, { type: 'ROLL' }, bank, face(CHOOSE))
+    expect(s.turn).toEqual({ roll: { kind: 'choose' } })
+    s = triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
+    s = triviaTransition(s, { type: 'CHOOSE_CATEGORY', categoryId: 'climate-justice' }, bank, seededRandom(1))
+    s = next(triviaTransition(s, { type: 'ANSWER', optionId: WRONG }, bank, seededRandom(1)))
+    // Back to p1: the four pieces are still there, and the final die again.
+    expect(who(s)).toBe('p1')
+    expect(parts(s, 'p1')).toEqual([2, 2, 2, 2])
+    s = triviaTransition(s, { type: 'ROLL' }, bank, face(CHOOSE))
+    expect(s.turn?.final).toBe(true)
+  })
+
+  it('the final answer that completes a Kit is known during its learning state (for the celebration)', () => {
+    let s = createTriviaSession(makeConfig({ players: playersOf(2) }), bank)
+    for (const faceIndex of [0, 0, 1, 1, 2, 2, 3, 3]) {
       s = play(s, faceIndex, CORRECT)
-      // Not before the last part.
+      // Not before the final question, the fourth piece included.
       expect(getKitCompletedBy(s)).toBeUndefined()
       s = next(s)
     }
@@ -441,7 +500,7 @@ describe('One device: turns and independent Kits', () => {
     expect(triviaRewardForLastAnswer(s, 'p1')).toEqual({ kind: 'none' })
   })
 
-  it('a whole 4-player game with random play ends with one complete Kit', () => {
+  it('a whole 4-player game with random play ends with one final question answered right', () => {
     const random = seededRandom(11)
     let s = createTriviaSession(makeConfig({ players: playersOf(4), difficulty: 'both' }), makeBank(1))
     for (let turns = 0; s.phase !== 'completed' && turns < 2000; turns++) {
@@ -461,6 +520,7 @@ describe('One device: turns and independent Kits', () => {
       }
     }
     expect(s.phase).toBe('completed')
-    expect(['p1', 'p2', 'p3', 'p4'].filter((id) => isKitComplete(s, id))).toEqual([who(s)])
+    expect(['p1', 'p2', 'p3', 'p4'].filter((id) => hasWon(s, id))).toEqual([who(s)])
+    expect(isKitComplete(s, who(s))).toBe(true)
   })
 })

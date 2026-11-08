@@ -1,5 +1,5 @@
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
-import { QUESTION_CATEGORY_LABEL } from '@/components/trivia/triviaText'
+import { FINAL_QUESTION_LABEL, QUESTION_CATEGORY_LABEL } from '@/components/trivia/triviaText'
 import type { Category } from '@/types/question'
 import './trivia.css'
 
@@ -7,7 +7,8 @@ import './trivia.css'
 // in the category colour (white on it 6.7:1 or more), with its icon on a white tile and
 // its name, as the context of the question (the shared question card does not repeat
 // it). Decorative colour: the name is always there. It unfolds as the question arrives.
-function TriviaQuestionHeader({ category }: { category: Category }) {
+// The final question says so, on a gold label, in place of "Category".
+function TriviaQuestionHeader({ category, final = false }: { category: Category; final?: boolean }) {
   const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
   return (
     <div
@@ -21,7 +22,11 @@ function TriviaQuestionHeader({ category }: { category: Category }) {
         <Icon className="size-6 lg:size-7" />
       </span>
       <p className="flex flex-col leading-tight">
-        <span className="eyebrow">{QUESTION_CATEGORY_LABEL}</span>
+        {final ? (
+          <span className="eyebrow self-start rounded-full bg-reward px-2 py-0.5 text-foreground">{FINAL_QUESTION_LABEL}</span>
+        ) : (
+          <span className="eyebrow">{QUESTION_CATEGORY_LABEL}</span>
+        )}
         <span className="text-xl font-extrabold lg:text-2xl">{category.name}</span>
       </p>
     </div>

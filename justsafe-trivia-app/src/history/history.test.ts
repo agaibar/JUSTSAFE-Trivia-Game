@@ -15,7 +15,7 @@ import type { GameRecord } from '@/types/gameRecord'
 import type { Category, CategoryId } from '@/types/question'
 import type { QuizAnswer, QuizSession } from '@/types/quiz'
 import type { RoomSnapshot } from '@/types/room'
-import type { TriviaSession } from '@/types/trivia'
+import type { TriviaAnswer, TriviaSession } from '@/types/trivia'
 
 const ALL: CategoryId[] = ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation']
 const categories: Category[] = ALL.map((id) => ({
@@ -37,7 +37,7 @@ const answer = (playerId: string, questionId: string, isCorrect: boolean, timedO
 
 const meta = { id: 'game-1', finishedAt: '2026-11-05T10:00:00.000Z' }
 
-function triviaSession(players: { id: string; name: string }[], answers: QuizAnswer[]): TriviaSession {
+function triviaSession(players: { id: string; name: string }[], answers: TriviaAnswer[]): TriviaSession {
   return {
     config: { players, categoryIds: ALL, difficulty: 'basic', partsPerPiece: 2, timePerQuestion: 30 },
     turnIndex: answers.length,
@@ -47,15 +47,16 @@ function triviaSession(players: { id: string; name: string }[], answers: QuizAns
   }
 }
 
-// María completes her Kit (2 correct in every category), with one wrong answer and one
-// time out on the way.
+// María completes her Kit (2 correct in every category, then her final question right),
+// with one wrong answer and one time out on the way.
+const fourPieces = [
+  answer('p1', 'climate-science-1', false),
+  answer('p1', 'extreme-weather-1', false, true),
+  ...ALL.flatMap((c) => [answer('p1', `${c}-1`, true), answer('p1', `${c}-2`, true)]),
+]
 const wonBySingle = triviaSession(
   [{ id: 'p1', name: 'María' }],
-  [
-    answer('p1', 'climate-science-1', false),
-    answer('p1', 'extreme-weather-1', false, true),
-    ...ALL.flatMap((c) => [answer('p1', `${c}-1`, true), answer('p1', `${c}-2`, true)]),
-  ],
+  [...fourPieces, { ...answer('p1', 'climate-science-1', true), final: true as const }],
 )
 
 describe('a finished game as this device records it', () => {
@@ -74,7 +75,9 @@ describe('a finished game as this device records it', () => {
       players: [{ id: 'p1', name: 'María' }],
     })
     expect(record.categories.map((c) => c.name)).toEqual(ALL.map((c) => `Name of ${c}`))
-    expect(record.questions).toHaveLength(10)
+    expect(record.questions).toHaveLength(11)
+    expect(record.finalRule).toBe(true)
+    expect(record.questions[10]).toMatchObject({ final: true, isCorrect: true })
     expect(record.questions[0]).toEqual({
       questionId: 'climate-science-1',
       categoryId: 'climate-science',
@@ -127,15 +130,24 @@ describe('a finished game as this device records it', () => {
     expect(onlyIncorrect(juan.categories[3].questions).map((q) => q.timedOut)).toEqual([true])
   })
 
-  it('derives the result: Kit complete for the winner', () => {
+  it('derives the result: Kit complete for the winner (the final question answered right)', () => {
     const record = triviaRecord(wonBySingle, bank, categories, meta)
-    expect(recordSummary(record)).toEqual({ answered: 10, correct: 8, kitPieces: { completed: 4, total: 4 }, won: true })
+    expect(recordSummary(record)).toEqual({ answered: 11, correct: 9, kitPieces: { completed: 4, total: 4 }, won: true })
     expect(recordLines(record)).toEqual({
       title: 'Trivia',
       date: '5 Nov 2026',
       mode: 'Single Player',
-      result: 'Resilience Kit complete · 10 questions · 8 correct',
+      result: 'Resilience Kit complete · 11 questions · 9 correct',
     })
+  })
+
+  it('four pieces without the final question answered right are not a win; older records keep theirs', () => {
+    const notYet = triviaRecord(triviaSession([{ id: 'p1', name: 'María' }], fourPieces), bank, categories, meta)
+    expect(recordSummary(notYet).won).toBe(false)
+    expect(recordLines(notYet).result).toBe('4 of 4 Kit pieces, final question not answered · 10 questions · 8 correct')
+    // Recorded before the final question existed: won with the four pieces, as played.
+    const { finalRule: _rule, ...older } = notYet
+    expect(recordSummary(older).won).toBe(true)
   })
 
   it('One device: every player’s questions, the result is Player 1’s', () => {
@@ -284,8 +296,8 @@ describe('the profile of this device', () => {
     expect(profile.statistics.trivia).toEqual({
       gamesPlayed: 12,
       gamesWon: 12,
-      questionsAnswered: 120,
-      correctAnswers: 96,
+      questionsAnswered: 132,
+      correctAnswers: 108,
     })
     expect(profile.statistics.quiz).toEqual(EMPTY_STATISTICS.quiz)
   })

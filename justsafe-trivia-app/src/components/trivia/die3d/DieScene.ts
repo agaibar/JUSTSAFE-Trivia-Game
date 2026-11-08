@@ -192,6 +192,21 @@ export class DieScene {
     this.request()
   }
 
+  // One face drawn again (the final die: its hidden face reveals its category on landing).
+  setFace(side: number, canvas: HTMLCanvasElement) {
+    const material = this.materials[side]
+    if (!(material instanceof THREE.MeshStandardMaterial)) return
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
+    material.map?.dispose()
+    material.map = texture
+    material.roughness = 0.55
+    material.metalness = 0
+    material.needsUpdate = true
+    this.request()
+  }
+
   // Back at rest, ready to be thrown.
   rest() {
     this.state = 'idle'

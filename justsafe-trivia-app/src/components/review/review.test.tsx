@@ -126,17 +126,30 @@ describe('Quiz result: the category cards are the way into the questions', () =>
     expect(html).toContain('Open a player, then a category, to see the questions and answers.')
   })
 
-  it('marks the player clearly ahead, keeping the setup order; nobody on a tie', () => {
+  it('lists players from most to fewest correct answers, each keeping their number; equal scores keep setup order', () => {
     const players = [
       { id: 'p1', name: 'Ana' },
       { id: 'p2', name: 'Juan' },
+      { id: 'p3', name: 'Lucía' },
     ]
-    const ahead = quizResult(players, ['p2'])
+    const ahead = quizResult(players, ['p3'])
     expect(count(ahead, 'Most correct answers')).toBe(1)
     expect(ahead).toMatch(/See questions and answers<\/span><span[^>]*>.*Most correct answers/)
+    // Lucía first (information only: no positions or medals), still "Player 3".
+    expect(ahead.indexOf('Player 3 — Lucía')).toBeLessThan(ahead.indexOf('Player 1 — Ana'))
+    expect(ahead.indexOf('Player 3 — Lucía')).toBeLessThan(ahead.indexOf('Most correct answers'))
     expect(ahead.indexOf('Player 1 — Ana')).toBeLessThan(ahead.indexOf('Player 2 — Juan'))
-    expect(ahead.indexOf('Player 2 — Juan')).toBeLessThan(ahead.indexOf('Most correct answers'))
-    expect(quizResult(players)).not.toContain('Most correct answers')
+    expect(ahead).not.toMatch(/1st|2nd|Winner|Podium/)
+    const tie = quizResult(players)
+    expect(tie).not.toContain('Most correct answers')
+    expect(tie.indexOf('Player 1 — Ana')).toBeLessThan(tie.indexOf('Player 2 — Juan'))
+  })
+
+  it('a category with every answer right shows the green tick only (written for screen readers)', () => {
+    const html = quizResult([{ id: 'p1', name: 'Ana' }], ['p1'])
+    expect(html).toContain(', 1 correct of 1, all correct')
+    expect(html).not.toContain('>All correct<')
+    expect(html).toContain('lucide-circle-check-big')
   })
 })
 

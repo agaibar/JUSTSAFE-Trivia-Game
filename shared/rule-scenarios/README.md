@@ -37,6 +37,7 @@ A rule changed on one side only makes the other suite fail.
 | Rule | What it checks |
 |---|---|
 | `die_faces` | one face per category, in order, then two Choose faces |
+| `final_die_faces` | the final die (four Kit pieces): one face per category, no Choose |
 | `roll_die` | the face for a random number in [0, 1): `floor(r × faces)` |
 | `next_player` | a correct answer keeps the turn; a wrong one passes it, wrapping round |
 | `kit` | each piece's parts and state from the answers, and whether the Kit is complete |

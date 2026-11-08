@@ -1,8 +1,14 @@
 import { useEffect, useRef } from 'react'
+import { Backpack, CircleHelp } from 'lucide-react'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
-import TriviaKitMap from '@/components/trivia/TriviaKitMap'
+import TriviaKitMap, { type KitCore } from '@/components/trivia/TriviaKitMap'
 import TriviaKitPiece, { type KitPieceHighlight } from '@/components/trivia/TriviaKitPiece'
-import { KIT_ROW_LABEL, playerKitLabel } from '@/components/trivia/triviaText'
+import {
+  FINAL_PENDING_STATUS,
+  KIT_COMPLETE_STATUS,
+  KIT_ROW_LABEL,
+  playerKitLabel,
+} from '@/components/trivia/triviaText'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
 import type { Category, CategoryId } from '@/types/question'
@@ -20,6 +26,8 @@ type TriviaKitRowProps = {
   activeCategoryId?: CategoryId
   // Desktop, before the roll and on its result: the die screen beside the Kit.
   besideDie?: boolean
+  // The four pieces: the final question still to answer, or answered right (complete).
+  core?: Exclude<KitCore, 'none'>
 }
 
 // The Resilience Kit of the player who is playing, always visible during a Trivia game:
@@ -27,7 +35,7 @@ type TriviaKitRowProps = {
 // moment (also while scrolling the learning state). Narrow screens show icon + progress;
 // the name appears from 640px. Every piece has a full accessible name. Desktop: the Kit
 // itself (V5.2) above the pieces, which then name each part of it.
-function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, besideDie = false }: TriviaKitRowProps) {
+function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, besideDie = false, core }: TriviaKitRowProps) {
   const ref = useRef<HTMLElement>(null)
 
   // Tells the page how tall the sticky bar is (scroll-padding-top in index.css), so
@@ -53,6 +61,7 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, be
       ref={ref}
       aria-labelledby="kit-row-title"
       className={cn(
+        'trivia-kit-row',
         // Phones and tablets: a full-width bar stuck to the top of the screen.
         // Opaque, never blurred: the category world behind it stays crisp (V5.2).
         'sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-1 sm:-mx-6 sm:px-6 sm:py-2',
@@ -101,6 +110,7 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, be
         playerId={playerId}
         activeCategoryId={activeCategoryId}
         highlight={highlight}
+        core={core ?? 'none'}
         // Its size follows the screen's height (what the four pieces leave of it), so the
         // Kit matches the die and its panel beside it and still fits a short laptop screen.
         className="trivia-kit-swap mx-auto mb-4 hidden w-full max-w-[min(16rem,46svh_-_8rem)] lg:block xl:mb-5 xl:max-w-[min(18rem,50svh_-_9rem)]"
@@ -119,6 +129,24 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, be
           />
         ))}
       </ul>
+      {/* The four pieces: the final question to answer, then the complete Kit — in words,
+          on every screen (the Kit's core says it in gold from 1024px only). */}
+      {core && (
+        <p
+          key={core}
+          className={cn(
+            'trivia-kit-status mt-1.5 flex items-center justify-center gap-1.5 rounded-full border-2 px-2 py-0.5 text-sm font-bold sm:mt-2 lg:mt-3 lg:text-base',
+            core === 'complete' ? 'border-reward-border bg-reward text-foreground' : 'border-reward-border bg-card text-reward-foreground',
+          )}
+        >
+          {core === 'complete' ? (
+            <Backpack aria-hidden="true" className="size-4 shrink-0 lg:size-5" />
+          ) : (
+            <CircleHelp aria-hidden="true" className="size-4 shrink-0 lg:size-5" />
+          )}
+          {core === 'complete' ? KIT_COMPLETE_STATUS : FINAL_PENDING_STATUS}
+        </p>
+      )}
     </section>
   )
 }

@@ -132,6 +132,7 @@ export async function saveFinishedGame(game: FinishedGame): Promise<SavedGame> {
     player_count: game.playerCount,
     difficulty: game.difficulty,
     ...(game.partsPerPiece !== undefined && { parts_per_piece: game.partsPerPiece }),
+    ...(game.won !== undefined && { won: game.won }),
     categories: game.categories.map((c) => ({ category_id: c.categoryId, answered: c.answered, correct: c.correct })),
   }
   return toSavedGame(await apiRequest<SavedGameJson>('POST', 'games/', { body }))

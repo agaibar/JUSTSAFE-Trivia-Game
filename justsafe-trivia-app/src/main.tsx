@@ -13,14 +13,24 @@ const ConnectionCheck =
     ? lazy(() => import('./components/dev/ConnectionCheck.tsx'))
     : null
 
+// Development only: /sound-lab compares the generated sound variants; the game then uses
+// the ones last tried in this browser. Removed from production builds.
+const SoundLab =
+  import.meta.env.DEV && window.location.pathname === '/sound-lab'
+    ? lazy(() => import('./components/dev/SoundLab.tsx'))
+    : null
+if (import.meta.env.DEV) void import('./components/dev/soundLabStore.ts').then((lab) => lab.applyStoredVariants())
+
 // Game sounds may only start after the first press or key (browsers' autoplay rule).
 unlockSoundsOnInteraction()
 
+const DevPage = ConnectionCheck ?? SoundLab
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {ConnectionCheck ? (
+    {DevPage ? (
       <Suspense>
-        <ConnectionCheck />
+        <DevPage />
       </Suspense>
     ) : (
       <AccessibilityProvider>

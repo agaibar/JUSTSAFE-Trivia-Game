@@ -6,11 +6,14 @@ and randomness are passed in (`random` is a function returning a number in [0, 1
 The session has the same camelCase shape as the TypeScript `TriviaSession`, so the shared
 scenarios compare them directly. Server-only additions: an answer's `timedOut` (and its
 `selectedOptionId` null), and `winnerId` once the game is over.
+
+With the four Kit pieces a player's turns roll the final die (categories only; the turn and
+its answer carry `final: true`); answering that final question right wins.
 """
 
 from math import floor
 
-from play.rules.trivia import Answer, die_faces, is_kit_complete, next_player_index, roll_die
+from play.rules.trivia import Answer, die_faces, final_die_faces, is_kit_complete, next_player_index, roll_die
 
 
 def new_session(players: list[dict], category_ids: list[str], difficulty: str, parts_per_piece: int) -> dict:
@@ -37,10 +40,20 @@ def _answers(state: dict) -> list[Answer]:
     return [Answer(a['playerId'], a['categoryId'], a['isCorrect']) for a in state['answers']]
 
 
-def has_won(state: dict, player_id: str) -> bool:
-    """This player's Kit is complete (TS: isKitComplete)."""
+def kit_complete(state: dict, player_id: str) -> bool:
+    """This player has the four pieces: their turns roll the final die (TS: isKitComplete)."""
     config = state['config']
     return is_kit_complete(config['categoryIds'], config['partsPerPiece'], _answers(state), player_id)
+
+
+def has_won(state: dict, player_id: str) -> bool:
+    """This player answered their final question right: the Kit is complete (TS: hasWon)."""
+    return any(a['playerId'] == player_id and a.get('final') and a['isCorrect'] for a in state['answers'])
+
+
+def _final(state: dict) -> dict:
+    """The answer's mark when its turn is a final question."""
+    return {'final': True} if state.get('turn', {}).get('final') else {}
 
 
 def draw_question(questions: list[dict], difficulty: str, category_id: str, asked_ids: list[str], random) -> str | None:
@@ -84,7 +97,11 @@ def transition(state: dict, action: dict, questions: list[dict], random) -> dict
     if kind == 'ROLL':
         if phase != 'roll':
             return state
-        return {**state, 'phase': 'rolled', 'turn': {'roll': roll_die(die_faces(state['config']['categoryIds']), random())}}
+        category_ids = state['config']['categoryIds']
+        if kit_complete(state, current_player_id(state)):
+            # The four pieces: the final die (categories only) for the final question.
+            return {**state, 'phase': 'rolled', 'turn': {'roll': roll_die(final_die_faces(category_ids), random()), 'final': True}}
+        return {**state, 'phase': 'rolled', 'turn': {'roll': roll_die(die_faces(category_ids), random())}}
     if kind == 'CHOOSE_CATEGORY':
         if phase != 'choose' or action.get('categoryId') not in state['config']['categoryIds']:
             return state
@@ -101,6 +118,7 @@ def transition(state: dict, action: dict, questions: list[dict], random) -> dict
             'categoryId': question['categoryId'],
             'selectedOptionId': action['optionId'],
             'isCorrect': question['correctOptionId'] == action['optionId'],
+            **_final(state),
         }
         return {**state, 'phase': 'feedback', 'answers': [*state['answers'], answer]}
     if kind == 'CONTINUE':
@@ -134,6 +152,7 @@ def timeout(state: dict) -> dict:
         'selectedOptionId': None,
         'isCorrect': False,
         'timedOut': True,
+        **_final(state),
     }
     return {**state, 'phase': 'feedback', 'answers': [*state['answers'], answer]}
 

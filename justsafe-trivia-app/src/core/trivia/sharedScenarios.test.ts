@@ -1,7 +1,7 @@
 // The shared rule scenarios (shared/rule-scenarios, repository root): the TypeScript rules
 // must answer every case exactly as the server's Python rules do (backend/play/rules).
 import { describe, expect, it } from 'vitest'
-import { dieFaces, rollDie } from '@/core/trivia/die'
+import { dieFaces, finalDieFaces, rollDie } from '@/core/trivia/die'
 import { createTriviaSession, nextPlayerIndex, triviaTransition } from '@/core/trivia/triviaEngine'
 import { isKitComplete, triviaKit } from '@/core/trivia/triviaProgress'
 import type { CategoryId, Question } from '@/types/question'
@@ -56,6 +56,7 @@ function playGame(input: GameInput): TriviaSession {
 // Each rule name → the TypeScript implementation.
 const RULES: Record<string, (input: never) => unknown> = {
   die_faces: (input: { categoryIds: CategoryId[] }) => dieFaces(input.categoryIds),
+  final_die_faces: (input: { categoryIds: CategoryId[] }) => finalDieFaces(input.categoryIds),
   roll_die: (input: { categoryIds: CategoryId[]; random: number }) =>
     rollDie(dieFaces(input.categoryIds), () => input.random),
   next_player: (input: { current: number; playerCount: number; lastAnswerCorrect: boolean }) =>

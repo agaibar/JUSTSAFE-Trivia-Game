@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDown, CircleCheckBig } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import { afterCue } from '@/audio/cues'
 import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLORS } from '@/components/game/categoryColors'
@@ -58,8 +59,6 @@ type QuizResultViewProps = {
   onExit: () => void
 }
 
-// The end-of-game sound lasts about half a second: the reading starts after it.
-const AFTER_SOUND_MS = 650
 
 type CategoryResult = KitPiece & {
   category: Category
@@ -70,9 +69,10 @@ type CategoryResult = KitPiece & {
 
 // One category's result, in its V5.2 identity (colour band, icon on a white disc, as on
 // the question screen): "2 / 3 correct" in large type and one mark per question (filled
-// in the category colour for each correct answer), with "All correct" beside the score
-// when every answer was right: the same rows in every card, so the cards stay alike. The
-// name and the score are always written: colour is never the only cue.
+// in the category colour for each correct answer), with a green tick beside the score
+// when every answer was right (said as "all correct" to screen readers): the same rows in
+// every card, so the cards stay alike. The name and the score are always written: colour
+// is never the only cue.
 // The card is also the way into its questions: its band is a real button (aria-expanded,
 // inside the heading) that opens them in the card itself, with their own filter. One
 // card open at a time (CategoryResults).
@@ -88,6 +88,10 @@ type CategoryResultCardProps = {
 function CategoryResultCard({ result, chosenLabel, open, linear, onToggle }: CategoryResultCardProps) {
   const { category, correct, total, review } = result
   const panelId = useId()
+  const resultText =
+    result.state === 'complete'
+      ? `${categoryResultText(result)}, ${COMPLETE_LABEL.toLowerCase()}`
+      : categoryResultText(result)
   // Opening a card puts the list in one column: when its band ends up low on the screen
   // (or above it), it is brought near the top, its questions under it.
   const bandRef = useRef<HTMLHeadingElement>(null)
@@ -121,7 +125,7 @@ function CategoryResultCard({ result, chosenLabel, open, linear, onToggle }: Cat
             className="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-left focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white"
           >
             {name}
-            <span className="sr-only">, {categoryResultText(result)}</span>
+            <span className="sr-only">, {resultText}</span>
             <span className="ml-auto inline-flex shrink-0 items-center gap-1">
               {/* The band opens: said by aria-expanded, so shown only, and only while closed. */}
               {!open && (
@@ -149,12 +153,10 @@ function CategoryResultCard({ result, chosenLabel, open, linear, onToggle }: Cat
             correct
           </span>
           {/* Said with the button when there is one. */}
-          {!review && <span className="sr-only">{categoryResultText(result)}</span>}
+          {!review && <span className="sr-only">{resultText}</span>}
+          {/* Every answer right: the green tick only (written for screen readers). */}
           {result.state === 'complete' && (
-            <span className="inline-flex items-center gap-1.5 font-bold">
-              <CircleCheckBig aria-hidden="true" className="size-5 text-success" />
-              {COMPLETE_LABEL}
-            </span>
+            <CircleCheckBig aria-hidden="true" className="size-6 self-center text-success" />
           )}
         </p>
         <ol aria-hidden="true" className={cn('flex flex-wrap gap-1.5', linear ? 'min-w-40 flex-1' : 'basis-full')}>
@@ -249,8 +251,9 @@ function PlayerResultCard({ player, number, best, results, open, onToggle }: Pla
 
 // End of a Quiz (a climate literacy quiz, not a Kit game): the score overall, then the
 // score in each category of the game, whose cards open the questions and answers. With
-// several players (One device), one row per player in setup order (their numbers stay
-// where they were: no ranking), the player clearly ahead marked "Most correct answers".
+// several players (One device), one row per player from the most correct answers to the
+// fewest (equal scores keep setup order) — information only: each player keeps their
+// number, no positions or medals; the player clearly ahead marked "Most correct answers".
 function QuizResultView({
   players,
   categories,
@@ -280,16 +283,18 @@ function QuizResultView({
     results.map((r) => ({ ...r, name: r.category.name, area: r.category.resilienceArea }))
 
   const single = players.length === 1
+  // Most correct answers first; a stable sort keeps setup order between equal scores.
+  const sorted = [...players].sort((a, b) => b.score.correct - a.score.correct)
   const [openPlayer, togglePlayer] = useOneOpen()
   const best = single ? null : mostCorrect(players.map((p) => ({ id: p.id, correct: p.score.correct })))
   const chunks = single
     ? quizResultSpeech({ score: players[0].score, pieces: spoken(ordered(players[0].pieces)) })
-    : multiplayerResultSpeech(players.map((p) => ({ name: p.name, score: p.score, pieces: spoken(ordered(p.pieces)) })))
+    : multiplayerResultSpeech(sorted.map((p) => ({ name: p.name, score: p.score, pieces: spoken(ordered(p.pieces)) })))
   // The end of the game: its sound, then the results read aloud (if on), a moment later.
   const play = useSoundCue()
   const { settings } = useAccessibility()
   useEffect(() => play('gameComplete'), [play])
-  useAutoRead('result', chunks, settings.gameSounds ? AFTER_SOUND_MS : 0)
+  useAutoRead('result', chunks, settings.gameSounds ? afterCue('gameComplete') : 0)
 
   return (
     <section aria-labelledby="result-title" className="flex flex-col gap-8">
@@ -325,11 +330,11 @@ function QuizResultView({
         <div className="flex flex-col gap-3">
           <p className="text-base text-muted-foreground">{OPEN_PLAYER_HINT}</p>
           <ul className="flex flex-col gap-3">
-            {players.map((player, index) => (
+            {sorted.map((player) => (
               <PlayerResultCard
                 key={player.id}
                 player={player}
-                number={index + 1}
+                number={players.indexOf(player) + 1}
                 best={best === player.id}
                 results={ordered(player.pieces, player.id)}
                 open={openPlayer === player.id}

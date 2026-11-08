@@ -491,6 +491,15 @@ The product owner's decisions for B9 (preparation for the Demo 4 pilots). They r
 | AC-3 | The snapshot carries `continue_at` in the learning state (null when held, after the winning answer, and in other phases). Devices show the countdown from the server's clock (`clockOffset`); **no device's local timer ever sends CONTINUE**. The per-device setting "Continue automatically" does not apply to rooms. |
 | AC-4 | The winning answer has no automatic continue: the game is over at once (C2-10) and each device opens its results. |
 
+### 14.8 The final Kit question (2026-11-08)
+
+| # | Decision |
+|---|---|
+| FQ-1 | **Four pieces are not the end.** A ROLL by a player whose Kit has its four pieces rolls the **final die** (`final_die_faces`: the categories only, no Choose); the turn carries `final: true` (`Room.state`, the snapshot's `game.final`, `DICE_ROLLED {..., final}`), and so does its answer (`answers[].final`), also when it times out. Same phases and commands as any turn. |
+| FQ-2 | **Winning = the final question answered right** (`trivia_game.has_won`): the ANSWER ends the game at once as before (C2-3, `GAME_FINISHED {winner_id}`, no automatic continue, AC-4). The four pieces alone end nothing. |
+| FQ-3 | **A missed final question** (wrong or timed out) keeps the pieces: its learning state, FEEDBACK deadline, HOLD and CONTINUE as for any answer; the turn rule passes the turn. Each later turn of that player rolls the final die again with a new question. The other players play normally; several players may be in their final phase; the first to answer theirs right wins. Absences: unchanged (C2-2). |
+| FQ-4 | Shared rule scenarios: `final_die_faces`, and games through the four pieces, a missed / timed-out / right final question (`shared/rule-scenarios/trivia.json`). No migration in `play` (`Room.state` is JSON). |
+
 ## 15. Testing
 
 - Rules: unit tests + shared scenarios (`shared/rule-scenarios/*.json`: scripted dice and

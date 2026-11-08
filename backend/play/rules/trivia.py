@@ -16,6 +16,11 @@ def die_faces(category_ids: list[str]) -> list[dict]:
     ]
 
 
+def final_die_faces(category_ids: list[str]) -> list[dict]:
+    """The final die, rolled with the four Kit pieces: one face per category, no "choose" (TS: finalDieFaces)."""
+    return [{'kind': 'category', 'categoryId': c} for c in category_ids]
+
+
 def roll_die(faces: list[dict], random: float) -> dict:
     """The face for a random number in [0, 1): every face equally likely (TS: rollDie)."""
     if not 0 <= random < 1:
@@ -50,5 +55,5 @@ def kit(category_ids: list[str], parts_per_piece: int, answers: list[Answer], pl
 
 
 def is_kit_complete(category_ids: list[str], parts_per_piece: int, answers: list[Answer], player_id: str) -> bool:
-    """Every piece complete: this player has won (TS: isKitComplete)."""
+    """Every piece complete: the final question comes next (TS: isKitComplete)."""
     return all(p['state'] == 'complete' for p in kit(category_ids, parts_per_piece, answers, player_id))

@@ -10,7 +10,7 @@ import { resultFaceIndex } from '@/components/trivia/dieResult'
 import { MOTION, reducedMotion } from '@/components/trivia/motion'
 import { CHOOSE_FACE_LABEL } from '@/components/trivia/triviaText'
 import { DieScene, POSITION_SIDE } from '@/components/trivia/die3d/DieScene'
-import { faceCanvas, loadFaceFont, type FaceArt } from '@/components/trivia/die3d/dieTextures'
+import { faceCanvas, loadFaceFont, mysteryCanvas, type FaceArt } from '@/components/trivia/die3d/dieTextures'
 import type { Category } from '@/types/question'
 import type { DieFace } from '@/types/trivia'
 
@@ -45,13 +45,15 @@ function faceArt(face: DieFace, categories: Category[]): FaceArt {
 // The six face canvases in box side order, drawn once per set of faces and contrast
 // (every die of the session reuses them).
 const drawn = new Map<string, Promise<HTMLCanvasElement[]>>()
-function drawFaces(key: string, faces: DieFace[], categories: Category[], highContrast: boolean) {
+function drawFaces(key: string, faces: DieFace[], categories: Category[], highContrast: boolean, mystery: boolean) {
   let canvases = drawn.get(key)
   if (!canvases) {
     canvases = loadFaceFont().then(async () => {
       const bySide: HTMLCanvasElement[] = []
       for (const [position, face] of faces.entries()) {
-        const canvas = await faceCanvas(faceArt(face, categories), highContrast)
+        const canvas = mystery
+          ? await mysteryCanvas(highContrast)
+          : await faceCanvas(faceArt(face, categories), highContrast)
         canvas.dataset.choose = String(face.kind === 'choose')
         bySide[POSITION_SIDE[position]] = canvas
       }
@@ -71,6 +73,7 @@ function TriviaDie3D({
   spin = false,
   onSpinEnd,
   home = false,
+  mystery = false,
   onFail,
 }: TriviaDie3DProps) {
   const holderRef = useRef<HTMLDivElement>(null)
@@ -84,10 +87,11 @@ function TriviaDie3D({
     () =>
       JSON.stringify([
         highContrast,
+        mystery,
         faces.map((f) => (f.kind === 'choose' ? 'choose' : f.categoryId)),
         categories.map((c) => c.name),
       ]),
-    [faces, categories, highContrast],
+    [faces, categories, highContrast, mystery],
   )
   const thrown = useRef<number | undefined>(undefined)
   const rewarded = useRef(false)
@@ -111,7 +115,7 @@ function TriviaDie3D({
     // A new scene starts at rest: the result (if any) is shown again on it.
     thrown.current = undefined
     rewarded.current = false
-    drawFaces(key, latest.current.faces, latest.current.categories, highContrast)
+    drawFaces(key, latest.current.faces, latest.current.categories, highContrast, mystery)
       .then((canvases) => {
         if (!active) return
         scene.setFaces(canvases)
@@ -124,7 +128,7 @@ function TriviaDie3D({
       setReady(false)
       scene.dispose()
     }
-  }, [key, highContrast, home])
+  }, [key, highContrast, home, mystery])
 
   // The result, as the game gives it: thrown when it comes, at once if it is already
   // there (reduced motion, or the die appears mid-turn); "Choose" lights up once landed.
@@ -147,6 +151,20 @@ function TriviaDie3D({
       scene.reward(side)
     }
   }, [ready, side, settled, result?.kind])
+
+  // The final die has landed: its hidden face shows the category that came up.
+  const revealedFace = mystery && settled && result ? result : undefined
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (!ready || !scene || !revealedFace || side === undefined) return
+    let active = true
+    void faceCanvas(faceArt(revealedFace, latest.current.categories), highContrast).then((canvas) => {
+      if (active) scene.setFace(side, canvas)
+    })
+    return () => {
+      active = false
+    }
+  }, [ready, revealedFace, side, highContrast])
 
   // Home: one spin, then tell the page.
   useEffect(() => {

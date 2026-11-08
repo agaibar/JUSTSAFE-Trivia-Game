@@ -6,13 +6,13 @@ import { GAME_RECORD_VERSION, type GameRecord, type RecordedQuestion } from '@/t
 import type { Category, CategoryId, Question } from '@/types/question'
 import type { QuizAnswer, QuizSession } from '@/types/quiz'
 import type { RoomSnapshot } from '@/types/room'
-import type { TriviaSession } from '@/types/trivia'
+import type { TriviaAnswer, TriviaSession } from '@/types/trivia'
 
 type RecordMeta = { id: string; finishedAt: string }
 
 // Each answer with a copy of its question. An answer whose question is not in the bank
 // (it cannot happen in a game) is left out rather than recorded without texts.
-function recordedQuestions(answers: QuizAnswer[], bank: Question[]): RecordedQuestion[] {
+function recordedQuestions(answers: (QuizAnswer | TriviaAnswer)[], bank: Question[]): RecordedQuestion[] {
   return answers.flatMap((answer) => {
     const question = bank.find((q) => q.id === answer.questionId)
     if (!question) return []
@@ -28,6 +28,7 @@ function recordedQuestions(answers: QuizAnswer[], bank: Question[]): RecordedQue
         selectedOptionId: answer.selectedOptionId,
         isCorrect: answer.isCorrect,
         ...(answer.timedOut ? { timedOut: true as const } : {}),
+        ...('final' in answer && answer.final ? { final: true as const } : {}),
         takeaway: question.feedback.takeaway,
       },
     ]
@@ -58,6 +59,7 @@ export function triviaRecord(
     holderId: players[0].id,
     categories: namedCategories(categoryIds, categories),
     questions: recordedQuestions(session.answers, bank),
+    finalRule: true,
   }
 }
 
@@ -93,13 +95,14 @@ export function roomRecord(room: RoomSnapshot, you: number, categories: Category
   const seated = game.players.some((p) => p.id === you)
   const facilitated = !seated && room.players.some((p) => p.id === you && p.role === 'facilitator')
   if (!seated && !facilitated) return null
-  const answers: QuizAnswer[] = game.answers.map((a) => ({
+  const answers: TriviaAnswer[] = game.answers.map((a) => ({
     playerId: String(a.player_id),
     questionId: a.question_id,
     categoryId: a.category_id,
     selectedOptionId: a.selected_option_id,
     isCorrect: a.is_correct,
     ...(a.timed_out ? { timedOut: true as const } : {}),
+    ...(a.final ? { final: true as const } : {}),
   }))
   return {
     version: GAME_RECORD_VERSION,
@@ -118,11 +121,13 @@ export function roomRecord(room: RoomSnapshot, you: number, categories: Category
     holderId: seated ? String(you) : null,
     categories: namedCategories(game.category_ids, categories),
     questions: recordedQuestions(answers, game.asked),
+    finalRule: true,
   }
 }
 
 // The holder's result: answered and correct; for Trivia, Kit pieces and whether they won
-// (their Kit is complete — the game ends when the first player completes it).
+// (their final question answered right — the game ends with it; older records without the
+// final question: their four pieces).
 export type RecordSummary = {
   answered: number
   correct: number
@@ -137,7 +142,10 @@ export function recordSummary(record: GameRecord): RecordSummary {
   if (record.gameType !== 'trivia' || record.partsPerPiece === undefined) return { answered, correct }
   const parts = record.partsPerPiece
   const completed = categories.filter((c) => c.correct >= parts).length
-  return { answered, correct, kitPieces: { completed, total: categories.length }, won: completed === categories.length }
+  const won = record.finalRule
+    ? record.questions.some((q) => q.playerId === record.holderId && q.final && q.isCorrect)
+    : completed === categories.length
+  return { answered, correct, kitPieces: { completed, total: categories.length }, won }
 }
 
 export const EMPTY_STATISTICS: Statistics = {

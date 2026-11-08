@@ -8,7 +8,7 @@ are zero for a new account and can never be negative.
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Sum
+from django.db.models import Exists, OuterRef, Q, Sum
 from django.db.models.functions import Coalesce
 
 from games.models import MAX_PLAYERS, GameCategoryResult, GameRecord, GameType, PlayMode
@@ -39,11 +39,14 @@ def kit_pieces_completed(game: GameRecord) -> int | None:
 
 def won(game: GameRecord) -> bool | None:
     """
-    Trivia: the game ends when the first player completes their Kit, so the account
-    holder won exactly when every piece of their Kit is complete. Quiz: None (no winner).
+    Trivia: the account holder answered their final question right (sent with the game).
+    Games saved before the final question: won exactly when every piece of the Kit is
+    complete, as they were played. Quiz: None (no winner).
     """
     if game.game_type != GameType.TRIVIA:
         return None
+    if game.won is not None:
+        return game.won
     return kit_pieces_completed(game) == len(game.categories.all())
 
 
@@ -86,6 +89,13 @@ def validate_game(data: dict) -> None:
         if any(c['correct'] < parts for c in categories):
             raise ValidationError('A finished Single Player Trivia game has a complete Kit.')
 
+    # Won: Trivia only, and only with the four pieces (then the final question).
+    won_value = data.get('won')
+    if game_type == GameType.QUIZ and won_value is not None:
+        raise ValidationError('A Quiz game has no winner.')
+    if won_value and any(c['correct'] < parts for c in categories):
+        raise ValidationError('A Trivia game is only won with every Kit piece complete.')
+
 
 @transaction.atomic
 def record_game(user, data: dict) -> tuple[GameRecord, bool]:
@@ -105,6 +115,7 @@ def record_game(user, data: dict) -> tuple[GameRecord, bool]:
         player_count=data['player_count'],
         difficulty=data['difficulty'],
         parts_per_piece=data.get('parts_per_piece'),
+        won=data.get('won'),
     )
     GameCategoryResult.objects.bulk_create(
         GameCategoryResult(game=game, category_id=c['category_id'], answered=c['answered'], correct=c['correct'])
@@ -131,11 +142,13 @@ def statistics(user) -> dict:
     """Concrete counts only (no percentages): Trivia and Quiz separately."""
     trivia = GameRecord.objects.filter(user=user, game_type=GameType.TRIVIA)
     incomplete_piece = GameCategoryResult.objects.filter(game=OuterRef('pk'), correct__lt=OuterRef('parts_per_piece'))
+    # Won: as sent (the final question); saved before it, the four pieces (see won()).
+    won_games = trivia.filter(Q(won=True) | (Q(won__isnull=True) & ~Exists(incomplete_piece)))
     quiz = GameRecord.objects.filter(user=user, game_type=GameType.QUIZ)
     return {
         'trivia': {
             'games_played': trivia.count(),
-            'games_won': trivia.exclude(Exists(incomplete_piece)).count(),
+            'games_won': won_games.count(),
             **_answers(user, GameType.TRIVIA),
         },
         'quiz': {

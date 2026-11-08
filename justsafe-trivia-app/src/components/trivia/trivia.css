@@ -346,6 +346,25 @@
   color: var(--ochre-surface);
 }
 
+/* The final die: every face hidden — deep ink with a gold "?" — until it lands; the face
+   that came up then shows its category (TriviaDie, mystery). */
+.trivia-die-face[data-mystery] {
+  border-color: var(--ink);
+  background: radial-gradient(circle at 30% 25%, #5a4a63 0%, var(--ink) 75%);
+}
+.trivia-die-mystery {
+  font-size: calc(var(--die-size) * 0.55);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--reward);
+}
+:root[data-contrast='high'] .trivia-die-face[data-mystery] {
+  background: #ffffff;
+}
+:root[data-contrast='high'] .trivia-die-mystery {
+  color: var(--ink);
+}
+
 .trivia-die-face[data-face='0'] { transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2)); }
 .trivia-die-face[data-face='1'] { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2)); }
 .trivia-die-face[data-face='2'] { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2)); }
@@ -987,6 +1006,36 @@
   fill: var(--reward);
   stroke: var(--reward-border);
   stroke-width: 3px;
+}
+/* The four pieces, the final question still to answer: the core waits, a gold dashed
+   ring and a "?" (the Kit row says it in words). */
+.trivia-kitmap[data-final] .trivia-kit-core circle {
+  stroke: var(--reward-border);
+  stroke-width: 3px;
+  stroke-dasharray: 6 4;
+}
+.trivia-kitmap[data-final] .trivia-kit-core svg {
+  color: var(--reward-foreground);
+}
+/* The final question answered right: the core lights up in gold, once. */
+.trivia-kit-row .trivia-kitmap[data-complete] .trivia-kit-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trivia-core-light 900ms var(--ease-out) both;
+}
+@keyframes trivia-core-light {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgb(245 196 0 / 0)); }
+  45% { transform: scale(1.3); filter: drop-shadow(0 0 10px rgb(245 196 0 / 0.95)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 4px rgb(245 196 0 / 0.6)); }
+}
+.trivia-kit-status {
+  animation: trivia-fade-in 400ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trivia-kit-row .trivia-kitmap[data-complete] .trivia-kit-core,
+  .trivia-kit-status {
+    animation: none;
+  }
 }
 
 /* High contrast: no art, the plain colours and edges only. */

@@ -37,6 +37,7 @@ def game_case(data):
 # Each rule name → the Python implementation (inputs keep the scenarios' camelCase keys).
 RULES = {
     'die_faces': lambda data: trivia.die_faces(data['categoryIds']),
+    'final_die_faces': lambda data: trivia.final_die_faces(data['categoryIds']),
     'roll_die': lambda data: trivia.roll_die(trivia.die_faces(data['categoryIds']), data['random']),
     'next_player': lambda data: trivia.next_player_index(data['current'], data['playerCount'], data['lastAnswerCorrect']),
     'kit': kit_case,

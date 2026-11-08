@@ -42,6 +42,7 @@ describe('the finished game sent to the account', () => {
       playerCount: 3,
       difficulty: 'basic',
       partsPerPiece: 2,
+      won: false,
       categories: [
         { categoryId: 'climate-science', answered: 2, correct: 2 },
         { categoryId: 'extreme-weather', answered: 1, correct: 0 },
@@ -49,7 +50,7 @@ describe('the finished game sent to the account', () => {
         { categoryId: 'disinformation', answered: 0, correct: 0 },
       ],
     })
-    // Player 1's Kit is not complete: the backend will not count it as won.
+    // Player 1 did not answer a final question right: not won.
     expect(game.categories.every((c) => c.correct >= 2)).toBe(false)
   })
 

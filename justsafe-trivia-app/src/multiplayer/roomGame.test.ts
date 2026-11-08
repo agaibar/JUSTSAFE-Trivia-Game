@@ -209,6 +209,29 @@ describe('the server game as Trivia screens see it', () => {
     expect(triviaViewFrom(won, 1, false)?.canAct).toBe(false)
   })
 
+  it('the final die and the final answer keep their mark (the four Kit pieces)', () => {
+    const rolled = triviaViewFrom(
+      room(game({ phase: 'rolled', roll: { kind: 'category', categoryId: 'climate-science' }, final: true })),
+      2,
+      false,
+    )
+    expect(rolled?.session.turn).toMatchObject({ roll: { kind: 'category', categoryId: 'climate-science' }, final: true })
+    const answered = triviaViewFrom(
+      room(
+        game({
+          phase: 'feedback',
+          question: QUESTION,
+          asked: [QUESTION],
+          answers: [{ ...TIMED_OUT, final: true }],
+          deadline_at: null,
+        }),
+      ),
+      2,
+      false,
+    )
+    expect(answered?.session.answers[0].final).toBe(true)
+  })
+
   it('a game with nobody left goes straight to the results', () => {
     const over = room(game({ phase: 'completed', winner_id: null }), { status: 'finished' })
     expect(triviaViewFrom(over, 2, false)?.session.phase).toBe('completed')

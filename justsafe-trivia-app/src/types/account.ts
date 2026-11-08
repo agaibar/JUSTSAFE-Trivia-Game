@@ -39,6 +39,8 @@ export interface FinishedGame {
   difficulty: 'basic' | 'challenge' | 'both'
   // Trivia only.
   partsPerPiece?: number
+  // Trivia only: the account holder answered their final question right.
+  won?: boolean
   categories: { categoryId: string; answered: number; correct: number }[]
 }
 

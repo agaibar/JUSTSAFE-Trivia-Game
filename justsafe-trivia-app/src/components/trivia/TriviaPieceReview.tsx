@@ -9,6 +9,7 @@ import {
   FILTER_ALL,
   FILTER_INCORRECT,
   FILTER_LEGEND,
+  FINAL_QUESTION_LABEL,
   NO_INCORRECT,
   NO_QUESTIONS,
   pieceProgressText,
@@ -184,7 +185,15 @@ function PieceQuestions({ stats, questions }: Pick<TriviaPieceReviewProps, 'stat
           <ol className="flex flex-col gap-2">
             {shown.map((q) => (
               <li key={q.number} className="flex flex-col gap-1 rounded-lg border border-border p-3 text-base">
-                <p className="text-sm font-medium text-muted-foreground">{questionLabel(q.number)}</p>
+                <p className="text-sm font-medium text-muted-foreground">
+                  {questionLabel(q.number)}
+                  {q.final && ' '}
+                  {q.final && (
+                    <span className="ml-2 rounded-full bg-reward px-2 py-0.5 font-bold text-foreground">
+                      {FINAL_QUESTION_LABEL}
+                    </span>
+                  )}
+                </p>
                 <p className="font-semibold">{q.prompt}</p>
                 <p>
                   <span className="text-muted-foreground">{YOUR_ANSWER_LABEL}: </span>

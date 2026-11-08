@@ -123,7 +123,8 @@ export function nextActionLabel(input: {
 }
 
 // The reward in the learning state (shown and read after the feedback), or nothing
-// after a wrong answer. A piece that was already complete is framed positively.
+// after a wrong answer. A piece that was already complete is framed positively. The fourth
+// piece announces the final question; a missed final question keeps the four pieces.
 export function triviaRewardLines(
   reward: TriviaReward,
   category: { name: string; resilienceArea: string },
@@ -132,6 +133,10 @@ export function triviaRewardLines(
   switch (reward.kind) {
     case 'none':
       return undefined
+    case 'final':
+      return reward.correct
+        ? { title: FINAL_RIGHT_TITLE, detail: FINAL_RIGHT_DETAIL, complete: true }
+        : { title: FINAL_MISSED_TITLE, detail: FINAL_MISSED_DETAIL, complete: false }
     case 'already-complete':
       return {
         title: `Your ${name} Kit piece is already complete`,
@@ -148,13 +153,30 @@ export function triviaRewardLines(
       }
       return {
         title: `${name} Kit piece complete!`,
-        detail: reward.kitCompleted
-          ? `It builds your ${area}. Your whole Resilience Kit is complete!`
-          : `It builds your ${area}.`,
+        detail: reward.kitCompleted ? `It builds your ${area}. ${ALL_PIECES_TEXT}` : `It builds your ${area}.`,
         complete: true,
       }
   }
 }
+
+// --- The final question (the four Kit pieces are in) ---
+
+export const ALL_PIECES_TEXT = 'All four pieces! One final question completes your Kit.'
+export const FINAL_QUESTION_LABEL = 'Final question'
+// The final die, before and after the roll (its faces hide the category until it lands).
+export const FINAL_ROLL_TITLE = 'Final question: roll the die'
+export const FINAL_ROLL_HINT = 'Your Kit has all four pieces. The final die chooses the category of your final question.'
+export const finalRollWaitingHint = (name: string) =>
+  `${name}'s Kit has all four pieces. The final die chooses the category of the final question.`
+export const finalRolledText = (category: string) => `${FINAL_QUESTION_LABEL}: ${category}`
+// Under a Kit with the four pieces (a word, not only the gold core).
+export const FINAL_PENDING_STATUS = 'Final question to answer'
+export const FINAL_RIGHT_TITLE = 'Final question answered!'
+export const FINAL_RIGHT_DETAIL = 'Your Resilience Kit is complete.'
+export const FINAL_MISSED_TITLE = 'Your four pieces stay in your Kit'
+export const FINAL_MISSED_DETAIL = 'Your next turn brings a new final question.'
+// Results: four pieces, but the final question was not answered right before the end.
+export const FINAL_NOT_ANSWERED = 'final question not answered'
 
 // --- End of the game: the celebration over the last learning state ---
 
@@ -223,6 +245,11 @@ export const questionsPlayedText = (count: number) => `${count} ${count === 1 ? 
 export const togetherText = (pieces: number) =>
   `Together you completed ${pieces} Kit ${pieces === 1 ? 'piece' : 'pieces'}.`
 
+// A player whose Kit is not complete (the final question answered right): their parts,
+// and with all of them, that the final question was not answered.
+export const playerKitText = ({ parts, totalParts }: { parts: number; totalParts: number }) =>
+  parts === totalParts ? `${kitPartsText(parts, totalParts)} · ${FINAL_NOT_ANSWERED}` : kitPartsText(parts, totalParts)
+
 type PlayersResultSpeechInput = {
   // Absent when the game ended with nobody left to play (several devices).
   firstName?: string
@@ -240,7 +267,7 @@ export function playersResultSpeech({ firstName, players, piecesCompleted }: Pla
     GROUP_CONGRATULATIONS,
     togetherText(piecesCompleted),
     ...players.map((p) =>
-      p.complete ? `${p.name}: ${KIT_COMPLETE_STATUS}.` : `${p.name}: ${kitPartsText(p.parts, p.totalParts)}.`,
+      p.complete ? `${p.name}: ${KIT_COMPLETE_STATUS}.` : `${p.name}: ${playerKitText(p)}.`,
     ),
   ]
 }

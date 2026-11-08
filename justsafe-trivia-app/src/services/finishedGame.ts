@@ -1,10 +1,13 @@
 // What a signed-in player's finished game sends to their account: the result of the
 // account holder — Player 1 (on One Device, the person whose account started the game,
 // whatever name they typed) — for every category of the game. Pure: built from the
-// session the game already has; the backend derives wins, Kit pieces and statistics.
+// session the game already has; the backend derives Kit pieces and statistics. Whether a
+// Trivia game was won (the final question answered right) is sent: the per-category
+// counts cannot tell it.
 //
 // Never sent: question texts, individual answers, the other players' names.
 import type { QuizSession } from '@/types/quiz'
+import { hasWon } from '@/core/trivia/triviaProgress'
 import type { TriviaSession } from '@/types/trivia'
 import type { FinishedGame } from '@/types/account'
 
@@ -30,6 +33,7 @@ export function finishedTriviaGame(session: TriviaSession, clientGameId: string)
     playerCount: players.length,
     difficulty,
     partsPerPiece,
+    won: hasWon(session, players[0].id),
     categories: categoryResults(categoryIds, session.answers, players[0].id),
   }
 }

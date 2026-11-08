@@ -161,7 +161,7 @@ function pieceSpeech(p: PieceInput): string[] {
 
 type PlayerResultInput = { name: string; score: { correct: number; answered: number }; pieces: PieceInput[] }
 
-// Multiplayer result, in screen order: for each player (setup order), their name and
+// Multiplayer result, in screen order: for each player (most correct first), their name and
 // total, then their categories — the same wording as Single Player.
 export function multiplayerResultSpeech(players: PlayerResultInput[]): string[] {
   return [

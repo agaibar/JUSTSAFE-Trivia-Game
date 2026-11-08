@@ -102,7 +102,8 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
     if name == 'ROLL':
         after = trivia_game.transition(state, {'type': 'ROLL'}, questions, random)
         _bump(room, state=after)
-        return Change(room, [('DICE_ROLLED', {'participant_id': participant_id, 'roll': after['turn']['roll']})])
+        rolled = {'participant_id': participant_id, 'roll': after['turn']['roll'], 'final': bool(after['turn'].get('final'))}
+        return Change(room, [('DICE_ROLLED', rolled)])
 
     if name == 'CHOOSE_CATEGORY':
         category_id = payload.get('category_id')
@@ -167,8 +168,8 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
             ('ANSWER_SUBMITTED', {'participant_id': participant_id}),
             ('ANSWER_REVEALED', {'participant_id': participant_id, 'is_correct': answer['isCorrect']}),
         ]
-        # The answer that completes a Kit ends the game at once, for everyone. Otherwise its
-        # learning state starts the automatic continue.
+        # The final question answered right (the Kit is complete) ends the game at once, for
+        # everyone. Otherwise its learning state starts the automatic continue.
         if trivia_game.has_won(after, str(participant_id)):
             after = trivia_game.finish(after, str(participant_id))
             events.append(('GAME_FINISHED', {'winner_id': participant_id}))

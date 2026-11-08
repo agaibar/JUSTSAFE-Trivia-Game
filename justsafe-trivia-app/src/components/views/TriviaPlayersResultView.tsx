@@ -13,7 +13,7 @@ import {
   NOBODY_COMPLETED_TEXT,
   GROUP_CONGRATULATIONS,
   KIT_COMPLETE_STATUS,
-  kitPartsText,
+  playerKitText,
   PLAY_AGAIN_BUTTON,
   playersResultSpeech,
   playerKitLabel,
@@ -61,7 +61,8 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
   const summary = players.map((p) => {
     const parts = p.pieces.reduce((sum, { piece }) => sum + piece.parts, 0)
     const totalParts = p.pieces.reduce((sum, { piece }) => sum + piece.partsPerPiece, 0)
-    return { ...p, parts, totalParts, complete: parts === totalParts }
+    // Complete: the four pieces and the final question answered right (only the winner).
+    return { ...p, parts, totalParts, complete: p.id === firstId }
   })
   // Complete pieces across every player: an achievement of the whole group.
   const piecesCompleted = players.reduce(
@@ -169,7 +170,12 @@ function PlayerCard({ player, number, index, isFirst, openCategory, onToggle }: 
     >
       <section aria-labelledby={titleId} className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <TriviaKitMap pieces={player.pieces} playerId={player.id} className="block size-24 shrink-0 lg:size-28" />
+          <TriviaKitMap
+            pieces={player.pieces}
+            playerId={player.id}
+            core={player.complete ? 'complete' : 'none'}
+            className="block size-24 shrink-0 lg:size-28"
+          />
           <PlayerBadge number={number} active={isFirst} className="self-start" />
           <div className="flex min-w-0 flex-1 flex-col">
             <h3 id={titleId} className="text-lg font-bold [overflow-wrap:anywhere]">
@@ -193,7 +199,7 @@ function PlayerCard({ player, number, index, isFirst, openCategory, onToggle }: 
               )}
             >
               {player.complete && <CircleCheckBig aria-hidden="true" className="size-4 shrink-0" />}
-              {player.complete ? KIT_COMPLETE_STATUS : kitPartsText(player.parts, player.totalParts)}
+              {player.complete ? KIT_COMPLETE_STATUS : playerKitText(player)}
             </p>
             {/* Its own line, so a wrapped line never starts with a separator. */}
             <p className="text-base text-muted-foreground">{questionsPlayedText(player.questionsPlayed)}</p>

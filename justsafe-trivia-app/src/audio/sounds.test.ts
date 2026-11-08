@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import {
-  createSoundPlayer,
-  CUES,
+  afterCue,
+  ALL_CUES,
+  chooseVariants,
+  cueLayers,
   cueLength,
+  currentVariants,
+  DEFAULT_VARIANTS,
   landingCue,
-  REPEAT_WINDOW_MS,
-  type SoundCue,
-  type SoundProvider,
-} from '@/audio/sounds'
+  VARIANT_GROUPS,
+  type VariantGroup,
+} from '@/audio/cues'
+import { createSoundPlayer, REPEAT_WINDOW_MS, type SoundCue, type SoundProvider } from '@/audio/sounds'
 
 function fakeProvider(supported = true) {
   let unlocked = false
@@ -67,26 +71,64 @@ describe('game sounds', () => {
     expect(provider.played).toEqual([])
   })
 
-  it("are short: under a second, and the answers' cues about half a second", () => {
-    for (const cue of Object.keys(CUES) as SoundCue[]) expect(cueLength(cue)).toBeLessThanOrEqual(1)
+  it("are short: under a second (the complete Kit's celebration about 1.5 s), the answers' about half a second", () => {
+    for (const cue of ALL_CUES) expect(cueLength(cue), cue).toBeLessThanOrEqual(cue === 'kitComplete' ? 1.6 : 1.05)
     for (const cue of ['correct', 'learning', 'timeout', 'reward'] as const) expect(cueLength(cue)).toBeLessThanOrEqual(0.62)
-  })
-
-  it("give the die's landing the accent of the category it landed on, and only there", () => {
-    expect(landingCue('extreme-weather')).toBe('land-extreme-weather')
-    expect(landingCue('disinformation')).toBe('land-disinformation')
-    // "Choose" (no category): the landing alone.
-    expect(landingCue(undefined)).toBe('land')
-    // Every landing starts with the same thud, then its own accent.
+    // A category picked on the Choose screen: its accent, very short.
     for (const id of ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation'] as const) {
-      const cue = CUES[landingCue(id)]
-      expect(cue.slice(0, CUES.land.length)).toEqual(CUES.land)
-      expect(cue.length).toBeGreaterThan(CUES.land.length)
+      expect(cueLength(`pick-${id}`)).toBeLessThanOrEqual(0.35)
+      expect(cueLayers(`pick-${id}`).length).toBeGreaterThan(0)
     }
   })
 
-  it('mark the whole Kit with its own, fuller sound than a piece', () => {
-    expect(CUES.kitComplete).not.toEqual(CUES.pieceComplete)
-    expect(cueLength('kitComplete')).toBeGreaterThan(cueLength('pieceComplete'))
+  it("give the die's landing the accent of the category it landed on; Choose has its own", () => {
+    expect(landingCue('extreme-weather')).toBe('land-extreme-weather')
+    expect(landingCue('disinformation')).toBe('land-disinformation')
+    expect(landingCue(undefined)).toBe('landChoose')
+    // Every landing starts with the same knock, then its own accent.
+    const land = cueLayers('land')
+    for (const cue of [...(['climate-science', 'extreme-weather', 'climate-justice', 'disinformation'] as const).map(landingCue), 'landChoose' as const]) {
+      const layers = cueLayers(cue)
+      expect(layers.slice(0, land.length)).toEqual(land)
+      expect(layers.length).toBeGreaterThan(land.length)
+    }
+  })
+
+  it('mark the whole Kit with its own, fuller and longer sound than a piece', () => {
+    expect(cueLayers('kitComplete')).not.toEqual(cueLayers('pieceComplete'))
+    expect(cueLength('kitComplete')).toBeGreaterThan(cueLength('pieceComplete') + 0.5)
+  })
+
+  it('a reading after a cue waits for its end', () => {
+    expect(afterCue('correct')).toBe(Math.round(cueLength('correct') * 1000) + 150)
+  })
+})
+
+describe('sound variants (compared in the Sound lab)', () => {
+  it('offer 6 to 8 die rolls and landings (one with no landing sound), and alternatives for two accents', () => {
+    expect(Object.keys(VARIANT_GROUPS.roll).length).toBeGreaterThanOrEqual(6)
+    expect(Object.keys(VARIANT_GROUPS.roll).length).toBeLessThanOrEqual(8)
+    expect(Object.keys(VARIANT_GROUPS.land).length).toBeGreaterThanOrEqual(6)
+    expect(VARIANT_GROUPS.land.none).toEqual([])
+    expect(Object.keys(VARIANT_GROUPS['climate-justice']).length).toBeGreaterThanOrEqual(3)
+    expect(Object.keys(VARIANT_GROUPS['climate-science']).length).toBeGreaterThanOrEqual(3)
+    // The die's knocks are physical: filtered noise ringing, no electronic tone.
+    for (const name of Object.keys(VARIANT_GROUPS.roll).filter((n) => n !== 'classic')) {
+      expect(VARIANT_GROUPS.roll[name].every((l) => 'noise' in l), name).toBe(true)
+    }
+  })
+
+  it('every default exists, and a variant tried in the game replaces only its own cue', () => {
+    for (const group of Object.keys(DEFAULT_VARIANTS) as VariantGroup[]) {
+      expect(Object.keys(VARIANT_GROUPS[group])).toContain(DEFAULT_VARIANTS[group])
+    }
+    const before = cueLayers('land-climate-justice')
+    chooseVariants({ land: 'none' })
+    // No landing sound: the accent alone, from the start.
+    expect(cueLayers('land').length).toBe(0)
+    expect(cueLayers('land-climate-justice')[0].at).toBe(0)
+    chooseVariants({ land: DEFAULT_VARIANTS.land })
+    expect(cueLayers('land-climate-justice')).toEqual(before)
+    expect(currentVariants()).toEqual(DEFAULT_VARIANTS)
   })
 })

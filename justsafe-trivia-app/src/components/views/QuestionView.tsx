@@ -32,6 +32,9 @@ export type ConfirmedAnswer = {
   answerLabel?: string
   // When the game goes on by itself after this learning state (absent: it waits for Next).
   autoContinue?: AutoContinue
+  // With game sounds: the automatic reading waits this long (a reward's sound still to
+  // come, Trivia). Absent: until the verdict's sound is over.
+  readingDelayMs?: number
 }
 
 type QuestionViewProps = {
@@ -142,6 +145,7 @@ function QuestionView({
             verdict={confirmed.verdict}
             answerLabel={confirmed.answerLabel}
             autoContinue={confirmed.autoContinue}
+            readingDelayMs={confirmed.readingDelayMs}
             // The end of the game: everyone goes on to the results on their own device.
             waitingFor={confirmed.isLastQuestion ? undefined : waitingFor}
             onNext={onNext}

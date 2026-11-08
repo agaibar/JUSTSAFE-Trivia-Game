@@ -63,6 +63,8 @@ export interface RoomGameAnswer {
   selected_option_id: string | null
   is_correct: boolean
   timed_out: boolean
+  // The answer to a final question (the player had the four Kit pieces).
+  final?: boolean
 }
 
 // The question while it is open: never its correct option or learning content.
@@ -84,6 +86,8 @@ export interface RoomGame {
   parts_per_piece: number
   time_per_question: TimePerQuestion
   roll: DieFace | null
+  // The current turn rolled the final die (the player has the four Kit pieces).
+  final?: boolean
   category_id: CategoryId | null
   // When the open question runs out of time (server clock), or null.
   deadline_at: string | null

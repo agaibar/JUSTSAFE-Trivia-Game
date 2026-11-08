@@ -29,8 +29,19 @@ export function triviaKit(session: TriviaSession, playerId: string): TriviaPiece
   )
 }
 
+// The four pieces. Not yet the end: the final question comes next (hasWon).
 export function isKitComplete(session: TriviaSession, playerId: string): boolean {
   return triviaKit(session, playerId).every((piece) => piece.state === 'complete')
+}
+
+// The final question answered right: the Kit is complete and the game won.
+export function hasWon(session: TriviaSession, playerId: string): boolean {
+  return session.answers.some((a) => a.playerId === playerId && a.final && a.isCorrect)
+}
+
+// Four pieces, the final question still to answer right: each turn rolls the final die.
+export function isInFinal(session: TriviaSession, playerId: string): boolean {
+  return isKitComplete(session, playerId) && !hasWon(session, playerId)
 }
 
 export function questionsPlayed(session: TriviaSession, playerId: string): number {
@@ -52,15 +63,21 @@ export function triviaCategoryStats(session: TriviaSession, playerId: string): T
 // - 'part': a new part (`piece` after it; `pieceCompleted` when it was the last part);
 // - 'already-complete': correct, in a category whose piece was already complete
 //   (Normal: the question still helps the player learn);
-// - 'none': wrong answer, nothing gained and nothing lost.
+// - 'none': wrong answer, nothing gained and nothing lost;
+// - 'final': the final question, right (the Kit is complete: the game is won) or not (the
+//   four pieces stay; the next turn brings a new final question).
+// `kitCompleted` on a part: the fourth piece is done (the final question comes next).
 export type TriviaReward =
   | { kind: 'part'; piece: TriviaPiece; pieceCompleted: boolean; kitCompleted: boolean }
   | { kind: 'already-complete'; piece: TriviaPiece }
+  | { kind: 'final'; correct: boolean }
   | { kind: 'none' }
 
 export function triviaRewardForLastAnswer(session: TriviaSession, playerId: string): TriviaReward {
   const index = session.answers.findLastIndex((a) => a.playerId === playerId)
-  if (index === -1 || !session.answers[index].isCorrect) return { kind: 'none' }
+  if (index === -1) return { kind: 'none' }
+  if (session.answers[index].final) return { kind: 'final', correct: session.answers[index].isCorrect }
+  if (!session.answers[index].isCorrect) return { kind: 'none' }
   const { categoryId } = session.answers[index]
   const before = pieceOf(session, playerId, categoryId, index)
   const after = pieceOf(session, playerId, categoryId, index + 1)

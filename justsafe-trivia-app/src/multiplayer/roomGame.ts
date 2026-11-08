@@ -71,6 +71,7 @@ export function triviaViewFrom(room: RoomSnapshot, you: number, resultsSeen: boo
     turn: game.roll
       ? {
           roll: game.roll,
+          ...(game.final ? { final: true as const } : {}),
           ...(game.category_id ? { categoryId: game.category_id } : {}),
           ...(game.question ? { questionId: game.question.id } : {}),
         }
@@ -83,6 +84,7 @@ export function triviaViewFrom(room: RoomSnapshot, you: number, resultsSeen: boo
       selectedOptionId: a.selected_option_id,
       isCorrect: a.is_correct,
       ...(a.timed_out ? { timedOut: true as const } : {}),
+      ...(a.final ? { final: true as const } : {}),
     })),
   }
   const self = room.players.find((p) => p.id === you)

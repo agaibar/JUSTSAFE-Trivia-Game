@@ -4,24 +4,11 @@
 // they show the event.
 //
 // One shared player guarantees one cue at a time. The provider is the only platform part:
-// the generated cues below could be replaced by recorded sounds (one file per cue name)
-// without touching screens.
-import type { CategoryId } from '@/types/question'
+// the generated cues (cues.ts) could be replaced by recorded sounds (one file per cue
+// name) without touching screens.
+import { cueLayers, VARIED, type Layer, type SoundCue } from '@/audio/cues'
 
-export type SoundCue =
-  | 'roll'
-  // The die's landing; with a category's accent when it lands on one.
-  | 'land'
-  | `land-${CategoryId}`
-  | 'correct'
-  | 'learning'
-  | 'timeout'
-  | 'reward'
-  | 'pieceComplete'
-  // The whole Resilience Kit (the end of a Trivia game).
-  | 'kitComplete'
-  | 'yourTurn'
-  | 'gameComplete'
+export type { SoundCue } from '@/audio/cues'
 
 export interface SoundProvider {
   isSupported(): boolean
@@ -58,132 +45,9 @@ export function createSoundPlayer(provider: SoundProvider, now: () => number = (
 
 export type SoundPlayer = ReturnType<typeof createSoundPlayer>
 
-// --- Generated cues (Web Audio) ---------------------------------------------------------
-
-// A cue is a few layers, each starting `at` seconds after the cue starts and lasting
-// `length`: a tone (an oscillator, optionally gliding to `to` Hz), or filtered noise (the
-// die's knocks and thuds, wind). `attack` is how fast it rises (s); `level` is relative.
-type Tone = {
-  at: number
-  length: number
-  frequency: number
-  to?: number
-  wave?: OscillatorType
-  level?: number
-  attack?: number
-}
-type Noise = Omit<Tone, 'wave'> & { noise: BiquadFilterType; q?: number }
-type Layer = Tone | Noise
-
-// One knock of the die on the table: a short click of noise and its small wooden body.
-const knock = (at: number, level: number, pitch: number): Layer[] => [
-  { at, length: 0.035, noise: 'bandpass', frequency: 2400, q: 1.4, level, attack: 0.002 },
-  { at, length: 0.06, frequency: pitch, to: pitch * 0.7, wave: 'triangle', level: level * 0.55, attack: 0.003 },
-]
-
-// The die landing: a low thud and one small bounce. Every landing starts with it.
-const THUD: Layer[] = [
-  { at: 0, length: 0.17, frequency: 150, to: 55, level: 1.3, attack: 0.005 },
-  { at: 0, length: 0.06, noise: 'lowpass', frequency: 1100, level: 1.1, attack: 0.003 },
-  ...knock(0.11, 0.45, 260),
-]
-
-// After the thud, the small accent of the category the die landed on: short and soft,
-// never a cartoon. Only there: not each time a category is shown.
-const ACCENT_AT = 0.22
-const CATEGORY_ACCENTS: Record<CategoryId, Layer[]> = {
-  // A gust of wind.
-  'extreme-weather': [
-    { at: ACCENT_AT, length: 0.7, noise: 'bandpass', frequency: 380, to: 1100, q: 0.9, level: 1.2, attack: 0.28 },
-  ],
-  // Bubbles rising (water, air, the lab).
-  'climate-science': [
-    { at: ACCENT_AT, length: 0.09, frequency: 330, to: 880, level: 0.9 },
-    { at: ACCENT_AT + 0.12, length: 0.08, frequency: 440, to: 1100, level: 0.7 },
-    { at: ACCENT_AT + 0.23, length: 0.07, frequency: 600, to: 1400, level: 0.5 },
-  ],
-  // Two warm tones in balance, together.
-  'climate-justice': [
-    { at: ACCENT_AT, length: 0.5, frequency: 294, wave: 'triangle', level: 0.8, attack: 0.03 },
-    { at: ACCENT_AT, length: 0.5, frequency: 440, wave: 'triangle', level: 0.6, attack: 0.03 },
-  ],
-  // A ping and its echo: checking, looking closer.
-  disinformation: [
-    { at: ACCENT_AT, length: 0.26, frequency: 1175, to: 1110, level: 0.6, attack: 0.005 },
-    { at: ACCENT_AT + 0.24, length: 0.2, frequency: 1175, to: 1110, level: 0.25, attack: 0.005 },
-  ],
-}
-
-const landings = Object.fromEntries(
-  Object.entries(CATEGORY_ACCENTS).map(([id, accent]) => [`land-${id}`, [...THUD, ...accent]]),
-) as Record<`land-${CategoryId}`, Layer[]>
-
-// Short and quiet on purpose: under a second, and the answers' cues about half a second
-// (under speech and screen readers). A wrong answer is a learning moment: a soft falling
-// pair, never a buzzer.
-export const CUES: Record<SoundCue, Layer[]> = {
-  // The die tumbling: knocks coming closer together and softer (the landing follows).
-  roll: [0, 0.09, 0.17, 0.27, 0.35, 0.45, 0.52, 0.6, 0.67, 0.76, 0.82].flatMap((at, i) =>
-    knock(at, 1 - i * 0.06, [230, 300, 260, 340, 210, 280][i % 6]),
-  ),
-  land: THUD,
-  ...landings,
-  correct: [
-    { at: 0, length: 0.11, frequency: 523 },
-    { at: 0.1, length: 0.18, frequency: 784 },
-  ],
-  learning: [
-    { at: 0, length: 0.14, frequency: 392, wave: 'triangle', level: 0.8 },
-    { at: 0.13, length: 0.2, frequency: 330, wave: 'triangle', level: 0.8 },
-  ],
-  timeout: [
-    { at: 0, length: 0.09, frequency: 440, wave: 'triangle' },
-    { at: 0.16, length: 0.12, frequency: 349, wave: 'triangle' },
-  ],
-  reward: [659, 880, 1047].map((frequency, i) => ({ at: i * 0.07, length: 0.09, frequency, wave: 'triangle' as const })),
-  pieceComplete: [523, 659, 784, 1047].map((frequency, i) => ({
-    at: i * 0.08,
-    length: i === 3 ? 0.22 : 0.1,
-    frequency,
-    wave: 'triangle' as const,
-  })),
-  // The whole Kit: a rising call, then a held bright chord with a little sparkle; fuller
-  // than a piece, still about a second.
-  kitComplete: [
-    ...[392, 523, 659].map((frequency, i) => ({ at: i * 0.09, length: 0.12, frequency, wave: 'triangle' as const })),
-    ...[523, 659, 784, 1047].map((frequency, i) => ({
-      at: 0.29,
-      length: 0.7,
-      frequency,
-      wave: 'triangle' as const,
-      level: 0.55 - i * 0.07,
-      attack: 0.02,
-    })),
-    { at: 0.42, length: 0.12, frequency: 2093, level: 0.2 },
-    { at: 0.55, length: 0.12, frequency: 2637, level: 0.15 },
-  ],
-  yourTurn: [
-    { at: 0, length: 0.1, frequency: 587 },
-    { at: 0.11, length: 0.16, frequency: 880 },
-  ],
-  gameComplete: [523, 659, 784, 1047].map((frequency, i) => ({
-    at: i * 0.1,
-    length: i === 3 ? 0.3 : 0.12,
-    frequency,
-    wave: 'triangle' as const,
-  })),
-}
-
-// The die's landing, with the accent of the category it landed on ("choose": the thud).
-export const landingCue = (categoryId?: CategoryId): SoundCue =>
-  categoryId && categoryId in CATEGORY_ACCENTS ? `land-${categoryId}` : 'land'
-
-// When a cue's last layer ends (s).
-export const cueLength = (cue: SoundCue) => Math.max(...CUES[cue].map((layer) => layer.at + layer.length))
+// --- Web Audio ---------------------------------------------------------------------------
 
 const VOLUME = 0.22
-// Filtered noise keeps only part of its energy: raised to sit with the tones.
-const NOISE_GAIN = 3
 
 type AudioContextClass = typeof AudioContext
 
@@ -194,8 +58,28 @@ function audioContextClass(): AudioContextClass | undefined {
   return w.AudioContext ?? w.webkitAudioContext
 }
 
-export function createWebAudioProvider(): SoundProvider {
+// Filtered noise keeps only the part of its energy inside the filter: a narrow band keeps
+// little. Raised by about that much, so the layers' levels mean the same for every filter.
+function noiseGain(filter: BiquadFilterType, frequency: number, q: number, sampleRate: number) {
+  const nyquist = sampleRate / 2
+  const band = filter === 'bandpass' ? frequency / q : filter === 'lowpass' ? frequency : nyquist
+  return Math.min(8, Math.max(1, Math.sqrt(nyquist / band) / 2.5))
+}
+
+// A die never sounds twice the same: pitch, level and timing move a little.
+const jitter = (value: number, amount: number) => value * (1 + (Math.random() * 2 - 1) * amount)
+const varied = (layers: Layer[]) =>
+  layers.map((l) => ({
+    ...l,
+    at: Math.max(0, l.at + (l.at > 0 ? (Math.random() * 2 - 1) * 0.008 : 0)),
+    frequency: jitter(l.frequency, 0.05),
+    ...(l.to ? { to: jitter(l.to, 0.05) } : {}),
+    level: jitter(l.level ?? 1, 0.12),
+  }))
+
+export function createWebAudioProvider() {
   let context: AudioContext | null = null
+  let output: AudioNode | null = null
   let noise: AudioBuffer | null = null
   let playing: AudioScheduledSourceNode[] = []
 
@@ -208,8 +92,19 @@ export function createWebAudioProvider(): SoundProvider {
     return noise
   }
 
+  // Everything goes through one gentle compressor: many layers at once never clip.
+  const out = (ctx: AudioContext) => {
+    if (output) return output
+    const compressor = ctx.createDynamicsCompressor()
+    compressor.threshold.value = -12
+    compressor.ratio.value = 4
+    compressor.connect(ctx.destination)
+    output = compressor
+    return output
+  }
+
   // The layer's sound source, and the node its volume is taken from.
-  const source = (ctx: AudioContext, layer: Layer, start: number): [AudioScheduledSourceNode, AudioNode] => {
+  const source = (ctx: AudioContext, layer: Layer, start: number): [AudioScheduledSourceNode, AudioNode, number] => {
     const glide = (param: AudioParam) => {
       param.setValueAtTime(layer.frequency, start)
       if (layer.to) param.exponentialRampToValueAtTime(layer.to, start + layer.length)
@@ -223,12 +118,49 @@ export function createWebAudioProvider(): SoundProvider {
       filter.Q.value = layer.q ?? 1
       glide(filter.frequency)
       buffer.connect(filter)
-      return [buffer, filter]
+      return [buffer, filter, noiseGain(layer.noise, layer.frequency, layer.q ?? 1, ctx.sampleRate)]
     }
     const oscillator = ctx.createOscillator()
     oscillator.type = layer.wave ?? 'sine'
     glide(oscillator.frequency)
-    return [oscillator, oscillator]
+    return [oscillator, oscillator, 1]
+  }
+
+  const stop = () => {
+    for (const node of playing) {
+      try {
+        node.stop()
+      } catch {
+        // Already stopped.
+      }
+    }
+    playing = []
+  }
+
+  // Plays these layers now (a cue, or a Sound lab variant).
+  const playLayers = (layers: Layer[]) => {
+    const ctx = context
+    if (!ctx) return
+    try {
+      const begin = ctx.currentTime + 0.01
+      playing = layers.map((layer) => {
+        const start = begin + layer.at
+        const [node, from, gain] = source(ctx, layer, start)
+        const volume = ctx.createGain()
+        // A rise, then an exponential fall (as a struck or plucked thing): nothing clicks.
+        const peak = VOLUME * (layer.level ?? 1) * gain
+        const attack = Math.min(layer.attack ?? 0.012, layer.length / 2)
+        volume.gain.setValueAtTime(0.0001, start)
+        volume.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), start + attack)
+        volume.gain.exponentialRampToValueAtTime(0.0001, start + layer.length)
+        from.connect(volume).connect(out(ctx))
+        node.start(start)
+        node.stop(start + layer.length + 0.02)
+        return node
+      })
+    } catch {
+      playing = []
+    }
   }
 
   return {
@@ -247,45 +179,30 @@ export function createWebAudioProvider(): SoundProvider {
 
     isUnlocked: () => context !== null && context.state === 'running',
 
-    play(cue) {
-      const ctx = context
-      if (!ctx) return
-      try {
-        const begin = ctx.currentTime + 0.01
-        playing = CUES[cue].map((layer) => {
-          const start = begin + layer.at
-          const [node, out] = source(ctx, layer, start)
-          const gain = ctx.createGain()
-          // A rise and a fall, so nothing clicks.
-          const peak = VOLUME * (layer.level ?? 1) * ('noise' in layer ? NOISE_GAIN : 1)
-          gain.gain.setValueAtTime(0.0001, start)
-          gain.gain.exponentialRampToValueAtTime(peak, start + (layer.attack ?? 0.012))
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + layer.length)
-          out.connect(gain).connect(ctx.destination)
-          node.start(start)
-          node.stop(start + layer.length + 0.02)
-          return node
-        })
-      } catch {
-        playing = []
-      }
+    play(cue: SoundCue) {
+      const layers = cueLayers(cue)
+      playLayers(VARIED(cue) ? varied(layers) : layers)
     },
 
-    stop() {
-      for (const node of playing) {
-        try {
-          node.stop()
-        } catch {
-          // Already stopped.
-        }
-      }
-      playing = []
+    // Development only (Sound lab): one variant on its own.
+    preview(layers: Layer[]) {
+      stop()
+      playLayers(layers)
     },
+
+    stop,
   }
 }
 
+const webAudio = createWebAudioProvider()
+
 // The app-wide player.
-export const sounds = createSoundPlayer(createWebAudioProvider())
+export const sounds = createSoundPlayer(webAudio)
+
+// The Sound lab plays a variant on its own (after the same unlock as the game).
+export const previewSound = (layers: Layer[]) => {
+  if (webAudio.isUnlocked()) webAudio.preview(layers)
+}
 
 // The first press or key anywhere unlocks sound (browsers' autoplay rule). Afterwards the
 // listeners stay cheap: unlocking again only resumes a context the browser suspended.

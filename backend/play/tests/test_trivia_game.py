@@ -84,10 +84,21 @@ class TransitionTests(TestCase):
         state = step(state, {'type': 'CONTINUE'})
         self.assertEqual((state['playerIndex'], state['turnIndex']), (1, 2))
 
-    def test_the_answer_that_completes_the_kit_wins(self):
+    def test_the_four_pieces_bring_the_final_question_and_only_it_wins(self):
         state = step(to_question(session(parts=1)), {'type': 'ANSWER', 'optionId': 'a'})
         self.assertFalse(game.has_won(state, '1'))
         state = step(step(state, {'type': 'CONTINUE'}), {'type': 'ROLL'}, 0.3)
+        state = step(step(state, {'type': 'CONTINUE'}, 0.0), {'type': 'ANSWER', 'optionId': 'a'})
+        # The four pieces: not won yet; the next roll is the final die (no Choose face).
+        self.assertTrue(game.kit_complete(state, '1'))
+        self.assertFalse(game.has_won(state, '1'))
+        state = step(step(state, {'type': 'CONTINUE'}), {'type': 'ROLL'}, 0.9)
+        self.assertEqual(state['turn'], {'roll': {'kind': 'category', 'categoryId': 'extreme-weather'}, 'final': True})
+        # A missed final question: the pieces stay, the turn rule applies.
+        missed = step(step(state, {'type': 'CONTINUE'}, 0.0), {'type': 'ANSWER', 'optionId': 'b'})
+        self.assertTrue(missed['answers'][-1]['final'])
+        self.assertFalse(game.has_won(missed, '1'))
+        self.assertEqual(step(missed, {'type': 'CONTINUE'})['phase'], 'roll')
         state = step(step(state, {'type': 'CONTINUE'}, 0.0), {'type': 'ANSWER', 'optionId': 'a'})
         self.assertTrue(game.has_won(state, '1'))
         self.assertEqual(step(state, {'type': 'CONTINUE'})['phase'], 'completed')

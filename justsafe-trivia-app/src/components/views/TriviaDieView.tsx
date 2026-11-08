@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CircleCheck, Dices } from 'lucide-react'
+import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { useAutoRead } from '@/accessibility/useAutoRead'
-import { landingCue } from '@/audio/sounds'
+import { afterCue, landingCue } from '@/audio/cues'
 import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
@@ -9,6 +10,11 @@ import { useCategoryScene } from '@/components/layout/sceneContext'
 import TriviaDie from '@/components/trivia/TriviaDie'
 import {
   CONTINUE_BUTTON,
+  FINAL_QUESTION_LABEL,
+  FINAL_ROLL_HINT,
+  FINAL_ROLL_TITLE,
+  finalRolledText,
+  finalRollWaitingHint,
   ROLL_BUTTON,
   ROLL_AGAIN_ANNOUNCEMENT,
   ROLLED_LABEL,
@@ -44,6 +50,9 @@ type TriviaDieViewProps = {
   // "Choose": the category choice, shown under the die in this same view (no Continue
   // in between). Passed once the game is in its choose phase.
   choice?: ReactNode
+  // The final die (the player has the four Kit pieces): its faces hidden until it lands,
+  // never "Choose", and the screen says it is the final question.
+  final?: boolean
   onRoll: () => void
   onContinue: () => void
 }
@@ -62,6 +71,7 @@ function TriviaDieView({
   rollAgain = false,
   waitingFor,
   choice,
+  final = false,
   onRoll,
   onContinue,
 }: TriviaDieViewProps) {
@@ -86,9 +96,10 @@ function TriviaDieView({
   }, [status])
 
   // Sounds follow what the die does (on every device of a room, from the shared game):
-  // the roll, then the landing, with the small accent of the category it landed on. A new
-  // turn on the device that plays it: a short chime (not when the same player rolls
-  // again). Never the only cue: the heading says each.
+  // the roll, then the landing, with the small accent of the category it landed on (or,
+  // for "Choose", a small "an option for you"). A new turn on the device that plays it: a
+  // short chime (not when the same player rolls again). Never the only cue: the heading
+  // says each, and its reading waits for the landing's sound.
   const play = useSoundCue()
   const landedOn = roll?.kind === 'category' ? roll.categoryId : undefined
   const shown = useRef<typeof status | null>(null)
@@ -122,9 +133,15 @@ function TriviaDieView({
   const turn = turnLabel ?? YOUR_TURN_TITLE
   // Before the roll: "Roll again!" first when the same player goes on after a correct
   // answer (One device), then whose turn it is.
-  const readyChunks = [...(rollAgain ? [ROLL_AGAIN_ANNOUNCEMENT] : []), `${turn}.`]
+  // The final die: what it is for, before the roll.
+  const finalHint = waitingFor ? finalRollWaitingHint(waitingFor) : FINAL_ROLL_HINT
+  const readyChunks = [
+    ...(rollAgain ? [ROLL_AGAIN_ANNOUNCEMENT] : []),
+    `${turn}.`,
+    ...(final ? [`${FINAL_ROLL_TITLE}.`, finalHint] : []),
+  ]
   // Listen reads the screen as it is: whose turn, then the result once it is shown.
-  const rolled = rolledSpeech(categoryName, waitingFor)
+  const rolled = final && categoryName ? `${finalRolledText(categoryName)}.` : rolledSpeech(categoryName, waitingFor)
   const listenChunks = status === 'revealed' ? [`${turn}.`, rolled] : readyChunks
 
   return (
@@ -141,7 +158,7 @@ function TriviaDieView({
       )}
     >
       <div className={cn('trivia-die-spot', choice ? 'sm:py-1' : 'sm:py-4 [@media(max-height:44rem)]:lg:py-1')}>
-        <TriviaDie faces={faces} categories={categories} result={roll} settled={revealed} />
+        <TriviaDie faces={faces} categories={categories} result={roll} settled={revealed} mystery={final} />
       </div>
       {/* "Choose": the die stays on its face; the categories to choose from below it. */}
       {choice && <div className="trivia-die-side w-full text-left">{choice}</div>}
@@ -172,7 +189,14 @@ function TriviaDieView({
             >
               {/* Screen readers hear "Roll again!" with the turn, in the focused heading. */}
               {status === 'ready' && rollAgain && <span className="sr-only">{ROLL_AGAIN_ANNOUNCEMENT} </span>}
+              {status === 'ready' && final && (
+                <>
+                  <span className="sr-only">{turn}. </span>
+                  {FINAL_ROLL_TITLE}
+                </>
+              )}
               {status === 'ready' &&
+                !final &&
                 (turnLabel && !waitingFor ? (
                   // One device. Phones: "Ana's turn". Desktop: "Your turn" (the name is in the turn
                   // tracker and on the Kit beside the die). Screen readers always hear the name.
@@ -200,7 +224,7 @@ function TriviaDieView({
                   {/* The reveal: "You rolled:" small, then the category (or "Choose") in large
                       type and in its colour, once — the die shows its icon. */}
                   <span className="text-base font-semibold text-muted-foreground lg:text-lg">
-                    {waitingFor ? rolledByLabel(waitingFor) : ROLLED_LABEL}:{' '}
+                    {final ? FINAL_QUESTION_LABEL : waitingFor ? rolledByLabel(waitingFor) : ROLLED_LABEL}:{' '}
                   </span>
                   <span
                     className="trivia-reveal trivia-cat text-3xl text-[color:var(--cat)] sm:text-4xl lg:text-5xl 2xl:text-6xl"
@@ -211,6 +235,9 @@ function TriviaDieView({
                 </>
               )}
             </h1>
+            {status === 'ready' && final && (
+              <p className="mt-2 max-w-md text-base text-muted-foreground lg:text-lg">{finalHint}</p>
+            )}
             {/* "Choose": the four categories that can be chosen (decorative; the next screen
                 lists them by name). */}
             {status === 'revealed' && !category && (
@@ -258,14 +285,16 @@ function TriviaDieView({
       {/* One device: the new turn is read aloud before the roll; the result is read once
           it is shown (it does not repeat the turn). "Choose" is read by the choice. */}
       {status === 'ready' && turnLabel && <AutoReading chunks={readyChunks} />}
-      {status === 'revealed' && category && <AutoReading chunks={[rolled]} />}
+      {status === 'revealed' && category && <AutoReading chunks={[rolled]} afterSound={afterCue(landingCue(category.id))} />}
     </section>
   )
 }
 
-// Read automatically when it appears (if automatic reading is on).
-function AutoReading({ chunks }: { chunks: string[] }) {
-  useAutoRead('die', chunks)
+// Read automatically when it appears (if automatic reading is on), after the game's
+// sound that comes with it (if game sounds are on).
+function AutoReading({ chunks, afterSound = 0 }: { chunks: string[]; afterSound?: number }) {
+  const { settings } = useAccessibility()
+  useAutoRead('die', chunks, settings.gameSounds ? afterSound : 0)
   return null
 }
 

@@ -8,6 +8,7 @@ import {
   kitPieceLabel,
   nextActionLabel,
   playerKitLabel,
+  playerKitText,
   pieceProgressText,
   playersResultSpeech,
   questionsShownText,
@@ -123,12 +124,30 @@ describe('Kit row and reward in the learning state', () => {
     ).toMatchObject({ title: 'Climate Justice Kit piece complete!', complete: true })
     expect(
       triviaRewardLines({ kind: 'part', piece: piece(2), pieceCompleted: true, kitCompleted: true }, area)?.detail,
-    ).toMatch(/whole Resilience Kit is complete/)
+    ).toMatch(/All four pieces! One final question completes your Kit\.$/)
     expect(triviaRewardLines({ kind: 'already-complete', piece: piece(2) }, area)).toMatchObject({
       detail: 'This question still helps you learn.',
       complete: false,
     })
     expect(triviaRewardLines({ kind: 'none' }, area)).toBeUndefined()
+  })
+
+  it('the final question: right completes the Kit; missed keeps the four pieces', () => {
+    expect(triviaRewardLines({ kind: 'final', correct: true }, area)).toEqual({
+      title: 'Final question answered!',
+      detail: 'Your Resilience Kit is complete.',
+      complete: true,
+    })
+    expect(triviaRewardLines({ kind: 'final', correct: false }, area)).toEqual({
+      title: 'Your four pieces stay in your Kit',
+      detail: 'Your next turn brings a new final question.',
+      complete: false,
+    })
+  })
+
+  it('a player with the four pieces but no final question answered right is not "complete"', () => {
+    expect(playerKitText({ parts: 8, totalParts: 8 })).toBe('8 of 8 Kit parts · final question not answered')
+    expect(playerKitText({ parts: 5, totalParts: 8 })).toBe('5 of 8 Kit parts')
   })
 })
 

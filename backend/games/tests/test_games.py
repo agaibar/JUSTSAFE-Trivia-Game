@@ -38,6 +38,22 @@ class SaveGameTests(ApiTestCase):
         self.assertIsNone(game['parts_per_piece'])
         self.assertEqual((game['questions_answered'], game['correct_answers']), (5, 3))
 
+    def test_trivia_is_won_with_the_final_question_answered_right(self):
+        client = self.signed_in()
+        game = client.post('/api/games/', trivia_game(won=True), format='json').json()
+        self.assertTrue(game['won'])
+        # One device: the four pieces, but another player answered their final question first.
+        four = trivia_game(play_mode='one_device', player_count=2, won=False)
+        game = client.post('/api/games/', four, format='json').json()
+        self.assertEqual(game['kit_pieces_completed'], 4)
+        self.assertFalse(game['won'])
+        self.assertEqual(client.get('/api/stats/').json()['trivia']['games_won'], 1)
+
+    def test_a_game_saved_before_the_final_question_keeps_its_result(self):
+        # No `won`: won with the four pieces, as it was played.
+        game = self.signed_in().post('/api/games/', trivia_game(), format='json').json()
+        self.assertTrue(game['won'])
+
     def test_a_retried_save_is_stored_once(self):
         client = self.signed_in()
         data = quiz_game()
@@ -62,6 +78,10 @@ class SaveGameTests(ApiTestCase):
             'trivia without parts per piece': trivia_game(parts_per_piece=None),
             'quiz with parts per piece': quiz_game(parts_per_piece=2),
             'single trivia with incomplete kit': trivia_game(counts=[(2, 2), (2, 2), (2, 2), (2, 1)]),
+            'quiz with a winner': quiz_game(won=False),
+            'trivia won without every piece': trivia_game(
+                play_mode='one_device', player_count=2, counts=[(2, 2), (2, 2), (2, 2), (2, 1)], won=True
+            ),
             'unknown game type': quiz_game(game_type='chess'),
             'unknown difficulty': quiz_game(difficulty='hard'),
             'not a category id': quiz_game(counts=[(1, 1)]) | {'categories': [{'category_id': 'a b', 'answered': 1, 'correct': 1}]},

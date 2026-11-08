@@ -171,6 +171,33 @@ export async function faceCanvas(face: FaceArt, highContrast: boolean): Promise<
   return canvas
 }
 
+// The final die's hidden face: deep ink with a large "?" (high contrast: white with an ink
+// "?"), until the die lands and shows its category.
+export async function mysteryCanvas(highContrast: boolean): Promise<HTMLCanvasElement> {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = SIZE
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return canvas
+  const ink = token('--ink', '#2B1433')
+  if (highContrast) {
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, SIZE, SIZE)
+  } else {
+    const g = ctx.createRadialGradient(SIZE * 0.35, SIZE * 0.3, 40, CENTRE, CENTRE, SIZE * 0.8)
+    g.addColorStop(0, '#5A4A63')
+    g.addColorStop(1, ink)
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, SIZE, SIZE)
+  }
+  ctx.fillStyle = highContrast ? ink : token('--reward', '#F5C400')
+  ctx.font = `800 ${Math.round(SIZE * 0.55)}px ${FONT}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('?', CENTRE, CENTRE + SIZE * 0.03)
+  edgeLine(ctx, highContrast ? ink : '#5A4A63', ink)
+  return canvas
+}
+
 function ground(ctx: CanvasRenderingContext2D, deep: string, from: number) {
   const g = ctx.createLinearGradient(0, SIZE * from, 0, SIZE)
   g.addColorStop(0, hexA(deep, 0))
