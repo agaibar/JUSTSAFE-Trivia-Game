@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CircleCheck, Dices } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import { landingCue } from '@/audio/sounds'
 import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
@@ -85,18 +86,20 @@ function TriviaDieView({
   }, [status])
 
   // Sounds follow what the die does (on every device of a room, from the shared game):
-  // the roll, then the landing. A new turn on the device that plays it: a short chime
-  // (not when the same player rolls again). Never the only cue: the heading says each.
+  // the roll, then the landing, with the small accent of the category it landed on. A new
+  // turn on the device that plays it: a short chime (not when the same player rolls
+  // again). Never the only cue: the heading says each.
   const play = useSoundCue()
+  const landedOn = roll?.kind === 'category' ? roll.categoryId : undefined
   const shown = useRef<typeof status | null>(null)
   useEffect(() => {
     const before = shown.current
     shown.current = status
     if (before === status) return
     if (status === 'rolling') play('roll')
-    else if (status === 'revealed' && before === 'rolling') play('land')
+    else if (status === 'revealed' && before === 'rolling') play(landingCue(landedOn))
     else if (status === 'ready' && before === null && turnLabel && !waitingFor && !rollAgain) play('yourTurn')
-  }, [status, play, turnLabel, waitingFor, rollAgain])
+  }, [status, play, turnLabel, waitingFor, rollAgain, landedOn])
 
   // "Choose", on the device whose turn it is: once the die shows it, the game moves on to
   // the choice by itself (the Continue of a category result), once. The other devices

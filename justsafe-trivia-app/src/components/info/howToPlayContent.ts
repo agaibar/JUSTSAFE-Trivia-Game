@@ -85,7 +85,7 @@ export const SECTIONS: Section[] = [
     heading: 'Listen and Accessibility',
     paragraphs: [
       'Press Listen to hear a question, or the result and what to learn after you confirm your answer.',
-      'Accessibility, at the top of every screen, lets you make text larger, turn on high contrast, or have questions read aloud automatically. It also turns game sounds on or off (short sounds for the die, your answers, rewards and the end of the game; everything they mark is also shown), and the automatic continue after each answer.',
+      'Accessibility, at the top of every screen, lets you make text larger, turn on high contrast, or have questions read aloud automatically. It also turns game sounds on or off (short sounds for the die — with a small accent for the category it lands on —, your answers, rewards, the complete Kit and the end of the game; everything they mark is also shown), and the automatic continue after each answer.',
       'While you play, the screen stays on where the browser allows it.',
     ],
   },

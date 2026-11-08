@@ -8,7 +8,7 @@ Recorded on 2026-11-06 by the product owner. No decision of the current phases m
 2. **Translations**: the web application (navigation, sections, explanations, How to play, system messages, Profile…); later the questions, when the translated bank exists.
 3. **Project design and accessibility guide**: integrate it when the consortium delivers it (typography, colours, components, iconography, accessibility requirements). Do not invent a definitive guide before.
 4. **Review with the communication and design partners**: incorporate their feedback when it arrives; no full redesign round before.
-5. **GDPR / data protection / accounts** (very important, before production): which data, purpose, legal basis, retention, storage location, who can access, minors' data, privacy notice, consent where needed, explicit acceptance at account creation (a checkbox; the account cannot be created without the mandatory conditions), later data management, erasure / export. No legal texts invented now.
+5. **GDPR / data protection / accounts** (very important, before production): information given when an account is created, which data, purpose, legal basis, retention (how long), storage location, who can access, transfer / use of the data by others, minors' data, privacy notice, consent where needed, explicit acceptance at account creation (a checkbox; the account cannot be created without the mandatory conditions), later data management, erasure / export. No legal texts invented now.
 6. **Daily Challenge**: a different challenge each day (e.g. 5 correct answers in a Quiz, win a Multiplayer game, 3 correct Climate Justice answers), with rewards.
 7. **Rewards / avatars**: avatar system, cosmetic rewards (profile photo frames, accessories, details) for Daily Challenges and other achievements.
 8. **Board Trivia**: a possible classic board Trivia; the current mode could become "Trivia Express". No renaming now.
@@ -24,3 +24,11 @@ Recorded on 2026-11-06 by the product owner. No decision of the current phases m
 - **Local data in Settings / Privacy** — offer "Clear games on this device" there if needed (the capability exists and keeps the nickname).
 - **Recent games with accounts** — history stored by the account (across devices), guest/account sync, migration of the local history when an account is created.
 - **Trivia result review** — converge it onto the shared Questions and answers component (GameReview) when the Trivia result is next revised.
+
+## Noted after the gameplay block (2026-11-08)
+
+- **Background music / ambient sound** — a future sound design decision, mainly for the board Trivia ("Trivia Classic"); none now. The current game sounds are short generated cues (Web Audio), replaceable by recorded files later without touching the screens.
+- **Browser compatibility** — test and fix on Chrome Android, Samsung Internet, Safari / iOS and Firefox (the development tests run on desktop Chrome).
+- **Screen Wake Lock on HTTPS / production** — it cannot work on the plain-HTTP local network; verify it on phones once the app is served over HTTPS.
+- **Final accessibility review** — the whole app, with the project guide when it arrives.
+- **Final voice + timer review** — reading aloud with the time per question (30 s is short for the longest questions at the slowest voice: MVP_DECISIONS §11) and the automatic continue, with the real bank.

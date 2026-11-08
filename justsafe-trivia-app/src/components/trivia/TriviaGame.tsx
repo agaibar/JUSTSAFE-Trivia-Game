@@ -147,15 +147,17 @@ function TriviaGame({
   const flying = rewardEvent !== undefined && !reducedMotion() && landedKey !== rewardEvent.key
 
   // The reward's sound as it lands in the Kit (a part, or a piece completed). With reduced
-  // motion it lands at once: a moment after the answer's own sound, not over it.
+  // motion it lands at once: a moment after the answer's own sound, not over it. The piece
+  // that completes the whole Kit has the celebration's own sound instead.
   const play = useSoundCue()
   const landedReward = rewardEvent && !flying ? `${rewardEvent.key}:${rewardEvent.kind}` : null
+  const kitDone = getKitCompletedBy(session) !== undefined
   useEffect(() => {
-    if (!landedReward) return
+    if (!landedReward || kitDone) return
     const cue = landedReward.endsWith(':complete') ? 'pieceComplete' : 'reward'
     const timer = setTimeout(() => play(cue), reducedMotion() ? REWARD_AFTER_ANSWER_MS : 0)
     return () => clearTimeout(timer)
-  }, [landedReward, play])
+  }, [landedReward, kitDone, play])
 
   // A player's own Kit (each player has one; nothing is shared).
   const kitOf = (playerId: string) =>

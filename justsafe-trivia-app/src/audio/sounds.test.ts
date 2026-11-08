@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { createSoundPlayer, CUES, REPEAT_WINDOW_MS, type SoundCue, type SoundProvider } from '@/audio/sounds'
+import {
+  createSoundPlayer,
+  CUES,
+  cueLength,
+  landingCue,
+  REPEAT_WINDOW_MS,
+  type SoundCue,
+  type SoundProvider,
+} from '@/audio/sounds'
 
 function fakeProvider(supported = true) {
   let unlocked = false
@@ -59,10 +67,26 @@ describe('game sounds', () => {
     expect(provider.played).toEqual([])
   })
 
-  it('are short: every cue ends within about half a second', () => {
-    for (const notes of Object.values(CUES)) {
-      const end = Math.max(...notes.map((n) => n.at + n.length))
-      expect(end).toBeLessThanOrEqual(0.62)
+  it("are short: under a second, and the answers' cues about half a second", () => {
+    for (const cue of Object.keys(CUES) as SoundCue[]) expect(cueLength(cue)).toBeLessThanOrEqual(1)
+    for (const cue of ['correct', 'learning', 'timeout', 'reward'] as const) expect(cueLength(cue)).toBeLessThanOrEqual(0.62)
+  })
+
+  it("give the die's landing the accent of the category it landed on, and only there", () => {
+    expect(landingCue('extreme-weather')).toBe('land-extreme-weather')
+    expect(landingCue('disinformation')).toBe('land-disinformation')
+    // "Choose" (no category): the landing alone.
+    expect(landingCue(undefined)).toBe('land')
+    // Every landing starts with the same thud, then its own accent.
+    for (const id of ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation'] as const) {
+      const cue = CUES[landingCue(id)]
+      expect(cue.slice(0, CUES.land.length)).toEqual(CUES.land)
+      expect(cue.length).toBeGreaterThan(CUES.land.length)
     }
+  })
+
+  it('mark the whole Kit with its own, fuller sound than a piece', () => {
+    expect(CUES.kitComplete).not.toEqual(CUES.pieceComplete)
+    expect(cueLength('kitComplete')).toBeGreaterThan(cueLength('pieceComplete'))
   })
 })

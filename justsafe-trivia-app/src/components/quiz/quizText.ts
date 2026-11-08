@@ -129,14 +129,6 @@ export const RESULTS_BY_CATEGORY = 'Results by category'
 // shows just its score.
 export const COMPLETE_LABEL = 'All correct'
 
-export const MASTERED_MESSAGE = "You've mastered this category."
-
-// "Mastered" is only meaningful with enough questions: below this, a category with every
-// answer right is simply "All correct". Used on the final result only.
-export const MIN_QUESTIONS_FOR_MASTERY = 3
-export const isMastered = ({ state, total }: { state: PieceState; total: number }) =>
-  state === 'complete' && total >= MIN_QUESTIONS_FOR_MASTERY
-
 type PieceInput = { name: string; area: string; correct: number; total: number; state: PieceState }
 
 // Kit reward lines after a correct answer. No longer shown in the Quiz (it has no Kit);

@@ -439,3 +439,14 @@ PO decisions while planning the block, before the final screen-by-screen review:
 - **Small polish**: the Profile statistics use the set-up's Trivia / Quiz marks and warm
   figures above zero with the reward ochre (zero stays neutral; the number says it); the
   Quiz result's category cards say "See answers" in their band while closed.
+
+# 12. Game audio and the Quiz result review (2026-11-08, pending review)
+
+After the PO's manual test of the gameplay block (automatic continue, voice and timer kept exactly as in §11):
+
+- **The die**: the roll is a tumbling rattle (knocks of filtered noise with a small wooden body, closer together and softer, under a second); the landing a low thud with a small bounce. Louder than before (the overall cue volume was raised a little).
+- **Category accents**: when the die **lands on a category** — and only then, never each time a category is shown — the landing carries that category's small accent: Extreme Weather a gust of wind; Climate Science rising bubbles; Climate Justice two warm tones together (balance); Disinformation a ping and its echo (checking). "Choose" (no category): the landing alone. Same on every device of a room.
+- **Complete Kit**: its own sound (a rising call, then a held bright chord with a little sparkle, about a second) when the celebration opens; the completed piece's own sound is not played then, so the two never cut each other. The other cues are unchanged.
+- Still generated (Web Audio: no files, no dependency), one cue at a time, silent before the first interaction, all governed by "Game sounds" On/Off. No sound on buttons, screen changes or category appearances; no background music (BACKLOG).
+- **Quiz result, categories**: every closed card has the same rows — band (name, "See answers"), the score with "All correct" beside it when every answer was right, the marks — so the cards look alike and the cards of a row are as tall as each other. The separate line "You've mastered this category." is no longer shown (it made those cards taller, and "mastered" overclaims after 3–4 questions, GAME_MODES_DESIGN_PROPOSAL §3.10).
+- **Reviewing a category**: while one is open, the categories stand one under another (same order, still one open at a time): the open card has the full width for its questions, the others become short rows (score and marks on one line); the open card's band is brought near the top of the screen. Closing it returns to the grid.

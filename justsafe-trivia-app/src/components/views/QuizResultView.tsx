@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDown, CircleCheckBig } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { useAutoRead } from '@/accessibility/useAutoRead'
@@ -15,8 +15,6 @@ import {
   CHANCE_TO_LEARN,
   COMPLETE_LABEL,
   encouragement,
-  isMastered,
-  MASTERED_MESSAGE,
   multiplayerResultSpeech,
   progressText,
   quizResultSpeech,
@@ -72,8 +70,9 @@ type CategoryResult = KitPiece & {
 
 // One category's result, in its V5.2 identity (colour band, icon on a white disc, as on
 // the question screen): "2 / 3 correct" in large type and one mark per question (filled
-// in the category colour for each correct answer), then "All correct" when every answer
-// was right. The name and the score are always written: colour is never the only cue.
+// in the category colour for each correct answer), with "All correct" beside the score
+// when every answer was right: the same rows in every card, so the cards stay alike. The
+// name and the score are always written: colour is never the only cue.
 // The card is also the way into its questions: its band is a real button (aria-expanded,
 // inside the heading) that opens them in the card itself, with their own filter. One
 // card open at a time (CategoryResults).
@@ -81,12 +80,23 @@ type CategoryResultCardProps = {
   result: CategoryResult
   chosenLabel: string
   open: boolean
+  // One card under another (while one is open): the score and its marks share a row.
+  linear: boolean
   onToggle: () => void
 }
 
-function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryResultCardProps) {
+function CategoryResultCard({ result, chosenLabel, open, linear, onToggle }: CategoryResultCardProps) {
   const { category, correct, total, review } = result
   const panelId = useId()
+  // Opening a card puts the list in one column: when its band ends up low on the screen
+  // (or above it), it is brought near the top, its questions under it.
+  const bandRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    const band = bandRef.current
+    if (!open || !band?.scrollIntoView) return
+    const { top } = band.getBoundingClientRect()
+    if (top < 0 || top > window.innerHeight * 0.4) band.scrollIntoView({ block: 'start' })
+  }, [open])
   const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
   const style = CATEGORY_COLORS[category.id] ?? FALLBACK_CATEGORY_COLORS
   const name = (
@@ -98,14 +108,8 @@ function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryRes
     </>
   )
   return (
-    // An open card takes the whole row, so its questions are not squeezed.
-    <li
-      className={cn(
-        'flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[0_3px_0_var(--ink)]',
-        open && 'sm:col-span-2',
-      )}
-    >
-      <h3 className={style.band}>
+    <li className="flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[0_3px_0_var(--ink)]">
+      <h3 ref={bandRef} className={cn(style.band, 'scroll-mt-4')}>
         {review ? (
           <button
             type="button"
@@ -135,8 +139,8 @@ function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryRes
           <span className="flex items-center gap-3 px-3 py-2">{name}</span>
         )}
       </h3>
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <p className="flex flex-wrap items-baseline gap-x-2">
+      <div className={cn('flex flex-1 flex-wrap items-center gap-x-5 gap-y-3 p-4', !linear && 'content-start')}>
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <span aria-hidden="true" className="display-title text-4xl tabular-nums">
             {correct}
             <span className="text-2xl text-muted-foreground"> / {total}</span>
@@ -146,8 +150,14 @@ function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryRes
           </span>
           {/* Said with the button when there is one. */}
           {!review && <span className="sr-only">{categoryResultText(result)}</span>}
+          {result.state === 'complete' && (
+            <span className="inline-flex items-center gap-1.5 font-bold">
+              <CircleCheckBig aria-hidden="true" className="size-5 text-success" />
+              {COMPLETE_LABEL}
+            </span>
+          )}
         </p>
-        <ol aria-hidden="true" className="flex flex-wrap gap-1.5">
+        <ol aria-hidden="true" className={cn('flex flex-wrap gap-1.5', linear ? 'min-w-40 flex-1' : 'basis-full')}>
           {Array.from({ length: total }, (_, i) => (
             <li
               key={i}
@@ -155,13 +165,6 @@ function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryRes
             />
           ))}
         </ol>
-        {result.state === 'complete' && (
-          <p className="inline-flex items-center gap-1.5 font-bold">
-            <CircleCheckBig aria-hidden="true" className="size-5 text-success" />
-            {COMPLETE_LABEL}
-          </p>
-        )}
-        {isMastered(result) && <p>{MASTERED_MESSAGE}</p>}
       </div>
       {review && open && (
         <div id={panelId} className="border-t-2 border-ink p-3 sm:p-4">
@@ -172,16 +175,22 @@ function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryRes
   )
 }
 
+// Closed, the categories are a grid of alike cards (two columns from tablets, the cards
+// of a row as tall as each other). While one is open (reviewing its answers), they stand
+// one under another in the same order: the open card has the full width for its
+// questions, the others stay short rows around it.
 function CategoryResults({ results, chosenLabel }: { results: CategoryResult[]; chosenLabel: string }) {
   const [openCategory, toggleCategory] = useOneOpen()
+  const linear = openCategory !== null
   return (
-    <ul className="grid items-start gap-4 sm:grid-cols-2">
+    <ul className={cn('grid gap-4', !linear && 'sm:grid-cols-2')}>
       {results.map((result) => (
         <CategoryResultCard
           key={result.categoryId}
           result={result}
           chosenLabel={chosenLabel}
           open={openCategory === result.categoryId}
+          linear={linear}
           onToggle={() => toggleCategory(result.categoryId)}
         />
       ))}
