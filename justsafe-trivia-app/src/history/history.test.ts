@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { makeQuestion } from '@/core/testFixtures'
-import { EMPTY_STATISTICS, quizRecord, recordSummary, roomRecord, triviaRecord } from '@/history/gameRecord'
+import { EMPTY_STATISTICS, quizRecord, recordSummary, roomRecord, triviaRecord, withGame } from '@/history/gameRecord'
 import { onlyIncorrect, reviewOf } from '@/history/gameReview'
 import { recordLines } from '@/history/historyText'
 import {
@@ -181,9 +181,9 @@ describe('a game on several devices, as this device records it', () => {
   const room = {
     code: 'ABC123',
     players: [
-      { id: 7, label: 'María (A)' },
-      { id: 8, label: 'María (B)' },
-      { id: 9, label: 'Facilitator' },
+      { id: 7, label: 'María (A)', role: 'player' },
+      { id: 8, label: 'María (B)', role: 'player' },
+      { id: 9, label: 'Lucía', role: 'facilitator' },
     ],
     game: {
       players: [
@@ -238,8 +238,35 @@ describe('a game on several devices, as this device records it', () => {
     expect(recordLines(record).mode).toBe('Multiplayer · Multiple devices')
   })
 
-  it('records nothing on a device with no seat (the facilitator)', () => {
-    expect(roomRecord(room, 9, categories, meta.finishedAt)).toBeNull()
+  it("records the facilitator's session for review, never as a game they played", () => {
+    const record = roomRecord(room, 9, categories, meta.finishedAt)!
+    expect(record).toMatchObject({ id: 'room-ABC123', holderId: null, playMode: 'multi_device' })
+    // Every player's answers, to review each group after the session.
+    expect(record.players.map((p) => p.name)).toEqual(['María (A)', 'María (B)'])
+    expect(record.questions).toHaveLength(2)
+    expect(reviewOf(record).map((p) => [p.player.name, p.isHolder])).toEqual([
+      ['María (A)', false],
+      ['María (B)', false],
+    ])
+    // Not in the facilitator's statistics: no game played, no answers.
+    expect(withGame(EMPTY_STATISTICS, record)).toEqual(EMPTY_STATISTICS)
+    expect(recordLines(record).result).toBe('Session you facilitated · 2 players')
+    // Kept and read back like any game.
+    const data = new Map<string, string>()
+    const store = createLocalProfileStore({
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+      removeItem: (k: string) => void data.delete(k),
+    })
+    store.recordGame(record)
+    expect(store.getSnapshot().games[0].holderId).toBeNull()
+    expect(store.getSnapshot().statistics).toEqual(EMPTY_STATISTICS)
+    const reloaded = createLocalProfileStore({ getItem: (k) => data.get(k) ?? null, setItem: () => {}, removeItem: () => {} })
+    expect(reloaded.getSnapshot().games[0].holderId).toBeNull()
+  })
+
+  it('records nothing on a device that neither played nor facilitated', () => {
+    expect(roomRecord(room, 10, categories, meta.finishedAt)).toBeNull()
   })
 })
 

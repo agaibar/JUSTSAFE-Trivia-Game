@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { speech } from '@/accessibility/speech'
+import { useSoundCue } from '@/audio/useSoundCue'
+import type { AutoContinue } from '@/components/game/autoContinueText'
 import { turnLabel } from '@/components/quiz/quizText'
 import TriviaGameComplete from '@/components/trivia/TriviaGameComplete'
 import TriviaKitRow from '@/components/trivia/TriviaKitRow'
@@ -40,6 +42,9 @@ import { cn } from '@/lib/utils'
 import type { Category, CategoryId, Question } from '@/types/question'
 import type { TriviaSession } from '@/types/trivia'
 
+// With reduced motion the reward lands with the answer: its sound waits for the answer's.
+const REWARD_AFTER_ANSWER_MS = 400
+
 // Several devices (Multiplayer, RoomView): the game runs on the server and this device is
 // one of its players.
 export type TriviaRemote = {
@@ -68,8 +73,8 @@ type TriviaGameProps = {
   // Timed games, while the question is open: the whole seconds left. Absent or null: no
   // limit.
   secondsLeft?: number | null
-  // Single Player and One device: the time waits while the question is read aloud.
-  timePausedForReading?: boolean
+  // When an answer's learning state goes on by itself (absent: it waits for Next/Continue).
+  autoContinue?: AutoContinue
   onRoll: () => void
   onContinue: () => void
   onChoose: (categoryId: CategoryId) => void
@@ -93,7 +98,7 @@ function TriviaGame({
   categories,
   remote,
   secondsLeft = null,
-  timePausedForReading = false,
+  autoContinue,
   onRoll,
   onContinue,
   onChoose,
@@ -140,6 +145,17 @@ function TriviaGame({
   // While the reward flies, its piece still shows the state before the answer; it
   // updates (with its pop) when the reward lands. Reduced motion: no flight, at once.
   const flying = rewardEvent !== undefined && !reducedMotion() && landedKey !== rewardEvent.key
+
+  // The reward's sound as it lands in the Kit (a part, or a piece completed). With reduced
+  // motion it lands at once: a moment after the answer's own sound, not over it.
+  const play = useSoundCue()
+  const landedReward = rewardEvent && !flying ? `${rewardEvent.key}:${rewardEvent.kind}` : null
+  useEffect(() => {
+    if (!landedReward) return
+    const cue = landedReward.endsWith(':complete') ? 'pieceComplete' : 'reward'
+    const timer = setTimeout(() => play(cue), reducedMotion() ? REWARD_AFTER_ANSWER_MS : 0)
+    return () => clearTimeout(timer)
+  }, [landedReward, play])
 
   // A player's own Kit (each player has one; nothing is shared).
   const kitOf = (playerId: string) =>
@@ -325,12 +341,12 @@ function TriviaGame({
               // Running out of time, and whose answer it was (several devices).
               verdict: answer.timedOut ? (yours ? TIMED_OUT_VERDICT : timedOutVerdict(player.name)) : undefined,
               answerLabel: yours ? undefined : answerOfLabel(player.name),
+              autoContinue,
             }
           }
           waitingFor={waitingFor}
           selectedOptionId={remote?.selectedOptionId ?? null}
           secondsLeft={session.phase === 'question' ? secondsLeft : null}
-          timePausedForReading={timePausedForReading}
           onAnswer={onAnswer}
           onSelect={onSelect}
           onNext={onContinue}

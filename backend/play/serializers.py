@@ -10,7 +10,7 @@ from rest_framework import serializers
 
 from games.models import Difficulty, GameType
 from play import content, rooms
-from play.models import MAX_SEATS, MIN_SEATS, NAME_MAX_LENGTH, Room
+from play.models import MAX_SEATS, MIN_SEATS, NAME_MAX_LENGTH, DeadlineKind, Room
 from play.rules import trivia_game
 from play.rules.names import display_labels
 
@@ -185,6 +185,10 @@ def game_snapshot(room: Room) -> dict | None:
         'roll': turn.get('roll'),
         'category_id': turn.get('categoryId'),
         'deadline_at': iso(room.deadline_at) if phase == 'question' else None,
+        # Learning state only: when the game goes on by itself (null: held, or no timer).
+        'continue_at': iso(room.deadline_at)
+        if phase == 'feedback' and room.deadline_kind == DeadlineKind.FEEDBACK
+        else None,
         # While the question is open: the option the active player has chosen but not
         # confirmed (SELECT_OPTION). Never an answer; null once answered or timed out.
         'selected_option_id': turn.get('selectedOptionId') if phase == 'question' else None,

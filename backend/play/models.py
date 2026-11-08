@@ -34,6 +34,8 @@ class CloseReason(models.TextChoices):
 
 class DeadlineKind(models.TextChoices):
     QUESTION = 'question', 'Time to answer'
+    # After an answer's learning state the game goes on by itself (PO, 2026-11-08).
+    FEEDBACK = 'feedback', 'Automatic continue'
 
 
 class Room(models.Model):

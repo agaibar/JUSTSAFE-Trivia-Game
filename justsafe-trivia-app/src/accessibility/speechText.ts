@@ -88,8 +88,10 @@ export function feedbackSpeech(
   ]
 }
 
-// The learning state after "Confirm answer", in screen order: feedback, then the Kit
-// reward lines when the answer earned one (games without a Kit pass nothing).
+// The learning state after "Confirm answer", most important first (PO, 2026-11-08): the
+// verdict, then what the answer did in the game (the Kit reward lines, when it earned one;
+// games without a Kit pass nothing), then what to learn. If the game goes on before the
+// end, the explanation can still be reviewed in Questions and answers.
 export function learningSpeech(
   question: Question,
   answer: AnswerRecord,
@@ -97,5 +99,6 @@ export function learningSpeech(
   reward: string[] = [],
   connectionHeading?: string,
 ): string[] {
-  return [...feedbackSpeech(question, answer, verdict, connectionHeading), ...reward]
+  const [said, ...learning] = feedbackSpeech(question, answer, verdict, connectionHeading)
+  return [said, ...reward, ...learning]
 }

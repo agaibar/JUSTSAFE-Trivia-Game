@@ -17,13 +17,23 @@ function memoryStorage() {
 }
 
 describe('accessibility settings persistence', () => {
-  it('defaults to standard text, no high contrast and automatic reading off', () => {
+  it('defaults to standard text, no high contrast, automatic reading off, sounds and automatic continue on', () => {
     expect(loadSettings(memoryStorage())).toEqual({
       textSize: 'standard',
       highContrast: false,
       autoReadQuestions: false,
       speechRate: 'normal',
+      gameSounds: true,
+      autoContinue: true,
     })
+  })
+
+  it('settings saved before the sound and continue options keep theirs and get the defaults', () => {
+    const raw = JSON.stringify({ version: 1, settings: { highContrast: true, speechRate: 'slow' } })
+    expect(parseSettings(raw)).toEqual({ ...DEFAULT_SETTINGS, highContrast: true, speechRate: 'slow' })
+    const off = JSON.stringify({ version: 1, settings: { gameSounds: false, autoContinue: false } })
+    expect(parseSettings(off)).toMatchObject({ gameSounds: false, autoContinue: false })
+    expect(parseSettings(JSON.stringify({ version: 1, settings: { gameSounds: 'loud' } })).gameSounds).toBe(true)
   })
 
   it('round-trips saved settings', () => {

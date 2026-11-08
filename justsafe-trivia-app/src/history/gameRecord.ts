@@ -88,7 +88,11 @@ export function quizRecord(
 // room with no game. The id comes from the room code, so a reload never records it twice.
 export function roomRecord(room: RoomSnapshot, you: number, categories: Category[], finishedAt: string): GameRecord | null {
   const { game } = room
-  if (!game || !game.players.some((p) => p.id === you)) return null
+  if (!game) return null
+  // A player's device keeps its own game; the facilitator's keeps the session it ran.
+  const seated = game.players.some((p) => p.id === you)
+  const facilitated = !seated && room.players.some((p) => p.id === you && p.role === 'facilitator')
+  if (!seated && !facilitated) return null
   const answers: QuizAnswer[] = game.answers.map((a) => ({
     playerId: String(a.player_id),
     questionId: a.question_id,
@@ -111,7 +115,7 @@ export function roomRecord(room: RoomSnapshot, you: number, categories: Category
       id: String(id),
       name: room.players.find((p) => p.id === id)?.label ?? name,
     })),
-    holderId: String(you),
+    holderId: seated ? String(you) : null,
     categories: namedCategories(game.category_ids, categories),
     questions: recordedQuestions(answers, game.asked),
   }
@@ -142,8 +146,9 @@ export const EMPTY_STATISTICS: Statistics = {
 }
 
 // The device's totals after one more finished game (the holder's figures), in the same
-// shape as an account's statistics.
+// shape as an account's statistics. A facilitated session is not a game played here.
 export function withGame(stats: Statistics, record: GameRecord): Statistics {
+  if (record.holderId === null) return stats
   const { answered, correct, won } = recordSummary(record)
   if (record.gameType === 'quiz') {
     const quiz = stats.quiz

@@ -8,6 +8,7 @@ import OptionGroup, { type Option } from '@/components/accessibility/OptionGroup
 import StepSlider, { type SliderStep } from '@/components/accessibility/StepSlider'
 import ScreenDialog from '@/components/layout/ScreenDialog'
 import { Button } from '@/components/ui/button'
+import { FEEDBACK_AUTO_ADVANCE_SECONDS } from '@/core/feedbackTiming'
 
 const TEXT_SIZE_STEPS: SliderStep<TextSize>[] = [
   { value: 'standard', label: 'Standard' },
@@ -83,7 +84,6 @@ function AccessibilityPanel() {
           }}
         />
 
-        {/* Reset is secondary and sits in its own block, so it is not mistaken for Done. */}
         <ReadingSection
           autoRead={settings.autoReadQuestions}
           rate={settings.speechRate}
@@ -93,6 +93,33 @@ function AccessibilityPanel() {
           }}
         />
 
+        <section aria-labelledby="pace-title" className="flex flex-col gap-6">
+          <h3 id="pace-title" className="text-xl font-bold">
+            Sounds and pace
+          </h3>
+          <OptionGroup
+            legend="Game sounds"
+            hint="Short sounds for the die, your answers, rewards and the end of the game. Everything they mark is also shown on screen."
+            options={ON_OFF_OPTIONS}
+            value={settings.gameSounds ? 'on' : 'off'}
+            onChange={(value) => {
+              setStatus('')
+              updateSettings({ gameSounds: value === 'on' })
+            }}
+          />
+          <OptionGroup
+            legend="Continue automatically after answers"
+            hint={`After the explanation of each answer, the game goes on by itself after ${FEEDBACK_AUTO_ADVANCE_SECONDS} seconds (after reading aloud has finished). You can always continue sooner or stay. Games on several devices follow the room.`}
+            options={ON_OFF_OPTIONS}
+            value={settings.autoContinue ? 'on' : 'off'}
+            onChange={(value) => {
+              setStatus('')
+              updateSettings({ autoContinue: value === 'on' })
+            }}
+          />
+        </section>
+
+        {/* Reset is secondary and sits in its own block, so it is not mistaken for Done. */}
         <div className="flex flex-col items-start gap-3 border-t border-border pt-6">
           <p id="reset-hint" className="text-base text-muted-foreground">
             Restores all accessibility settings to their defaults.

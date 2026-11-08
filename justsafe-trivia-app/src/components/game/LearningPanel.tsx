@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { Backpack, ShieldCheck } from 'lucide-react'
+import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { learningSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { waitingToContinueText } from '@/components/trivia/triviaText'
 import AnswerOption, { type AnswerResult } from '@/components/game/AnswerOption'
+import AutoContinueNote from '@/components/game/AutoContinueNote'
+import type { AutoContinue } from '@/components/game/autoContinueText'
 import ContentCard from '@/components/game/ContentCard'
 import FeedbackCallout from '@/components/game/FeedbackCallout'
 import KitReward, { type KitRewardContent } from '@/components/game/KitReward'
@@ -32,8 +36,13 @@ type LearningPanelProps = {
   // Several devices, on every device but the active player's: their name, waited for
   // instead of the Next button.
   waitingFor?: string
+  // The game goes on by itself after this learning state (absent: it waits for Next).
+  autoContinue?: AutoContinue
   onNext: () => void
 }
+
+// The verdict's sound lasts under half a second: the reading starts after it.
+const AFTER_SOUND_MS = 450
 
 // Letters follow display order, as on the question screen.
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -54,8 +63,10 @@ function LearningPanel({
   verdict: verdictText,
   answerLabel = 'Your answer',
   waitingFor,
+  autoContinue,
   onNext,
 }: LearningPanelProps) {
+  const nextRef = useRef<HTMLButtonElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
   const verdictRef = useRef<HTMLHeadingElement>(null)
   const recapRef = useRef<HTMLUListElement>(null)
@@ -65,8 +76,18 @@ function LearningPanel({
   const connectionHeading = withKit ? 'Building resilience' : 'In practice'
   const ConnectionIcon = withKit ? Backpack : ShieldCheck
   const chunks = learningSpeech(question, answer, verdict, reward && [reward.title, reward.detail], connectionHeading)
+  // The verdict's sound as the learning state appears (correct, a learning moment, or out
+  // of time), then its automatic reading, a moment later so the two do not overlap.
+  const play = useSoundCue()
+  const { settings } = useAccessibility()
+  useEffect(() => {
+    // No option chosen: the time ran out.
+    play(answer.selectedOptionId === null ? 'timeout' : answer.isCorrect ? 'correct' : 'learning')
+    // Once, as the learning state appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // Mounted on Confirm: one automatic reading of the learning state; Next stops it.
-  useAutoRead('feedback', chunks)
+  useAutoRead('feedback', chunks, settings.gameSounds ? AFTER_SOUND_MS : 0)
 
   // Tell keyboard and screen-reader users the answer was evaluated: focus the verdict.
   // Keep the question in view when the result (verdict and answers) still fits below
@@ -148,13 +169,17 @@ function LearningPanel({
         {reward && <KitReward {...reward} />}
       </div>
 
-      {waitingFor ? (
-        <p className="text-lg font-semibold text-muted-foreground">{waitingToContinueText(waitingFor)}</p>
-      ) : (
-        <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={onNext}>
-          {isLastQuestion ? 'See results' : nextLabel}
-        </Button>
-      )}
+      <div className="flex flex-col gap-3">
+        {waitingFor ? (
+          <p className="text-lg font-semibold text-muted-foreground">{waitingToContinueText(waitingFor)}</p>
+        ) : (
+          <Button ref={nextRef} size="touch" className="w-full sm:w-auto sm:self-start" onClick={onNext}>
+            {isLastQuestion ? 'See results' : nextLabel}
+          </Button>
+        )}
+        {/* Staying removes the line and its button: the focus goes to Next. */}
+        {autoContinue && <AutoContinueNote autoContinue={autoContinue} onStayed={() => nextRef.current?.focus()} />}
+      </div>
     </section>
   )
 }

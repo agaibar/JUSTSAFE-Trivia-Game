@@ -1,8 +1,10 @@
-import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronRight, Presentation } from 'lucide-react'
 import { QuizMark, TriviaMark } from '@/components/game/GameModePicker'
 import { Button } from '@/components/ui/button'
 import {
   BACK_TO_PROFILE,
+  FACILITATED_SESSION,
+  FACILITATOR_LABEL,
   LAST_GAMES_TITLE,
   NO_RECENT_GAMES,
   RECENT_GAMES_TITLE,
@@ -81,6 +83,8 @@ export function AllRecentGames({ games, onOpenGame, onBack }: AllRecentGamesProp
 // and the way into its questions and answers.
 function GameCard({ game, onOpen }: { game: GameRecord; onOpen: OpenGame }) {
   const lines = recordLines(game)
+  // A session this device ran as its facilitator: told apart in words and with an icon.
+  const facilitated = game.holderId === null
   return (
     <div className="flex flex-wrap items-start gap-3 rounded-xl border-2 border-border bg-card p-3">
       {game.gameType === 'trivia' ? <TriviaMark size="size-11" contained /> : <QuizMark size="size-11" />}
@@ -88,6 +92,7 @@ function GameCard({ game, onOpen }: { game: GameRecord; onOpen: OpenGame }) {
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-bold">{lines.title}</span>
           <span className="text-base text-muted-foreground">{lines.date}</span>
+          {facilitated && <FacilitatorTag />}
         </p>
         <p className="text-base text-muted-foreground">{lines.mode}</p>
         <p className="text-base font-semibold">{lines.result}</p>
@@ -96,12 +101,22 @@ function GameCard({ game, onOpen }: { game: GameRecord; onOpen: OpenGame }) {
       <Button
         variant="outline"
         className="h-auto min-h-11 self-center px-3 py-2 text-left text-base whitespace-normal"
-        aria-label={`${SEE_QUESTIONS}: ${lines.title}, ${lines.date}`}
+        aria-label={`${SEE_QUESTIONS}: ${lines.title}, ${lines.date}${facilitated ? `, ${FACILITATED_SESSION.toLowerCase()}` : ''}`}
         onClick={(event) => onOpen(game, event.currentTarget)}
       >
         {SEE_QUESTIONS}
         <ChevronRight aria-hidden="true" />
       </Button>
     </div>
+  )
+}
+
+// A session this device facilitated: a small tag in words, with an icon (never colour alone).
+export function FacilitatorTag() {
+  return (
+    <span className="inline-flex w-fit items-center gap-1 rounded-full border-2 border-input px-2 py-0.5 text-base font-semibold">
+      <Presentation aria-hidden="true" className="size-4 shrink-0" />
+      {FACILITATOR_LABEL}
+    </span>
   )
 }

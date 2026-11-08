@@ -2,6 +2,7 @@
 // so the two never diverge. It describes only what the current game supports; a
 // future game mode adds its own short section to SECTIONS.
 import { Backpack, Lightbulb, MessageCircleQuestion, TrendingUp, type LucideIcon } from 'lucide-react'
+import { FEEDBACK_AUTO_ADVANCE_SECONDS } from '@/core/feedbackTiming'
 
 export const TITLE = 'How to play'
 
@@ -16,7 +17,11 @@ export const STEPS: Step[] = [
     text: 'Read the question, choose one of the four answers, then press Confirm answer. You can change your choice until you confirm.',
     icon: MessageCircleQuestion,
   },
-  { title: 'Learn', text: 'See if you were right, the correct answer and what to remember.', icon: Lightbulb },
+  {
+    title: 'Learn',
+    text: 'See if you were right, the correct answer and what to remember. After a short while the game goes on by itself; you can continue sooner, or stay on the screen as long as you need.',
+    icon: Lightbulb,
+  },
   { title: 'See your progress', text: 'Each answer moves your learning forward.', icon: TrendingUp },
   {
     title: 'Build your Resilience Kit',
@@ -51,7 +56,15 @@ export const SECTIONS: Section[] = [
     heading: 'Time per question',
     paragraphs: [
       'In Single Player and on one device, the set-up lets you choose a time per question: no limit (the default), or 30, 40, 50 or 60 seconds. The time left is shown under the question.',
-      'When the time runs out, the answer counts as wrong, even if you had chosen one without confirming it, and the correct answer and what to remember are shown. The time stops while the menu, Accessibility, How to play or the leave question is open, while the app is in the background or the screen is locked, and while the question is read aloud automatically. Pressing Listen does not stop it.',
+      'When the time runs out, the answer counts as wrong, even if you had chosen one without confirming it, and the correct answer and what to remember are shown. The time starts when the question appears, also while it is read aloud. It stops only while the menu, Accessibility, How to play or the leave question is open, or while the app is in the background or the screen is locked.',
+    ],
+  },
+  {
+    id: 'continue',
+    heading: 'After each answer',
+    paragraphs: [
+      `The result and what to learn stay on the screen, then the game goes on by itself after ${FEEDBACK_AUTO_ADVANCE_SECONDS} seconds. When they are read aloud, the ${FEEDBACK_AUTO_ADVANCE_SECONDS} seconds start after the reading. Press the Next button to go on sooner, or Stay on this screen to take your time. You can turn this off in Accessibility.`,
+      'On several devices the room goes on for everyone at the same time. Only the player whose turn it is can continue sooner or stay. Every question can be reviewed later in Questions and answers, in your Profile.',
     ],
   },
   {
@@ -63,6 +76,7 @@ export const SECTIONS: Section[] = [
       'Before the start, the host can remove a player who joined by mistake; that player can join again with the code. When creating the room, the host can turn on Facilitator mode: they run the session from their device and do not play, and every place is for the players.',
       'In Trivia, players take turns in the order they joined, the host first. Every device shows the same game, but only the player whose turn it is can roll, choose and answer; the others watch and learn too. A correct answer lets you roll again; a wrong answer passes the turn.',
       'If the room has a time limit, the time left is shown under the question. When it runs out, the answer counts as wrong, the correct answer is shown and the turn passes.',
+      'A facilitator finds the session in their Profile, under Recent games, marked Facilitator: every player’s questions and answers can be reviewed there. It is not counted as a game they played.',
       'If your device loses the connection, come back within 30 seconds to keep your turn. After that, your turns are skipped until you are back, and you play again at your next turn. The game ends as soon as a player completes their Resilience Kit; each device then shows the results.',
     ],
   },
@@ -71,7 +85,8 @@ export const SECTIONS: Section[] = [
     heading: 'Listen and Accessibility',
     paragraphs: [
       'Press Listen to hear a question, or the result and what to learn after you confirm your answer.',
-      'Accessibility, at the top of every screen, lets you make text larger, turn on high contrast, or have questions read aloud automatically.',
+      'Accessibility, at the top of every screen, lets you make text larger, turn on high contrast, or have questions read aloud automatically. It also turns game sounds on or off (short sounds for the die, your answers, rewards and the end of the game; everything they mark is also shown), and the automatic continue after each answer.',
+      'While you play, the screen stays on where the browser allows it.',
     ],
   },
   {

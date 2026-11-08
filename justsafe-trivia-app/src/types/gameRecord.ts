@@ -45,7 +45,9 @@ export interface GameRecord {
   // As named in the game (One Device: everyone who played on this device).
   players: Player[]
   // Whose game this is on this device: Player 1 locally. Results and statistics are theirs.
-  holderId: string
+  // Null: a session this device facilitated (several devices, facilitator mode) — kept to
+  // review every player's answers, never counted as a game this device played.
+  holderId: string | null
   // Every category of the game, in the game's order, with its name as shown then.
   categories: { id: CategoryId; name: string }[]
   // In play order.

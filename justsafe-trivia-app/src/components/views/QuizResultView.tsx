@@ -1,6 +1,8 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ChevronDown, CircleCheckBig } from 'lucide-react'
+import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLORS } from '@/components/game/categoryColors'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
@@ -25,7 +27,13 @@ import { Button } from '@/components/ui/button'
 import type { KitPiece, PieceState, Score } from '@/core/quiz/quizProgress'
 import { shuffle, type Random } from '@/core/random'
 import { mostCorrect, reviewOf, type CategoryReview } from '@/history/gameReview'
-import { CHOSEN_ANSWER_LABEL, OPEN_CATEGORY_HINT, OPEN_PLAYER_HINT, SEE_PLAYER_ANSWERS } from '@/history/historyText'
+import {
+  CHOSEN_ANSWER_LABEL,
+  OPEN_CATEGORY_HINT,
+  OPEN_PLAYER_HINT,
+  SEE_ANSWERS,
+  SEE_PLAYER_ANSWERS,
+} from '@/history/historyText'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
 import type { GameRecord } from '@/types/gameRecord'
@@ -51,6 +59,9 @@ type QuizResultViewProps = {
   onChangeSettings: () => void
   onExit: () => void
 }
+
+// The end-of-game sound lasts about half a second: the reading starts after it.
+const AFTER_SOUND_MS = 650
 
 type CategoryResult = KitPiece & {
   category: Category
@@ -83,7 +94,7 @@ function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryRes
       <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-card', style.text)}>
         <Icon className="size-5" />
       </span>
-      <span className="min-w-0 flex-1 text-lg font-bold text-white [overflow-wrap:anywhere]">{category.name}</span>
+      <span className="min-w-0 flex-1 basis-[7em] text-lg font-bold text-white [overflow-wrap:anywhere]">{category.name}</span>
     </>
   )
   return (
@@ -101,14 +112,24 @@ function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryRes
             aria-expanded={open}
             aria-controls={panelId}
             onClick={onToggle}
-            className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white"
+            // Wraps: with large text on a phone, "See answers" moves under the name instead
+            // of squeezing it.
+            className="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-left focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white"
           >
             {name}
             <span className="sr-only">, {categoryResultText(result)}</span>
-            <ChevronDown
-              aria-hidden="true"
-              className={cn('size-6 shrink-0 text-white', open && 'rotate-180')}
-            />
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1">
+              {/* The band opens: said by aria-expanded, so shown only, and only while closed. */}
+              {!open && (
+                <span aria-hidden="true" className="text-base font-semibold text-white underline underline-offset-4">
+                  {SEE_ANSWERS}
+                </span>
+              )}
+              <ChevronDown
+                aria-hidden="true"
+                className={cn('size-6 shrink-0 text-white', open && 'rotate-180')}
+              />
+            </span>
           </button>
         ) : (
           <span className="flex items-center gap-3 px-3 py-2">{name}</span>
@@ -255,7 +276,11 @@ function QuizResultView({
   const chunks = single
     ? quizResultSpeech({ score: players[0].score, pieces: spoken(ordered(players[0].pieces)) })
     : multiplayerResultSpeech(players.map((p) => ({ name: p.name, score: p.score, pieces: spoken(ordered(p.pieces)) })))
-  useAutoRead('result', chunks)
+  // The end of the game: its sound, then the results read aloud (if on), a moment later.
+  const play = useSoundCue()
+  const { settings } = useAccessibility()
+  useEffect(() => play('gameComplete'), [play])
+  useAutoRead('result', chunks, settings.gameSounds ? AFTER_SOUND_MS : 0)
 
   return (
     <section aria-labelledby="result-title" className="flex flex-col gap-8">

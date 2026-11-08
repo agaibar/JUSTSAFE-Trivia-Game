@@ -48,7 +48,20 @@ export function useTriviaSession(random: Random = Math.random) {
     [random],
   )
 
+  // The automatic continue of the learning state shown in `session` (as Next). A late call,
+  // after the player has already gone on, changes nothing.
+  const continueFrom = useCallback(
+    (session: TriviaSession) => {
+      setState((prev) =>
+        prev.status === 'playing' && prev.session === session
+          ? { ...prev, session: triviaTransition(prev.session, { type: 'CONTINUE' }, prev.bank, random) }
+          : prev,
+      )
+    },
+    [random],
+  )
+
   const exit = useCallback(() => setState({ status: 'idle' }), [])
 
-  return { state, start, dispatch, timeOut, exit }
+  return { state, start, dispatch, timeOut, continueFrom, exit }
 }

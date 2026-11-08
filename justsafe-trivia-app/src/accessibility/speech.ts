@@ -18,7 +18,7 @@ export interface SpeechState {
   speaking: boolean
   // Which control started the reading (e.g. 'question', 'remember').
   source: string | null
-  // Started by automatic reading, not by Listen: the local question timer waits for it.
+  // Started by automatic reading, not by Listen.
   automatic?: true
 }
 
@@ -80,7 +80,8 @@ export function createSpeechController(provider: SpeechProvider) {
 
     prime: () => provider.prime(),
 
-    // Start/end transitions are what the local question timer observes.
+    // Start/end transitions are what the automatic continue observes (it waits for the
+    // learning state's reading, see useFeedbackAutoAdvance).
     getState: () => state,
     subscribe(listener: () => void) {
       listeners.add(listener)

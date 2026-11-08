@@ -15,6 +15,9 @@ export type RoomTriviaView = {
   canAct: boolean
   // When the open question runs out of time (server clock), or null.
   deadlineAt: string | null
+  // In an answer's learning state: when the game goes on by itself (server clock), or null
+  // (held by the active player, the winning answer, or another phase).
+  continueAt: string | null
   // In the learning state: who plays after Continue, as the server will decide it (a
   // player away too long or gone is never named), or null.
   nextPlayerId: string | null
@@ -96,6 +99,7 @@ export function triviaViewFrom(room: RoomSnapshot, you: number, resultsSeen: boo
     canAct:
       room.status === 'playing' && !over && game.active_player_id === you && self?.presence === 'connected',
     deadlineAt: game.phase === 'question' ? game.deadline_at : null,
+    continueAt: game.phase === 'feedback' && !over ? (game.continue_at ?? null) : null,
     nextPlayerId: game.next_player_id == null ? null : String(game.next_player_id),
     selectedOptionId: game.phase === 'question' ? (game.selected_option_id ?? null) : null,
     selectedCategoryId: game.phase === 'choose' ? (game.selected_category_id ?? null) : null,

@@ -78,6 +78,16 @@ export function useQuizSession(random: Random = Math.random) {
     )
   }, [])
 
+  // The automatic continue of the learning state shown in `session` (as Next). A late call,
+  // after the player has already gone on, changes nothing.
+  const continueFrom = useCallback((session: QuizSession) => {
+    setState((prev) =>
+      prev.status === 'playing' && prev.session === session
+        ? { ...prev, session: quizTransition(prev.session, { type: 'CONTINUE' }, prev.bank) }
+        : prev,
+    )
+  }, [])
+
   const backToSetup = useCallback(() => {
     setState((prev) =>
       prev.status === 'playing' ? { status: 'setup', ...contentOf(prev) } : prev,
@@ -89,5 +99,5 @@ export function useQuizSession(random: Random = Math.random) {
     setState({ status: 'idle' })
   }, [])
 
-  return { state, lastConfig, random, openSetup, start, dispatch, timeOut, backToSetup, exit }
+  return { state, lastConfig, random, openSetup, start, dispatch, timeOut, continueFrom, backToSetup, exit }
 }

@@ -24,6 +24,7 @@ type RoomTriviaProps = {
   commands: {
     roll: () => void
     continueTurn: () => void
+    hold: () => void
     choose: (categoryId: CategoryId) => void
     selectCategory: (categoryId: CategoryId) => void
     answer: (optionId: string) => void
@@ -70,7 +71,7 @@ function RoomTrivia({
   useRoomRecording(room, you, categories)
 
   const view = triviaViewFrom(room, you, resultsSeen)
-  const now = useNow(view?.deadlineAt ?? null)
+  const now = useNow(view?.deadlineAt ?? view?.continueAt ?? null)
   if (!view || !categories) {
     return (
       <p role="status" className="text-muted-foreground">
@@ -84,6 +85,12 @@ function RoomTrivia({
   const seconds = left === null ? null : Math.min(left, room.game?.time_per_question ?? left)
   // At zero this device stops taking an answer; the server decides what happens.
   const canAct = view.canAct && seconds !== 0
+  // After an answer, the room goes on by itself at the server's time, for every device at
+  // once: this device only shows it. The active player may stay (HOLD); the others, and
+  // the facilitator, have no control over it. No local timer ever continues a room.
+  const continueIn = secondsLeft(view.continueAt, now, clockOffset)
+  const autoContinue =
+    continueIn === null ? undefined : { secondsLeft: continueIn, onStay: view.canAct ? commands.hold : undefined }
   const showError = error && !SILENT_REFUSALS.includes(error)
 
   return (
@@ -118,6 +125,7 @@ function RoomTrivia({
           away: view.away,
         }}
         secondsLeft={seconds}
+        autoContinue={autoContinue}
         onRoll={commands.roll}
         onContinue={() => (view.over ? setResultsSeen(true) : commands.continueTurn())}
         onChoose={commands.choose}

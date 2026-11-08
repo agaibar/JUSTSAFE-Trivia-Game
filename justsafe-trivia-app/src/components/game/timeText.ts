@@ -17,9 +17,3 @@ export const TIME_ANNOUNCEMENTS = [30, 10, 5] as const
 export function timeAnnouncement(seconds: number | null): string {
   return seconds !== null && (TIME_ANNOUNCEMENTS as readonly number[]).includes(seconds) ? timeLeftText(seconds) : ''
 }
-
-// The time shown under the question; on this device's clock it waits while the question is
-// read aloud automatically, and says so.
-export const PAUSED_FOR_READING = 'paused while the question is read'
-export const timeShownText = (seconds: number, pausedForReading: boolean) =>
-  pausedForReading ? `${timeLeftText(seconds)} · ${PAUSED_FOR_READING}` : timeLeftText(seconds)

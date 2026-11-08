@@ -67,14 +67,24 @@ describe('spoken text', () => {
   }
   const base = { categories: [{ category, progress: 19.6 }] }
 
-  it('learning state: feedback, then the Kit reward when there is one', () => {
+  it('learning state: the verdict, then the Kit reward when there is one, then what to learn', () => {
     const question = makeQuestion('q1')
     question.feedback = { takeaway: 'Plan.', explanation: 'Because.', resilienceConnection: 'Adapt.' }
     const right = { questionId: 'q1', selectedOptionId: CORRECT, isCorrect: true }
+    // The game-critical information first: the verdict, then the reward, then what to learn.
+    const [verdict, ...learning] = feedbackSpeech(question, right, 'Correct!')
     expect(learningSpeech(question, right, 'Correct!', ['Nice!', '1 correct of 2.'])).toEqual([
-      ...feedbackSpeech(question, right, 'Correct!'),
+      verdict,
       'Nice!',
       '1 correct of 2.',
+      ...learning,
+    ])
+    expect(verdict).toBe('Correct!')
+    const wrong = { questionId: 'q1', selectedOptionId: WRONG, isCorrect: false }
+    expect(learningSpeech(question, wrong, 'Not quite.', ['Reward line.']).slice(0, 3)).toEqual([
+      'Not quite.',
+      'Reward line.',
+      expect.stringMatching(/^The correct answer is/),
     ])
     expect(learningSpeech(question, right, 'Correct!')).toEqual(feedbackSpeech(question, right, 'Correct!'))
   })

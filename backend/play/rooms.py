@@ -45,6 +45,10 @@ RECONNECT_GRACE = timedelta(seconds=30)
 LOBBY_ALONE_TIMEOUT = timedelta(minutes=10)
 # A socket unseen this long is stale (heartbeat every 20 s).
 CONNECTION_STALE_AFTER = timedelta(seconds=60)
+# The learning state after an answer, then the game goes on by itself for everyone, as if
+# the active player had pressed Continue (they may go on sooner, or HOLD it). The same
+# starting value as one device (FEEDBACK_AUTO_ADVANCE_SECONDS in the frontend).
+FEEDBACK_SECONDS = timedelta(seconds=15)
 
 RETRIES = 3
 
@@ -213,14 +217,51 @@ def open_question(room: Room):
     return room.questions.filter(outcome='').order_by('-position').first()
 
 
-def game_fields(state: dict, now: datetime) -> dict:
-    """The room fields for a new game state: no timer outside a question; over once completed."""
+def game_fields(state: dict, now: datetime, revealed: bool = False) -> dict:
+    """
+    The room fields for a new game state. `revealed`: the state has just entered the learning
+    state (an answer, or the time out), which starts its automatic continue. Otherwise the
+    learning state keeps its timer (or its HOLD) and every other phase but the question has
+    none. Over once completed.
+    """
     fields = {'state': state}
-    if state['phase'] != 'question':
+    if state['phase'] == 'feedback' and revealed:
+        fields.update(deadline_kind=DeadlineKind.FEEDBACK, deadline_at=now + FEEDBACK_SECONDS)
+    elif state['phase'] not in ('question', 'feedback'):
         fields.update(deadline_kind='', deadline_at=None)
     if state['phase'] == 'completed':
         fields.update(status=RoomStatus.FINISHED, finished_at=now)
     return fields
+
+
+def continue_after_feedback(room: Room, state: dict) -> tuple[dict, tuple[str, dict]]:
+    """
+    The step after an answer's learning state, the same for Continue and for the automatic
+    continue: the turn rule, then past any seat whose player is gone. Returns the new state
+    and its TURN_CHANGED event.
+    """
+    last = state['answers'][-1]
+    # CONTINUE after an answer needs no content and no randomness.
+    after = trivia_game.transition(state, {'type': 'CONTINUE'}, [], None)
+    index = trivia_game.next_active_index(after['playerIndex'], active_flags(room, after))
+    if index is not None:
+        after = {**after, 'playerIndex': index}
+    reason = 'timeout' if last.get('timedOut') else 'answer'
+    return after, ('TURN_CHANGED', {'participant_id': int(trivia_game.current_player_id(after)), 'reason': reason})
+
+
+def _continue_if_due(room: Room, state: dict, now: datetime, events: list) -> dict:
+    """The learning state's automatic continue, once its time is up (nobody pressed Continue)."""
+    if (
+        state.get('phase') != 'feedback'
+        or room.deadline_kind != DeadlineKind.FEEDBACK
+        or room.deadline_at is None
+        or room.deadline_at > now
+    ):
+        return state
+    state, event = continue_after_feedback(room, state)
+    events.append(event)
+    return state
 
 
 def _time_out(room: Room, state: dict, now: datetime, events: list) -> dict:
@@ -272,15 +313,20 @@ def _skip_if_gone(room: Room, state: dict, now: datetime, events: list) -> dict:
 
 def settle_game(room: Room, now: datetime) -> tuple[dict, list]:
     """
-    What the game does on its own, now: the overdue question timer, then a turn whose
-    player is gone. Returns the room fields to write (empty if nothing) and the events.
+    What the game does on its own, now: the learning state's automatic continue, the overdue
+    question timer, then a turn whose player is gone. Returns the room fields to write
+    (empty if nothing) and the events.
     """
     state = room.state
     if room.status != RoomStatus.PLAYING or not state:
         return {}, []
     events = []
+    before = state['phase']
+    state = _continue_if_due(room, state, now, events)
     state = _skip_if_gone(room, _time_out(room, state, now, events), now, events)
-    return (game_fields(state, now) if events else {}), events
+    # The time out has just revealed the answer: its learning state starts its own timer.
+    revealed = before == 'question' and state['phase'] == 'feedback'
+    return (game_fields(state, now, revealed) if events else {}), events
 
 
 # --- Changes -----------------------------------------------------------------------------

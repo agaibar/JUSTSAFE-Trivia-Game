@@ -235,3 +235,13 @@ D-NAV-13 — Signing out is confirmed
 Decision: "Sign out" (Profile) asks first: "Sign out?" — "You will be signed out, but your account and saved game data will not be deleted." — Cancel (first, focused; Escape) and Sign out. After signing out the app returns to Welcome as a guest. Same accessible dialog as "Leave this game?".
 Reason: a small safety step against signing out by accident, and to make clear that nothing is deleted.
 Status: Implemented (pending review).
+
+D-A11Y-10 — Game sounds and automatic continue in Accessibility (2026-11-08)
+Decision: the Accessibility panel gains a "Sounds and pace" section with two On/Off settings, both on by default: "Game sounds" (short cues for the die, answers, rewards and the end; never the only cue) and "Continue automatically after answers" (the learning state goes on by itself after 15 s, after reading aloud has finished; "Stay on this screen" on each answer stops it once). Stored with the other settings (same version: older saved settings get the defaults). Games on several devices follow the room (MULTIPLAYER_TECHNICAL_DESIGN §14.7).
+Reason: PO request (gameplay block); WCAG 2.2.1 — an automatic time limit the player can stop or turn off.
+Status: Implemented (pending review).
+
+D-READ-07 — The question's time runs while it is read aloud; the learning state is read most important first (2026-11-08)
+Decision: the time per question starts when the question appears, on every device and in every mode, also during the automatic reading (supersedes the C3 pause for reading). After an answer the reading says the verdict, then the game progress (Kit reward), then what to learn.
+Reason: one shared timing for every player (several devices); game-critical information first, since the game may go on before the end of a long explanation (still in Questions and answers).
+Status: Implemented (pending review).

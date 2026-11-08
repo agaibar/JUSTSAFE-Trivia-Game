@@ -10,6 +10,11 @@ export interface AccessibilitySettings {
   highContrast: boolean
   autoReadQuestions: boolean
   speechRate: SpeechRate
+  // Short sounds for game events (die, answer, reward, results). Never the only cue.
+  gameSounds: boolean
+  // After an answer's explanation, the next step comes on its own (Single Player, One
+  // device; see useFeedbackAutoAdvance). Several devices follow the room instead.
+  autoContinue: boolean
 }
 
 // Automatic reading stays off: screen-reader users must not get a second voice.
@@ -18,6 +23,8 @@ export const DEFAULT_SETTINGS: AccessibilitySettings = {
   highContrast: false,
   autoReadQuestions: false,
   speechRate: 'normal',
+  gameSounds: true,
+  autoContinue: true,
 }
 
 const STORAGE_KEY = 'justsafe.accessibility'
@@ -56,6 +63,9 @@ export function parseSettings(raw: string | null): AccessibilitySettings {
       autoReadQuestions: pick(s.autoReadQuestions, [true, false], DEFAULT_SETTINGS.autoReadQuestions),
       // 'slower' (0.5×) was the earlier slow speed: kept as the slowest one now.
       speechRate: pick(s.speechRate === 'slower' ? 'slow' : s.speechRate, SPEECH_RATE_STEPS, DEFAULT_SETTINGS.speechRate),
+      // Added later in the same version: settings saved before them get the defaults.
+      gameSounds: pick(s.gameSounds, [true, false], DEFAULT_SETTINGS.gameSounds),
+      autoContinue: pick(s.autoContinue, [true, false], DEFAULT_SETTINGS.autoContinue),
     }
   } catch {
     return DEFAULT_SETTINGS

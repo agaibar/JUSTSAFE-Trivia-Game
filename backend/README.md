@@ -399,7 +399,21 @@ stay private to the computer.
    whether the app, `/api` and the WebSocket answer; `http://<LAN-IP>:5199/` is the game.
 
 Plain HTTP on the LAN: the phone does not treat it as a secure context (no installable
-PWA or service worker there, no "Copy link" button); fine for testing.
+PWA or service worker there, no "Copy link" button, and no **screen wake lock**: the
+screen may dim while playing); fine for testing. Game sounds, reading aloud, the timers,
+the WebSocket and the local history work over HTTP.
+
+**If a phone's browser does not open the address** (seen once with Chrome on Android while
+Samsung Internet on the same Wi-Fi worked) — browser settings, not the app:
+- Type the address with `http://` (or use the QR, which carries the full link). Chrome's
+  *Always use secure connections* (Settings › Privacy and security) may try HTTPS first and
+  show a warning: choose to continue to the site, or turn the option off for the test.
+- The phone must be on the **same** Wi-Fi as the computer — not a guest network (guest
+  networks often isolate devices), not on mobile data, with no VPN or *Private DNS* app
+  rerouting traffic.
+- `/connection-check` on that phone tells apart "page not reached" (network, firewall,
+  browser) from "page reached, API or WebSocket failing" (Django not started with the LAN
+  address in `DJANGO_ALLOWED_HOSTS`).
 
 **Manual test of rooms (C1)** — this computer as host, one or two phones:
 1. Computer: Multiplayer › Multiple devices › Create a room (e.g. 3 players) › Create room.

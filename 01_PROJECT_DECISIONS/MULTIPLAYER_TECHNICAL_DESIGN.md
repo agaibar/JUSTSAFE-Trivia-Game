@@ -482,6 +482,15 @@ The product owner's decisions for B9 (preparation for the Demo 4 pilots). They r
 | B9-5 | **No block list.** A removed player may join again with the code; the host can remove them again. No extra identifiers are stored to prevent it (data protection is a later step). |
 | B9-6 | **Interface**: only what makes this clear in the current design: the option and its explanation on the set-up ("Players: not counting you"), "With a facilitator" in the room's summary; the facilitator shown apart from the players ("Facilitator", with the name if one was typed — the name is optional in this mode — and "does not play"), never in the players' list or count ("0 / 2 players"); Remove on each other player's row for the host. Announced to screen readers; How to play explains both. No visual redesign of the multiplayer screens. |
 
+### 14.7 Automatic continue after an answer (2026-11-08)
+
+| # | Decision |
+|---|---|
+| AC-1 | **The server owns it.** An answer, or the question's time out, starts a second kind of room deadline, `FEEDBACK` (`Room.deadline_kind`; `FEEDBACK_SECONDS = 15` in `play/rooms.py`). The same wake-up that runs out the question applies it: the step of CONTINUE (`rooms.continue_after_feedback`: the turn rule, past any player gone), event `TURN_CHANGED` with the answer's reason. Idempotent like every deadline; a manual CONTINUE first wins (the deadline is cleared) and a late one is refused. |
+| AC-2 | **HOLD** (new command, phase `feedback`, the active connected player only — never another player or the facilitator): clears the FEEDBACK deadline; event `AUTO_CONTINUE_HELD`. Continue stays with the active player. |
+| AC-3 | The snapshot carries `continue_at` in the learning state (null when held, after the winning answer, and in other phases). Devices show the countdown from the server's clock (`clockOffset`); **no device's local timer ever sends CONTINUE**. The per-device setting "Continue automatically" does not apply to rooms. |
+| AC-4 | The winning answer has no automatic continue: the game is over at once (C2-10) and each device opens its results. |
+
 ## 15. Testing
 
 - Rules: unit tests + shared scenarios (`shared/rule-scenarios/*.json`: scripted dice and

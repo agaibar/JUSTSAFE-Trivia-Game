@@ -130,6 +130,8 @@ export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null,
       // `participant_id` is the next player; who was away was announced on its own.
       return event.payload.reason === 'inactive' ? `The turn passes. ${turn}` : turn
     }
+    case 'AUTO_CONTINUE_HELD':
+      return id === you ? null : `${name} stays on this screen. The game waits for them to continue.`
     case 'QUESTION_TIMED_OUT':
       return id === you ? 'Time is up. You ran out of time.' : `Time is up. ${name} ran out of time.`
     case 'PLAYER_INACTIVE':

@@ -18,6 +18,7 @@ import type { Category, CategoryId, Question } from '@/types/question'
 // Reading aloud needs the browser's speech: not part of what is checked here.
 vi.mock('@/accessibility/useAutoRead', () => ({ useAutoRead: () => {} }))
 vi.mock('@/components/accessibility/ListenButton', () => ({ default: () => null }))
+vi.mock('@/audio/useSoundCue', () => ({ useSoundCue: () => () => {} }))
 
 // A dialog's portal needs a document: rendered in place instead.
 vi.mock('radix-ui', async (original) => {

@@ -1,7 +1,8 @@
 """
 The players' game commands (MULTIPLAYER_TECHNICAL_DESIGN.md §2, §9; C2 Trivia): ROLL,
 CONTINUE, CHOOSE_CATEGORY and ANSWER, plus SELECT_CATEGORY and SELECT_OPTION (C3: the category
-or option the active player has chosen but not confirmed yet, shown on the other devices). The server is the authority: it checks who may act,
+or option the active player has chosen but not confirmed yet, shown on the other devices),
+and HOLD (the active player stays on an answer's learning state: no automatic continue). The server is the authority: it checks who may act,
 rolls the die, draws the question, judges the answer and moves the turn on. Like
 play/rooms.py: no WebSocket formatting, the current time passed in, one transaction per
 command, and the events of what changed.
@@ -16,11 +17,11 @@ from datetime import datetime, timedelta
 
 from play import content
 from play.models import DeadlineKind, Outcome, Presence, Role, RoomAnswer, RoomQuestion, RoomStatus
-from play.rooms import Change, RoomError, _bump, _get_room, _retrying, active_flags, game_fields
+from play.rooms import Change, RoomError, _bump, _get_room, _retrying, continue_after_feedback, game_fields
 from play.rules import trivia_game
 from play.serializers import iso
 
-COMMANDS = {'ROLL', 'CONTINUE', 'CHOOSE_CATEGORY', 'ANSWER', 'SELECT_CATEGORY', 'SELECT_OPTION'}
+COMMANDS = {'ROLL', 'CONTINUE', 'CHOOSE_CATEGORY', 'ANSWER', 'SELECT_CATEGORY', 'SELECT_OPTION', 'HOLD'}
 # The phase each command belongs to.
 PHASES = {
     'ROLL': {'roll'},
@@ -29,6 +30,7 @@ PHASES = {
     'SELECT_CATEGORY': {'choose'},
     'ANSWER': {'question'},
     'SELECT_OPTION': {'question'},
+    'HOLD': {'feedback'},
 }
 
 # The server's randomness (the die, the draw). A command may be given its own (tests).
@@ -165,12 +167,21 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
             ('ANSWER_SUBMITTED', {'participant_id': participant_id}),
             ('ANSWER_REVEALED', {'participant_id': participant_id, 'is_correct': answer['isCorrect']}),
         ]
-        # The answer that completes a Kit ends the game at once, for everyone.
+        # The answer that completes a Kit ends the game at once, for everyone. Otherwise its
+        # learning state starts the automatic continue.
         if trivia_game.has_won(after, str(participant_id)):
             after = trivia_game.finish(after, str(participant_id))
             events.append(('GAME_FINISHED', {'winner_id': participant_id}))
-        _bump(room, **game_fields(after, now))
+        _bump(room, **game_fields(after, now, revealed=True))
         return Change(room, events)
+
+    if name == 'HOLD':
+        # "Stay on this screen": no automatic continue for this learning state; Continue
+        # stays with the active player. Once is enough (a second HOLD changes nothing).
+        if room.deadline_kind != DeadlineKind.FEEDBACK:
+            return Change(room, [])
+        _bump(room, deadline_kind='', deadline_at=None)
+        return Change(room, [('AUTO_CONTINUE_HELD', {'participant_id': participant_id})])
 
     # CONTINUE
     if state['phase'] == 'rolled':
@@ -183,16 +194,11 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
         _bump(room, **_start_question(room, after, participant_id, now))
         return Change(room, [('QUESTION_STARTED', _question_payload(room, participant_id))])
 
-    # After the learning state: the turn rule, then past any seat whose player is gone.
-    last = state['answers'][-1]
-    after = trivia_game.transition(state, {'type': 'CONTINUE'}, questions, random)
-    index = trivia_game.next_active_index(after['playerIndex'], active_flags(room, after))
-    if index is not None:
-        after = {**after, 'playerIndex': index}
+    # After the learning state: the turn rule, then past any seat whose player is gone (the
+    # same step as the automatic continue).
+    after, event = continue_after_feedback(room, state)
     _bump(room, **game_fields(after, now))
-    reason = 'timeout' if last.get('timedOut') else 'answer'
-    next_id = int(trivia_game.current_player_id(after))
-    return Change(room, [('TURN_CHANGED', {'participant_id': next_id, 'reason': reason})])
+    return Change(room, [event])
 
 
 def _question_payload(room, participant_id: int) -> dict:

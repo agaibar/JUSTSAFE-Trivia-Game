@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import AccessibilityProvider from '@/accessibility/AccessibilityProvider'
+import StatisticsCards from '@/components/account/StatisticsCards'
 import { AllRecentGames, RecentGames } from '@/components/profile/RecentGames'
 import TimeSlider from '@/components/quiz/TimeSlider'
 import { fromTimeValue, timeSliderSteps, timeValue } from '@/components/quiz/quizText'
@@ -98,6 +99,8 @@ describe('Quiz result: the category cards are the way into the questions', () =>
     expect(html).toContain(', 1 correct of 2')
     // A discreet hint that the cards open.
     expect(html).toContain('Open a category to see your questions and answers.')
+    // And on each closed card itself, in its band.
+    expect(count(html, '>See answers</span>')).toBe(4)
   })
 
   it('shows no question and no filter while every category is closed', () => {
@@ -234,6 +237,44 @@ describe('recent games in the Profile', () => {
     expect(count(all, 'Questions and answers:')).toBe(2)
     expect(all).toContain('Last 10 games')
     expect(all).toContain('Back to Profile')
+  })
+
+  it('a facilitated session: told apart in words, no personal result, every player in its review', () => {
+    const { record } = quiz([
+      { id: 'p1', name: 'Ana' },
+      { id: 'p2', name: 'Juan' },
+    ])
+    const session = { ...record, playMode: 'multi_device' as const, holderId: null }
+    const card = renderToStaticMarkup(<RecentGames games={[session]} onOpenGame={noop} onViewAll={noop} />)
+    expect(card).toContain('>Facilitator</span>')
+    expect(card).toContain('Session you facilitated · 2 players')
+    expect(card).not.toMatch(/\d+ questions · \d+ correct/)
+    expect(card).toContain('Questions and answers: Quiz, 6 Nov 2026, session you facilitated')
+    const review = renderToStaticMarkup(
+      <AccessibilityProvider>
+        <GameReview record={session} headingLevel={4} />
+      </AccessibilityProvider>,
+    )
+    expect(review).toContain('Player 1 — Ana')
+    expect(review).toContain('Player 2 — Juan')
+  })
+})
+
+describe('the statistics in the Profile', () => {
+  it('mark each mode as the set-up does and warm only the figures above zero', () => {
+    const html = renderToStaticMarkup(
+      <StatisticsCards
+        stats={{
+          trivia: { gamesPlayed: 3, gamesWon: 0, questionsAnswered: 12, correctAnswers: 7 },
+          quiz: { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0 },
+        }}
+      />,
+    )
+    expect(count(html, 'text-reward-foreground')).toBe(3)
+    expect(count(html, 'border-reward-border')).toBe(3)
+    // The modes' marks (decorative), not generic icons; the titles say the mode.
+    expect(html).toContain('bg-ochre-surface')
+    expect(html).toContain('bg-cs-soft')
   })
 })
 

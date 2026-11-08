@@ -5,11 +5,12 @@ import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerChoices from '@/components/game/AnswerChoices'
 import CategoryBadge from '@/components/game/CategoryBadge'
+import type { AutoContinue } from '@/components/game/autoContinueText'
 import type { KitRewardContent } from '@/components/game/KitReward'
 import ContentCard from '@/components/game/ContentCard'
 import LearningPanel from '@/components/game/LearningPanel'
 import QuestionPath from '@/components/game/QuestionPath'
-import { timeAnnouncement, timeShownText } from '@/components/game/timeText'
+import { timeAnnouncement, timeLeftText } from '@/components/game/timeText'
 import { useCategoryScene } from '@/components/layout/sceneContext'
 import { choiceOfLabel, waitingToAnswerText } from '@/components/trivia/triviaText'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
@@ -29,6 +30,8 @@ export type ConfirmedAnswer = {
   verdict?: string
   // Overrides "Your answer" in the recap, e.g. "Ana's answer" (several devices).
   answerLabel?: string
+  // When the game goes on by itself after this learning state (absent: it waits for Next).
+  autoContinue?: AutoContinue
 }
 
 type QuestionViewProps = {
@@ -63,8 +66,6 @@ type QuestionViewProps = {
   // Timed games, while the question is open: the whole seconds left to answer (the
   // server's clock on several devices, this device's otherwise). Absent or null: no limit.
   secondsLeft?: number | null
-  // This device's clock only: the time waits while the question is read aloud automatically.
-  timePausedForReading?: boolean
   onAnswer: (optionId: string) => void
   // Several devices: each choice before Confirm, for the other devices to see.
   onSelect?: (optionId: string) => void
@@ -88,7 +89,6 @@ function QuestionView({
   waitingFor,
   selectedOptionId = null,
   secondsLeft = null,
-  timePausedForReading = false,
   onAnswer,
   onSelect,
   onNext,
@@ -126,7 +126,7 @@ function QuestionView({
         </h1>
       </ContentCard>
 
-      <TimeLeft seconds={confirmed ? null : secondsLeft} pausedForReading={timePausedForReading} />
+      <TimeLeft seconds={confirmed ? null : secondsLeft} />
 
       {/* The answers and the learning state: one paper tray over the world. */}
       <div className="rounded-3xl bg-background p-4 shadow-ink-sm sm:p-5">
@@ -141,6 +141,7 @@ function QuestionView({
             nextLabel={confirmed.nextLabel}
             verdict={confirmed.verdict}
             answerLabel={confirmed.answerLabel}
+            autoContinue={confirmed.autoContinue}
             // The end of the game: everyone goes on to the results on their own device.
             waitingFor={confirmed.isLastQuestion ? undefined : waitingFor}
             onNext={onNext}
@@ -170,7 +171,7 @@ function QuestionView({
 
 // The time left: seen, never only heard. Screen readers hear it at 30, 10 and 5 seconds,
 // not every second.
-function TimeLeft({ seconds, pausedForReading }: { seconds: number | null; pausedForReading: boolean }) {
+function TimeLeft({ seconds }: { seconds: number | null }) {
   // The live region starts empty and is filled a moment later: a region that appears
   // with its text is often not announced (e.g. "30 seconds left" as the question opens).
   const [ready, setReady] = useState(false)
@@ -186,7 +187,7 @@ function TimeLeft({ seconds, pausedForReading }: { seconds: number | null; pause
       {seconds !== null && (
         <p className="flex items-center gap-2 self-start rounded-lg border-2 border-input bg-card px-3 py-1 text-lg font-semibold tabular-nums">
           <Timer aria-hidden="true" className="size-5 shrink-0" />
-          {timeShownText(seconds, pausedForReading)}
+          {timeLeftText(seconds)}
         </p>
       )}
     </>

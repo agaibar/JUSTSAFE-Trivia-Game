@@ -12,7 +12,8 @@ import { useSpeech } from '@/accessibility/useSpeech'
 // - When the last dialog (menu, Accessibility) closes, the automatic-reading setting at
 //   that moment decides: on = read this screen again from the beginning, at the
 //   current speed; off = stay silent. Settings toggled meanwhile don't matter.
-export function useAutoRead(source: string, chunks: string[]) {
+// `delayMs`: wait a moment before reading (e.g. after a short game sound).
+export function useAutoRead(source: string, chunks: string[], delayMs = 0) {
   const { speak } = useSpeech()
   const { settings } = useAccessibility()
   const [enabled] = useState(settings.autoReadQuestions)
@@ -33,7 +34,7 @@ export function useAutoRead(source: string, chunks: string[]) {
 
   useEffect(() => {
     if (!enabled) return
-    const timer = setTimeout(() => speak(source, chunks, true), 0)
+    const timer = setTimeout(() => speak(source, chunks, true), delayMs)
     return () => {
       clearTimeout(timer)
       speech.stop(source)

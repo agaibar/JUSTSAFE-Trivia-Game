@@ -34,8 +34,13 @@ export const OPEN_CATEGORY_HINT = 'Open a category to see your questions and ans
 export const OPEN_PLAYER_HINT = 'Open a player, then a category, to see the questions and answers.'
 // On each closed player of a One device result: the row opens.
 export const SEE_PLAYER_ANSWERS = 'See questions and answers'
+// On each closed category card of the Quiz result (shorter: it shares the colour band).
+export const SEE_ANSWERS = 'See answers'
 // With several players, instead of "Your answer".
 export const CHOSEN_ANSWER_LABEL = 'Answer chosen'
+// A session this device ran as its facilitator (it did not play): its tag and its line.
+export const FACILITATOR_LABEL = 'Facilitator'
+export const FACILITATED_SESSION = 'Session you facilitated'
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -45,6 +50,8 @@ const MODES: Record<GameRecord['playMode'], (players: number) => string> = {
   multi_device: () => 'Multiplayer · Multiple devices',
 }
 
+const playersText = (count: number) => `${formatCount(count)} ${count === 1 ? 'player' : 'players'}`
+
 const questionsText = (answered: number, correct: number) =>
   `${formatCount(answered)} ${answered === 1 ? 'question' : 'questions'} · ${formatCount(correct)} correct`
 
@@ -53,6 +60,11 @@ export function recordLines(record: GameRecord): { title: string; date: string; 
   const { answered, correct, kitPieces, won } = recordSummary(record)
   const date = DATE.format(new Date(record.finishedAt))
   const mode = MODES[record.playMode](record.players.length)
+  // Facilitated: nobody's result is "yours"; the players are in its questions and answers.
+  if (record.holderId === null) {
+    const title = record.gameType === 'quiz' ? 'Quiz' : 'Trivia'
+    return { title, date, mode, result: `${FACILITATED_SESSION} · ${playersText(record.players.length)}` }
+  }
   const questions = questionsText(answered, correct)
   if (record.gameType === 'quiz' || !kitPieces) return { title: 'Quiz', date, mode, result: questions }
   const kit = won

@@ -65,7 +65,7 @@ function isGameRecord(value: unknown): value is GameRecord {
     typeof finishedAt === 'string' &&
     !Number.isNaN(Date.parse(finishedAt)) &&
     (gameType === 'trivia' || gameType === 'quiz') &&
-    typeof holderId === 'string' &&
+    (typeof holderId === 'string' || holderId === null) &&
     Array.isArray(players) &&
     Array.isArray(categories) &&
     Array.isArray(questions) &&

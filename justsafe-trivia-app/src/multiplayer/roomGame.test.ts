@@ -129,6 +129,42 @@ describe('the server game as Trivia screens see it', () => {
     expect(view?.deadlineAt).toBe('2026-10-28T12:00:30.000Z')
   })
 
+  it("the learning state's automatic continue: the server's time, seen on every device", () => {
+    const answered = {
+      player_id: 1,
+      question_id: 'cs1',
+      category_id: 'climate-science' as const,
+      selected_option_id: 'b',
+      is_correct: false,
+      timed_out: false,
+    }
+    const feedback = game({
+      phase: 'feedback',
+      question: QUESTION,
+      asked: [QUESTION],
+      answers: [answered],
+      deadline_at: null,
+      continue_at: '2026-10-28T12:00:46.000Z',
+    })
+    expect(triviaViewFrom(room(feedback), 1, false)?.continueAt).toBe('2026-10-28T12:00:46.000Z')
+    expect(triviaViewFrom(room(feedback), 2, false)?.continueAt).toBe('2026-10-28T12:00:46.000Z')
+    // Held by the active player, or outside the learning state: none.
+    expect(triviaViewFrom(room({ ...feedback, continue_at: null }), 1, false)?.continueAt).toBeNull()
+    expect(triviaViewFrom(room(game()), 1, false)?.continueAt).toBeNull()
+    const held: RoomEvent = {
+      type: 'event',
+      name: 'AUTO_CONTINUE_HELD',
+      version: 6,
+      server_time: '',
+      actor: 1,
+      payload: { participant_id: 1 },
+      state: room({ ...feedback, continue_at: null }),
+    }
+    expect(eventAnnouncement(held, room(feedback), 2)).toBe('Host stays on this screen. The game waits for them to continue.')
+    // Their own device says nothing: it shows the change.
+    expect(eventAnnouncement(held, room(feedback), 1)).toBeNull()
+  })
+
   it('names players by their room label (equal names told apart)', () => {
     const snapshot = room(game(), { players: [player(1, 'María (A)'), player(2, 'María (B)')] })
     expect(triviaViewFrom(snapshot, 1, false)?.session.config.players.map((p) => p.name)).toEqual([

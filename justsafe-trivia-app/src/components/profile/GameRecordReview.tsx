@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
+import { FacilitatorTag } from '@/components/profile/RecentGames'
 import GameReview from '@/components/review/GameReview'
 import { Button } from '@/components/ui/button'
 import { recordLines } from '@/history/historyText'
@@ -33,6 +34,7 @@ function GameRecordReview({ record, backLabel, onBack }: GameRecordReviewProps) 
         <h3 ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
           {lines.title} · {lines.date}
         </h3>
+        {record.holderId === null && <FacilitatorTag />}
         <p className="text-base text-muted-foreground">{lines.mode}</p>
         <p className="text-base font-semibold">{lines.result}</p>
       </div>

@@ -83,6 +83,8 @@ export function useRoom(ticket: RoomTicket, initialRoom: RoomSnapshot | null) {
     () => ({
       roll: () => play('ROLL'),
       continueTurn: () => play('CONTINUE'),
+      // "Stay on this screen": no automatic continue for this learning state.
+      hold: () => play('HOLD'),
       choose: (categoryId: CategoryId) => play('CHOOSE_CATEGORY', { category_id: categoryId }),
       // Not the choice: the other devices see the category chosen until it is confirmed.
       selectCategory: (categoryId: CategoryId) => play('SELECT_CATEGORY', { category_id: categoryId }),

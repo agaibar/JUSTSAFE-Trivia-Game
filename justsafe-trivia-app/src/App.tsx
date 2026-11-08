@@ -9,6 +9,7 @@ import EmailLinkPanel from '@/components/account/EmailLinkPanel'
 import ProfilePanel from '@/components/account/ProfilePanel'
 import SaveNotice from '@/components/account/SaveNotice'
 import SignInPanel from '@/components/account/SignInPanel'
+import type { AutoContinue } from '@/components/game/autoContinueText'
 import GameMenu from '@/components/game/GameMenu'
 import LeaveGameDialog from '@/components/game/LeaveGameDialog'
 import WelcomeMenu from '@/components/game/WelcomeMenu'
@@ -30,12 +31,14 @@ import RoomSetupView from '@/components/views/RoomSetupView'
 import RoomView from '@/components/views/RoomView'
 import WelcomeView from '@/components/views/WelcomeView'
 import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from '@/core/quiz/quizEngine'
-import { getCurrentPlayer } from '@/core/trivia/triviaEngine'
+import { getCurrentPlayer, getKitCompletedBy } from '@/core/trivia/triviaEngine'
 import { kitPieces, playerScore } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
 import { useGameRecording, useLocalProfile, useProfileOwner } from '@/history/useLocalProfile'
-import { localTimerPaused, readingQuestionAloud, useLocalQuestionTimer } from '@/hooks/useLocalQuestionTimer'
+import { useFeedbackAutoAdvance } from '@/hooks/useFeedbackAutoAdvance'
+import { localTimerPaused, useLocalQuestionTimer } from '@/hooks/useLocalQuestionTimer'
 import { usePageVisible } from '@/hooks/usePageVisible'
+import { useWakeLock } from '@/hooks/useWakeLock'
 import { useQuizSession, type QuizState } from '@/hooks/useQuizSession'
 import { useTriviaSession } from '@/hooks/useTriviaSession'
 import { rememberTicket, ticketFor, type RoomTicket } from '@/multiplayer/deviceTokens'
@@ -156,6 +159,9 @@ function App() {
     if (!active) setMenuOpen(false)
   }, [])
   const inRoomGame = inRoom && roomGameOn
+  // The screen stays on while a game is played (here or in a room, also the facilitator's
+  // device); never on Home, Profile, set-ups, the lobby or the results.
+  useWakeLock(inRound || inRoomGame)
   // Leaving Trivia also leaves the set-up it was started from: back to Home.
   const exitTrivia = () => {
     trivia.exit()
@@ -180,19 +186,37 @@ function App() {
 
   // Pause model: the game's own dialogs over an active round pause it (the modal blocks
   // the game; account screens are not part of a round). The time per question (Single
-  // Player, One device) also waits while the page is hidden and while the question is
-  // read aloud automatically; the rules stay unaware.
+  // Player, One device) also waits while the page is hidden — never for reading aloud;
+  // the rules stay unaware.
   const pageVisible = usePageVisible()
-  const speaking = useSyncExternalStore(speech.subscribe, speech.getState)
   const timerPaused = localTimerPaused({
     gameDialogOpen: isMenuOpen || isPanelOpen || infoPanel !== null || isLeaveOpen,
     pageHidden: !pageVisible,
-    speech: speaking,
   })
-  const pausedForReading = readingQuestionAloud(speaking)
   const quizSession = state.status === 'playing' ? state.session : null
   const triviaTimer = useLocalQuestionTimer(triviaSession, timerPaused, trivia.timeOut)
   const quizTimer = useLocalQuestionTimer(quizSession, timerPaused, quiz.timeOut)
+  // After an answer, the game goes on by itself (Accessibility setting, on by default): the
+  // same pauses, and it waits while the learning state is read aloud.
+  const speaking = useSyncExternalStore(speech.subscribe, speech.getState)
+  const readingFeedback = speaking.speaking && speaking.source === 'feedback'
+  const triviaAutoContinue = useFeedbackAutoAdvance({
+    game: triviaSession,
+    enabled: settings.autoContinue,
+    // The answer that completes a Kit ends the game: the result is the player's to open.
+    isLast: (session) => getKitCompletedBy(session) !== undefined,
+    reading: readingFeedback,
+    paused: timerPaused,
+    onContinue: trivia.continueFrom,
+  })
+  const quizAutoContinue = useFeedbackAutoAdvance({
+    game: quizSession,
+    enabled: settings.autoContinue,
+    isLast: isLastTurn,
+    reading: readingFeedback,
+    paused: timerPaused,
+    onContinue: quiz.continueFrom,
+  })
 
   return (
     <AppShell
@@ -249,7 +273,7 @@ function App() {
             if (!triviaTimer.expired) trivia.dispatch({ type: 'ANSWER', optionId })
           }}
           secondsLeft={triviaTimer.secondsLeft}
-          timePausedForReading={pausedForReading}
+          autoContinue={triviaAutoContinue}
           onPlayAgain={() => {
             if (trivia.state.status !== 'playing') return
             if (settings.autoReadQuestions) speech.prime()
@@ -304,7 +328,7 @@ function App() {
             if (!quizTimer.expired) quiz.dispatch({ type: 'ANSWER', optionId })
           }}
           secondsLeft={quizTimer.secondsLeft}
-          timePausedForReading={pausedForReading}
+          autoContinue={quizAutoContinue}
           onContinue={() => quiz.dispatch({ type: 'CONTINUE' })}
           onPlayAgain={() => {
             if (state.status !== 'playing') return
@@ -441,10 +465,10 @@ type GameScreenProps = {
   onStart: Parameters<typeof QuizSetupView>[0]['onStart']
   onStartTrivia: NonNullable<Parameters<typeof QuizSetupView>[0]['onStartTrivia']>
   onAnswer: (optionId: string) => void
-  // The time per question: the whole seconds left (null: no limit), and whether it waits
-  // for the automatic reading of the question.
+  // The time per question: the whole seconds left (null: no limit).
   secondsLeft: number | null
-  timePausedForReading: boolean
+  // When the learning state goes on by itself (absent: it waits for Next).
+  autoContinue?: AutoContinue
   onContinue: () => void
   onPlayAgain: () => void
   onBackToSetup: () => void
@@ -473,7 +497,7 @@ function GameScreen({
   onStartTrivia,
   onAnswer,
   secondsLeft,
-  timePausedForReading,
+  autoContinue,
   onContinue,
   onPlayAgain,
   onBackToSetup,
@@ -606,10 +630,10 @@ function GameScreen({
           nextLabel: multiplayer && next ? nextTurnLabel(next.player.name) : undefined,
           // On One device too: the active player is addressed.
           verdict: answer.timedOut ? TIMED_OUT_VERDICT : undefined,
+          autoContinue,
         }
       }
       secondsLeft={secondsLeft}
-      timePausedForReading={timePausedForReading}
       onAnswer={onAnswer}
       onNext={onContinue}
     />

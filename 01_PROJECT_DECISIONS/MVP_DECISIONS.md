@@ -388,3 +388,54 @@ Decisions (implemented, not committed)
 - Privacy: the account backend still never stores question texts or answers; the history stays on the device (a shared device shows its games to whoever uses it).
 
 Future work: 01_PROJECT_DECISIONS/BACKLOG.md.
+
+# 11. Gameplay experience: sounds, automatic continue, voice and timer, wake lock, facilitator history (2026-11-08, pending review)
+
+PO decisions while planning the block, before the final screen-by-screen review:
+
+- **Game sounds**: short cues generated in the browser (Web Audio: no files, no dependency,
+  no licences) for the die (roll, landing), the verdict (correct; a soft "learning" pair
+  for a wrong answer, never a buzzer; time out), a Kit reward (part, piece complete), a new
+  turn on the device that plays it, and the end of the game. Not on ordinary buttons or
+  option selection. One cue at a time; nothing sounds before the person has pressed or
+  typed something (browsers' autoplay rule). **On by default**, "Game sounds" On/Off in
+  Accessibility. Every cue also has its visible and written state; the reading aloud
+  waits ~0.45 s after a cue so the two do not overlap. The provider (`src/audio/sounds.ts`)
+  can later be replaced by recorded sounds without touching the screens.
+- **Automatic continue after an answer**: the learning state stays, then the game goes on
+  by itself after **15 s** (`FEEDBACK_AUTO_ADVANCE_SECONDS`; the server's `FEEDBACK_SECONDS`)
+  — a starting value to adjust after testing. Never on the game's last answer (the result
+  is opened by the player). "Continues automatically in N seconds" under the Next button,
+  heard at the start and at 5 s; "Stay on this screen" stops it for that answer; the
+  Accessibility setting "Continue automatically after answers" (**on by default**) turns it
+  off (WCAG 2.2.1). Not a second question timer: the question's time is gone once answered.
+  - Single Player / One device: this device's countdown; it **waits while the learning state
+    is read aloud** (it starts after the reading), and pauses like the question time
+    (game dialogs, hidden page). A manual Next disposes it at once: never two continues.
+  - Several devices: **the server decides** (a FEEDBACK deadline, MULTIPLAYER_TECHNICAL_DESIGN
+    §14.7): every device shows the same countdown from the server's clock; only the active
+    player can continue sooner or stay (HOLD). No device's local timer ever moves the room.
+    The shared 15 s may cut a slow reading; the explanation stays in Questions and answers.
+- **Voice and timer**: the time per question **starts when the question appears**, in every
+  mode, also while it is read aloud (supersedes the C3 decision of 2026-10-28 that paused
+  the local time during the automatic reading). Dialogs and a hidden page still pause it.
+  The learning state is read most important first: the verdict, then the game progress
+  (Kit reward), then the correct answer, Remember / Why and the resilience connection.
+- **Finding — 30 s with voice**: the real questions read aloud (position, prompt, four
+  options) are 43–60 words (dev bank 24–50). At the slowest speed (0.75×, ≈120 words a
+  minute) the longest real question takes ≈30–33 s to hear; ≈20–23 s at normal speed. So
+  30 s is not realistic for the longest questions with voice at the slowest speed. Not
+  changed now: the options stay one list (`TIME_PER_QUESTION_OPTIONS`, validated by the
+  server too), to raise the minimum once the real bank is in.
+- **Screen wake lock** while a game is played (local or in a room, also the facilitator's
+  device); released on Home, Profile, set-ups, the lobby and the results; requested again
+  when the page is seen again. Unsupported or refused: nothing happens. It needs a secure
+  page (HTTPS or localhost): **not available on the plain-HTTP LAN setup**.
+- **Facilitator history**: the facilitator's device keeps the finished session in Recent
+  games (`holderId: null`), marked "Facilitator" (word and icon) with "Session you
+  facilitated · N players" instead of a personal result. Its questions and answers show
+  every player (Player → Category → Questions). Never counted in the device's statistics
+  (and room games are not saved to accounts).
+- **Small polish**: the Profile statistics use the set-up's Trivia / Quiz marks and warm
+  figures above zero with the reward ochre (zero stays neutral; the number says it); the
+  Quiz result's category cards say "See answers" in their band while closed.

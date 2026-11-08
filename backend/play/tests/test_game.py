@@ -10,7 +10,7 @@ from pathlib import Path
 from django.test import TestCase, override_settings
 
 from play import actions, rooms
-from play.models import Outcome, Presence, RoomAnswer, RoomQuestion, RoomStatus
+from play.models import DeadlineKind, Outcome, Presence, RoomAnswer, RoomQuestion, RoomStatus
 from play.rooms import RoomError
 from play.serializers import room_snapshot
 from play.tests.helpers import T0, at, connect, trivia_config
@@ -245,7 +245,9 @@ class TimerTests(TestCase):
         room.refresh_from_db()
         self.assertEqual(room.state['phase'], 'feedback')
         self.assertTrue(room.state['answers'][-1]['timedOut'])
-        self.assertIsNone(room.deadline_at)
+        # The question's timer is done; the learning state's automatic continue starts.
+        self.assertEqual(room.deadline_kind, DeadlineKind.FEEDBACK)
+        self.assertEqual(room.deadline_at, at(45))
         # Idempotent: from another process, or again later, nothing more happens.
         self.assertEqual(rooms.expire(room, at(31)).events, [])
         self.assertEqual(RoomAnswer.objects.filter(selected_option_id=None).count(), 1)
@@ -273,12 +275,14 @@ class TimerTests(TestCase):
         room.refresh_from_db()
         self.assertEqual(room.state['phase'], 'question')
 
-    def test_an_answer_in_time_clears_the_timer(self):
+    def test_an_answer_in_time_ends_the_question_timer(self):
         room, ids, _ = game_room(time_per_question=30)
         to_question(room, ids['Host'])
         send(room, ids['Host'], 'ANSWER', at(10), option_id='a')
-        self.assertIsNone(room.deadline_at)
-        self.assertEqual(rooms.expire(room, at(40)).events, [])
+        # No time out any more: only the learning state's automatic continue is left.
+        self.assertEqual(room.deadline_kind, DeadlineKind.FEEDBACK)
+        self.assertEqual(room.deadline_at, at(25))
+        self.assertNotIn('QUESTION_TIMED_OUT', names(rooms.expire(room, at(40))))
 
 
 @override_settings(PLAY_CONTENT_DIR=str(CONTENT))
@@ -464,6 +468,8 @@ class ForcedDisconnectionPolishTests(TestCase):
         room, ids, _ = game_room(names=('Host', 'Ana', 'Luis'))
         to_question(room, ids['Host'])
         send(room, ids['Host'], 'ANSWER', at(1), option_id='b')
+        # Staying on the learning state: no automatic continue meanwhile.
+        send(room, ids['Host'], 'HOLD', at(1))
         rooms.disconnect('chan-1', at(2))
         self.assertEqual(self.next_shown(room), ids['Ana'])
         change = rooms.expire(room, at(32))
@@ -680,3 +686,101 @@ class SelectionTests(TestCase):
         to_question(room, ids['Host'])
         send(room, ids['Host'], 'ANSWER', option_id='b')
         refused(self, 'stale_turn', send, room, ids['Host'], 'SELECT_OPTION', option_id='a')
+
+
+@override_settings(PLAY_CONTENT_DIR=str(CONTENT))
+class AutoContinueTests(TestCase):
+    """After an answer's learning state the game goes on by itself, decided by the server."""
+
+    def answered(self, names=('Host', 'Ana'), option='b', now=at(1), **config):
+        room, ids, tokens = game_room(names=names, **config)
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', now, option_id=option)
+        return room, ids, tokens
+
+    def test_the_learning_state_continues_by_itself_once_for_everyone(self):
+        room, ids, _ = self.answered()
+        self.assertEqual(rooms.next_deadline(room), at(16))
+        self.assertEqual(room_snapshot(room)['game']['continue_at'], '2026-10-27T12:00:16.000Z')
+        self.assertEqual(rooms.expire(room, at(15)).events, [])
+        change = rooms.expire(room, at(16))
+        self.assertEqual(change.events, [('TURN_CHANGED', {'participant_id': ids['Ana'], 'reason': 'answer'})])
+        room.refresh_from_db()
+        self.assertEqual(room.state['phase'], 'roll')
+        self.assertIsNone(room.deadline_at)
+        self.assertIsNone(room_snapshot(room)['game']['continue_at'])
+        # Idempotent: another process, or a later wake-up, changes nothing.
+        self.assertEqual(rooms.expire(room, at(17)).events, [])
+        self.assertEqual(room.state['turnIndex'], 1)
+
+    def test_continue_before_the_time_wins_and_the_automatic_one_never_comes(self):
+        room, ids, _ = self.answered()
+        send(room, ids['Host'], 'CONTINUE', at(5))
+        self.assertIsNone(room.deadline_at)
+        self.assertEqual(rooms.expire(room, at(16)).events, [])
+        room.refresh_from_db()
+        self.assertEqual(room.state['turnIndex'], 1)
+
+    def test_a_late_continue_after_the_automatic_one_is_refused(self):
+        room, ids, _ = self.answered()
+        payload = {'turn': room.state['turnIndex'], 'phase': 'feedback'}
+        rooms.expire(room, at(16))
+        refused(self, 'not_your_turn', actions.act, room.code, ids['Host'], 'CONTINUE', payload, at(17))
+
+    def test_hold_by_the_active_player_stops_it_for_everyone(self):
+        room, ids, _ = self.answered()
+        change = send(room, ids['Host'], 'HOLD', at(2))
+        self.assertEqual(names(change), ['AUTO_CONTINUE_HELD'])
+        self.assertIsNone(room.deadline_at)
+        self.assertIsNone(room_snapshot(room)['game']['continue_at'])
+        self.assertEqual(rooms.expire(room, at(60)).events, [])
+        # A second HOLD changes nothing; Continue is still the active player's.
+        self.assertEqual(send(room, ids['Host'], 'HOLD', at(3)).events, [])
+        self.assertEqual(names(send(room, ids['Host'], 'CONTINUE', at(70))), ['TURN_CHANGED'])
+
+    def test_only_the_active_player_may_hold_and_only_in_the_learning_state(self):
+        room, ids, _ = self.answered()
+        payload = {'turn': room.state['turnIndex'], 'phase': 'feedback'}
+        refused(self, 'not_your_turn', actions.act, room.code, ids['Ana'], 'HOLD', payload, at(2))
+        other, other_ids, _ = game_room()
+        refused(self, 'stale_turn', send, other, other_ids['Host'], 'HOLD', at(0))
+
+    def test_the_facilitator_cannot_hold(self):
+        room, facilitator, token = rooms.create_room(trivia_config(2, facilitated=True), 'Lucia', None, T0)
+        connect(room, token, 'chan-0')
+        for i, name in enumerate(['Ana', 'Pablo'], start=1):
+            _, _, player_token = rooms.join_room(room.code, name, None, None, T0)
+            connect(room, player_token, f'chan-{i}')
+        ids = {p.display_name: p.pk for p in room.participants.all()}
+        rooms.start_game(room.code, facilitator.pk, T0)
+        room.refresh_from_db()
+        to_question(room, ids['Ana'])
+        send(room, ids['Ana'], 'ANSWER', at(1), option_id='b')
+        payload = {'turn': room.state['turnIndex'], 'phase': 'feedback'}
+        refused(self, 'not_your_turn', actions.act, room.code, facilitator.pk, 'HOLD', payload, at(2))
+
+    def test_a_time_out_reveals_the_answer_then_continues_by_itself(self):
+        room, ids, _ = game_room(time_per_question=30)
+        to_question(room, ids['Host'])
+        rooms.expire(room, at(30))
+        room.refresh_from_db()
+        self.assertEqual(room_snapshot(room)['game']['continue_at'], '2026-10-27T12:00:45.000Z')
+        change = rooms.expire(room, at(45))
+        self.assertEqual(change.events, [('TURN_CHANGED', {'participant_id': ids['Ana'], 'reason': 'timeout'})])
+
+    def test_the_automatic_continue_passes_over_a_player_who_is_gone(self):
+        room, ids, tokens = self.answered(names=('Host', 'Ana', 'Luis'))
+        rooms.leave_room(room.code, tokens[1], at(2))
+        change = rooms.expire(room, at(16))
+        self.assertEqual(change.events[-1], ('TURN_CHANGED', {'participant_id': ids['Luis'], 'reason': 'answer'}))
+
+    def test_the_winning_answer_has_no_automatic_continue(self):
+        room, ids, _ = game_room(parts_per_piece=1)
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
+        send(room, ids['Host'], 'CONTINUE')
+        to_question(room, ids['Host'], face=EXTREME_WEATHER)
+        send(room, ids['Host'], 'ANSWER', option_id=correct_option(room))
+        self.assertEqual(room.state['phase'], 'completed')
+        self.assertIsNone(room.deadline_at)
+        self.assertIsNone(room_snapshot(room)['game']['continue_at'])

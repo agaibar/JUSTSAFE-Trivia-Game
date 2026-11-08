@@ -1,8 +1,8 @@
 // The time per question in Single Player and on One device, for both games (Trivia and
-// the Quiz). This device keeps the time: it pauses while the game is paused (D-NAV-04),
-// unseen, or reading the question aloud automatically. Multiplayer (several devices)
-// follows the server's clock instead and never pauses (RoomTrivia).
-import type { SpeechState } from '@/accessibility/speech'
+// the Quiz). This device keeps the time: it starts when the question appears (also while
+// it is read aloud, as on several devices — PO, 2026-11-08) and pauses only while the game
+// is paused (D-NAV-04) or unseen. Multiplayer (several devices) follows the server's
+// clock instead and never pauses (RoomTrivia).
 import { useQuestionTimer } from '@/hooks/useQuestionTimer'
 import type { TimePerQuestion } from '@/types/quiz'
 
@@ -17,15 +17,12 @@ export function timedQuestion<G extends LocalGame>(game: G | null): { game: G; s
   return game?.phase === 'question' && seconds !== null ? { game, seconds } : null
 }
 
-// The question is being read aloud automatically (not with Listen): its time waits.
-export const readingQuestionAloud = (speech: SpeechState) =>
-  speech.speaking && speech.automatic === true && speech.source === 'question'
-
 // The only pauses: the game's own dialogs (Menu "Game paused", Accessibility, How to
-// play, Leave; never the account screens), a hidden page (another tab, app switched,
-// screen locked) and the automatic reading of the question.
-export function localTimerPaused(signals: { gameDialogOpen: boolean; pageHidden: boolean; speech: SpeechState }) {
-  return signals.gameDialogOpen || signals.pageHidden || readingQuestionAloud(signals.speech)
+// play, Leave; never the account screens) and a hidden page (another tab, app switched,
+// screen locked). Reading aloud never pauses it: every player, on every device, has the
+// same time from the moment the question appears.
+export function localTimerPaused(signals: { gameDialogOpen: boolean; pageHidden: boolean }) {
+  return signals.gameDialogOpen || signals.pageHidden
 }
 
 // The time left on the local game's open question (null: no limit, or no question open).

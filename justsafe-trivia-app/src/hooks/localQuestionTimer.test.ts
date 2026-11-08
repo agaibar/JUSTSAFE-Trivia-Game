@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SpeechState } from '@/accessibility/speech'
 import { TIMED_OUT_ANSWER } from '@/components/trivia/triviaText'
 import { triviaReview } from '@/components/trivia/triviaReview'
-import { timeShownText } from '@/components/game/timeText'
 import { createQuizSession, getCurrentQuizQuestion, getCurrentTurn, quizTransition } from '@/core/quiz/quizEngine'
 import { playerScore } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
@@ -241,24 +239,12 @@ describe('the timer and the pauses', () => {
     expect(t.game.phase).toBe('feedback')
   })
 
-  const idle: SpeechState = { speaking: false, source: null }
-  const closed = { gameDialogOpen: false, pageHidden: false, speech: idle }
+  const closed = { gameDialogOpen: false, pageHidden: false }
 
-  it('pauses for the game dialogs, a hidden page and the automatic reading of the question', () => {
+  it('pauses only for the game dialogs and a hidden page — never for reading aloud', () => {
     expect(localTimerPaused(closed)).toBe(false)
     expect(localTimerPaused({ ...closed, gameDialogOpen: true })).toBe(true)
     expect(localTimerPaused({ ...closed, pageHidden: true })).toBe(true)
-    expect(localTimerPaused({ ...closed, speech: { speaking: true, source: 'question', automatic: true } })).toBe(true)
-  })
-
-  it('Listen, or reading anything but the question, does not pause it', () => {
-    expect(localTimerPaused({ ...closed, speech: { speaking: true, source: 'question' } })).toBe(false)
-    expect(localTimerPaused({ ...closed, speech: { speaking: true, source: 'feedback', automatic: true } })).toBe(false)
-  })
-
-  it('while it waits for the reading, the time shown says so', () => {
-    expect(timeShownText(30, false)).toBe('30 seconds left')
-    expect(timeShownText(30, true)).toBe('30 seconds left · paused while the question is read')
   })
 })
 

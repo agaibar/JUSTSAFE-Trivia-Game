@@ -1,6 +1,8 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Dialog } from 'radix-ui'
+import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { useAutoRead } from '@/accessibility/useAutoRead'
+import { useSoundCue } from '@/audio/useSoundCue'
 import TriviaKitMap from '@/components/trivia/TriviaKitMap'
 import {
   CELEBRATION_HINT,
@@ -98,11 +100,18 @@ function TriviaGameComplete({ open, firstName, categories, onSeeResults, onClose
   )
 }
 
-// Mounted only while open: one automatic reading per celebration.
+// Mounted only while open: the end-of-game sound, then one automatic reading per
+// celebration (a moment later, so they do not overlap).
 function CelebrationReading({ firstName, pieces }: { firstName?: string; pieces: number }) {
-  useAutoRead('celebration', celebrationSpeech({ firstName, pieces }))
+  const play = useSoundCue()
+  const { settings } = useAccessibility()
+  useEffect(() => play('gameComplete'), [play])
+  useAutoRead('celebration', celebrationSpeech({ firstName, pieces }), settings.gameSounds ? AFTER_SOUND_MS : 0)
   return null
 }
+
+// The end-of-game sound lasts about half a second.
+const AFTER_SOUND_MS = 650
 
 // The picture (decorative; the text says it): the complete Resilience Kit, its four
 // pieces coming together from the corners, then its core lighting up once (trivia.css).

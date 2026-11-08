@@ -87,6 +87,9 @@ export interface RoomGame {
   category_id: CategoryId | null
   // When the open question runs out of time (server clock), or null.
   deadline_at: string | null
+  // In an answer's learning state: when the game goes on by itself (server clock); null
+  // once the active player chose to stay (HOLD), and in the other phases.
+  continue_at?: string | null
   // While the question is open: the option the active player has chosen but not confirmed
   // (never an answer), or null.
   selected_option_id?: string | null
@@ -160,6 +163,7 @@ export type RoomEventName =
   | 'QUESTION_TIMED_OUT'
   | 'ANSWER_REVEALED'
   | 'TURN_CHANGED'
+  | 'AUTO_CONTINUE_HELD'
   | 'PLAYER_INACTIVE'
   | 'GAME_FINISHED'
 
