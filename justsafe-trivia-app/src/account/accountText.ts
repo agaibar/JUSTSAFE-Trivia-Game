@@ -1,8 +1,7 @@
 // All account wording and its small rules in one place (pure, tested): screen texts,
-// user-facing error messages (never a technical error), form checks, how counts and
-// saved games are written.
+// user-facing error messages (never a technical error), form checks, how counts are
+// written.
 import { ApiError } from '@/services/apiClient'
-import type { SavedGame } from '@/types/account'
 
 // --- Entry points ---
 
@@ -16,12 +15,17 @@ export const CONTINUE_AS_GUEST = 'Continue as a guest'
 
 // Welcome, under the ways to play: only the state of the session (the header holds the
 // actions). "Signed in as Adrián · Email not verified" / "Signed in as Adrián" /
-// "Playing as a guest" (then the Sign in link) / accounts unavailable.
+// "Playing as a guest · Rixitos" (the device's nickname, if set; then the Sign in link) /
+// accounts unavailable.
 export function welcomeSessionText(
-  input: { status: 'guest' | 'unavailable' } | { status: 'authenticated'; name: string; emailVerified: boolean },
+  input:
+    | { status: 'guest' | 'unavailable'; nickname?: string }
+    | { status: 'authenticated'; name: string; emailVerified: boolean },
 ): string {
   if (input.status !== 'authenticated') {
-    return input.status === 'guest' ? 'Playing as a guest' : 'Accounts are not available right now'
+    const nickname = input.nickname?.trim()
+    if (input.status === 'unavailable') return 'Accounts are not available right now'
+    return nickname ? `Playing as a guest · ${nickname}` : 'Playing as a guest'
   }
   return input.emailVerified ? `Signed in as ${input.name}` : `Signed in as ${input.name} · Email not verified`
 }
@@ -190,11 +194,9 @@ export function parseBirthYear(text: string, now = new Date()): { value: number 
   return { value: year }
 }
 
-// --- Statistics and recent games ---
+// --- Statistics ---
 
 export const STATISTICS_TITLE = 'Your statistics'
-export const RECENT_GAMES_TITLE = 'Recent games'
-export const NO_GAMES_YET = 'No saved games yet. Your finished games will appear here.'
 export const LOADING_PROGRESS = 'Loading your progress…'
 export const PROGRESS_UNAVAILABLE = 'Your progress is not available right now.'
 export const STAT_LABELS = {
@@ -210,20 +212,4 @@ const COUNT = new Intl.NumberFormat('en')
 export function formatCount(value: unknown): string {
   const n = typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0
   return COUNT.format(n)
-}
-
-const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-
-// One saved game in a few words: what, when, how it was played, its result.
-export function savedGameLines(game: SavedGame): { title: string; date: string; mode: string; result: string } {
-  const date = DATE.format(new Date(game.finishedAt))
-  const mode = game.playMode === 'single' ? 'Single Player' : `One Device · ${game.playerCount} players`
-  const questions = `${formatCount(game.questionsAnswered)} ${game.questionsAnswered === 1 ? 'question' : 'questions'} · ${formatCount(game.correctAnswers)} correct`
-  if (game.gameType === 'quiz') return { title: 'Quiz', date, mode, result: questions }
-  const kit = game.won
-    ? game.playMode === 'single'
-      ? 'Resilience Kit complete'
-      : 'First to complete the Resilience Kit'
-    : `${formatCount(game.kitPiecesCompleted)} of ${game.totalPieces} Kit pieces`
-  return { title: 'Trivia', date, mode, result: `${kit} · ${questions}` }
 }

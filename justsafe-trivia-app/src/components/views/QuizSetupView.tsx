@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Info } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import OptionGroup from '@/components/accessibility/OptionGroup'
+import TimeSlider from '@/components/quiz/TimeSlider'
 import GameModePicker, { type SetupGameMode } from '@/components/game/GameModePicker'
 import CategoryChoice from '@/components/quiz/CategoryChoice'
 import DifficultyChoice from '@/components/quiz/DifficultyChoice'
@@ -30,7 +31,6 @@ import type { Category, CategoryId, Question } from '@/types/question'
 import {
   MAX_PLAYERS,
   QUESTIONS_PER_PLAYER_OPTIONS,
-  TIME_PER_QUESTION_OPTIONS,
   type QuestionsPerPlayer,
   type QuizConfig,
   type QuizDifficulty,
@@ -63,7 +63,6 @@ type QuizSetupViewProps = {
 }
 
 const MULTIPLAYER_COUNTS = Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => String(i + 2))
-const timeValue = (time: TimePerQuestion) => (time === null ? 'none' : String(time))
 
 // Both games are available in Single Player and on One device.
 // One page, in sections, like the Accessibility panel. Defaults allow starting
@@ -264,15 +263,7 @@ function QuizSetupView({
 
         <DifficultyChoice value={difficulty} onChange={setDifficulty} />
 
-        <OptionGroup
-          legend="Time per question"
-          options={TIME_PER_QUESTION_OPTIONS.map((t) => ({
-            value: timeValue(t),
-            label: t === null ? 'No limit' : `${t} seconds`,
-          }))}
-          value={timeValue(time)}
-          onChange={(value) => setTime(value === 'none' ? null : (Number(value) as TimePerQuestion))}
-        />
+        <TimeSlider value={time} onChange={setTime} />
       </div>
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">

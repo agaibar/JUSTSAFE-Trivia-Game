@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, Info } from 'lucide-react'
 import OptionGroup from '@/components/accessibility/OptionGroup'
+import TimeSlider from '@/components/quiz/TimeSlider'
 import GameModePicker, { type SetupGameMode } from '@/components/game/GameModePicker'
 import NameField from '@/components/multiplayer/NameField'
 import CategoryChoice from '@/components/quiz/CategoryChoice'
@@ -22,7 +23,7 @@ import { ApiError } from '@/services/apiClient'
 import { createRoom } from '@/services/roomsApi'
 import type { Category, CategoryId, Question } from '@/types/question'
 import { MAX_PLAYERS, QUESTIONS_PER_PLAYER_OPTIONS, type QuestionsPerPlayer, type QuizDifficulty } from '@/types/quiz'
-import { TIME_PER_QUESTION_OPTIONS, type RoomConfigInput, type RoomMembership, type TimePerQuestion } from '@/types/room'
+import type { RoomConfigInput, RoomMembership, TimePerQuestion } from '@/types/room'
 
 type RoomSetupViewProps = {
   categories: Category[]
@@ -34,7 +35,6 @@ type RoomSetupViewProps = {
 }
 
 const SEAT_OPTIONS = Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => String(i + 2))
-const timeValue = (time: TimePerQuestion) => (time === null ? 'none' : String(time))
 
 // Multiplayer · Multiple devices: the host sets up the game and creates the room. The same
 // choices as One device (without the other players' names: each player types their own
@@ -186,17 +186,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
 
         <DifficultyChoice value={difficulty} onChange={setDifficulty} />
 
-        <OptionGroup
-          legend="Time per question"
-          // Phase C1 stores the choice; the countdown itself arrives in phase C3.
-          hint="Development version: saved with the room; the countdown comes in a later step."
-          options={TIME_PER_QUESTION_OPTIONS.map((t) => ({
-            value: timeValue(t),
-            label: t === null ? 'No limit' : `${t} seconds`,
-          }))}
-          value={timeValue(time)}
-          onChange={(value) => setTime(value === 'none' ? null : (Number(value) as TimePerQuestion))}
-        />
+        <TimeSlider value={time} onChange={setTime} />
       </div>
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">

@@ -1,26 +1,26 @@
 import { LogIn, UserRound } from 'lucide-react'
 import { useAccount } from '@/account/accountContext'
-import { PROFILE_TITLE, SIGN_IN_OR_CREATE, SIGN_IN_TITLE, welcomeSessionText } from '@/account/accountText'
+import { PROFILE_TITLE, SIGN_IN_OR_CREATE, welcomeSessionText } from '@/account/accountText'
 import HeaderButton from '@/components/layout/HeaderButton'
+import { useLocalProfile } from '@/history/useLocalProfile'
 
-// Header: "Profile" when signed in, "Sign in" otherwise (also when accounts are not
-// available: the panel then explains). Nothing while the session is being checked, so
-// the label never flickers.
+// Header: "Profile", with or without an account (without one, the profile of this
+// device; Sign in is offered there and on Welcome). Nothing while the session is being
+// checked, so the page never switches under the player.
 export function AccountHeaderButton() {
   const { state, openScreen } = useAccount()
   if (state.status === 'checking') return null
-  return state.status === 'authenticated' ? (
-    <HeaderButton icon={UserRound} label={PROFILE_TITLE} onClick={() => openScreen('profile')} />
-  ) : (
-    <HeaderButton icon={LogIn} label={SIGN_IN_TITLE} onClick={() => openScreen('sign-in')} />
-  )
+  return <HeaderButton icon={UserRound} label={PROFILE_TITLE} onClick={() => openScreen('profile')} />
 }
 
 // Welcome: one quiet line under the ways to play, with only the state of the session (the
 // header holds the actions: no Profile or Accessibility here). Guests and unavailable
-// accounts also get the way in: "Playing as a guest · Sign in or create an account".
+// accounts also get the way in: "Playing as a guest · Rixitos · Sign in or create an
+// account".
 export function WelcomeAccountLine() {
   const { state, openScreen } = useAccount()
+  // The device's nickname (one source: the local profile), live after a change.
+  const { nickname } = useLocalProfile()
   if (state.status === 'checking') return null
   if (state.status === 'authenticated') {
     const { account } = state
@@ -33,7 +33,7 @@ export function WelcomeAccountLine() {
   }
   return (
     <p className="flex flex-wrap items-center justify-center gap-x-1 text-base">
-      <span className="text-muted-foreground">{welcomeSessionText({ status: state.status })}</span>
+      <span className="text-muted-foreground">{welcomeSessionText({ status: state.status, nickname })}</span>
       <span aria-hidden="true" className="text-muted-foreground">
         ·
       </span>

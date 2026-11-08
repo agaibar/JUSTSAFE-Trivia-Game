@@ -99,14 +99,17 @@ const TRIVIA_STOPS = [
   [34.5, 30.5],
 ]
 
-function TriviaMark() {
+// Also used to tell games apart in the Profile's recent games: smaller (`size` replaces
+// the default size classes) and `contained` (a margin round the drawing, so the die is
+// not cut by the rounded corner at that size).
+export function TriviaMark({ size = 'size-12 sm:size-14', contained = false }: { size?: string; contained?: boolean }) {
   const { cx, cy, r } = TRIVIA_RING
   return (
     <span
       aria-hidden="true"
-      className="grid size-12 shrink-0 overflow-hidden rounded-xl border-2 border-ink bg-ochre-surface sm:size-14"
+      className={cn('grid shrink-0 overflow-hidden rounded-xl border-2 border-ink bg-ochre-surface', size)}
     >
-      <svg viewBox="0 0 48 48" className="size-full">
+      <svg viewBox={contained ? "-1 -3 52 52" : "0 0 48 48"} className="size-full">
         {/* The ring: an ink edge, then one arc per category in its bright tone (as in the
             worlds), starting at the die. */}
         <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--ink)" strokeWidth="9.5" />
@@ -146,11 +149,11 @@ function TriviaMark() {
 
 // The Quiz: its checklist on the four category colours (their bright tones, as in the
 // Trivia mark), outlined in ink.
-function QuizMark() {
+export function QuizMark({ size = 'size-10' }: { size?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="relative grid size-10 shrink-0 grid-cols-2 overflow-hidden rounded-xl border-2 border-ink"
+      className={cn('relative grid shrink-0 grid-cols-2 overflow-hidden rounded-xl border-2 border-ink', size)}
     >
       <span className="bg-cs-soft" />
       <span className="bg-ew-soft" />

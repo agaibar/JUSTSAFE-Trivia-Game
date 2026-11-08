@@ -1,14 +1,17 @@
-import { useState } from 'react'
-import { CircleCheckBig } from 'lucide-react'
+import { useId, useState } from 'react'
+import { ChevronDown, CircleCheckBig } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLORS } from '@/components/game/categoryColors'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
+import { CategoryQuestions, MostCorrectTag } from '@/components/review/GameReview'
+import { playerTitle, useOneOpen } from '@/components/review/reviewState'
+import { YOUR_ANSWER_LABEL } from '@/components/trivia/triviaText'
 import {
   categoryResultText,
+  CHANCE_TO_LEARN,
   COMPLETE_LABEL,
-  defaultPlayerName,
   encouragement,
   isMastered,
   MASTERED_MESSAGE,
@@ -21,8 +24,11 @@ import {
 import { Button } from '@/components/ui/button'
 import type { KitPiece, PieceState, Score } from '@/core/quiz/quizProgress'
 import { shuffle, type Random } from '@/core/random'
+import { mostCorrect, reviewOf, type CategoryReview } from '@/history/gameReview'
+import { CHOSEN_ANSWER_LABEL, OPEN_CATEGORY_HINT, OPEN_PLAYER_HINT, SEE_PLAYER_ANSWERS } from '@/history/historyText'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
+import type { GameRecord } from '@/types/gameRecord'
 import type { Category, CategoryId } from '@/types/question'
 
 export type PlayerResult = {
@@ -39,29 +45,75 @@ type QuizResultViewProps = {
   players: PlayerResult[]
   categories: Category[]
   random: Random
+  // The game as recorded on this device: each category card opens its questions.
+  review: GameRecord | null
   onPlayAgain: () => void
   onChangeSettings: () => void
   onExit: () => void
 }
 
-type CategoryResult = KitPiece & { category: Category; state: Exclude<PieceState, 'not-in-game'> }
+type CategoryResult = KitPiece & {
+  category: Category
+  state: Exclude<PieceState, 'not-in-game'>
+  // This player's questions in the category, from the game's record.
+  review?: CategoryReview
+}
 
 // One category's result, in its V5.2 identity (colour band, icon on a white disc, as on
 // the question screen): "2 / 3 correct" in large type and one mark per question (filled
 // in the category colour for each correct answer), then "All correct" when every answer
 // was right. The name and the score are always written: colour is never the only cue.
-function CategoryResultCard({ result }: { result: CategoryResult }) {
-  const { category, correct, total } = result
+// The card is also the way into its questions: its band is a real button (aria-expanded,
+// inside the heading) that opens them in the card itself, with their own filter. One
+// card open at a time (CategoryResults).
+type CategoryResultCardProps = {
+  result: CategoryResult
+  chosenLabel: string
+  open: boolean
+  onToggle: () => void
+}
+
+function CategoryResultCard({ result, chosenLabel, open, onToggle }: CategoryResultCardProps) {
+  const { category, correct, total, review } = result
+  const panelId = useId()
   const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
   const style = CATEGORY_COLORS[category.id] ?? FALLBACK_CATEGORY_COLORS
+  const name = (
+    <>
+      <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-card', style.text)}>
+        <Icon className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1 text-lg font-bold text-white [overflow-wrap:anywhere]">{category.name}</span>
+    </>
+  )
   return (
-    <li className="flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[0_3px_0_var(--ink)]">
-      <div className={cn('flex items-center gap-3 px-3 py-2', style.band)}>
-        <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-card', style.text)}>
-          <Icon className="size-5" />
-        </span>
-        <h3 className="min-w-0 text-lg font-bold text-white [overflow-wrap:anywhere]">{category.name}</h3>
-      </div>
+    // An open card takes the whole row, so its questions are not squeezed.
+    <li
+      className={cn(
+        'flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[0_3px_0_var(--ink)]',
+        open && 'sm:col-span-2',
+      )}
+    >
+      <h3 className={style.band}>
+        {review ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={onToggle}
+            className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white"
+          >
+            {name}
+            <span className="sr-only">, {categoryResultText(result)}</span>
+            <ChevronDown
+              aria-hidden="true"
+              className={cn('size-6 shrink-0 text-white', open && 'rotate-180')}
+            />
+          </button>
+        ) : (
+          <span className="flex items-center gap-3 px-3 py-2">{name}</span>
+        )}
+      </h3>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span aria-hidden="true" className="display-title text-4xl tabular-nums">
@@ -71,7 +123,8 @@ function CategoryResultCard({ result }: { result: CategoryResult }) {
           <span aria-hidden="true" className="text-lg font-semibold">
             correct
           </span>
-          <span className="sr-only">{categoryResultText(result)}</span>
+          {/* Said with the button when there is one. */}
+          {!review && <span className="sr-only">{categoryResultText(result)}</span>}
         </p>
         <ol aria-hidden="true" className="flex flex-wrap gap-1.5">
           {Array.from({ length: total }, (_, i) => (
@@ -89,41 +142,116 @@ function CategoryResultCard({ result }: { result: CategoryResult }) {
         )}
         {isMastered(result) && <p>{MASTERED_MESSAGE}</p>}
       </div>
+      {review && open && (
+        <div id={panelId} className="border-t-2 border-ink p-3 sm:p-4">
+          <CategoryQuestions category={review} chosenLabel={chosenLabel} />
+        </div>
+      )}
     </li>
   )
 }
 
-function CategoryResults({ results }: { results: CategoryResult[] }) {
+function CategoryResults({ results, chosenLabel }: { results: CategoryResult[]; chosenLabel: string }) {
+  const [openCategory, toggleCategory] = useOneOpen()
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="grid items-start gap-4 sm:grid-cols-2">
       {results.map((result) => (
-        <CategoryResultCard key={result.categoryId} result={result} />
+        <CategoryResultCard
+          key={result.categoryId}
+          result={result}
+          chosenLabel={chosenLabel}
+          open={openCategory === result.categoryId}
+          onToggle={() => toggleCategory(result.categoryId)}
+        />
       ))}
     </ul>
   )
 }
 
+type PlayerResultCardProps = {
+  player: PlayerResult
+  number: number
+  best: boolean
+  results: CategoryResult[]
+  open: boolean
+  onToggle: () => void
+}
+
+// One player of a One device result: a compact row (number, name, score, and "Most
+// correct answers" for the player clearly ahead) that opens their category cards. One
+// player open at a time, so four players never make a long page.
+function PlayerResultCard({ player, number, best, results, open, onToggle }: PlayerResultCardProps) {
+  const panelId = useId()
+  return (
+    <li className="card-game flex flex-col">
+      <h2>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={onToggle}
+          className="flex min-h-16 w-full items-center gap-3 rounded-2xl p-4 text-left hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-5"
+        >
+          <PlayerBadge number={number} active />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xl font-bold [overflow-wrap:anywhere]">{playerTitle(player.name, number)}</span>
+            <span className="font-semibold">{progressText(player.score)}</span>
+            {/* The row opens: said by aria-expanded, so shown only (and only while closed). */}
+            {!open && (
+              <span aria-hidden="true" className="text-base font-semibold text-muted-foreground underline underline-offset-4">
+                {SEE_PLAYER_ANSWERS}
+              </span>
+            )}
+            {best && <MostCorrectTag />}
+          </span>
+          <ChevronDown aria-hidden="true" className={cn('size-6 shrink-0 text-muted-foreground', open && 'rotate-180')} />
+        </button>
+      </h2>
+      {open && (
+        <div id={panelId} className="flex flex-col gap-4 border-t-2 border-border p-4 sm:p-5">
+          <p className="eyebrow text-muted-foreground">{RESULTS_BY_CATEGORY}</p>
+          <CategoryResults results={results} chosenLabel={CHOSEN_ANSWER_LABEL} />
+        </div>
+      )}
+    </li>
+  )
+}
+
 // End of a Quiz (a climate literacy quiz, not a Kit game): the score overall, then the
-// score in each category of the game. With several players (One device), one card per
-// player in setup order: no ranking.
-function QuizResultView({ players, categories, random, onPlayAgain, onChangeSettings, onExit }: QuizResultViewProps) {
+// score in each category of the game, whose cards open the questions and answers. With
+// several players (One device), one row per player in setup order (their numbers stay
+// where they were: no ranking), the player clearly ahead marked "Most correct answers".
+function QuizResultView({
+  players,
+  categories,
+  random,
+  review,
+  onPlayAgain,
+  onChangeSettings,
+  onExit,
+}: QuizResultViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   // Random category order, fixed for this screen and the same for every player, so no
   // category is always shown first.
   const [order] = useState<CategoryId[]>(() => shuffle(categories.map((c) => c.id), random))
   // Categories not selected for this game are left out of the Result.
-  const ordered = (pieces: KitPiece[]): CategoryResult[] =>
+  // Each player's questions by category, from the game's record (the Profile's model).
+  const reviews = review ? reviewOf(review) : []
+  const ordered = (pieces: KitPiece[], playerId?: string): CategoryResult[] =>
     order.flatMap((id) => {
       const piece = pieces.find((p) => p.categoryId === id)
       const category = categories.find((c) => c.id === id)
+      const questions = reviews.find((r) => r.player.id === playerId)?.categories.find((c) => c.id === id)
       return piece && category && piece.state !== 'not-in-game'
-        ? [{ ...piece, state: piece.state, category }]
+        ? [{ ...piece, state: piece.state, category, review: questions }]
         : []
     })
   const spoken = (results: CategoryResult[]) =>
     results.map((r) => ({ ...r, name: r.category.name, area: r.category.resilienceArea }))
 
   const single = players.length === 1
+  const [openPlayer, togglePlayer] = useOneOpen()
+  const best = single ? null : mostCorrect(players.map((p) => ({ id: p.id, correct: p.score.correct })))
   const chunks = single
     ? quizResultSpeech({ score: players[0].score, pieces: spoken(ordered(players[0].pieces)) })
     : multiplayerResultSpeech(players.map((p) => ({ name: p.name, score: p.score, pieces: spoken(ordered(p.pieces)) })))
@@ -131,49 +259,50 @@ function QuizResultView({ players, categories, random, onPlayAgain, onChangeSett
 
   return (
     <section aria-labelledby="result-title" className="flex flex-col gap-8">
-      <div className="card-game flex flex-col gap-3 px-5 py-6 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="eyebrow text-muted-foreground">{RESULT_LABEL}</p>
-          <ListenButton source="result" chunks={chunks} what="your results" />
+      {/* A thin JUSTSAFE ochre band (the "Most correct answers" gold) warms the header;
+          decorative only, the card's text is unchanged. */}
+      <div className="card-game flex flex-col overflow-hidden">
+        <div aria-hidden="true" className="h-2 border-b-2 border-ink bg-reward" />
+        <div className="flex flex-col gap-3 px-5 py-6 sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="eyebrow text-reward-foreground">{RESULT_LABEL}</p>
+            <ListenButton source="result" chunks={chunks} what="your results" />
+          </div>
+          <h1 id="result-title" ref={headingRef} tabIndex={-1} className="display-title text-4xl outline-none sm:text-5xl">
+            {single ? progressText(players[0].score) : 'Results'}
+          </h1>
+          {single ? (
+            <p className="text-xl">{encouragement(players[0].score)}</p>
+          ) : (
+            <p className="text-lg text-muted-foreground">{CHANCE_TO_LEARN}</p>
+          )}
         </div>
-        <h1 id="result-title" ref={headingRef} tabIndex={-1} className="display-title text-4xl outline-none sm:text-5xl">
-          {single ? progressText(players[0].score) : 'Results'}
-        </h1>
-        {single && <p className="text-xl">{encouragement(players[0].score)}</p>}
       </div>
 
       {single ? (
         <div className="flex flex-col gap-4">
-          <h2 className="text-xl font-bold">{RESULTS_BY_CATEGORY}</h2>
-          <CategoryResults results={ordered(players[0].pieces)} />
+          <div className="flex flex-col gap-1">
+            <h2 className="text-xl font-bold">{RESULTS_BY_CATEGORY}</h2>
+            <p className="text-base text-muted-foreground">{OPEN_CATEGORY_HINT}</p>
+          </div>
+          <CategoryResults results={ordered(players[0].pieces, players[0].id)} chosenLabel={YOUR_ANSWER_LABEL} />
         </div>
       ) : (
-        <div className="flex flex-col gap-6">
-          {players.map((player, index) => {
-            const number = index + 1
-            return (
-              <section
+        <div className="flex flex-col gap-3">
+          <p className="text-base text-muted-foreground">{OPEN_PLAYER_HINT}</p>
+          <ul className="flex flex-col gap-3">
+            {players.map((player, index) => (
+              <PlayerResultCard
                 key={player.id}
-                aria-labelledby={`result-${player.id}`}
-                className="card-game flex flex-col gap-4 p-4 sm:p-5"
-              >
-                <div className="flex items-center gap-3">
-                  <PlayerBadge number={number} active />
-                  <div className="flex min-w-0 flex-col">
-                    <h2 id={`result-${player.id}`} className="text-xl font-bold [overflow-wrap:anywhere]">
-                      {player.name !== defaultPlayerName(number) && (
-                        <span className="sr-only">{defaultPlayerName(number)}: </span>
-                      )}
-                      {player.name}
-                    </h2>
-                    <p className="font-semibold">{progressText(player.score)}</p>
-                  </div>
-                </div>
-                <p className="eyebrow text-muted-foreground">{RESULTS_BY_CATEGORY}</p>
-                <CategoryResults results={ordered(player.pieces)} />
-              </section>
-            )
-          })}
+                player={player}
+                number={index + 1}
+                best={best === player.id}
+                results={ordered(player.pieces, player.id)}
+                open={openPlayer === player.id}
+                onToggle={() => togglePlayer(player.id)}
+              />
+            ))}
+          </ul>
         </div>
       )}
 

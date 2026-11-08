@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { LogOut, Trash2 } from 'lucide-react'
 import { useAccount } from '@/account/accountContext'
 import {
@@ -20,7 +20,6 @@ import {
   parseBirthYear,
   PROFILE_TITLE,
   PROGRESS_UNAVAILABLE,
-  RECENT_GAMES_TITLE,
   SAVE_CHANGES,
   SIGN_OUT,
   signedInAs,
@@ -29,37 +28,105 @@ import {
 import { countryOptions } from '@/account/countries'
 import FormMessage from '@/components/account/FormMessage'
 import ProfilePhoto from '@/components/account/ProfilePhoto'
-import RecentGames from '@/components/account/RecentGames'
 import StatisticsCards from '@/components/account/StatisticsCards'
 import SignOutDialog from '@/components/account/SignOutDialog'
 import TextField from '@/components/account/TextField'
 import VerificationNotice from '@/components/account/VerificationNotice'
 import ScreenDialog from '@/components/layout/ScreenDialog'
+import GameRecordReview from '@/components/profile/GameRecordReview'
+import LocalProfileContent from '@/components/profile/LocalProfile'
+import { AllRecentGames, RecentGames, type OpenGame } from '@/components/profile/RecentGames'
 import { Button } from '@/components/ui/button'
-import { getRecentGames, getStatistics } from '@/services/accountApi'
-import type { Account, SavedGame, Statistics } from '@/types/account'
+import { BACK_TO_PROFILE, BACK_TO_LAST_GAMES } from '@/history/historyText'
+import { useLocalProfile } from '@/history/useLocalProfile'
+import { getStatistics } from '@/services/accountApi'
+import type { Account, Statistics as AccountStatistics } from '@/types/account'
+import type { GameRecord } from '@/types/gameRecord'
 
-// The signed-in player's page: photo and profile, their progress (statistics and recent
-// games), and the account actions (sign out, delete). Every profile field is optional.
+// The player's page. Signed in: photo and profile, the account's statistics, and the
+// account actions (sign out, delete). Every profile field is optional. Without an
+// account: the profile of this device (LocalProfile). Both have the same Recent game
+// section (the games kept on this device, with their questions and answers).
 // onSignedOut: after a confirmed sign-out the app returns to its start screen.
 function ProfilePanel({ onSignedOut }: { onSignedOut: () => void }) {
   const { state, screen, openScreen } = useAccount()
   const account = state.status === 'authenticated' ? state.account : null
-  const open = screen === 'profile' && account !== null
+  const open = screen === 'profile' && state.status !== 'checking'
 
-  // Signed out or deleted from here: nothing left to show.
+  // Signed out or deleted from here: the page that was open is gone.
+  const wasSignedIn = useRef(account !== null)
   useEffect(() => {
-    if (screen === 'profile' && !account) openScreen(null)
+    if (screen === 'profile' && wasSignedIn.current && !account) openScreen(null)
+    wasSignedIn.current = account !== null
   }, [screen, account, openScreen])
 
   return (
     <ScreenDialog open={open} onOpenChange={(next) => !next && openScreen(null)} title={PROFILE_TITLE}>
-      {account && <ProfileContent account={account} onSignedOut={onSignedOut} />}
+      <ProfileBody account={account} onSignedOut={onSignedOut} />
     </ScreenDialog>
   )
 }
 
-function ProfileContent({ account, onSignedOut }: { account: Account; onSignedOut: () => void }) {
+// The page, then in its place the list of all recent games, then one game's questions
+// and answers. Each level stays mounted (hidden) under the next one, so going back finds
+// it as it was, with focus on the button that opened the next level.
+function ProfileBody({ account, onSignedOut }: { account: Account | null; onSignedOut: () => void }) {
+  const { games } = useLocalProfile()
+  const [allOpener, setAllOpener] = useState<HTMLButtonElement | null>(null)
+  const [reviewing, setReviewing] = useState<{ game: GameRecord; opener: HTMLButtonElement } | null>(null)
+  const openGame: OpenGame = (game, opener) => setReviewing({ game, opener })
+  // Going back: the opener gets focus once the level it is on is shown again (after the
+  // update is committed: a hidden button cannot take focus).
+  const returnFocus = useRef<HTMLButtonElement | null>(null)
+  const backTo = (opener: HTMLButtonElement) => {
+    returnFocus.current = opener
+  }
+  useEffect(() => {
+    returnFocus.current?.focus()
+    returnFocus.current = null
+  }, [allOpener, reviewing])
+
+  const recent = (
+    <RecentGames games={games} onOpenGame={openGame} onViewAll={(opener) => setAllOpener(opener)} />
+  )
+  return (
+    <>
+      <div hidden={allOpener !== null || reviewing !== null}>
+        {account ? (
+          <ProfileContent account={account} onSignedOut={onSignedOut} recent={recent} />
+        ) : (
+          <LocalProfileContent recent={recent} />
+        )}
+      </div>
+      {allOpener && (
+        <div hidden={reviewing !== null}>
+          <AllRecentGames
+            games={games}
+            onOpenGame={openGame}
+            onBack={() => {
+              setAllOpener(null)
+              backTo(allOpener)
+            }}
+          />
+        </div>
+      )}
+      {reviewing && (
+        <GameRecordReview
+          record={reviewing.game}
+          backLabel={allOpener ? BACK_TO_LAST_GAMES : BACK_TO_PROFILE}
+          onBack={() => {
+            setReviewing(null)
+            backTo(reviewing.opener)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+type ProfileContentProps = { account: Account; onSignedOut: () => void; recent: ReactNode }
+
+function ProfileContent({ account, onSignedOut, recent }: ProfileContentProps) {
   const name = account.profile.displayName || account.email
   return (
     <div className="flex flex-col gap-10">
@@ -69,7 +136,8 @@ function ProfileContent({ account, onSignedOut }: { account: Account; onSignedOu
         <p className="text-base text-muted-foreground">{signedInAs(account.email)}</p>
         <ProfileForm account={account} />
       </div>
-      <Progress />
+      <Statistics />
+      {recent}
       <AccountActions onSignedOut={onSignedOut} />
     </div>
   )
@@ -176,45 +244,36 @@ function CountrySelect({ value, onChange, options, error }: CountrySelectProps) 
   )
 }
 
-// Statistics and recent games, fetched each time the profile opens.
-function Progress() {
-  const [data, setData] = useState<{ stats: Statistics; games: SavedGame[] } | 'loading' | 'unavailable'>('loading')
+// The account's statistics, fetched each time the profile opens. (Its recent games are
+// the device's: the Recent game section.)
+function Statistics() {
+  const [stats, setStats] = useState<AccountStatistics | 'loading' | 'unavailable'>('loading')
 
   useEffect(() => {
     let current = true
-    Promise.all([getStatistics(), getRecentGames(5)])
-      .then(([stats, games]) => current && setData({ stats, games }))
-      .catch(() => current && setData('unavailable'))
+    getStatistics()
+      .then((data) => current && setStats(data))
+      .catch(() => current && setStats('unavailable'))
     return () => {
       current = false
     }
   }, [])
 
   return (
-    <>
-      <section aria-labelledby="profile-statistics" className="flex flex-col gap-4">
-        <h3 id="profile-statistics" className="text-xl font-bold">
-          {STATISTICS_TITLE}
-        </h3>
-        {data === 'loading' ? (
-          <p role="status" className="text-muted-foreground">
-            {LOADING_PROGRESS}
-          </p>
-        ) : data === 'unavailable' ? (
-          <p className="text-muted-foreground">{PROGRESS_UNAVAILABLE}</p>
-        ) : (
-          <StatisticsCards stats={data.stats} />
-        )}
-      </section>
-      {typeof data === 'object' && (
-        <section aria-labelledby="profile-recent" className="flex flex-col gap-4">
-          <h3 id="profile-recent" className="text-xl font-bold">
-            {RECENT_GAMES_TITLE}
-          </h3>
-          <RecentGames games={data.games} />
-        </section>
+    <section aria-labelledby="profile-statistics" className="flex flex-col gap-4">
+      <h3 id="profile-statistics" className="text-xl font-bold">
+        {STATISTICS_TITLE}
+      </h3>
+      {stats === 'loading' ? (
+        <p role="status" className="text-muted-foreground">
+          {LOADING_PROGRESS}
+        </p>
+      ) : stats === 'unavailable' ? (
+        <p className="text-muted-foreground">{PROGRESS_UNAVAILABLE}</p>
+      ) : (
+        <StatisticsCards stats={stats} />
       )}
-    </>
+    </section>
   )
 }
 

@@ -19,6 +19,23 @@ export const BOTH_DIFFICULTIES_BUTTON = 'Both'
 // The time per question, as the set-up summaries say it (every mode).
 export const timeLabel = (time: TimePerQuestion) => (time === null ? 'No time limit' : `${time} seconds per question`)
 
+// The time per question as a slider (every set-up): more time to the right, "No limit" at
+// the end. The options themselves are the shared TIME_PER_QUESTION_OPTIONS.
+export const TIME_SLIDER_LABEL = 'Time per question'
+export const TIME_SLIDER_HINT = 'How long each player has to answer.'
+export type TimeStepValue = 'none' | `${Exclude<TimePerQuestion, null>}`
+export const timeValue = (time: TimePerQuestion): TimeStepValue =>
+  time === null ? 'none' : (String(time) as TimeStepValue)
+export const fromTimeValue = (value: TimeStepValue): TimePerQuestion =>
+  value === 'none' ? null : (Number(value) as TimePerQuestion)
+export const timeSliderSteps = (options: readonly TimePerQuestion[]) =>
+  [...options.filter((t) => t !== null), ...options.filter((t) => t === null)].map((time) => ({
+    value: timeValue(time),
+    label: time === null ? 'No time limit' : `${time} seconds`,
+    // A no-break space: the mark never splits into "30" / "s" with Extra large text.
+    mark: time === null ? 'No limit' : `${time}\u00a0s`,
+  }))
+
 const DIFFICULTY_SUMMARY: Record<QuizDifficulty, string> = {
   basic: 'Basic',
   challenge: 'Challenge',
@@ -89,11 +106,14 @@ export function availabilityMessage(availability: QuizAvailability): string | nu
 
 export const RESULT_LABEL = 'Round complete'
 
-// Learning-oriented, never competitive.
+// Learning-oriented, never competitive. The last line is also the One device result's
+// learning line (under "Results").
+export const CHANCE_TO_LEARN = 'Every question is a chance to learn.'
+
 export function encouragement({ correct, answered }: { correct: number; answered: number }): string {
   if (answered > 0 && correct === answered) return 'Excellent! You answered every question correctly.'
   if (correct * 2 >= answered) return 'Well done! You are building strong climate knowledge.'
-  return 'Every question is a chance to learn. Play again to keep growing your climate knowledge.'
+  return `${CHANCE_TO_LEARN} Play again to keep growing your climate knowledge.`
 }
 
 export const categoryResultText = ({ correct, total }: { correct: number; total: number }) =>
@@ -154,6 +174,7 @@ type PlayerResultInput = { name: string; score: { correct: number; answered: num
 export function multiplayerResultSpeech(players: PlayerResultInput[]): string[] {
   return [
     `${RESULT_LABEL}.`,
+    CHANCE_TO_LEARN,
     ...players.flatMap((p) => [`${p.name}. ${progressText(p.score)}.`, ...p.pieces.flatMap(pieceSpeech)]),
   ]
 }

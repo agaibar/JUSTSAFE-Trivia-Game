@@ -1,0 +1,260 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import AccessibilityProvider from '@/accessibility/AccessibilityProvider'
+import { AllRecentGames, RecentGames } from '@/components/profile/RecentGames'
+import TimeSlider from '@/components/quiz/TimeSlider'
+import { fromTimeValue, timeSliderSteps, timeValue } from '@/components/quiz/quizText'
+import GameReview, { CategoryQuestionsPanel } from '@/components/review/GameReview'
+import QuizResultView, { type PlayerResult } from '@/components/views/QuizResultView'
+import { makeQuestion } from '@/core/testFixtures'
+import { quizRecord } from '@/history/gameRecord'
+import { mostCorrect, reviewOf, toggleOpen } from '@/history/gameReview'
+import type { GameRecord } from '@/types/gameRecord'
+import type { CategoryId } from '@/types/question'
+import { TIME_PER_QUESTION_OPTIONS, type QuizAnswer, type QuizSession } from '@/types/quiz'
+
+// The result's voice (Listen, automatic reading) needs a browser; the cards do not.
+vi.mock('@/components/accessibility/ListenButton', () => ({ default: () => null }))
+vi.mock('@/accessibility/useAutoRead', () => ({ useAutoRead: () => {} }))
+
+const ALL: CategoryId[] = ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation']
+const categories = ALL.map((id) => ({ id, name: `Name of ${id}`, resilienceArea: '', description: '' }))
+// Two questions in Extreme Weather, one in every other category.
+const bank = [...ALL.map((c) => makeQuestion(`${c}-1`, c)), makeQuestion('extreme-weather-2', 'extreme-weather')]
+
+const answer = (playerId: string, questionId: string, isCorrect: boolean): QuizAnswer => ({
+  playerId,
+  questionId,
+  categoryId: bank.find((q) => q.id === questionId)!.categoryId,
+  selectedOptionId: isCorrect ? 'opt-a' : 'opt-b',
+  isCorrect,
+})
+
+// Each player answers every question: Extreme Weather 1 of 2 correct, the rest wrong;
+// the players in `ahead` also get Climate Science right.
+function quiz(
+  players: { id: string; name: string }[],
+  ahead: string[] = [],
+): { record: GameRecord; results: PlayerResult[] } {
+  const right = (playerId: string, questionId: string) =>
+    questionId === 'extreme-weather-1' || (ahead.includes(playerId) && questionId === 'climate-science-1')
+  const answers = players.flatMap((p) => bank.map((q) => answer(p.id, q.id, right(p.id, q.id))))
+  const session: QuizSession = {
+    config: { players, questionsPerPlayer: 5, categoryIds: ALL, difficulty: 'basic' },
+    questionIdsByPlayer: {},
+    turnIndex: 0,
+    phase: 'completed',
+    answers,
+  }
+  const record = quizRecord(session, bank, categories, {
+    id: `game-${players.length}`,
+    finishedAt: '2026-11-06T10:00:00Z',
+  })
+  const results = players.map((p) => {
+    const own = answers.filter((a) => a.playerId === p.id)
+    return {
+      ...p,
+      score: { correct: own.filter((a) => a.isCorrect).length, answered: own.length },
+      pieces: ALL.map((categoryId) => {
+        const total = bank.filter((q) => q.categoryId === categoryId).length
+        const correct = own.filter((a) => a.categoryId === categoryId && a.isCorrect).length
+        const state = correct === 0 ? ('locked' as const) : correct >= total ? ('complete' as const) : ('in-progress' as const)
+        return { categoryId, total, correct, state }
+      }),
+    }
+  })
+  return { record, results }
+}
+
+const noop = () => {}
+const count = (html: string, text: string) => html.split(text).length - 1
+
+function quizResult(players: { id: string; name: string }[], ahead: string[] = []) {
+  const { record, results } = quiz(players, ahead)
+  return renderToStaticMarkup(
+    <AccessibilityProvider>
+      <QuizResultView
+        players={results}
+        categories={categories}
+        random={() => 0.5}
+        review={record}
+        onPlayAgain={noop}
+        onChangeSettings={noop}
+        onExit={noop}
+      />
+    </AccessibilityProvider>,
+  )
+}
+
+describe('Quiz result: the category cards are the way into the questions', () => {
+  it('Single Player: four cards, no second list of categories, each a closed button', () => {
+    const html = quizResult([{ id: 'p1', name: 'Ana' }])
+    expect(html).toContain('Results by category')
+    for (const id of ALL) expect(count(html, `Name of ${id}</span>`)).toBe(1)
+    expect(html).not.toContain('Questions and answers')
+    expect(count(html, 'aria-expanded="false"')).toBe(4)
+    expect(html).toMatch(/<h3[^>]*><button[^>]*aria-expanded="false"/)
+    // The card keeps its score, also said with its button.
+    expect(html).toContain(', 1 correct of 2')
+    // A discreet hint that the cards open.
+    expect(html).toContain('Open a category to see your questions and answers.')
+  })
+
+  it('shows no question and no filter while every category is closed', () => {
+    const html = quizResult([{ id: 'p1', name: 'Ana' }])
+    expect(html).not.toContain('Test question')
+    expect(html).not.toContain('Show incorrect answers only')
+    expect(html).not.toContain('type="checkbox"')
+  })
+
+  it('One device: one compact closed row per player first (Player → Category → Questions)', () => {
+    const four = ['Ana', 'Juan', 'Lucía', 'Marta'].map((name, i) => ({ id: `p${i + 1}`, name }))
+    const html = quizResult(four)
+    expect(html).toMatch(/<h2><button[^>]*aria-expanded="false"[^>]*>.*Player 1 — Ana/)
+    expect(html).toContain('Player 4 — Marta')
+    // Each closed row says it opens (shown only: aria-expanded says it to screen
+    // readers), under its score; and the header carries the learning line.
+    expect(count(html, 'See questions and answers')).toBe(4)
+    expect(html).toMatch(/correct of \d+ questions<\/span><span aria-hidden="true"[^>]*>See questions and answers/)
+    expect(html).toContain('Every question is a chance to learn.')
+    // Only the four players: no category card is built until a player opens.
+    expect(count(html, 'aria-expanded="false"')).toBe(4)
+    expect(html).not.toContain('Name of climate-science')
+    expect(html).toContain('Open a player, then a category, to see the questions and answers.')
+  })
+
+  it('marks the player clearly ahead, keeping the setup order; nobody on a tie', () => {
+    const players = [
+      { id: 'p1', name: 'Ana' },
+      { id: 'p2', name: 'Juan' },
+    ]
+    const ahead = quizResult(players, ['p2'])
+    expect(count(ahead, 'Most correct answers')).toBe(1)
+    expect(ahead).toMatch(/See questions and answers<\/span><span[^>]*>.*Most correct answers/)
+    expect(ahead.indexOf('Player 1 — Ana')).toBeLessThan(ahead.indexOf('Player 2 — Juan'))
+    expect(ahead.indexOf('Player 2 — Juan')).toBeLessThan(ahead.indexOf('Most correct answers'))
+    expect(quizResult(players)).not.toContain('Most correct answers')
+  })
+})
+
+describe('one item open per level', () => {
+  it('opening another item closes the open one; pressing the open one closes it', () => {
+    expect(toggleOpen(null, 'climate-science')).toBe('climate-science')
+    expect(toggleOpen('climate-science', 'extreme-weather')).toBe('extreme-weather')
+    expect(toggleOpen('extreme-weather', 'extreme-weather')).toBeNull()
+  })
+
+  it('the player clearly ahead, or nobody (tie, or no correct answer)', () => {
+    expect(mostCorrect([{ id: 'a', correct: 1 }, { id: 'b', correct: 3 }])).toBe('b')
+    expect(mostCorrect([{ id: 'a', correct: 2 }, { id: 'b', correct: 2 }])).toBeNull()
+    expect(mostCorrect([{ id: 'a', correct: 0 }, { id: 'b', correct: 0 }])).toBeNull()
+  })
+})
+
+describe('an open category: its questions and its own filter', () => {
+  const [ana] = reviewOf(quiz([{ id: 'p1', name: 'Ana' }]).record)
+  const extremeWeather = ana.categories[1]
+  const panel = (incorrectOnly: boolean) =>
+    renderToStaticMarkup(
+      <CategoryQuestionsPanel
+        category={extremeWeather}
+        chosenLabel="Your answer"
+        incorrectOnly={incorrectOnly}
+        announce={incorrectOnly}
+        onIncorrectOnly={noop}
+      />,
+    )
+
+  it('the filter appears with the questions of that category', () => {
+    const html = panel(false)
+    expect(html).toContain('Show incorrect answers only')
+    expect(count(html, 'type="checkbox"')).toBe(1)
+    expect(html).toContain('Test question extreme-weather-1')
+    expect(html).toContain('Test question extreme-weather-2')
+    // Only this category's questions.
+    expect(html).not.toContain('Test question climate-science-1')
+  })
+
+  it('filtered: only the wrong answers of this category, announced', () => {
+    const html = panel(true)
+    expect(html).not.toContain('Test question extreme-weather-1')
+    expect(html).toContain('Test question extreme-weather-2')
+    expect(html).toContain('1 question shown')
+  })
+})
+
+describe('questions and answers in the Profile', () => {
+  it('Single Player: the categories first, all closed, no filter until one opens', () => {
+    const { record } = quiz([{ id: 'p1', name: 'Ana' }])
+    const html = renderToStaticMarkup(<GameReview record={record} headingLevel={3} />)
+    expect(count(html, 'aria-expanded="false"')).toBe(4)
+    expect(html).toMatch(/<h3><button[^>]*aria-expanded="false"/)
+    expect(html).toContain('1 of 2 correct')
+    // Each category in its own colour (the Quiz result's band colours).
+    for (const c of ['bg-cs', 'bg-ew', 'bg-cj', 'bg-di']) expect(html).toContain(c)
+    expect(html).not.toContain('Test question')
+    expect(html).not.toContain('type="checkbox"')
+  })
+
+  it('Multiplayer: each player first ("Player 2 — Juan"), closed', () => {
+    const { record } = quiz([
+      { id: 'p1', name: 'Ana' },
+      { id: 'p2', name: 'Juan' },
+    ])
+    const html = renderToStaticMarkup(<GameReview record={record} headingLevel={4} />)
+    expect(count(html, 'aria-expanded="false"')).toBe(2)
+    expect(html).toMatch(/<h4><button[^>]*>.*Player 1 — Ana/)
+    expect(html).toContain('Player 2 — Juan')
+    // A tie: nobody is singled out.
+    expect(html).not.toContain('Most correct answers')
+    expect(html).not.toContain('Name of climate-science')
+  })
+})
+
+describe('recent games in the Profile', () => {
+  const { record: one } = quiz([{ id: 'p1', name: 'Ana' }])
+  const two = { ...one, id: 'other' }
+
+  it('"Recent games": the latest game only, with "View last 10 games" when there are more', () => {
+    const single = renderToStaticMarkup(<RecentGames games={[one]} onOpenGame={noop} onViewAll={noop} />)
+    expect(single).toContain('>Recent games<')
+    expect(single).toContain('Questions and answers: Quiz, 6 Nov 2026')
+    expect(single).not.toContain('View last 10 games')
+    const more = renderToStaticMarkup(<RecentGames games={[one, two]} onOpenGame={noop} onViewAll={noop} />)
+    expect(count(more, 'Questions and answers:')).toBe(1)
+    expect(more).toContain('View last 10 games')
+    expect(more).not.toContain('View all')
+  })
+
+  it('an empty history says so; the full list shows every game', () => {
+    expect(renderToStaticMarkup(<RecentGames games={[]} onOpenGame={noop} onViewAll={noop} />)).toContain(
+      'No games yet.',
+    )
+    const all = renderToStaticMarkup(<AllRecentGames games={[one, two]} onOpenGame={noop} onBack={noop} />)
+    expect(count(all, 'Questions and answers:')).toBe(2)
+    expect(all).toContain('Last 10 games')
+    expect(all).toContain('Back to Profile')
+  })
+})
+
+describe('the time per question slider', () => {
+  it('orders the options from less to more time, "No limit" last', () => {
+    expect(timeSliderSteps(TIME_PER_QUESTION_OPTIONS).map((s) => s.mark)).toEqual([
+      '30 s',
+      '40 s',
+      '50 s',
+      '60 s',
+      'No limit',
+    ])
+    for (const time of TIME_PER_QUESTION_OPTIONS) expect(fromTimeValue(timeValue(time))).toBe(time)
+  })
+
+  it('says the value in words (screen readers and the visible pill)', () => {
+    const html = renderToStaticMarkup(<TimeSlider value={null} onChange={noop} />)
+    expect(html).toContain('Time per question')
+    expect(html).toContain('aria-valuetext="No time limit"')
+    expect(html).toContain('max="4"')
+    expect(html).toContain('value="4"')
+    expect(renderToStaticMarkup(<TimeSlider value={30} onChange={noop} />)).toContain('aria-valuetext="30 seconds"')
+  })
+})

@@ -137,6 +137,7 @@ describe('live set-up summary', () => {
       ]),
     ).toEqual([
       'Round complete.',
+      'Every question is a chance to learn.',
       'Ana. 3 correct of 5 questions.',
       'Disinformation. 2 correct of 2. All correct.',
       'Extreme Weather. 0 correct of 3.',

@@ -1,0 +1,169 @@
+// Building a finished game's record, and reading results back from it. Pure: built from
+// the session and the question bank the game already has, so it is tested without React.
+import { reviewOf } from '@/history/gameReview'
+import type { Statistics } from '@/types/account'
+import { GAME_RECORD_VERSION, type GameRecord, type RecordedQuestion } from '@/types/gameRecord'
+import type { Category, CategoryId, Question } from '@/types/question'
+import type { QuizAnswer, QuizSession } from '@/types/quiz'
+import type { RoomSnapshot } from '@/types/room'
+import type { TriviaSession } from '@/types/trivia'
+
+type RecordMeta = { id: string; finishedAt: string }
+
+// Each answer with a copy of its question. An answer whose question is not in the bank
+// (it cannot happen in a game) is left out rather than recorded without texts.
+function recordedQuestions(answers: QuizAnswer[], bank: Question[]): RecordedQuestion[] {
+  return answers.flatMap((answer) => {
+    const question = bank.find((q) => q.id === answer.questionId)
+    if (!question) return []
+    return [
+      {
+        questionId: question.id,
+        categoryId: answer.categoryId,
+        difficulty: question.difficulty,
+        prompt: question.prompt,
+        options: question.options.map(({ id, text }) => ({ id, text })),
+        correctOptionId: question.correctOptionId,
+        playerId: answer.playerId,
+        selectedOptionId: answer.selectedOptionId,
+        isCorrect: answer.isCorrect,
+        ...(answer.timedOut ? { timedOut: true as const } : {}),
+        takeaway: question.feedback.takeaway,
+      },
+    ]
+  })
+}
+
+const namedCategories = (ids: CategoryId[], categories: Category[]) =>
+  ids.map((id) => ({ id, name: categories.find((c) => c.id === id)?.name ?? id }))
+
+const playMode = (players: number) => (players > 1 ? 'one_device' : 'single')
+
+export function triviaRecord(
+  session: TriviaSession,
+  bank: Question[],
+  categories: Category[],
+  meta: RecordMeta,
+): GameRecord {
+  const { players, categoryIds, difficulty, partsPerPiece, timePerQuestion } = session.config
+  return {
+    version: GAME_RECORD_VERSION,
+    ...meta,
+    gameType: 'trivia',
+    playMode: playMode(players.length),
+    difficulty,
+    timePerQuestion: timePerQuestion ?? null,
+    partsPerPiece,
+    players: players.map(({ id, name }) => ({ id, name })),
+    holderId: players[0].id,
+    categories: namedCategories(categoryIds, categories),
+    questions: recordedQuestions(session.answers, bank),
+  }
+}
+
+export function quizRecord(
+  session: QuizSession,
+  bank: Question[],
+  categories: Category[],
+  meta: RecordMeta,
+): GameRecord {
+  const { players, categoryIds, difficulty, timePerQuestion } = session.config
+  return {
+    version: GAME_RECORD_VERSION,
+    ...meta,
+    gameType: 'quiz',
+    playMode: playMode(players.length),
+    difficulty,
+    timePerQuestion: timePerQuestion ?? null,
+    players: players.map(({ id, name }) => ({ id, name })),
+    holderId: players[0].id,
+    categories: namedCategories(categoryIds, categories),
+    questions: recordedQuestions(session.answers, bank),
+  }
+}
+
+// A game played on several devices (Trivia), as this device records it at the end: every
+// player's questions (the server reveals them all once answered), the result of this
+// device's player. Null for a device with no seat (the facilitator does not play) or a
+// room with no game. The id comes from the room code, so a reload never records it twice.
+export function roomRecord(room: RoomSnapshot, you: number, categories: Category[], finishedAt: string): GameRecord | null {
+  const { game } = room
+  if (!game || !game.players.some((p) => p.id === you)) return null
+  const answers: QuizAnswer[] = game.answers.map((a) => ({
+    playerId: String(a.player_id),
+    questionId: a.question_id,
+    categoryId: a.category_id,
+    selectedOptionId: a.selected_option_id,
+    isCorrect: a.is_correct,
+    ...(a.timed_out ? { timedOut: true as const } : {}),
+  }))
+  return {
+    version: GAME_RECORD_VERSION,
+    id: `room-${room.code}`,
+    finishedAt,
+    gameType: 'trivia',
+    playMode: 'multi_device',
+    difficulty: game.difficulty,
+    timePerQuestion: game.time_per_question,
+    partsPerPiece: game.parts_per_piece,
+    // As the room shows them: equal names told apart ("María (A)").
+    players: game.players.map(({ id, name }) => ({
+      id: String(id),
+      name: room.players.find((p) => p.id === id)?.label ?? name,
+    })),
+    holderId: String(you),
+    categories: namedCategories(game.category_ids, categories),
+    questions: recordedQuestions(answers, game.asked),
+  }
+}
+
+// The holder's result: answered and correct; for Trivia, Kit pieces and whether they won
+// (their Kit is complete — the game ends when the first player completes it).
+export type RecordSummary = {
+  answered: number
+  correct: number
+  kitPieces?: { completed: number; total: number }
+  won?: boolean
+}
+
+export function recordSummary(record: GameRecord): RecordSummary {
+  const categories = reviewOf(record).find((p) => p.isHolder)?.categories ?? []
+  const answered = categories.reduce((sum, c) => sum + c.answered, 0)
+  const correct = categories.reduce((sum, c) => sum + c.correct, 0)
+  if (record.gameType !== 'trivia' || record.partsPerPiece === undefined) return { answered, correct }
+  const parts = record.partsPerPiece
+  const completed = categories.filter((c) => c.correct >= parts).length
+  return { answered, correct, kitPieces: { completed, total: categories.length }, won: completed === categories.length }
+}
+
+export const EMPTY_STATISTICS: Statistics = {
+  trivia: { gamesPlayed: 0, gamesWon: 0, questionsAnswered: 0, correctAnswers: 0 },
+  quiz: { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0 },
+}
+
+// The device's totals after one more finished game (the holder's figures), in the same
+// shape as an account's statistics.
+export function withGame(stats: Statistics, record: GameRecord): Statistics {
+  const { answered, correct, won } = recordSummary(record)
+  if (record.gameType === 'quiz') {
+    const quiz = stats.quiz
+    return {
+      ...stats,
+      quiz: {
+        gamesPlayed: quiz.gamesPlayed + 1,
+        questionsAnswered: quiz.questionsAnswered + answered,
+        correctAnswers: quiz.correctAnswers + correct,
+      },
+    }
+  }
+  const trivia = stats.trivia
+  return {
+    ...stats,
+    trivia: {
+      gamesPlayed: trivia.gamesPlayed + 1,
+      gamesWon: trivia.gamesWon + (won ? 1 : 0),
+      questionsAnswered: trivia.questionsAnswered + answered,
+      correctAnswers: trivia.correctAnswers + correct,
+    },
+  }
+}

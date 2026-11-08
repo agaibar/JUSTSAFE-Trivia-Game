@@ -3,11 +3,16 @@ import { useAccount } from '@/account/accountContext'
 import { belongsToAccount, newClientGameId, saveWithOneRetry } from '@/account/saveGame'
 import { saveFinishedGame } from '@/services/accountApi'
 import { finishedQuizGame, finishedTriviaGame } from '@/services/finishedGame'
+import type { QuizContent } from '@/hooks/useQuizSession'
 import type { FinishedGame } from '@/types/account'
 import type { QuizSession } from '@/types/quiz'
 import type { TriviaSession } from '@/types/trivia'
 
-export type FinishedSession = { kind: 'trivia'; session: TriviaSession } | { kind: 'quiz'; session: QuizSession }
+// With the content it was played with (the device's own record copies its questions).
+export type FinishedSession = (
+  | { kind: 'trivia'; session: TriviaSession }
+  | { kind: 'quiz'; session: QuizSession }
+) & { content: QuizContent }
 
 // Saves each finished game to the account that started it, in the background:
 // - the account is noted when the game starts (gameStarted): a guest who signs in on the

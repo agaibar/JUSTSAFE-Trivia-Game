@@ -33,6 +33,7 @@ import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from 
 import { getCurrentPlayer } from '@/core/trivia/triviaEngine'
 import { kitPieces, playerScore } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
+import { useGameRecording, useLocalProfile, useProfileOwner } from '@/history/useLocalProfile'
 import { localTimerPaused, readingQuestionAloud, useLocalQuestionTimer } from '@/hooks/useLocalQuestionTimer'
 import { usePageVisible } from '@/hooks/usePageVisible'
 import { useQuizSession, type QuizState } from '@/hooks/useQuizSession'
@@ -40,6 +41,7 @@ import { useTriviaSession } from '@/hooks/useTriviaSession'
 import { rememberTicket, ticketFor, type RoomTicket } from '@/multiplayer/deviceTokens'
 import { parseJoinLink } from '@/multiplayer/roomCode'
 import { isDevelopmentContent } from '@/services/contentService'
+import type { GameRecord } from '@/types/gameRecord'
 import type { RoomMembership, RoomSnapshot } from '@/types/room'
 import type { TriviaSession } from '@/types/trivia'
 
@@ -99,12 +101,19 @@ function App() {
   // of a signed-in player. The game itself never waits for it.
   const account = useAccount()
   const finished: FinishedSession | null =
-    triviaSession?.phase === 'completed'
-      ? { kind: 'trivia', session: triviaSession }
+    trivia.state.status === 'playing' && trivia.state.session.phase === 'completed'
+      ? { kind: 'trivia', session: trivia.state.session, content: trivia.state }
       : state.status === 'playing' && state.session.phase === 'completed'
-        ? { kind: 'quiz', session: state.session }
+        ? { kind: 'quiz', session: state.session, content: state }
         : null
   const saving = useGameSaving(finished)
+  // Every finished game is also kept on this device (the local profile: no account
+  // needed). The device's nickname suggests Player 1's name when nobody is signed in.
+  // Whose recent games: the signed-in account's on this device, or the guest's.
+  useProfileOwner(account.state.status === 'authenticated' ? account.state.account.email : null)
+  const finishedRecord = useGameRecording(finished)
+  const { nickname } = useLocalProfile()
+  const playerOneName = holderName(account.state) ?? (nickname || undefined)
 
   // Contextual tab title (helps screen-reader and multi-tab users).
   const screenTitle = triviaSession
@@ -220,7 +229,7 @@ function App() {
           // A new link (another code) starts the screen over.
           key={roomFlow.code ?? ''}
           initialCode={roomFlow.code}
-          accountName={holderName(account.state)}
+          accountName={playerOneName}
           onJoined={enterRoom}
           onBack={() => {
             setRoomFlow(null)
@@ -276,8 +285,9 @@ function App() {
           onOpenHowToPlay={() => setInfoPanel('how-to-play')}
           onOpenAbout={() => setInfoPanel('about')}
           account={<WelcomeAccountLine />}
-          accountName={holderName(account.state)}
+          accountName={playerOneName}
           signedIn={account.state.status === 'authenticated'}
+          review={finishedRecord}
           onStart={(config) => {
             // Inside the tap, so iOS allows the first question's automatic reading.
             if (settings.autoReadQuestions) speech.prime()
@@ -426,6 +436,8 @@ type GameScreenProps = {
   account: ReactNode
   accountName?: string
   signedIn: boolean
+  // The finished Quiz as recorded on this device, for its questions and answers.
+  review: GameRecord | null
   onStart: Parameters<typeof QuizSetupView>[0]['onStart']
   onStartTrivia: NonNullable<Parameters<typeof QuizSetupView>[0]['onStartTrivia']>
   onAnswer: (optionId: string) => void
@@ -456,6 +468,7 @@ function GameScreen({
   account,
   accountName,
   signedIn,
+  review,
   onStart,
   onStartTrivia,
   onAnswer,
@@ -549,6 +562,7 @@ function GameScreen({
         }))}
         categories={categories}
         random={random}
+        review={review}
         onPlayAgain={onPlayAgain}
         onChangeSettings={onBackToSetup}
         onExit={onExit}

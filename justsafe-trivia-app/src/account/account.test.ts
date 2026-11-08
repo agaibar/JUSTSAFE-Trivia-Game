@@ -16,7 +16,6 @@ import {
   newPasswordErrors,
   parseBirthYear,
   registrationErrors,
-  savedGameLines,
   signInErrors,
   SIGN_OUT_EXPLANATION,
   welcomeSessionText,
@@ -25,7 +24,7 @@ import { COUNTRY_CODES, countryName, countryOptions } from '@/account/countries'
 import { belongsToAccount, newClientGameId, RETRY_DELAY_MS, saveWithOneRetry } from '@/account/saveGame'
 import { initialPlayerNames, withAccountName } from '@/components/quiz/playerNames'
 import { ApiError } from '@/services/apiClient'
-import type { Account, FinishedGame, SavedGame } from '@/types/account'
+import type { Account, FinishedGame } from '@/types/account'
 
 const account: Account = {
   email: 'maria@example.org',
@@ -151,6 +150,8 @@ describe('error messages for people', () => {
 describe('Welcome: only the state of the session', () => {
   it('a guest, with the way in next to it', () => {
     expect(welcomeSessionText({ status: 'guest' })).toBe('Playing as a guest')
+    expect(welcomeSessionText({ status: 'guest', nickname: ' Rixitos ' })).toBe('Playing as a guest · Rixitos')
+    expect(welcomeSessionText({ status: 'guest', nickname: '' })).toBe('Playing as a guest')
     expect(welcomeSessionText({ status: 'unavailable' })).toBe('Accounts are not available right now')
   })
 
@@ -227,49 +228,11 @@ describe('form checks', () => {
   })
 })
 
-describe('statistics and recent games as shown', () => {
+describe('statistics as shown', () => {
   it('a count is always a whole number, 0 when empty — never blank, negative or NaN', () => {
     expect(formatCount(0)).toBe('0')
     expect(formatCount(1234)).toBe('1,234')
     for (const bad of [-3, Number.NaN, Infinity, undefined, null, '7']) expect(formatCount(bad)).toBe('0')
-  })
-
-  const game = (overrides: Partial<SavedGame>): SavedGame => ({
-    id: 1,
-    gameType: 'trivia',
-    playMode: 'single',
-    playerCount: 1,
-    finishedAt: '2026-10-27T10:00:00Z',
-    questionsAnswered: 11,
-    correctAnswers: 8,
-    kitPiecesCompleted: 4,
-    totalPieces: 4,
-    won: true,
-    ...overrides,
-  })
-
-  it('Trivia: the Kit result in words, with the questions', () => {
-    expect(savedGameLines(game({}))).toEqual({
-      title: 'Trivia',
-      date: '27 Oct 2026',
-      mode: 'Single Player',
-      result: 'Resilience Kit complete · 11 questions · 8 correct',
-    })
-    expect(savedGameLines(game({ playMode: 'one_device', playerCount: 3 })).result).toMatch(
-      /^First to complete the Resilience Kit/,
-    )
-    const notWon = savedGameLines(game({ playMode: 'one_device', playerCount: 2, won: false, kitPiecesCompleted: 2 }))
-    expect(notWon.mode).toBe('One Device · 2 players')
-    expect(notWon.result).toBe('2 of 4 Kit pieces · 11 questions · 8 correct')
-  })
-
-  it('Quiz: questions and correct answers, no winner and no percentage', () => {
-    const lines = savedGameLines(
-      game({ gameType: 'quiz', won: null, kitPiecesCompleted: null, questionsAnswered: 1, correctAnswers: 1 }),
-    )
-    expect(lines.title).toBe('Quiz')
-    expect(lines.result).toBe('1 question · 1 correct')
-    expect(JSON.stringify(lines)).not.toMatch(/%|won/i)
   })
 })
 

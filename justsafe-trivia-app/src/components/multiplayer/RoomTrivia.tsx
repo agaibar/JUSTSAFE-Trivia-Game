@@ -3,6 +3,7 @@ import { Info } from 'lucide-react'
 import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
 import RoomGameMenu from '@/components/multiplayer/RoomGameMenu'
 import TriviaGame from '@/components/trivia/TriviaGame'
+import { useRoomRecording } from '@/history/useLocalProfile'
 import { BACK_FROM_AWAY_TEXT, refusalText } from '@/multiplayer/lobbyText'
 import { secondsLeft, triviaViewFrom } from '@/multiplayer/roomGame'
 import { getCategories } from '@/services/contentService'
@@ -65,6 +66,8 @@ function RoomTrivia({
   useEffect(() => {
     void getCategories().then(setCategories)
   }, [])
+  // The finished game joins this device's recent games (a player's device only).
+  useRoomRecording(room, you, categories)
 
   const view = triviaViewFrom(room, you, resultsSeen)
   const now = useNow(view?.deadlineAt ?? null)
