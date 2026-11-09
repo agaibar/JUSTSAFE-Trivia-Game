@@ -45,6 +45,41 @@ export function rememberSignedIn(signedIn: boolean, storage = deviceStorage()): 
   }
 }
 
+// The first access: the welcome with Continue as a guest / Sign in / Create account, shown
+// once per visit (this tab: a reload does not ask again) when nobody is signed in. Not when
+// the app is opened from an account email's link or a room's join link: those go straight
+// to their screen.
+const ENTRY_SHOWN = 'justsafe.entry'
+
+function tabStorage(): HintStorage | undefined {
+  try {
+    return typeof window === 'undefined' ? undefined : window.sessionStorage
+  } catch {
+    return undefined
+  }
+}
+
+export function entryShownThisVisit(storage = tabStorage()): boolean {
+  try {
+    return storage?.getItem(ENTRY_SHOWN) === 'shown'
+  } catch {
+    return false
+  }
+}
+
+export function rememberEntryShown(storage = tabStorage()): void {
+  try {
+    storage?.setItem(ENTRY_SHOWN, 'shown')
+  } catch {
+    // Storage blocked: the welcome may simply show again on a reload.
+  }
+}
+
+// Whether the welcome is due at start-up (still to be confirmed by the session: someone
+// signed in does not see it).
+export const entryDue = (input: { shownThisVisit: boolean; openedFromLink: boolean }) =>
+  !input.shownThisVisit && !input.openedFromLink
+
 export const initialAccountState = (signedInBefore: boolean): AccountState =>
   signedInBefore ? { status: 'checking' } : { status: 'guest' }
 

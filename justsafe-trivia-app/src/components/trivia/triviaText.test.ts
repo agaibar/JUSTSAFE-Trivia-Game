@@ -9,6 +9,8 @@ import {
   nextActionLabel,
   playerKitLabel,
   playerKitText,
+  piecesRemainingChunks,
+  rolledChooseSpeech,
   pieceProgressText,
   playersResultSpeech,
   questionsShownText,
@@ -26,7 +28,7 @@ describe('die result as text', () => {
     expect(rolledHeading('Climate Justice')).toBe('Climate Justice')
     expect(rolledSpeech('Climate Justice')).toBe('You rolled: Climate Justice.')
     expect(rolledHeading(null)).toBe('Choose')
-    expect(rolledSpeech(null)).toBe('You rolled: Choose. Choose a category.')
+    expect(rolledSpeech(null)).toBe('You rolled: Choose a category.')
   })
 })
 
@@ -34,6 +36,12 @@ describe('the step after an answer', () => {
   it('One device: a correct answer rolls again; a wrong one names the next player', () => {
     expect(nextActionLabel({ multiplayer: true, next: { name: 'Ana', samePlayer: true } })).toBe('Roll again')
     expect(nextActionLabel({ multiplayer: true, next: { name: 'Luis', samePlayer: false } })).toBe("Next: Luis's turn")
+  })
+
+  it('with the four pieces, the same player goes on to the final question (one or several players)', () => {
+    for (const multiplayer of [false, true]) {
+      expect(nextActionLabel({ multiplayer, next: { name: 'Ana', samePlayer: true }, toFinal: true })).toBe('Go to final question')
+    }
   })
 
   it('one player always goes on; nothing when the game ends (the button says See results)', () => {
@@ -70,6 +78,19 @@ describe('Kit piece progress on the choice screen', () => {
     expect(pieceProgressText({ ...piece, parts: 0, state: 'locked' })).toBe('0 of 2 parts')
     expect(pieceProgressText({ ...piece, parts: 1, state: 'in-progress' })).toBe('1 of 2 parts')
     expect(pieceProgressText({ ...piece, parts: 2, state: 'complete' })).toBe('Complete')
+  })
+
+  it('Choose reads the roll once, then the pieces remaining as words (complete categories not said)', () => {
+    expect(rolledChooseSpeech()).toBe('You rolled: Choose a category.')
+    expect(rolledChooseSpeech('Ana')).toBe('Ana rolled: Choose a category.')
+    expect(
+      piecesRemainingChunks([
+        { name: 'Climate Science', piece: { ...piece, parts: 1, state: 'in-progress' } },
+        { name: 'Extreme Weather', piece: { ...piece, parts: 2, state: 'complete' } },
+        { name: 'Climate Justice', piece: { ...piece, parts: 2, state: 'complete' } },
+        { name: 'Disinformation', piece: { ...piece, parts: 0, state: 'locked' } },
+      ]),
+    ).toEqual(['Pieces remaining:', 'Climate Science: one.', 'Disinformation: two.'])
   })
 })
 
@@ -124,7 +145,7 @@ describe('Kit row and reward in the learning state', () => {
     ).toMatchObject({ title: 'Climate Justice Kit piece complete!', complete: true })
     expect(
       triviaRewardLines({ kind: 'part', piece: piece(2), pieceCompleted: true, kitCompleted: true }, area)?.detail,
-    ).toMatch(/All four pieces! One final question completes your Kit\.$/)
+    ).toMatch(/All four pieces! Answer one final question to complete your Kit\.$/)
     expect(triviaRewardLines({ kind: 'already-complete', piece: piece(2) }, area)).toMatchObject({
       detail: 'This question still helps you learn.',
       complete: false,
@@ -140,7 +161,7 @@ describe('Kit row and reward in the learning state', () => {
     })
     expect(triviaRewardLines({ kind: 'final', correct: false }, area)).toEqual({
       title: 'Your four pieces stay in your Kit',
-      detail: 'Your next turn brings a new final question.',
+      detail: "Keep going: on your next turn, you'll get another final question.",
       complete: false,
     })
   })
@@ -194,7 +215,7 @@ describe('end-of-game celebration', () => {
       'Resilience Kit complete!',
       'Ana completed the Resilience Kit first!',
       'Congratulations, Ana! All 4 pieces are complete.',
-      'Choose See results, or OK to go back to the last explanation.',
+      "Choose See results to see how you did, or Back to the explanation to read the last question's explanation again.",
     ])
   })
 })

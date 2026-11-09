@@ -283,11 +283,61 @@ describe('the statistics in the Profile', () => {
         }}
       />,
     )
-    expect(count(html, 'text-reward-foreground')).toBe(3)
+    // The three figures above zero, and the trophy of "Games won" (set apart, never a rank).
+    expect(count(html, 'tabular-nums text-reward-foreground')).toBe(3)
     expect(count(html, 'border-reward-border')).toBe(3)
+    expect(html).toContain('lucide-trophy')
+    expect(html).toContain('bg-reward-surface')
     // The modes' marks (decorative), not generic icons; the titles say the mode.
     expect(html).toContain('bg-ochre-surface')
     expect(html).toContain('bg-cs-soft')
+  })
+
+  it('games, questions and correct answers each show their own breakdown (hidden at first, never pinned)', () => {
+    const html = renderToStaticMarkup(
+      <StatisticsCards
+        stats={{
+          trivia: {
+            gamesPlayed: 3,
+            gamesWon: 1,
+            questionsAnswered: 12,
+            correctAnswers: 7,
+            gamesByMode: { single: 2, oneDevice: 1, multiDevice: 0 },
+            answeredByCategory: { 'climate-science': 5, 'extreme-weather': 7 },
+            correctByCategory: { 'climate-science': 3, 'extreme-weather': 4 },
+          },
+          quiz: { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0 },
+        }}
+      />,
+    )
+    // Six cards (three per game: not "Games won"), each described by its breakdown; no
+    // open/closed state to keep (nothing pins a breakdown).
+    expect(count(html, 'aria-describedby=')).toBe(6)
+    expect(html).not.toContain('aria-expanded')
+    expect(html).toContain('Questions answered, 12')
+    expect(html).toContain('Correct answers, 7')
+    expect(html).toContain('Games played, 3')
+    expect(html).toContain('Questions answered by category')
+    expect(html).toContain('Correct answers by category')
+    expect(html).toContain('Games by mode')
+    // The panels: by mode, and by category (answered and correct never mixed).
+    expect(html).toMatch(/Single Player<\/span><span class="font-bold tabular-nums">2</)
+    // Single Player solid like its Home button; the two Multiplayer modes outlined.
+    expect(count(html, 'bg-primary text-primary-foreground')).toBe(2)
+    expect(count(html, 'border-ink bg-card text-foreground')).toBe(4)
+    expect(html).toMatch(/Climate Science<\/span><span class="font-bold tabular-nums">5</)
+    expect(html).toMatch(/Climate Science<\/span><span class="font-bold tabular-nums">3</)
+    expect(count(html, 'hidden=""')).toBe(6)
+    // No "Earlier games" line, even for totals stored before the breakdowns.
+    const older = renderToStaticMarkup(
+      <StatisticsCards
+        stats={{
+          trivia: { gamesPlayed: 3, gamesWon: 1, questionsAnswered: 12, correctAnswers: 7 },
+          quiz: { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0 },
+        }}
+      />,
+    )
+    expect(older).not.toContain('Earlier games')
   })
 })
 

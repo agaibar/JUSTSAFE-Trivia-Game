@@ -20,8 +20,21 @@ export interface Account {
 // Statistics: absolute counts only (never percentages), derived by the backend from the
 // account's saved games.
 export interface Statistics {
-  trivia: { gamesPlayed: number; gamesWon: number; questionsAnswered: number; correctAnswers: number }
-  quiz: { gamesPlayed: number; questionsAnswered: number; correctAnswers: number }
+  trivia: { gamesPlayed: number; gamesWon: number; questionsAnswered: number; correctAnswers: number } & StatBreakdown
+  quiz: { gamesPlayed: number; questionsAnswered: number; correctAnswers: number } & StatBreakdown
+}
+
+// Games played per play mode (accounts never hold games on several devices: 0 there).
+export type ModeCounts = { single: number; oneDevice: number; multiDevice: number }
+// Questions per category id (a category with none may be absent).
+export type CategoryCounts = Partial<Record<string, number>>
+
+// The totals broken down, from the same games. Absent on a device's statistics stored
+// before the breakdowns existed (its totals then include games not broken down).
+export interface StatBreakdown {
+  gamesByMode?: ModeCounts
+  answeredByCategory?: CategoryCounts
+  correctByCategory?: CategoryCounts
 }
 
 export type SavedGameType = 'trivia' | 'quiz'

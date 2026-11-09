@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Backpack, Trophy } from 'lucide-react'
-import { useAutoRead } from '@/accessibility/useAutoRead'
+import { useResultsArrival } from '@/audio/useResultsArrival'
 import ListenButton from '@/components/accessibility/ListenButton'
 import TriviaKitMap from '@/components/trivia/TriviaKitMap'
 import TriviaPieceReview, { type TriviaReviewItem } from '@/components/trivia/TriviaPieceReview'
@@ -42,7 +42,8 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
     questions: questionsPlayed,
     pieces: pieces.map(({ category }) => ({ name: category.name })),
   })
-  useAutoRead('result', chunks)
+  // "See results": the end-of-game sound (as the Quiz's results), then the reading.
+  useResultsArrival(chunks)
 
   return (
     <section aria-labelledby="trivia-result-title" className="mx-auto flex w-full max-w-3xl flex-col gap-8">

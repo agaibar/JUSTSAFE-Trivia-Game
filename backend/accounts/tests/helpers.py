@@ -29,7 +29,8 @@ class BrowserClient(APIClient):
         return super().generic(method, path, *args, **kwargs)
 
     def register(self, email='ana@example.org', password=PASSWORD, **extra):
-        return self.post('/api/auth/register/', {'email': email, 'password': password, **extra}, format='json')
+        data = {'email': email, 'password': password, 'privacy_notice_accepted': True, **extra}
+        return self.post('/api/auth/register/', data, format='json')
 
     def login(self, email='ana@example.org', password=PASSWORD):
         return self.post('/api/auth/login/', {'email': email, 'password': password}, format='json')

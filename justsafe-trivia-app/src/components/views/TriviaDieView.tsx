@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { CircleCheck, Dices } from 'lucide-react'
+import { CircleCheck, Dices, Sparkles } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import { afterCue, landingCue } from '@/audio/cues'
@@ -109,8 +109,11 @@ function TriviaDieView({
     if (before === status) return
     if (status === 'rolling') play('roll')
     else if (status === 'revealed' && before === 'rolling') play(landingCue(landedOn))
+    // Entering the final question: its own anticipation, once (on every device), in place
+    // of the turn's chime.
+    else if (status === 'ready' && before === null && final) play('finalQuestion')
     else if (status === 'ready' && before === null && turnLabel && !waitingFor && !rollAgain) play('yourTurn')
-  }, [status, play, turnLabel, waitingFor, rollAgain, landedOn])
+  }, [status, play, turnLabel, waitingFor, rollAgain, landedOn, final])
 
   // "Choose", on the device whose turn it is: once the die shows it, the game moves on to
   // the choice by itself (the Continue of a category result), once. The other devices
@@ -189,10 +192,15 @@ function TriviaDieView({
             >
               {/* Screen readers hear "Roll again!" with the turn, in the focused heading. */}
               {status === 'ready' && rollAgain && <span className="sr-only">{ROLL_AGAIN_ANNOUNCEMENT} </span>}
+              {/* The final challenge: "Final question" as the hero, on a gold banner. */}
               {status === 'ready' && final && (
                 <>
                   <span className="sr-only">{turn}. </span>
-                  {FINAL_ROLL_TITLE}
+                  <span className="trivia-final-hero inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-reward px-4 py-1.5 text-xl font-extrabold tracking-wide whitespace-nowrap text-foreground uppercase shadow-ink-sm sm:gap-2 sm:px-7 sm:text-3xl md:text-4xl">
+                    <Sparkles aria-hidden="true" className="size-5 shrink-0 sm:size-6 md:size-8" />
+                    {FINAL_ROLL_TITLE}
+                    <Sparkles aria-hidden="true" className="size-5 shrink-0 sm:size-6 md:size-8" />
+                  </span>
                 </>
               )}
               {status === 'ready' &&
@@ -235,9 +243,7 @@ function TriviaDieView({
                 </>
               )}
             </h1>
-            {status === 'ready' && final && (
-              <p className="mt-2 max-w-md text-base text-muted-foreground lg:text-lg">{finalHint}</p>
-            )}
+            {status === 'ready' && final && <p className="mt-3 max-w-md text-base lg:text-lg">{finalHint}</p>}
             {/* "Choose": the four categories that can be chosen (decorative; the next screen
                 lists them by name). */}
             {status === 'revealed' && !category && (
@@ -284,7 +290,9 @@ function TriviaDieView({
       )}
       {/* One device: the new turn is read aloud before the roll; the result is read once
           it is shown (it does not repeat the turn). "Choose" is read by the choice. */}
-      {status === 'ready' && turnLabel && <AutoReading chunks={readyChunks} />}
+      {status === 'ready' && turnLabel && (
+        <AutoReading chunks={readyChunks} afterSound={final ? afterCue('finalQuestion') : 0} />
+      )}
       {status === 'revealed' && category && <AutoReading chunks={[rolled]} afterSound={afterCue(landingCue(category.id))} />}
     </section>
   )

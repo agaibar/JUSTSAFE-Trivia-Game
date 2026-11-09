@@ -148,7 +148,7 @@ describe("the active player's category, before Confirm", () => {
     )
     expect(html).toContain('data-result="choose"')
     expect(html).toContain('aria-labelledby="choose-title"')
-    expect(html).toContain('<span class="sr-only">You rolled: Choose. </span>Choose a category')
+    expect(html).toContain('<span class="sr-only">You rolled: </span>Choose a category')
     expect(html.match(/type="radio"/g)).toHaveLength(2)
     expect(html).toContain('0 of 2 parts')
     expect(html).toContain('Confirm category')
@@ -156,7 +156,7 @@ describe("the active player's category, before Confirm", () => {
   })
 
   it('on another device, says who rolled "Choose"', () => {
-    expect(choose({ waitingFor: 'Ana', afterRoll: true })).toContain('<span class="sr-only">Ana rolled: Choose. </span>')
+    expect(choose({ waitingFor: 'Ana', afterRoll: true })).toContain('<span class="sr-only">Ana rolled: </span>Choose a category')
   })
 })
 

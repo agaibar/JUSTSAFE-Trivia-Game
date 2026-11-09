@@ -1,7 +1,7 @@
 // The account endpoints (backend/README.md). Converts between the API's JSON and the
 // frontend types; every call goes through apiClient (same origin, session cookie, CSRF).
 import { apiGet, apiRequest } from '@/services/apiClient'
-import type { Account, FinishedGame, Profile, SavedGame, Statistics } from '@/types/account'
+import type { Account, FinishedGame, Profile, SavedGame, StatBreakdown, Statistics } from '@/types/account'
 
 type ProfileJson = { display_name: string; country: string; birth_year: number | null; photo_url: string | null }
 type AccountJson = { email: string; email_verified: boolean; profile: ProfileJson }
@@ -25,8 +25,19 @@ export async function getSession(): Promise<Account | null> {
   return data.authenticated && data.account ? toAccount(data.account) : null
 }
 
-export async function register(input: { email: string; password: string; displayName: string }): Promise<Account> {
-  const body = { email: input.email, password: input.password, display_name: input.displayName }
+export async function register(input: {
+  email: string
+  password: string
+  displayName: string
+  // The person has read the Privacy Notice (required: the backend refuses without it).
+  privacyNoticeAccepted: boolean
+}): Promise<Account> {
+  const body = {
+    email: input.email,
+    password: input.password,
+    display_name: input.displayName,
+    privacy_notice_accepted: input.privacyNoticeAccepted,
+  }
   return toAccount(await apiRequest<AccountJson>('POST', 'auth/register/', { body }))
 }
 
@@ -72,10 +83,21 @@ export async function uploadPhoto(file: Blob): Promise<Profile> {
 export const removePhoto = async (): Promise<Profile> =>
   toProfile(await apiRequest<ProfileJson>('DELETE', 'profile/photo/'))
 
-type StatsJson = {
-  trivia: { games_played: number; games_won: number; questions_answered: number; correct_answers: number }
-  quiz: { games_played: number; questions_answered: number; correct_answers: number }
+type BreakdownJson = {
+  games_by_mode: { single: number; one_device: number; multi_device: number }
+  answered_by_category: Record<string, number>
+  correct_by_category: Record<string, number>
 }
+type StatsJson = {
+  trivia: { games_played: number; games_won: number; questions_answered: number; correct_answers: number } & BreakdownJson
+  quiz: { games_played: number; questions_answered: number; correct_answers: number } & BreakdownJson
+}
+
+const toBreakdown = (b: BreakdownJson): StatBreakdown => ({
+  gamesByMode: { single: b.games_by_mode.single, oneDevice: b.games_by_mode.one_device, multiDevice: b.games_by_mode.multi_device },
+  answeredByCategory: b.answered_by_category,
+  correctByCategory: b.correct_by_category,
+})
 
 export async function getStatistics(): Promise<Statistics> {
   const { trivia, quiz } = await apiGet<StatsJson>('stats/')
@@ -85,11 +107,13 @@ export async function getStatistics(): Promise<Statistics> {
       gamesWon: trivia.games_won,
       questionsAnswered: trivia.questions_answered,
       correctAnswers: trivia.correct_answers,
+      ...toBreakdown(trivia),
     },
     quiz: {
       gamesPlayed: quiz.games_played,
       questionsAnswered: quiz.questions_answered,
       correctAnswers: quiz.correct_answers,
+      ...toBreakdown(quiz),
     },
   }
 }

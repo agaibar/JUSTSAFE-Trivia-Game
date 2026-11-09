@@ -4,6 +4,7 @@ import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/catego
 import { WORLDS } from '@/components/layout/worlds'
 import { CHOOSE_FACE_LABEL } from '@/components/trivia/triviaText'
 import { resultFaceIndex } from '@/components/trivia/dieResult'
+import { loadDie3D, loadedDie3D } from '@/components/trivia/die3d/loadDie3D'
 import type { Category } from '@/types/question'
 import type { DieFace } from '@/types/trivia'
 import './trivia.css'
@@ -24,8 +25,8 @@ const HOME_IDLE = 'rotateX(-12deg) rotateY(-32deg)'
 // Whole turns added to the final rotation, so the cube visibly spins.
 const SPIN = 720
 
-// The 3D die and three.js: a separate chunk, loaded only where a die is shown.
-const TriviaDie3D = lazy(() => import('@/components/trivia/die3d/TriviaDie3D'))
+// The 3D die and three.js: a separate chunk (loadDie3D).
+const TriviaDie3D = lazy(loadDie3D)
 
 export type TriviaDieProps = {
   // The six faces, in die order (one per category, then the "choose" faces).
@@ -46,7 +47,7 @@ export type TriviaDieProps = {
   mystery?: boolean
 }
 
-// The CSS die, without WebGL (and while the 3D die loads): a CSS 3D cube with the real faces (each category on its world art, as
+// The CSS die, without WebGL: a CSS 3D cube with the real faces (each category on its world art, as
 // in the Kit, with its icon and name; "Choose" in gold), a shadow on the ground and a
 // halo for the result. Its states drive the
 // motion in trivia.css: idle (a slow breath) → rolling (crouch, launch, tumble, land) →
@@ -121,6 +122,9 @@ function supportsWebGL(): boolean {
 function TriviaDie(props: TriviaDieProps) {
   const { result, settled, mystery } = props
   const [threeD, setThreeD] = useState(supportsWebGL)
+  // Already loaded (Home after the Welcome screen, every die in a game): drawn directly,
+  // with no Suspense pause. Decided once, so a die never remounts mid-roll.
+  const [Loaded] = useState(loadedDie3D)
   const state = !result ? 'idle' : settled ? 'settled' : 'rolling'
 
   return (
@@ -133,8 +137,20 @@ function TriviaDie(props: TriviaDieProps) {
       data-mystery={mystery || undefined}
     >
       <div className="trivia-die-halo" />
-      {threeD ? (
-        <Suspense fallback={<CssDie {...props} />}>
+      {/* The final die, before its roll: a few gold sparkles round it. */}
+      {props.mystery && state === 'idle' && (
+        <div className="trivia-die-rays">
+          {Array.from({ length: 6 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </div>
+      )}
+      {/* While the 3D chunk loads: nothing yet (the box keeps its place), never the CSS
+          die — it would flash for a moment before the real one. */}
+      {threeD && Loaded ? (
+        <Loaded {...props} onFail={() => setThreeD(false)} />
+      ) : threeD ? (
+        <Suspense fallback={null}>
           <TriviaDie3D {...props} onFail={() => setThreeD(false)} />
         </Suspense>
       ) : (

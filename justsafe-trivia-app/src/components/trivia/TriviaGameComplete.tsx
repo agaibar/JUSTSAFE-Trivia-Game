@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { useAutoRead } from '@/accessibility/useAutoRead'
@@ -6,7 +7,6 @@ import { afterCue } from '@/audio/cues'
 import { useSoundCue } from '@/audio/useSoundCue'
 import TriviaKitMap from '@/components/trivia/TriviaKitMap'
 import {
-  CELEBRATION_HINT,
   CELEBRATION_OK_BUTTON,
   CELEBRATION_TITLE,
   celebrationLines,
@@ -32,8 +32,8 @@ type TriviaGameCompleteProps = {
 // The end of the game, over the learning state of the last question: the complete Kit
 // (8/8) comes together, then the message and two choices.
 // - See results (primary) goes on to the result.
-// - OK, Escape included, closes it: the last explanation stays on screen, with its own
-//   "See results". Nothing is lost by closing it.
+// - "Back to the explanation", Escape included, closes it: the last explanation stays on
+//   screen, with its own "See results". Nothing is lost by closing it.
 // - Focus starts on the title, so a keyboard user still pressing Enter from the answer
 //   does not skip the celebration; Tab reaches the choices. On OK, focus returns to the
 //   verdict of the last answer.
@@ -90,11 +90,11 @@ function TriviaGameComplete({ open, firstName, categories, onSeeResults, onClose
             <Button size="touch" className="sm:min-w-48" onClick={onSeeResults}>
               {SEE_RESULTS_BUTTON}
             </Button>
-            <Button variant="outline" size="touch" className="sm:min-w-32" onClick={onClose}>
+            <Button variant="outline" size="touch" className="gap-2 sm:min-w-32" onClick={onClose}>
+              <ArrowLeft aria-hidden="true" className="size-5" />
               {CELEBRATION_OK_BUTTON}
             </Button>
           </div>
-          <p className="trivia-complete-text -mt-2 text-base text-muted-foreground">{CELEBRATION_HINT}</p>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -41,6 +41,9 @@ type LearningPanelProps = {
   autoContinue?: AutoContinue
   // With game sounds, the automatic reading waits this long (default: the verdict's sound).
   readingDelayMs?: number
+  // false: not read automatically when it appears (the end-of-game celebration is read over
+  // it); it is read when that closes ("Back to the explanation").
+  readOnOpen?: boolean
   onNext: () => void
 }
 
@@ -66,6 +69,7 @@ function LearningPanel({
   waitingFor,
   autoContinue,
   readingDelayMs,
+  readOnOpen = true,
   onNext,
 }: LearningPanelProps) {
   const nextRef = useRef<HTMLButtonElement>(null)
@@ -91,7 +95,7 @@ function LearningPanel({
   }, [])
   // Mounted on Confirm: one automatic reading of the learning state, once the game's
   // sounds are over (never over them); Next stops it.
-  useAutoRead('feedback', chunks, settings.gameSounds ? (readingDelayMs ?? afterCue(cue)) : 0)
+  useAutoRead('feedback', chunks, settings.gameSounds ? (readingDelayMs ?? afterCue(cue)) : 0, { initial: readOnOpen })
 
   // Tell keyboard and screen-reader users the answer was evaluated: focus the verdict.
   // Keep the question in view when the result (verdict and answers) still fits below

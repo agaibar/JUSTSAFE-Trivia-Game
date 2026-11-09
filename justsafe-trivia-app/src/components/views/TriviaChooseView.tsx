@@ -12,11 +12,10 @@ import {
   CHOOSE_BUTTON,
   CHOOSE_MISSING,
   CHOOSE_TITLE,
-  CHOOSE_FACE_LABEL,
   choiceOfLabel,
-  ROLLED_LABEL,
-  rolledByLabel,
+  piecesRemainingChunks,
   pieceProgressText,
+  rolledChooseSpeech,
   waitingToChooseText,
 } from '@/components/trivia/triviaText'
 import { Button } from '@/components/ui/button'
@@ -45,6 +44,10 @@ type TriviaChooseViewProps = {
   onConfirm: (categoryId: CategoryId) => void
 }
 
+// Confirming a category replays its accent only if its selection's did not play this
+// recently (it would sound twice in a row).
+const PICK_REPLAY_AFTER_MS = 2000
+
 // After a "Choose" face: Select → (change freely) → Confirm category, never on
 // selection (as with answers). Native radios keep keyboard and screen-reader
 // behaviour standard; each tile shows the Kit progress so the choice is informed.
@@ -69,27 +72,31 @@ function TriviaChooseView({
   useCategoryScene(selectedId ?? 'common')
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
-  // In screen order: the heading, then each category with its Kit progress. (The turn was
-  // read before the roll, so automatic reading does not repeat it; Listen includes it.)
-  const categoryChunks = options.map(({ category, piece }) => `${category.name}: ${pieceProgressText(piece)}.`)
+  // Read once and briefly: the roll with the instruction ("You rolled: Choose a category.",
+  // or "Ana rolled: …") — or, without a roll, the heading — then what remains in each
+  // category ("Pieces remaining: Climate Science: one. …"). (The turn was read before the
+  // roll, so automatic reading does not repeat it; Listen includes it.)
   const waiting = waitingFor ? [waitingToChooseText(waitingFor)] : []
-  // "You rolled: Choose." (or "Ana rolled: Choose.") before the instruction.
-  const rolled = afterRoll ? [`${waitingFor ? rolledByLabel(waitingFor) : ROLLED_LABEL}: ${CHOOSE_FACE_LABEL}.`] : []
+  const readChunks = [
+    afterRoll ? rolledChooseSpeech(waitingFor) : `${CHOOSE_TITLE}.`,
+    ...piecesRemainingChunks(options.map(({ category, piece }) => ({ name: category.name, piece }))),
+    ...waiting,
+  ]
   // After the die: once its landing's sound is over.
   const { settings } = useAccessibility()
-  useAutoRead(
-    'choose',
-    [...rolled, `${CHOOSE_TITLE}.`, ...categoryChunks, ...waiting],
-    afterRoll && settings.gameSounds ? afterCue('landChoose') : 0,
-  )
+  useAutoRead('choose', readChunks, afterRoll && settings.gameSounds ? afterCue('landChoose') : 0)
   // Selecting a category plays its short accent (on every device of a room, from the
-  // shared choice); confirming it plays it once more. Very short, so they never pile up;
-  // not over a reading in progress (the selection is said by the radio itself).
+  // shared choice); confirming it plays it again, unless that same accent has just played
+  // for the selection (a quick select + confirm would hear it twice). Very short, so they
+  // never pile up; not over a reading in progress (the selection is said by the radio).
   const play = useSoundCue()
+  const lastPick = useRef<{ id: CategoryId; at: number } | null>(null)
   const playPick = useCallback(
     (id: CategoryId) => {
       const state = speech.getState()
-      if (!state.speaking) play(`pick-${id}`)
+      if (state.speaking) return
+      play(`pick-${id}`)
+      lastPick.current = { id, at: Date.now() }
     },
     [play],
   )
@@ -98,17 +105,14 @@ function TriviaChooseView({
     if (selectedId && selectedId !== picked.current) playPick(selectedId)
     picked.current = selectedId
   }, [selectedId, playPick])
-  const listenChunks = [
-    ...(turnLabel ? [`${turnLabel}.`] : []),
-    ...rolled,
-    `${CHOOSE_TITLE}.`,
-    ...categoryChunks,
-    ...waiting,
-  ]
+  const listenChunks = [...(turnLabel ? [`${turnLabel}.`] : []), ...readChunks]
 
   const confirm = () => {
     if (selectedId) {
-      play(`pick-${selectedId}`)
+      const recent = lastPick.current
+      if (!recent || recent.id !== selectedId || Date.now() - recent.at > PICK_REPLAY_AFTER_MS) {
+        play(`pick-${selectedId}`)
+      }
       onConfirm(selectedId)
     } else setMissingAttempts((n) => n + 1)
   }
@@ -125,7 +129,8 @@ function TriviaChooseView({
           className="text-2xl font-bold outline-none sm:text-3xl md:text-4xl"
         >
           {turnLabel && <span className="sr-only">{turnLabel}. </span>}
-          {rolled.length > 0 && <span className="sr-only">{rolled[0]} </span>}
+          {/* Screen readers: "You rolled: Choose a category" (the heading completes it). */}
+          {afterRoll && <span className="sr-only">{rolledChooseSpeech(waitingFor).replace(`${CHOOSE_TITLE}.`, '')}</span>}
           {CHOOSE_TITLE}
         </h1>
         <ListenButton source="choose" chunks={listenChunks} what="the categories" />
@@ -145,6 +150,9 @@ function TriviaChooseView({
                 key={category.id}
                 data-category={category.id}
                 data-selected={checked || undefined}
+                // Complete (trivia.css): a gold frame and a gold "Complete" tag, the
+                // category's own colour and icon kept; selecting it still shows its colour.
+                data-complete={complete || undefined}
                 // The four tiles arrive one after another (trivia.css).
                 style={{ '--i': i } as CSSProperties}
                 className={cn(
@@ -198,8 +206,14 @@ function TriviaChooseView({
                         />
                       ))}
                     </span>
-                    {complete && <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-reward-foreground" />}
-                    {pieceProgressText(piece)}
+                    {complete ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-reward px-2 py-0.5 text-sm font-bold text-ink">
+                        <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
+                        {pieceProgressText(piece)}
+                      </span>
+                    ) : (
+                      pieceProgressText(piece)
+                    )}
                   </span>
                 </span>
               </label>

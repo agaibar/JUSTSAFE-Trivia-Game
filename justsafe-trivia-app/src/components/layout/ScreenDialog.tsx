@@ -11,6 +11,11 @@ type ScreenDialogProps = {
   description?: string
   // Adds the shared "Done" action at the end of the content (Back stays in the top bar).
   done?: boolean
+  // A step inside the dialog (e.g. the Privacy Notice within Create account): Back and
+  // Escape return from it instead of closing the dialog, and Back says where to
+  // (`backLabel`, e.g. "Back to create account").
+  onBack?: () => void
+  backLabel?: string
   children: ReactNode
 }
 
@@ -18,7 +23,7 @@ type ScreenDialogProps = {
 // How to play and About). Full screen on phones, a centred panel on larger screens.
 // Radix handles the focus trap, Escape, and returning focus to the opener; the game
 // underneath keeps its state, so no router is needed.
-function ScreenDialog({ open, onOpenChange, title, description, done, children }: ScreenDialogProps) {
+function ScreenDialog({ open, onOpenChange, title, description, done, onBack, backLabel, children }: ScreenDialogProps) {
   const returnFocus = useDialogReturnFocus()
 
   return (
@@ -29,15 +34,30 @@ function ScreenDialog({ open, onOpenChange, title, description, done, children }
           // Without a description, opt out explicitly (Radix otherwise warns).
           {...(description ? {} : { 'aria-describedby': undefined })}
           {...returnFocus}
+          onEscapeKeyDown={
+            onBack
+              ? (event) => {
+                  event.preventDefault()
+                  onBack()
+                }
+              : undefined
+          }
           className="fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85svh] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-border sm:shadow-xl"
         >
           <div className="flex min-h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 sm:px-6">
-            <Dialog.Close asChild>
-              <Button variant="outline" className="h-12 gap-2 px-3 text-[1rem] font-semibold">
+            {onBack ? (
+              <Button variant="outline" className="h-12 gap-2 px-3 text-[1rem] font-semibold" onClick={onBack}>
                 <ArrowLeft aria-hidden="true" className="size-5" />
-                Back
+                {backLabel ?? 'Back'}
               </Button>
-            </Dialog.Close>
+            ) : (
+              <Dialog.Close asChild>
+                <Button variant="outline" className="h-12 gap-2 px-3 text-[1rem] font-semibold">
+                  <ArrowLeft aria-hidden="true" className="size-5" />
+                  Back
+                </Button>
+              </Dialog.Close>
+            )}
             <Dialog.Title className="min-w-0 text-[1.25rem] leading-tight font-bold">
               {title}
             </Dialog.Title>

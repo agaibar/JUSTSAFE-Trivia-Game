@@ -52,6 +52,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(default=timezone.now)
+    # When the person confirmed, creating the account, that they had read the Privacy
+    # Notice, and which version of it (PRIVACY_NOTICE_VERSION): a later version can be
+    # shown again to those who read an earlier one. Not a consent to any processing (its
+    # legal basis is decided in the data protection review).
+    privacy_notice_accepted_at = models.DateTimeField(null=True, blank=True)
+    privacy_notice_version = models.CharField(max_length=40, blank=True)
 
     objects = UserManager()
 

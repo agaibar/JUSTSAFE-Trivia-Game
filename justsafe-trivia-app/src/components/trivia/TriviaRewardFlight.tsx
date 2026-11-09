@@ -1,19 +1,26 @@
 import { useEffect, useRef } from 'react'
-import { Check } from 'lucide-react'
+import { Backpack, Check } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import { TriviaKitPartShape } from '@/components/trivia/TriviaKitMap'
 import { EASE, MOTION } from '@/components/trivia/motion'
-import { REWARD_FLIGHT_COMPLETE, REWARD_FLIGHT_PART } from '@/components/trivia/triviaText'
+import { KIT_CORE } from '@/components/trivia/kitGeometry'
+import {
+  REWARD_FLIGHT_COMPLETE,
+  REWARD_FLIGHT_KIT,
+  REWARD_FLIGHT_KIT_NAME,
+  REWARD_FLIGHT_PART,
+} from '@/components/trivia/triviaText'
 import type { Category } from '@/types/question'
 
 // A reward on its way to the Kit: whose Kit (the player who answered), which piece, and
 // whether it is a new part or the completed piece; where it goes in the Kit (the piece's
-// position in Kit order, and which of its two parts).
+// position in Kit order, and which of its two parts). 'kit': the final question answered
+// right — the Kit's core itself (the case) flies into the centre of the Kit and completes it.
 export type RewardFlightEvent = {
   key: string
   playerId: string
   category: Category
-  kind: 'part' | 'complete'
+  kind: 'part' | 'complete' | 'kit'
   index: number
   part: number
 }
@@ -74,16 +81,25 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
       // 2. A moment to see it.
       await new Promise((resolve) => setTimeout(resolve, MOTION.rewardHold))
       if (cancelled) return
-      const owner = `[data-player-id="${CSS.escape(event.playerId)}"][data-category-id="${CSS.escape(event.category.id)}"]`
+      const player = `[data-player-id="${CSS.escape(event.playerId)}"]`
+      const owner = `${player}[data-category-id="${CSS.escape(event.category.id)}"]`
       const shown = (rect?: DOMRect) => rect && rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0
-      // Its own place in the Kit map; else its piece in the Kit row.
-      const part = document.querySelector(`[data-kit-part="large"]${owner}[data-part="${event.part}"]`)?.getBoundingClientRect()
+      // Its own place in the Kit map (a part, or the core for the complete Kit); else its
+      // piece in the Kit row (or, for the Kit, the row's status line).
+      const kit = event.kind === 'kit'
+      const part = document
+        .querySelector(kit ? `[data-kit-core]${player}` : `[data-kit-part="large"]${owner}[data-part="${event.part}"]`)
+        ?.getBoundingClientRect()
       const onMap = shown(part)
-      const to = onMap ? part : document.querySelector(`[data-kit-piece="full"]${owner}`)?.getBoundingClientRect()
+      const to = onMap
+        ? part
+        : document.querySelector(kit ? `[data-kit-status]${player}` : `[data-kit-piece="full"]${owner}`)?.getBoundingClientRect()
       const visible = shown(to)
       // On the map, the part itself lands on its place: the card and words fade on the way.
-      const from = (onMap ? shapeBox : element).getBoundingClientRect()
-      if (onMap) {
+      // The Kit's centre always lands as itself (also on the row's status line).
+      const own = onMap || kit
+      const from = (own ? shapeBox : element).getBoundingClientRect()
+      if (own) {
         const box = element.getBoundingClientRect()
         element.style.transformOrigin = `${from.left + from.width / 2 - box.left}px ${from.top + from.height / 2 - box.top}px`
         for (const fading of [frameRef.current, element.querySelector('[data-caption]')]) {
@@ -99,8 +115,10 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
         // to its size there.
         const dx = to.left + to.width / 2 - (from.left + from.width / 2)
         const dy = to.top + to.height / 2 - (from.top + from.height / 2)
-        const scale = onMap
-          ? to.width / from.width
+        const scale = own
+          ? onMap
+            ? to.width / from.width
+            : Math.max(0.25, to.height / from.height)
           : Math.max(0.25, Math.min(to.width / from.width, to.height / from.height))
         const lift = Math.min(120, Math.abs(dx) * 0.25 + 40)
         fly = element.animate(
@@ -111,7 +129,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
               transform: `translate(calc(-50% + ${dx * 0.45}px), calc(-50% + ${dy * 0.3 - lift}px)) scale(${(1 + scale) / 2})`,
               offset: 0.45,
             },
-            { opacity: onMap ? 1 : 0.95, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})` },
+            { opacity: own ? 1 : 0.95, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})` },
           ],
           { duration: MOTION.rewardFly, easing: EASE.inOut, fill: 'forwards' },
         )
@@ -144,10 +162,38 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
       cancelled = true
       animations.forEach((a) => a.cancel())
     }
-  }, [event.key, event.playerId, event.category.id, event.part])
+  }, [event.key, event.playerId, event.category.id, event.part, event.kind])
 
   const Icon = CATEGORY_ICONS[event.category.id] ?? FALLBACK_CATEGORY_ICON
   const complete = event.kind === 'complete'
+  if (event.kind === 'kit') {
+    // The complete Kit, as every reward: on the same gold card, its own piece — the Kit's
+    // centre (TriviaKitMap's core: a disc, an ink outline, the case), in gold — then, as the
+    // card and words fade, the gold piece flies into the middle of the Kit, whose centre
+    // lights up in gold as it lands.
+    return (
+      <div
+        ref={ref}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-[60%] left-1/2 z-40 flex flex-col items-center gap-2 px-6 py-5 text-foreground opacity-0"
+      >
+        <div ref={frameRef} className="absolute inset-0 rounded-3xl border-4 border-reward-border bg-reward shadow-2xl" />
+        <div ref={shapeRef} className="trivia-reward-shape relative size-24 lg:size-28">
+          <svg viewBox={`${-KIT_CORE} ${-KIT_CORE} ${KIT_CORE * 2} ${KIT_CORE * 2}`} className="size-full overflow-visible">
+            <circle data-kit-disc="" r={KIT_CORE - 3} style={{ fill: 'var(--reward)' }} stroke="var(--ink)" strokeWidth={2} />
+            <Backpack x={-12} y={-12} width={24} height={24} strokeWidth={2} color="var(--ink)" />
+          </svg>
+        </div>
+        <span data-caption className="relative flex flex-col items-center gap-1">
+          <span className="flex items-center gap-2 text-lg font-bold whitespace-nowrap lg:text-xl">
+            <Backpack className="size-6 shrink-0 lg:size-7" />
+            {REWARD_FLIGHT_KIT_NAME}
+          </span>
+          <span className="text-base font-semibold">{REWARD_FLIGHT_KIT}</span>
+        </span>
+      </div>
+    )
+  }
   return (
     <div
       ref={ref}

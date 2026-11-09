@@ -171,8 +171,9 @@ export async function faceCanvas(face: FaceArt, highContrast: boolean): Promise<
   return canvas
 }
 
-// The final die's hidden face: deep ink with a large "?" (high contrast: white with an ink
-// "?"), until the die lands and shows its category.
+// The final die's hidden face (design/visual-reference/06): a deep purple face framed in
+// gold, a large white "?" printed with the game's ink outline and hard shadow (high
+// contrast: white face, ink "?"), until the die lands and shows its category.
 export async function mysteryCanvas(highContrast: boolean): Promise<HTMLCanvasElement> {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE
@@ -184,17 +185,32 @@ export async function mysteryCanvas(highContrast: boolean): Promise<HTMLCanvasEl
     ctx.fillRect(0, 0, SIZE, SIZE)
   } else {
     const g = ctx.createRadialGradient(SIZE * 0.35, SIZE * 0.3, 40, CENTRE, CENTRE, SIZE * 0.8)
-    g.addColorStop(0, '#5A4A63')
+    g.addColorStop(0, '#6B3D8C')
+    g.addColorStop(0.6, '#45215F')
     g.addColorStop(1, ink)
     ctx.fillStyle = g
     ctx.fillRect(0, 0, SIZE, SIZE)
+    // The gold frame round the face (its rounded edges catch it).
+    ctx.strokeStyle = GOLD.mid
+    ctx.lineWidth = 2 * (EDGE.ink + EDGE.band + 26)
+    ctx.strokeRect(0, 0, SIZE, SIZE)
   }
-  ctx.fillStyle = highContrast ? ink : token('--reward', '#F5C400')
-  ctx.font = `800 ${Math.round(SIZE * 0.55)}px ${FONT}`
+  ctx.font = `900 ${Math.round(SIZE * 0.58)}px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText('?', CENTRE, CENTRE + SIZE * 0.03)
-  edgeLine(ctx, highContrast ? ink : '#5A4A63', ink)
+  ctx.lineJoin = 'round'
+  const y = CENTRE + SIZE * 0.04
+  if (!highContrast) {
+    // The hard ink shadow, then the outline, then the white mark.
+    ctx.fillStyle = ink
+    ctx.fillText('?', CENTRE + DROP, y + DROP * 1.6)
+    ctx.strokeStyle = ink
+    ctx.lineWidth = OUTLINE * 3
+    ctx.strokeText('?', CENTRE, y)
+  }
+  ctx.fillStyle = highContrast ? ink : '#ffffff'
+  ctx.fillText('?', CENTRE, y)
+  edgeLine(ctx, highContrast ? ink : GOLD.deep, ink)
   return canvas
 }
 

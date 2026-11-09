@@ -8,6 +8,7 @@ import hashlib
 from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
 from django.db import transaction
+from django.utils import timezone
 
 from accounts.emails import send_password_reset_email, send_verification_email
 from accounts.models import Profile, User
@@ -19,10 +20,23 @@ from accounts.tokens import email_verification_tokens, password_reset_tokens, us
 RESET_EMAIL_COOLDOWN_SECONDS = 10 * 60
 
 
+# The Privacy Notice shown at account creation. 'draft': a placeholder until the data
+# protection review provides the definitive text (then a new version string).
+PRIVACY_NOTICE_VERSION = 'draft-2026-11'
+
+
 @transaction.atomic
 def create_account(email: str, password: str, display_name: str = '') -> User:
-    """A new account always comes with its profile."""
-    user = User.objects.create_user(email=email, password=password)
+    """
+    A new account always comes with its profile. Created only once the person has confirmed
+    reading the Privacy Notice (RegisterSerializer): when, and which version, are kept.
+    """
+    user = User.objects.create_user(
+        email=email,
+        password=password,
+        privacy_notice_accepted_at=timezone.now(),
+        privacy_notice_version=PRIVACY_NOTICE_VERSION,
+    )
     Profile.objects.create(user=user, display_name=display_name.strip())
     # Once the account really exists (never for a rolled-back registration).
     transaction.on_commit(lambda: send_verification_email(user))

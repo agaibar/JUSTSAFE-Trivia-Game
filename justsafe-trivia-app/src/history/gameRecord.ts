@@ -1,7 +1,7 @@
 // Building a finished game's record, and reading results back from it. Pure: built from
 // the session and the question bank the game already has, so it is tested without React.
 import { reviewOf } from '@/history/gameReview'
-import type { Statistics } from '@/types/account'
+import type { ModeCounts, StatBreakdown, Statistics } from '@/types/account'
 import { GAME_RECORD_VERSION, type GameRecord, type RecordedQuestion } from '@/types/gameRecord'
 import type { Category, CategoryId, Question } from '@/types/question'
 import type { QuizAnswer, QuizSession } from '@/types/quiz'
@@ -148,9 +148,36 @@ export function recordSummary(record: GameRecord): RecordSummary {
   return { answered, correct, kitPieces: { completed, total: categories.length }, won }
 }
 
+const NO_BREAKDOWN: Required<StatBreakdown> = {
+  gamesByMode: { single: 0, oneDevice: 0, multiDevice: 0 },
+  answeredByCategory: {},
+  correctByCategory: {},
+}
+
 export const EMPTY_STATISTICS: Statistics = {
-  trivia: { gamesPlayed: 0, gamesWon: 0, questionsAnswered: 0, correctAnswers: 0 },
-  quiz: { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0 },
+  trivia: { gamesPlayed: 0, gamesWon: 0, questionsAnswered: 0, correctAnswers: 0, ...NO_BREAKDOWN },
+  quiz: { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0, ...NO_BREAKDOWN },
+}
+
+const MODE_KEYS: Record<GameRecord['playMode'], keyof ModeCounts> = {
+  single: 'single',
+  one_device: 'oneDevice',
+  multi_device: 'multiDevice',
+}
+
+// The breakdowns after one more game: its mode, and the holder's questions per category.
+// Statistics stored before the breakdowns start from zero (their earlier games stay in
+// the totals only).
+function withBreakdown(stats: StatBreakdown, record: GameRecord): Required<StatBreakdown> {
+  const modes = { ...NO_BREAKDOWN.gamesByMode, ...stats.gamesByMode }
+  modes[MODE_KEYS[record.playMode]] += 1
+  const answered = { ...stats.answeredByCategory }
+  const correct = { ...stats.correctByCategory }
+  for (const category of reviewOf(record).find((p) => p.isHolder)?.categories ?? []) {
+    if (category.answered) answered[category.id] = (answered[category.id] ?? 0) + category.answered
+    if (category.correct) correct[category.id] = (correct[category.id] ?? 0) + category.correct
+  }
+  return { gamesByMode: modes, answeredByCategory: answered, correctByCategory: correct }
 }
 
 // The device's totals after one more finished game (the holder's figures), in the same
@@ -166,6 +193,7 @@ export function withGame(stats: Statistics, record: GameRecord): Statistics {
         gamesPlayed: quiz.gamesPlayed + 1,
         questionsAnswered: quiz.questionsAnswered + answered,
         correctAnswers: quiz.correctAnswers + correct,
+        ...withBreakdown(quiz, record),
       },
     }
   }
@@ -177,6 +205,7 @@ export function withGame(stats: Statistics, record: GameRecord): Statistics {
       gamesWon: trivia.gamesWon + (won ? 1 : 0),
       questionsAnswered: trivia.questionsAnswered + answered,
       correctAnswers: trivia.correctAnswers + correct,
+      ...withBreakdown(trivia, record),
     },
   }
 }

@@ -64,11 +64,7 @@ export const ROLLED_LABEL = 'You rolled'
 export const rolledHeading = (categoryName: string | null) => categoryName ?? CHOOSE_FACE_LABEL
 // `by`: the player who rolled, when it is seen on another device.
 export const rolledSpeech = (categoryName: string | null, by?: string) =>
-  by
-    ? `${rolledByLabel(by)}: ${rolledHeading(categoryName)}.`
-    : categoryName
-      ? `${ROLLED_LABEL}: ${categoryName}.`
-      : `${ROLLED_LABEL}: ${CHOOSE_FACE_LABEL}. Choose a category.`
+  categoryName ? `${by ? rolledByLabel(by) : ROLLED_LABEL}: ${categoryName}.` : rolledChooseSpeech(by)
 
 // --- Choose a category ---
 
@@ -80,6 +76,22 @@ export const CHOOSE_MISSING = 'Choose a category first.'
 export function pieceProgressText({ parts, partsPerPiece, state }: TriviaPiece): string {
   return state === 'complete' ? 'Complete' : `${parts} of ${partsPerPiece} parts`
 }
+
+// Choose, read aloud: the roll once ("You rolled: Choose a category."), then what is still
+// missing in the categories not complete yet, as words ("Pieces remaining: Climate
+// Science: one. Disinformation: two."), instead of "0 of 2 parts" per tile; a complete
+// category is not said at all. The tiles still show "0/2", "1 of 2 parts" and "Complete".
+export const rolledChooseSpeech = (by?: string) => `${by ? rolledByLabel(by) : ROLLED_LABEL}: ${CHOOSE_TITLE}.`
+export const PIECES_REMAINING_LABEL = 'Pieces remaining:'
+const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six']
+export const countWord = (n: number) => COUNT_WORDS[n] ?? String(n)
+export const piecesRemainingChunks = (options: { name: string; piece: TriviaPiece }[]) => [
+  PIECES_REMAINING_LABEL,
+  ...options.flatMap(({ name, piece }) => {
+    const remaining = piece.partsPerPiece - piece.parts
+    return remaining > 0 ? [`${name}: ${countWord(remaining)}.`] : []
+  }),
+]
 
 // --- Resilience Kit row (always visible during the game) ---
 
@@ -105,9 +117,14 @@ export const QUESTION_CATEGORY_LABEL = 'Category'
 // The reward that flies to the Kit (decorative; the learning state says it in words).
 export const REWARD_FLIGHT_PART = '+1 part'
 export const REWARD_FLIGHT_COMPLETE = 'Piece complete!'
+// The final question answered right: the Kit's own centre piece.
+export const REWARD_FLIGHT_KIT_NAME = 'Resilience Kit'
+export const REWARD_FLIGHT_KIT = 'Final Kit piece!'
 // One device, after a correct answer: the same player keeps the turn. (After a wrong
 // answer the button says whose turn is next: nextTurnLabel in quizText.)
 export const ROLL_AGAIN_BUTTON = 'Roll again'
+// The same player, with the four pieces: the next screen is the final question.
+export const GO_TO_FINAL_BUTTON = 'Go to final question'
 
 // The button after an answer. One player always goes on ("Next turn"). On one device the
 // turn rule decides: a correct answer keeps the turn ("Roll again"), a wrong one passes it
@@ -116,8 +133,11 @@ export const ROLL_AGAIN_BUTTON = 'Roll again'
 export function nextActionLabel(input: {
   multiplayer: boolean
   next: { name: string; samePlayer: boolean } | undefined
+  // The same player goes on to their final question (the four pieces are in).
+  toFinal?: boolean
 }): string | undefined {
   if (!input.next) return undefined
+  if (input.toFinal) return GO_TO_FINAL_BUTTON
   if (!input.multiplayer) return NEXT_TURN_BUTTON
   return input.next.samePlayer ? ROLL_AGAIN_BUTTON : nextTurnLabel(input.next.name)
 }
@@ -161,20 +181,21 @@ export function triviaRewardLines(
 
 // --- The final question (the four Kit pieces are in) ---
 
-export const ALL_PIECES_TEXT = 'All four pieces! One final question completes your Kit.'
+export const ALL_PIECES_TEXT = 'All four pieces! Answer one final question to complete your Kit.'
 export const FINAL_QUESTION_LABEL = 'Final question'
-// The final die, before and after the roll (its faces hide the category until it lands).
-export const FINAL_ROLL_TITLE = 'Final question: roll the die'
-export const FINAL_ROLL_HINT = 'Your Kit has all four pieces. The final die chooses the category of your final question.'
+// The final die, before the roll: the final challenge (its faces hide the category until
+// it lands), then what it is for.
+export const FINAL_ROLL_TITLE = FINAL_QUESTION_LABEL
+export const FINAL_ROLL_HINT = 'You have all four pieces. Roll for one last question and answer it correctly to complete your Kit.'
 export const finalRollWaitingHint = (name: string) =>
-  `${name}'s Kit has all four pieces. The final die chooses the category of the final question.`
+  `${name} has all four pieces and rolls for one last question. A correct answer completes ${name}'s Kit.`
 export const finalRolledText = (category: string) => `${FINAL_QUESTION_LABEL}: ${category}`
 // Under a Kit with the four pieces (a word, not only the gold core).
 export const FINAL_PENDING_STATUS = 'Final question to answer'
 export const FINAL_RIGHT_TITLE = 'Final question answered!'
 export const FINAL_RIGHT_DETAIL = 'Your Resilience Kit is complete.'
 export const FINAL_MISSED_TITLE = 'Your four pieces stay in your Kit'
-export const FINAL_MISSED_DETAIL = 'Your next turn brings a new final question.'
+export const FINAL_MISSED_DETAIL = "Keep going: on your next turn, you'll get another final question."
 // Results: four pieces, but the final question was not answered right before the end.
 export const FINAL_NOT_ANSWERED = 'final question not answered'
 
@@ -183,9 +204,8 @@ export const FINAL_NOT_ANSWERED = 'final question not answered'
 export const GAME_COMPLETE_LABEL = 'Game complete'
 export const CELEBRATION_TITLE = 'Resilience Kit complete!'
 export const SEE_RESULTS_BUTTON = 'See results'
-export const CELEBRATION_OK_BUTTON = 'OK'
-// What OK does, said once (OK alone would not say it).
-export const CELEBRATION_HINT = 'OK takes you back to the last explanation.'
+// Closes the celebration: the button says where it goes (the final question's explanation).
+export const CELEBRATION_OK_BUTTON = 'Back to the explanation'
 
 // One player: the congratulation. One device: who completed the Kit first, then the
 // congratulation to them. Never a rank.
@@ -201,7 +221,7 @@ export const celebrationSpeech = (input: { firstName?: string; pieces: number })
   `${GAME_COMPLETE_LABEL}.`,
   CELEBRATION_TITLE,
   ...celebrationLines(input),
-  `Choose ${SEE_RESULTS_BUTTON}, or ${CELEBRATION_OK_BUTTON} to go back to the last explanation.`,
+  `Choose ${SEE_RESULTS_BUTTON} to see how you did, or ${CELEBRATION_OK_BUTTON} to read the last question's explanation again.`,
 ]
 
 // --- Result ---

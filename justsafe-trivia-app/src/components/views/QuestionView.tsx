@@ -35,6 +35,9 @@ export type ConfirmedAnswer = {
   // With game sounds: the automatic reading waits this long (a reward's sound still to
   // come, Trivia). Absent: until the verdict's sound is over.
   readingDelayMs?: number
+  // false: no automatic reading as it appears (Trivia's final answer: the celebration is
+  // read instead; the explanation is read when it closes).
+  readOnOpen?: boolean
 }
 
 type QuestionViewProps = {
@@ -146,6 +149,7 @@ function QuestionView({
             answerLabel={confirmed.answerLabel}
             autoContinue={confirmed.autoContinue}
             readingDelayMs={confirmed.readingDelayMs}
+            readOnOpen={confirmed.readOnOpen}
             // The end of the game: everyone goes on to the results on their own device.
             waitingFor={confirmed.isLastQuestion ? undefined : waitingFor}
             onNext={onNext}

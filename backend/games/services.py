@@ -138,8 +138,31 @@ def _answers(user, game_type) -> dict:
     return {'questions_answered': totals['answered'], 'correct_answers': totals['correct']}
 
 
+def _breakdown(user, game_type, games) -> dict:
+    """
+    The same totals, broken down (counts only): games played per play mode (games on
+    several devices are not saved to accounts: always 0 here, kept for one shape with the
+    device's statistics), and questions answered / answered right per category.
+    """
+    rows = (
+        GameCategoryResult.objects.filter(game__user=user, game__game_type=game_type)
+        .values('category_id')
+        .annotate(answered=Sum('answered'), correct=Sum('correct'))
+        .order_by('category_id')
+    )
+    return {
+        'games_by_mode': {
+            'single': games.filter(play_mode=PlayMode.SINGLE_PLAYER).count(),
+            'one_device': games.filter(play_mode=PlayMode.ONE_DEVICE).count(),
+            'multi_device': 0,
+        },
+        'answered_by_category': {r['category_id']: r['answered'] for r in rows if r['answered']},
+        'correct_by_category': {r['category_id']: r['correct'] for r in rows if r['correct']},
+    }
+
+
 def statistics(user) -> dict:
-    """Concrete counts only (no percentages): Trivia and Quiz separately."""
+    """Concrete counts only (no percentages): Trivia and Quiz separately, with breakdowns."""
     trivia = GameRecord.objects.filter(user=user, game_type=GameType.TRIVIA)
     incomplete_piece = GameCategoryResult.objects.filter(game=OuterRef('pk'), correct__lt=OuterRef('parts_per_piece'))
     # Won: as sent (the final question); saved before it, the four pieces (see won()).
@@ -150,9 +173,11 @@ def statistics(user) -> dict:
             'games_played': trivia.count(),
             'games_won': won_games.count(),
             **_answers(user, GameType.TRIVIA),
+            **_breakdown(user, GameType.TRIVIA, trivia),
         },
         'quiz': {
             'games_played': quiz.count(),
             **_answers(user, GameType.QUIZ),
+            **_breakdown(user, GameType.QUIZ, quiz),
         },
     }

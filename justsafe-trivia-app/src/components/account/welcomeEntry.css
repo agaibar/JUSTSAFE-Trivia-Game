@@ -1,0 +1,63 @@
+/* The Welcome screen (first access): the card rises in, the four category discs and the
+   three ways in arrive one after another; going on as a guest, it fades out before Home.
+   Without motion (prefers-reduced-motion): everything at once, nothing moves. */
+
+@keyframes welcome-entry-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes welcome-entry-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.welcome-entry-card {
+  animation: welcome-entry-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.welcome-entry-disc {
+  animation: welcome-entry-pop 360ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.welcome-entry-option {
+  animation: welcome-entry-rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.welcome-entry main,
+.welcome-entry footer {
+  transition:
+    opacity 260ms ease,
+    transform 260ms ease;
+}
+
+.welcome-entry-leaving main,
+.welcome-entry-leaving footer {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-entry-card,
+  .welcome-entry-disc,
+  .welcome-entry-option {
+    animation: none;
+  }
+
+  .welcome-entry main,
+  .welcome-entry footer {
+    transition: none;
+  }
+}

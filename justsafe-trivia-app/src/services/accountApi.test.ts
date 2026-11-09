@@ -53,7 +53,12 @@ describe('session', () => {
 describe('sign in, register, sign out, delete', () => {
   it('register sends the API field names with the CSRF token', async () => {
     fetchMock.mockResolvedValue(json(accountJson, 201))
-    const result = await api.register({ email: 'maria@example.org', password: 'a-passphrase', displayName: 'María' })
+    const result = await api.register({
+      email: 'maria@example.org',
+      password: 'a-passphrase',
+      displayName: 'María',
+      privacyNoticeAccepted: true,
+    })
     expect(result.email).toBe('maria@example.org')
     const { url, init, headers } = lastCall()
     expect(url).toBe('/api/auth/register/')
@@ -64,6 +69,7 @@ describe('sign in, register, sign out, delete', () => {
       email: 'maria@example.org',
       password: 'a-passphrase',
       display_name: 'María',
+      privacy_notice_accepted: true,
     })
   })
 
@@ -107,16 +113,26 @@ describe('profile', () => {
 })
 
 describe('statistics, recent games and saving', () => {
-  it('statistics arrive as counts, zero included', async () => {
+  it('statistics arrive as counts, zero included, with their breakdowns', async () => {
+    const breakdown = {
+      games_by_mode: { single: 2, one_device: 1, multi_device: 0 },
+      answered_by_category: { 'climate-science': 4 },
+      correct_by_category: { 'climate-science': 3 },
+    }
     fetchMock.mockResolvedValue(
       json({
-        trivia: { games_played: 0, games_won: 0, questions_answered: 0, correct_answers: 0 },
-        quiz: { games_played: 0, questions_answered: 0, correct_answers: 0 },
+        trivia: { games_played: 0, games_won: 0, questions_answered: 0, correct_answers: 0, ...breakdown },
+        quiz: { games_played: 0, questions_answered: 0, correct_answers: 0, ...breakdown },
       }),
     )
+    const mapped = {
+      gamesByMode: { single: 2, oneDevice: 1, multiDevice: 0 },
+      answeredByCategory: { 'climate-science': 4 },
+      correctByCategory: { 'climate-science': 3 },
+    }
     await expect(api.getStatistics()).resolves.toEqual({
-      trivia: { gamesPlayed: 0, gamesWon: 0, questionsAnswered: 0, correctAnswers: 0 },
-      quiz: { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0 },
+      trivia: { gamesPlayed: 0, gamesWon: 0, questionsAnswered: 0, correctAnswers: 0, ...mapped },
+      quiz: { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0, ...mapped },
     })
   })
 

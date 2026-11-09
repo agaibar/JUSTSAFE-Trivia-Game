@@ -298,8 +298,32 @@ describe('the profile of this device', () => {
       gamesWon: 12,
       questionsAnswered: 132,
       correctAnswers: 108,
+      // The same games broken down: by mode, and the holder's questions per category.
+      gamesByMode: { single: 12, oneDevice: 0, multiDevice: 0 },
+      answeredByCategory: { 'climate-science': 48, 'extreme-weather': 36, 'climate-justice': 24, disinformation: 24 },
+      correctByCategory: { 'climate-science': 36, 'extreme-weather': 24, 'climate-justice': 24, disinformation: 24 },
     })
     expect(profile.statistics.quiz).toEqual(EMPTY_STATISTICS.quiz)
+  })
+
+  it('statistics stored before the breakdowns keep their totals; new games are broken down from then on', () => {
+    const data = new Map<string, string>()
+    const older = { trivia: { gamesPlayed: 5, gamesWon: 2, questionsAnswered: 40, correctAnswers: 30 }, quiz: EMPTY_STATISTICS.quiz }
+    data.set('justsafe.profile', JSON.stringify({ version: 1, nickname: '', statistics: older, games: [] }))
+    const storage = {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+      removeItem: (k: string) => void data.delete(k),
+    }
+    const store = createLocalProfileStore(storage)
+    expect(store.getSnapshot().statistics.trivia).toMatchObject({ gamesPlayed: 5, questionsAnswered: 40 })
+    expect(store.getSnapshot().statistics.trivia.gamesByMode).toBeUndefined()
+    store.recordGame(recordWithId('new'))
+    expect(store.getSnapshot().statistics.trivia).toMatchObject({
+      gamesPlayed: 6,
+      questionsAnswered: 51,
+      gamesByMode: { single: 1, oneDevice: 0, multiDevice: 0 },
+    })
   })
 
   it('survives a reload (stored and read back) and clears games but not the nickname', () => {

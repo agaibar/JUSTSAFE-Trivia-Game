@@ -9,6 +9,7 @@ from accounts.validators import validate_country_code
 # frontend uses to offer Sign in / Forgot your password? (a conscious MVP decision for
 # usability: it lets anyone check whether an address is registered; see backend/README.md).
 DUPLICATE_EMAIL = 'This email is already registered.'
+PRIVACY_NOTICE_REQUIRED = 'To create an account, confirm that you have read the Privacy Notice.'
 EMAIL_REGISTERED = 'email_registered'
 
 
@@ -48,6 +49,13 @@ class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
     display_name = serializers.CharField(max_length=DISPLAY_NAME_MAX_LENGTH, required=False, allow_blank=True)
+    # The person has read the Privacy Notice (a required, unticked box in the form).
+    privacy_notice_accepted = serializers.BooleanField(required=True)
+
+    def validate_privacy_notice_accepted(self, value):
+        if value is not True:
+            raise serializers.ValidationError(PRIVACY_NOTICE_REQUIRED)
+        return value
 
     def validate_email(self, value):
         email = value.strip().lower()

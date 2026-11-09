@@ -7,7 +7,7 @@
 // account-backed history can replace it without changing the screens.
 import { NAME_MAX_LENGTH } from '@/components/quiz/playerNames'
 import { EMPTY_STATISTICS, withGame } from '@/history/gameRecord'
-import type { Statistics } from '@/types/account'
+import type { StatBreakdown, Statistics } from '@/types/account'
 import { GAME_RECORD_VERSION, type GameRecord } from '@/types/gameRecord'
 
 // Only the most recent games are kept, newest first.
@@ -52,7 +52,25 @@ function parseStatistics(value: unknown): Statistics {
     quiz.questionsAnswered,
     quiz.correctAnswers,
   ]
-  return counts.every(isCount) ? (value as unknown as Statistics) : EMPTY_STATISTICS
+  if (!counts.every(isCount)) return EMPTY_STATISTICS
+  return {
+    trivia: { ...(trivia as unknown as Statistics['trivia']), ...parseBreakdown(trivia) },
+    quiz: { ...(quiz as unknown as Statistics['quiz']), ...parseBreakdown(quiz) },
+  }
+}
+
+// Each breakdown kept only if it is well formed (stored before it existed: absent).
+function parseBreakdown(value: Record<string, unknown>): StatBreakdown {
+  const isCounts = (v: unknown): v is Record<string, number> => isObject(v) && Object.values(v).every(isCount)
+  const modes = value.gamesByMode
+  return {
+    gamesByMode:
+      isObject(modes) && [modes.single, modes.oneDevice, modes.multiDevice].every(isCount)
+        ? (modes as unknown as StatBreakdown['gamesByMode'])
+        : undefined,
+    answeredByCategory: isCounts(value.answeredByCategory) ? value.answeredByCategory : undefined,
+    correctByCategory: isCounts(value.correctByCategory) ? value.correctByCategory : undefined,
+  }
 }
 
 // A light check of a stored game: enough that the screens can read it. A game that does

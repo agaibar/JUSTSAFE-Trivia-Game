@@ -1,6 +1,6 @@
 import { useId, useState, type CSSProperties } from 'react'
 import { Backpack, CircleCheckBig, Trophy } from 'lucide-react'
-import { useAutoRead } from '@/accessibility/useAutoRead'
+import { useResultsArrival } from '@/audio/useResultsArrival'
 import ListenButton from '@/components/accessibility/ListenButton'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { defaultPlayerName } from '@/components/quiz/quizText'
@@ -39,7 +39,7 @@ export type TriviaPlayerResult = {
 }
 
 type TriviaPlayersResultViewProps = {
-  // Setup order, never sorted: every player's Kit, not a ranking.
+  // Setup order (each keeps their number); shown from the strongest result (see below).
   players: TriviaPlayerResult[]
   // The player who completed their Kit first (and ended the game). Absent when the game
   // ended with nobody left to play (several devices).
@@ -50,7 +50,9 @@ type TriviaPlayersResultViewProps = {
 }
 
 // The end of a One device Trivia game: who completed the Resilience Kit first,
-// celebrated without ranking anyone, then every player's final Kit in setup order. Each
+// celebrated without ranking anyone, then every player's final Kit — the one who completed
+// it first, then by correct answers (equal: setup order), each with their own number; no
+// positions or podium. Each
 // player's questions open from their card (one player at a time, built only when opened)
 // and, inside, piece by piece as in Single Player — never one long list of everyone.
 function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: TriviaPlayersResultViewProps) {
@@ -62,15 +64,22 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
     const parts = p.pieces.reduce((sum, { piece }) => sum + piece.parts, 0)
     const totalParts = p.pieces.reduce((sum, { piece }) => sum + piece.partsPerPiece, 0)
     // Complete: the four pieces and the final question answered right (only the winner).
-    return { ...p, parts, totalParts, complete: p.id === firstId }
+    const correct = p.pieces.reduce((sum, { stats }) => sum + stats.correct, 0)
+    return { ...p, number: players.indexOf(p) + 1, parts, totalParts, correct, complete: p.id === firstId }
   })
+  // The strongest result first: the Kit completed, then the most correct answers; a stable
+  // sort keeps setup order between equal results.
+  const ordered = [...summary].sort(
+    (a, b) => Number(b.complete) - Number(a.complete) || b.correct - a.correct,
+  )
   // Complete pieces across every player: an achievement of the whole group.
   const piecesCompleted = players.reduce(
     (sum, p) => sum + p.pieces.filter(({ piece }) => piece.state === 'complete').length,
     0,
   )
-  const chunks = playersResultSpeech({ firstName: first?.name, players: summary, piecesCompleted })
-  useAutoRead('result', chunks)
+  const chunks = playersResultSpeech({ firstName: first?.name, players: ordered, piecesCompleted })
+  // "See results": the end-of-game sound (as the Quiz's results), then the reading.
+  useResultsArrival(chunks)
 
   return (
     // Desktop / projection: wider, the player cards side by side.
@@ -108,12 +117,12 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
           <p className="text-base text-muted-foreground">{PLAYERS_REVIEW_HINT}</p>
         </div>
         <ul className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-4">
-          {summary.map((player, index) => (
+          {ordered.map((player, index) => (
             <PlayerCard
               key={player.id}
               index={index}
               player={player}
-              number={index + 1}
+              number={player.number}
               isFirst={player.id === first?.id}
               openCategory={open?.playerId === player.id ? open.categoryId : null}
               // One category open on the whole screen: opening one closes the one that was

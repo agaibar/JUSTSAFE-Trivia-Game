@@ -21,7 +21,11 @@ export type SoundCue =
   | 'timeout'
   | 'reward'
   | 'pieceComplete'
-  // The whole Resilience Kit (the final question answered right).
+  // The Kit's own piece (the case) landing in its centre: the final question answered right.
+  | 'kitPiece'
+  // Entering the final question (the final die appears): anticipation.
+  | 'finalQuestion'
+  // The whole Resilience Kit (the final question answered right), with the celebration.
   | 'kitComplete'
   | 'yourTurn'
   | 'gameComplete'
@@ -272,12 +276,14 @@ export const VARIANT_GROUPS = {
 export type VariantGroup = keyof typeof VARIANT_GROUPS
 export type VariantChoice = Record<VariantGroup, string>
 
-// To be confirmed by the product owner with the Sound lab.
+// Chosen by the product owner with the Sound lab (2026-11-08). Climate Justice's gavel is
+// provisional: a recorded wooden courtroom gavel may replace it later (a recorded sound
+// replaces a cue by its name, sounds.ts).
 export const DEFAULT_VARIANTS: VariantChoice = {
-  roll: 'wood-table',
-  land: 'thud-bounce',
+  roll: 'felt',
+  land: 'felt',
   'climate-justice': 'gavel',
-  'climate-science': 'atmosphere',
+  'climate-science': 'bubbles',
   'extreme-weather': 'wind',
   disinformation: 'ping',
   kitComplete: 'fanfare',
@@ -309,10 +315,12 @@ const pick = (id: CategoryId): Layer[] =>
       return { ...l, length, attack: Math.min(l.attack ?? 0.012, length / 2) }
     })
 
-// After the landing's last hit (or at once with no landing sound), the accent.
+// The landing, then a short silence, then the accent (of the category, or of Choose): two
+// sounds, never heard as one. With no landing sound, the accent at once.
+export const LANDING_GAP = 0.3
 const afterLanding = (accentLayers: Layer[]) => {
   const landing = variant('land')
-  return [...landing, ...shift(accentLayers, landing.length ? Math.min(end(landing), 0.2) + 0.04 : 0)]
+  return [...landing, ...shift(accentLayers, landing.length ? end(landing) + LANDING_GAP : 0)]
 }
 
 const FIXED: Partial<Record<SoundCue, Layer[]>> = {
@@ -338,6 +346,34 @@ const FIXED: Partial<Record<SoundCue, Layer[]>> = {
     frequency,
     wave: 'triangle' as const,
   })),
+  // The piece's own rising call, one step higher, with a bright sparkle on top: special,
+  // still short (the fanfare comes with the celebration).
+  kitPiece: [
+    ...[659, 784, 1047, 1319].map((frequency, i) => ({
+      at: i * 0.07,
+      length: i === 3 ? 0.32 : 0.1,
+      frequency,
+      wave: 'triangle' as const,
+    })),
+    { at: 0.21, length: 0.3, frequency: 1568, wave: 'triangle', level: 0.45 },
+    { at: 0.3, length: 0.18, frequency: 2637, level: 0.2 },
+    { at: 0.38, length: 0.16, frequency: 3136, level: 0.15 },
+  ],
+  // Something important is about to happen, in a good way: a soft swell of air rising
+  // under a climbing call that stops on an open, unresolved note (resolved later by the
+  // Kit's own sounds). About a second.
+  finalQuestion: [
+    { at: 0, length: 0.95, noise: 'bandpass', frequency: 500, to: 2200, q: 1.3, level: 0.3, attack: 0.7 },
+    ...[392, 523, 587].map((frequency, i) => ({
+      at: 0.12 + i * 0.14,
+      length: 0.16,
+      frequency,
+      wave: 'triangle' as const,
+      level: 0.7,
+    })),
+    { at: 0.54, length: 0.46, frequency: 784, wave: 'triangle', level: 0.6, attack: 0.04 },
+    { at: 0.54, length: 0.46, frequency: 1047, level: 0.18, attack: 0.08 },
+  ],
   yourTurn: [
     { at: 0, length: 0.1, frequency: 587 },
     { at: 0.11, length: 0.16, frequency: 880 },
@@ -363,6 +399,8 @@ export const ALL_CUES: SoundCue[] = [
   'timeout',
   'reward',
   'pieceComplete',
+  'kitPiece',
+  'finalQuestion',
   'kitComplete',
   'yourTurn',
   'gameComplete',

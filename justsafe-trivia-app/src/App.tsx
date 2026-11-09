@@ -9,6 +9,7 @@ import EmailLinkPanel from '@/components/account/EmailLinkPanel'
 import ProfilePanel from '@/components/account/ProfilePanel'
 import SaveNotice from '@/components/account/SaveNotice'
 import SignInPanel from '@/components/account/SignInPanel'
+import WelcomeEntryScreen from '@/components/account/WelcomeEntryScreen'
 import type { AutoContinue } from '@/components/game/autoContinueText'
 import GameMenu from '@/components/game/GameMenu'
 import LeaveGameDialog from '@/components/game/LeaveGameDialog'
@@ -119,7 +120,9 @@ function App() {
   const playerOneName = holderName(account.state) ?? (nickname || undefined)
 
   // Contextual tab title (helps screen-reader and multi-tab users).
-  const screenTitle = triviaSession
+  const screenTitle = account.entry
+    ? 'Welcome'
+    : triviaSession
     ? triviaPageTitle(triviaSession)
     : roomFlow
       ? roomFlow.screen === 'join'
@@ -217,6 +220,33 @@ function App() {
     paused: timerPaused,
     onContinue: quiz.continueFrom,
   })
+
+  // How to play, About and the account's forms: the same dialogs over Home and over the
+  // Welcome screen.
+  const sharedDialogs = (
+    <>
+      <HowToPlayPanel open={infoPanel === 'how-to-play'} onOpenChange={(open) => !open && setInfoPanel(null)} />
+      <AboutPanel open={infoPanel === 'about'} onOpenChange={(open) => !open && setInfoPanel(null)} />
+      <SignInPanel />
+      <EmailLinkPanel />
+      <AccountAnnouncer />
+    </>
+  )
+
+  // The first access: the Welcome screen, before (and instead of) Home. Someone who signed
+  // in here before: nothing while the session is checked (signed in: straight to Home).
+  if (account.entry) {
+    // (Opening Sign in checks the session too: the Welcome stays under that dialog.)
+    if (account.state.status === 'checking' && account.screen === null) return <div className="min-h-svh bg-background" />
+    return (
+      <WelcomeEntryScreen
+        onOpenHowToPlay={() => setInfoPanel('how-to-play')}
+        onOpenAbout={() => setInfoPanel('about')}
+      >
+        {sharedDialogs}
+      </WelcomeEntryScreen>
+    )
+  }
 
   return (
     <AppShell
@@ -372,12 +402,8 @@ function App() {
         />
       )}
       <LeaveGameDialog open={isLeaveOpen} onOpenChange={setLeaveOpen} onExit={goHome} />
-      <HowToPlayPanel open={infoPanel === 'how-to-play'} onOpenChange={(open) => !open && setInfoPanel(null)} />
-      <AboutPanel open={infoPanel === 'about'} onOpenChange={(open) => !open && setInfoPanel(null)} />
-      <SignInPanel />
+      {sharedDialogs}
       <ProfilePanel onSignedOut={goHome} />
-      <EmailLinkPanel />
-      <AccountAnnouncer />
       {saving.saveFailed && <SaveNotice onRetry={saving.retrySave} onDismiss={saving.dismissSaveFailure} />}
     </AppShell>
   )

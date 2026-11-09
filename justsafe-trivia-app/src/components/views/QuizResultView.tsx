@@ -1,9 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDown, CircleCheckBig } from 'lucide-react'
-import { useAccessibility } from '@/accessibility/accessibilityContext'
-import { useAutoRead } from '@/accessibility/useAutoRead'
-import { afterCue } from '@/audio/cues'
-import { useSoundCue } from '@/audio/useSoundCue'
+import { useResultsArrival } from '@/audio/useResultsArrival'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLORS } from '@/components/game/categoryColors'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
@@ -291,10 +288,7 @@ function QuizResultView({
     ? quizResultSpeech({ score: players[0].score, pieces: spoken(ordered(players[0].pieces)) })
     : multiplayerResultSpeech(sorted.map((p) => ({ name: p.name, score: p.score, pieces: spoken(ordered(p.pieces)) })))
   // The end of the game: its sound, then the results read aloud (if on), a moment later.
-  const play = useSoundCue()
-  const { settings } = useAccessibility()
-  useEffect(() => play('gameComplete'), [play])
-  useAutoRead('result', chunks, settings.gameSounds ? afterCue('gameComplete') : 0)
+  useResultsArrival(chunks)
 
   return (
     <section aria-labelledby="result-title" className="flex flex-col gap-8">

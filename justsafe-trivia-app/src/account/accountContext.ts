@@ -18,7 +18,8 @@ export interface AccountContextValue {
   check: () => Promise<void>
   // These throw ApiError on failure (the forms turn it into messages: accountText).
   signIn: (email: string, password: string) => Promise<Account>
-  register: (email: string, password: string, displayName: string) => Promise<Account>
+  // `privacyNoticeAccepted`: the person ticked the Privacy Notice box (required).
+  register: (email: string, password: string, displayName: string, privacyNoticeAccepted: boolean) => Promise<Account>
   signOut: () => Promise<void>
   deleteAccount: (password: string) => Promise<void>
   updateProfile: (changes: ProfileChanges) => Promise<Profile>
@@ -35,6 +36,10 @@ export interface AccountContextValue {
   openScreen: (screen: AccountScreen | null) => void
   // The last change of account, for a polite announcement ("You are signed in.").
   announcement: string
+  // The first access (nobody signed in): the Welcome screen is shown before Home, with
+  // Continue as a guest, Sign in and Create account. Ends by itself once signed in.
+  entry: boolean
+  leaveEntry: () => void
 }
 
 export const AccountContext = createContext<AccountContextValue | null>(null)

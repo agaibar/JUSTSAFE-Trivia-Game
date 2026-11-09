@@ -47,9 +47,9 @@ import type { TriviaSession } from '@/types/trivia'
 
 // With reduced motion the reward lands with the answer: its sound waits for the answer's.
 const REWARD_AFTER_ANSWER_MS = 400
-// The final question answered right: the verdict and the gold Kit first, then the
-// celebration — once the explanation has been read aloud, and never sooner than this.
-const CELEBRATION_AFTER_MS = 2500
+// The final question answered right, without the golden piece's flight (not expected): the
+// celebration once the explanation has been read aloud, and never sooner than this.
+const CELEBRATION_AFTER_MS = 3000
 
 // Several devices (Multiplayer, RoomView): the game runs on the server and this device is
 // one of its players.
@@ -132,10 +132,16 @@ function TriviaGame({
       return category ? [{ category, item }] : []
     })
   // The reward event of the last answer, while its learning state is shown: whose Kit
-  // (always the player who answered), which piece, a new part or a completed piece.
+  // (always the player who answered), which piece, a new part or a completed piece — or,
+  // for the final question answered right, the Kit's core itself.
   const reward = session.phase === 'feedback' ? triviaRewardForLastAnswer(session, player.id) : undefined
   const answeredBy = session.answers.at(-1)?.playerId ?? player.id
-  const rewardCategory = reward?.kind === 'part' ? categoryOf(reward.piece.categoryId) : undefined
+  const rewardCategory =
+    reward?.kind === 'part'
+      ? categoryOf(reward.piece.categoryId)
+      : reward?.kind === 'final' && reward.correct
+        ? categoryOf(session.answers.at(-1)?.categoryId)
+        : undefined
   const rewardEvent: RewardFlightEvent | undefined =
     reward?.kind === 'part' && rewardCategory
       ? {
@@ -147,19 +153,22 @@ function TriviaGame({
           index: session.config.categoryIds.indexOf(reward.piece.categoryId),
           part: reward.piece.parts - 1,
         }
-      : undefined
+      : reward?.kind === 'final' && rewardCategory
+        ? { key: `${session.turnIndex}`, playerId: answeredBy, category: rewardCategory, kind: 'kit', index: -1, part: -1 }
+        : undefined
   // While the reward flies, its piece still shows the state before the answer; it
   // updates (with its pop) when the reward lands. Reduced motion: no flight, at once.
   const flying = rewardEvent !== undefined && !reducedMotion() && landedKey !== rewardEvent.key
 
   // The reward's sound as it lands in the Kit (a part, or a piece completed — the fourth
-  // one too: the complete Kit has its own sound later, with the celebration). With reduced
-  // motion it lands at once: a moment after the answer's own sound, not over it.
+  // one too — or the Kit's core: the complete Kit has its own fanfare later, with the
+  // celebration). With reduced motion it lands at once: a moment after the answer's own
+  // sound, not over it.
   const play = useSoundCue()
   const landedReward = rewardEvent && !flying ? `${rewardEvent.key}:${rewardEvent.kind}` : null
   useEffect(() => {
     if (!landedReward) return
-    const cue = landedReward.endsWith(':complete') ? 'pieceComplete' : 'reward'
+    const cue = landedReward.endsWith(':part') ? 'reward' : landedReward.endsWith(':kit') ? 'kitPiece' : 'pieceComplete'
     const timer = setTimeout(() => play(cue), reducedMotion() ? REWARD_AFTER_ANSWER_MS : 0)
     return () => clearTimeout(timer)
   }, [landedReward, play])
@@ -167,22 +176,32 @@ function TriviaGame({
   // A player's own Kit (each player has one; nothing is shared).
   const kitOf = (playerId: string) =>
     withCategory(triviaKit(session, playerId)).map(({ category, item }) => {
-      const pending = flying && rewardEvent?.playerId === playerId && rewardEvent.category.id === category.id
+      const pending =
+        flying && rewardEvent?.kind !== 'kit' && rewardEvent?.playerId === playerId && rewardEvent.category.id === category.id
       return { category, piece: pending ? pieceBefore(item) : item }
     })
   const kit = kitOf(player.id)
 
-  // The final question answered right ends the game: its verdict, the Kit's core in gold
-  // and its explanation first; the celebration (with the complete Kit's sound) opens over
-  // that learning state once the explanation has been read aloud (automatic reading or
-  // Listen), and never before CELEBRATION_AFTER_MS — so sound and voice never overlap.
+  // The final question answered right ends the game: its verdict and the golden piece
+  // flying into the Kit at once; the celebration (with the complete Kit's fanfare, then its
+  // reading) opens as soon as the piece's own sound is over — it does not wait for the
+  // explanation, which is not read automatically meanwhile (readOnOpen) and is read on
+  // "Back to the explanation". Sounds one after another, never over each other or a voice.
   const completedBy = getKitCompletedBy(session)
   const won = completedBy !== undefined
-  // The turn whose celebration is due (it stays open once open: its own reading then
-  // replaces the explanation's).
+  // The turn whose celebration is due (it stays open once open).
   const [celebrationDue, setCelebrationDue] = useState<number | null>(null)
+  const kitFlight = won && rewardEvent?.kind === 'kit'
   useEffect(() => {
-    if (!won) return
+    if (!kitFlight || flying) return
+    const turnIndex = session.turnIndex
+    // Landed (reduced motion: with the answer, its sound a moment later).
+    const delay = (reducedMotion() ? REWARD_AFTER_ANSWER_MS : 0) + afterCue('kitPiece')
+    const timer = setTimeout(() => setCelebrationDue(turnIndex), delay)
+    return () => clearTimeout(timer)
+  }, [kitFlight, flying, session.turnIndex])
+  useEffect(() => {
+    if (!won || kitFlight) return
     const turnIndex = session.turnIndex
     const readingFeedback = () => {
       const state = speech.getState()
@@ -202,7 +221,7 @@ function TriviaGame({
       clearTimeout(timer)
       unsubscribe?.()
     }
-  }, [won, session.turnIndex])
+  }, [won, kitFlight, session.turnIndex])
   const celebrating = won && celebrationDue === session.turnIndex && celebrationClosed !== session.turnIndex
   // Closing it with OK returns to the last explanation: like any closed dialog, it may be
   // read again from the beginning if automatic reading is on (see useAutoRead).
@@ -240,7 +259,10 @@ function TriviaGame({
   }
 
   // The landed reward's piece pops (a bigger pop and glow for a completed piece).
-  const highlight = rewardEvent && !flying ? { categoryId: rewardEvent.category.id, kind: rewardEvent.kind } : undefined
+  const highlight =
+    rewardEvent && rewardEvent.kind !== 'kit' && !flying
+      ? { categoryId: rewardEvent.category.id, kind: rewardEvent.kind }
+      : undefined
 
   // One device: who is playing, everywhere (players panel, the Kit row's owner, the turn
   // said by each screen's heading and reading).
@@ -250,7 +272,8 @@ function TriviaGame({
   // The four pieces: this turn rolls the final die (the final question). Once answered
   // right, the Kit is complete (its core lights up in gold).
   const finalTurn = session.turn?.final === true || (session.phase === 'roll' && isInFinal(session, player.id))
-  const kitCore = won ? 'complete' : isInFinal(session, player.id) ? 'final' : undefined
+  // The core lights up in gold as the Kit's own reward lands in it (at once with reduced motion).
+  const kitCore = won && !flying ? 'complete' : won || isInFinal(session, player.id) ? 'final' : undefined
 
   // One layout, composed per screen size:
   // - phones and tablets: one column — players (One device), the active Kit sticky at
@@ -279,7 +302,9 @@ function TriviaGame({
         playerId={player.id}
         pieces={kit}
         highlight={highlight}
-        activeCategoryId={session.turn?.categoryId}
+        // The final question is the Kit's own challenge: its four complete pieces stay as
+        // they are (no category raised as if still in play).
+        activeCategoryId={finalTurn ? undefined : session.turn?.categoryId}
         besideDie={session.phase === 'roll' || session.phase === 'rolled'}
         core={kitCore}
         owner={multiplayer ? { name: player.name, number: session.playerIndex + 1, others: !yours } : undefined}
@@ -315,8 +340,13 @@ function TriviaGame({
             roll={session.turn?.roll}
             final={finalTurn}
             turnLabel={turn}
+            // Not before the final die: its own screen says what comes next.
             rollAgain={
-              multiplayer && !waitingFor && lastAnswer?.isCorrect === true && lastAnswer.playerId === player.id
+              multiplayer &&
+              !waitingFor &&
+              !finalTurn &&
+              lastAnswer?.isCorrect === true &&
+              lastAnswer.playerId === player.id
             }
             waitingFor={waitingFor}
             choice={
@@ -354,6 +384,7 @@ function TriviaGame({
     const nextLabel = nextActionLabel({
       multiplayer,
       next: next && { name: next.name, samePlayer: next.id === player.id },
+      toFinal: next !== undefined && next.id === player.id && isInFinal(session, player.id),
     })
     return (
       // The question arrives from the die (roll → reveal → question). Confirming keeps the
@@ -387,8 +418,10 @@ function TriviaGame({
               // A reward flies to the Kit: the reading waits for its sound as it lands.
               readingDelayMs: rewardEvent
                 ? (reducedMotion() ? REWARD_AFTER_ANSWER_MS : MOTION.rewardAppear + MOTION.rewardHold + MOTION.rewardFly) +
-                  afterCue(rewardEvent.kind === 'complete' ? 'pieceComplete' : 'reward')
+                  afterCue(rewardEvent.kind === 'part' ? 'reward' : rewardEvent.kind === 'kit' ? 'kitPiece' : 'pieceComplete')
                 : undefined,
+              // The final answer: the celebration is read first; this explanation on its return.
+              readOnOpen: !kitFlight,
             }
           }
           waitingFor={waitingFor}

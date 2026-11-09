@@ -3,6 +3,7 @@ import { useAccount } from '@/account/accountContext'
 import {
   ACCOUNT_PURPOSE,
   ACCOUNTS_UNAVAILABLE,
+  BACK_TO_CREATE_ACCOUNT,
   BACK_TO_SIGN_IN,
   CHECK_EMAIL_PLAY,
   CHECK_EMAIL_TITLE,
@@ -17,6 +18,8 @@ import {
   RESET_LINK_SENT,
   SEND_RESET_LINK,
   VERIFICATION_SENT,
+  CONFIRM_EMAIL_HINT,
+  CONFIRM_EMAIL_LABEL,
   CONFIRM_PASSWORD_LABEL,
   CONTINUE_AS_GUEST,
   CREATE_ACCOUNT_BUTTON,
@@ -31,6 +34,7 @@ import {
   NEW_HERE,
   PASSWORD_HINT,
   PASSWORD_LABEL,
+  PRIVACY_NOTICE_TITLE,
   registrationErrors,
   SHOW_PASSWORD,
   SIGN_IN_BUTTON,
@@ -39,9 +43,13 @@ import {
   TRY_AGAIN_BUTTON,
 } from '@/account/accountText'
 import FormMessage from '@/components/account/FormMessage'
+import GuestConfirmDialog from '@/components/account/GuestConfirmDialog'
+import PrivacyAcknowledgement from '@/components/account/PrivacyAcknowledgement'
 import TextField from '@/components/account/TextField'
+import PrivacyNoticeContent from '@/components/info/PrivacyNoticeContent'
 import ScreenDialog from '@/components/layout/ScreenDialog'
 import { Button } from '@/components/ui/button'
+import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 
 type Mode = 'sign-in' | 'create-account'
 type PanelScreen = Mode | 'forgot-password' | 'check-email'
@@ -58,7 +66,17 @@ const TITLES: Record<PanelScreen, string> = {
 // place. Nothing here is required to play: Back or "Continue as a guest" return to the
 // game. When the backend cannot be reached, it says so plainly.
 function SignInPanel() {
-  const { state, check, screen, openScreen } = useAccount()
+  const { state, check, screen, openScreen, leaveEntry } = useAccount()
+  // "Continue as a guest": confirmed first, as on the Welcome screen (GuestConfirmDialog,
+  // over this dialog: Cancel or Escape finds the form as it was); then on to Home as a
+  // guest.
+  const [confirmingGuest, setConfirmingGuest] = useState(false)
+  const asGuest = () => setConfirmingGuest(true)
+  const continueAsGuest = () => {
+    setConfirmingGuest(false)
+    openScreen(null)
+    leaveEntry()
+  }
   const panel = screen !== null && screen in TITLES ? (screen as PanelScreen) : null
   const open = panel !== null
   const mode: Mode = panel === 'create-account' ? 'create-account' : 'sign-in'
@@ -73,6 +91,11 @@ function SignInPanel() {
       setTypedEmail('')
     }
   }, [open])
+  // Creating an account: the Privacy Notice shown in place of the form (which keeps what
+  // was typed), until "Back to create account".
+  const [readingNotice, setReadingNotice] = useState(false)
+  useEffect(() => setReadingNotice(false), [panel])
+  const reading = readingNotice && panel === 'create-account'
 
   // Opening: ask the backend (availability, and the CSRF cookie the forms need).
   useEffect(() => {
@@ -95,8 +118,10 @@ function SignInPanel() {
     <ScreenDialog
       open={open}
       onOpenChange={(next) => !next && openScreen(null)}
-      title={panel ? TITLES[panel] : SIGN_IN_TITLE}
-      description={panel === 'sign-in' || panel === 'create-account' ? ACCOUNT_PURPOSE : undefined}
+      title={reading ? PRIVACY_NOTICE_TITLE : panel ? TITLES[panel] : SIGN_IN_TITLE}
+      description={!reading && (panel === 'sign-in' || panel === 'create-account') ? ACCOUNT_PURPOSE : undefined}
+      onBack={reading ? () => setReadingNotice(false) : undefined}
+      backLabel={reading ? BACK_TO_CREATE_ACCOUNT : undefined}
     >
       {panel === 'check-email' ? (
         <CheckEmail onContinue={() => openScreen(null)} />
@@ -111,7 +136,7 @@ function SignInPanel() {
             <Button size="touch" variant="outline" onClick={() => void check()}>
               {TRY_AGAIN_BUTTON}
             </Button>
-            <Button size="touch" onClick={() => openScreen(null)}>
+            <Button size="touch" aria-haspopup="dialog" onClick={asGuest}>
               {CONTINUE_AS_GUEST}
             </Button>
           </div>
@@ -128,9 +153,12 @@ function SignInPanel() {
             setTypedEmail(email)
             go(next)
           }}
-          onGuest={() => openScreen(null)}
+          onGuest={asGuest}
+          readingNotice={reading}
+          onReadNotice={setReadingNotice}
         />
       )}
+      <GuestConfirmDialog open={confirmingGuest} onOpenChange={setConfirmingGuest} onContinue={continueAsGuest} />
     </ScreenDialog>
   )
 }
@@ -142,12 +170,23 @@ type AccountFormProps = {
   // Moves to another step, taking the email typed so far.
   onSwitch: (screen: PanelScreen, email: string) => void
   onGuest: () => void
+  // Creating an account: the Privacy Notice is shown instead of the form.
+  readingNotice: boolean
+  onReadNotice: (reading: boolean) => void
 }
 
-function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest }: AccountFormProps) {
+function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readingNotice, onReadNotice }: AccountFormProps) {
   const { signIn, register } = useAccount()
   const creating = mode === 'create-account'
-  const [values, setValues] = useState({ email: initialEmail, password: '', confirm: '', displayName: '' })
+  const [values, setValues] = useState({
+    email: initialEmail,
+    confirmEmail: '',
+    password: '',
+    confirm: '',
+    displayName: '',
+  })
+  // Creating an account: the Privacy Notice box, never ticked in advance.
+  const [privacyNoticeAccepted, setPrivacyNoticeAccepted] = useState(false)
   // Creating an account with an email that already has one: offer the way forward.
   const [registered, setRegistered] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -157,12 +196,34 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest }: Acco
   const emailRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const formErrorRef = useRef<HTMLParagraphElement>(null)
+  const confirmEmailRef = useRef<HTMLInputElement>(null)
+  const noticeButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (focusEmail) emailRef.current?.focus()
     // On mount only (this form is remounted for each mode).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Back from the Privacy Notice: the focus returns to "Read the Privacy Notice".
+  const wasReading = useRef(false)
+  useEffect(() => {
+    if (wasReading.current && !readingNotice) noticeButtonRef.current?.focus()
+    wasReading.current = readingNotice
+  }, [readingNotice])
+
+  // Confirm email is typed, never pasted or dropped (a typing mistake copied twice would
+  // pass): paste and drop events are refused, and so is any other input that inserts a
+  // pasted text (e.g. a phone keyboard's clipboard: `beforeinput`).
+  useEffect(() => {
+    const input = confirmEmailRef.current
+    if (!input) return
+    const refuse = (event: InputEvent) => {
+      if (event.inputType.startsWith('insertFromPaste') || event.inputType === 'insertFromDrop') event.preventDefault()
+    }
+    input.addEventListener('beforeinput', refuse)
+    return () => input.removeEventListener('beforeinput', refuse)
+  }, [creating, readingNotice])
 
   const set = (field: keyof typeof values) => (value: string) => setValues((v) => ({ ...v, [field]: value }))
 
@@ -173,16 +234,16 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest }: Acco
     event.preventDefault()
     setFormError(undefined)
     setRegistered(false)
-    const found = creating ? registrationErrors(values) : signInErrors(values)
+    const found = creating ? registrationErrors({ ...values, privacyNoticeAccepted }) : signInErrors(values)
     setErrors(found)
     if (Object.keys(found).length > 0) return focusFirstError()
     setBusy(true)
     try {
       const email = values.email.trim()
-      if (creating) await register(email, values.password, values.displayName.trim())
+      if (creating) await register(email, values.password, values.displayName.trim(), privacyNoticeAccepted)
       else await signIn(email, values.password)
     } catch (error) {
-      const messages = formErrors(error, ['email', 'password', 'display_name'])
+      const messages = formErrors(error, ['email', 'password', 'display_name', 'privacy_notice_accepted'])
       setErrors(messages.fields)
       setFormError(messages.form)
       setRegistered(creating && isEmailRegistered(error))
@@ -192,6 +253,8 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest }: Acco
       setBusy(false)
     }
   }
+
+  if (creating && readingNotice) return <PrivacyNoticeStep />
 
   return (
     <form ref={formRef} noValidate onSubmit={submit} className="flex max-w-md flex-col gap-5">
@@ -216,6 +279,23 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest }: Acco
           <LinkButton onClick={() => onSwitch('sign-in', values.email)}>{SIGN_IN_BUTTON}</LinkButton>
           <LinkButton onClick={() => onSwitch('forgot-password', values.email)}>{FORGOT_PASSWORD_LINK}</LinkButton>
         </p>
+      )}
+      {creating && (
+        <TextField
+          label={CONFIRM_EMAIL_LABEL}
+          hint={CONFIRM_EMAIL_HINT}
+          type="email"
+          // Typed again by hand: no suggestions from the browser either.
+          autoComplete="off"
+          inputMode="email"
+          value={values.confirmEmail}
+          onChange={set('confirmEmail')}
+          onPaste={(event) => event.preventDefault()}
+          onDrop={(event) => event.preventDefault()}
+          error={errors.confirm_email}
+          inputRef={confirmEmailRef}
+          maxLength={254}
+        />
       )}
       <TextField
         label={PASSWORD_LABEL}
@@ -258,6 +338,24 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest }: Acco
           maxLength={DISPLAY_NAME_MAX}
         />
       )}
+      {creating && (
+        <PrivacyAcknowledgement
+          checked={privacyNoticeAccepted}
+          onChange={(checked) => {
+            setPrivacyNoticeAccepted(checked)
+            // Ticked: its error goes at once.
+            if (checked)
+              setErrors((current) => {
+                const rest = { ...current }
+                delete rest.privacy_notice_accepted
+                return rest
+              })
+          }}
+          onReadNotice={() => onReadNotice(true)}
+          noticeButtonRef={noticeButtonRef}
+          error={errors.privacy_notice_accepted}
+        />
+      )}
 
       <Button type="submit" size="touch" disabled={busy} className="self-start sm:min-w-48">
         {creating ? CREATE_ACCOUNT_BUTTON : SIGN_IN_BUTTON}
@@ -276,10 +374,25 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest }: Acco
           </LinkButton>
         </p>
         <p>
-          <LinkButton onClick={onGuest}>{CONTINUE_AS_GUEST}</LinkButton>
+          <LinkButton onClick={onGuest} dialog>
+            {CONTINUE_AS_GUEST}
+          </LinkButton>
         </p>
       </div>
     </form>
+  )
+}
+
+// The Privacy Notice within Create account, in place of the form (which keeps what was
+// typed). One way back, always in view: the dialog's header ("Back to create account",
+// Escape too). Reading it ticks nothing: the box is ticked, or not, in the form itself.
+function PrivacyNoticeStep() {
+  // The focus starts on the notice, so it is read from its beginning.
+  const startRef = useFocusOnMount<HTMLDivElement>()
+  return (
+    <div ref={startRef} tabIndex={-1} className="max-w-prose outline-none">
+      <PrivacyNoticeContent headingLevel={3} />
+    </div>
   )
 }
 
@@ -386,10 +499,12 @@ function ForgotPasswordForm({ initialEmail, focusEmail, onBack }: ForgotPassword
   )
 }
 
-function LinkButton({ onClick, children }: { onClick: () => void; children: string }) {
+// dialog: it opens one (the guest confirmation).
+function LinkButton({ onClick, dialog, children }: { onClick: () => void; dialog?: boolean; children: string }) {
   return (
     <button
       type="button"
+      aria-haspopup={dialog ? 'dialog' : undefined}
       onClick={onClick}
       className="inline-flex min-h-11 items-center rounded-md px-1 text-base font-semibold text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >

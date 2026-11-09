@@ -8,6 +8,7 @@ import {
   currentVariants,
   DEFAULT_VARIANTS,
   landingCue,
+  LANDING_GAP,
   VARIANT_GROUPS,
   type VariantGroup,
 } from '@/audio/cues'
@@ -72,7 +73,8 @@ describe('game sounds', () => {
   })
 
   it("are short: under a second (the complete Kit's celebration about 1.5 s), the answers' about half a second", () => {
-    for (const cue of ALL_CUES) expect(cueLength(cue), cue).toBeLessThanOrEqual(cue === 'kitComplete' ? 1.6 : 1.05)
+    const limit = (cue: SoundCue) => (cue === 'kitComplete' ? 1.6 : cue.startsWith('land') ? 1.15 : 1.05)
+    for (const cue of ALL_CUES) expect(cueLength(cue), cue).toBeLessThanOrEqual(limit(cue))
     for (const cue of ['correct', 'learning', 'timeout', 'reward'] as const) expect(cueLength(cue)).toBeLessThanOrEqual(0.62)
     // A category picked on the Choose screen: its accent, very short.
     for (const id of ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation'] as const) {
@@ -91,6 +93,26 @@ describe('game sounds', () => {
       const layers = cueLayers(cue)
       expect(layers.slice(0, land.length)).toEqual(land)
       expect(layers.length).toBeGreaterThan(land.length)
+    }
+  })
+
+  it("give the Kit's own piece (the final question) its own short sound, unlike a category piece's", () => {
+    expect(cueLayers('kitPiece')).not.toEqual(cueLayers('pieceComplete'))
+    expect(cueLength('kitPiece')).toBeLessThanOrEqual(0.62)
+  })
+
+  it('give entering the final question its own short anticipation, unlike the turn chime', () => {
+    expect(cueLayers('finalQuestion')).not.toEqual(cueLayers('yourTurn'))
+    expect(cueLength('finalQuestion')).toBeLessThanOrEqual(1.05)
+  })
+
+  it('separate the landing and its accent by a short silence, on every landing', () => {
+    const land = cueLayers('land')
+    const landEnd = Math.max(...land.map((l) => l.at + l.length))
+    for (const cue of [...(['climate-science', 'extreme-weather', 'climate-justice', 'disinformation'] as const).map(landingCue), 'landChoose' as const]) {
+      const accentStart = Math.min(...cueLayers(cue).slice(land.length).map((l) => l.at))
+      expect(accentStart - landEnd, cue).toBeCloseTo(LANDING_GAP)
+      expect(LANDING_GAP).toBeGreaterThanOrEqual(0.2)
     }
   })
 
@@ -116,6 +138,18 @@ describe('sound variants (compared in the Sound lab)', () => {
     for (const name of Object.keys(VARIANT_GROUPS.roll).filter((n) => n !== 'classic')) {
       expect(VARIANT_GROUPS.roll[name].every((l) => 'noise' in l), name).toBe(true)
     }
+  })
+
+  it("the game's defaults are the product owner's choices", () => {
+    expect(DEFAULT_VARIANTS).toEqual({
+      roll: 'felt',
+      land: 'felt',
+      'climate-justice': 'gavel',
+      'climate-science': 'bubbles',
+      'extreme-weather': 'wind',
+      disinformation: 'ping',
+      kitComplete: 'fanfare',
+    })
   })
 
   it('every default exists, and a variant tried in the game replaces only its own cue', () => {

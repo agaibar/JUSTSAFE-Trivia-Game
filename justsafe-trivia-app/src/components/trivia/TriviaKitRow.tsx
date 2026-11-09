@@ -134,6 +134,8 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, be
       {core && (
         <p
           key={core}
+          data-kit-status=""
+          data-player-id={playerId}
           className={cn(
             'trivia-kit-status mt-1.5 flex items-center justify-center gap-1.5 rounded-full border-2 px-2 py-0.5 text-sm font-bold sm:mt-2 lg:mt-3 lg:text-base',
             core === 'complete' ? 'border-reward-border bg-reward text-foreground' : 'border-reward-border bg-card text-reward-foreground',

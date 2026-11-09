@@ -202,11 +202,41 @@ describe('form checks', () => {
   })
 
   it('create account: email, 8+ characters, the same password twice, an optional short name', () => {
-    const ok = { email: 'maria@example.org', password: 'long-enough', confirm: 'long-enough', displayName: '' }
+    const ok = {
+      email: 'maria@example.org',
+      confirmEmail: 'maria@example.org',
+      password: 'long-enough',
+      confirm: 'long-enough',
+      displayName: '',
+      privacyNoticeAccepted: true,
+    }
     expect(registrationErrors(ok)).toEqual({})
+    // The Privacy Notice box is required: unticked, no account.
+    expect(registrationErrors({ ...ok, privacyNoticeAccepted: false })).toEqual({
+      privacy_notice_accepted: 'To create an account, confirm that you have read the Privacy Notice.',
+    })
     expect(Object.keys(registrationErrors({ ...ok, password: 'short', confirm: 'short' }))).toEqual(['password'])
     expect(Object.keys(registrationErrors({ ...ok, confirm: 'different' }))).toEqual(['confirm'])
     expect(Object.keys(registrationErrors({ ...ok, displayName: 'x'.repeat(41) }))).toEqual(['display_name'])
+  })
+
+  it('create account: the email typed twice, exactly the same', () => {
+    const ok = {
+      email: 'maria@example.org',
+      confirmEmail: 'maria@example.org',
+      password: 'long-enough',
+      confirm: 'long-enough',
+      displayName: '',
+      privacyNoticeAccepted: true,
+    }
+    expect(registrationErrors({ ...ok, confirmEmail: '' })).toEqual({ confirm_email: 'Type your email again to confirm it.' })
+    expect(registrationErrors({ ...ok, confirmEmail: 'maria@example.com' })).toEqual({
+      confirm_email: 'The two emails are not the same.',
+    })
+    expect(registrationErrors({ ...ok, confirmEmail: 'Maria@example.org' })).toHaveProperty('confirm_email')
+    expect(registrationErrors({ ...ok, confirmEmail: ' maria@example.org ' })).toEqual({})
+    // The format is still checked on the email itself.
+    expect(Object.keys(registrationErrors({ ...ok, email: 'maria', confirmEmail: 'maria' }))).toEqual(['email'])
   })
 
   it('forgot password needs an email; a new password needs 8+ characters, twice', () => {

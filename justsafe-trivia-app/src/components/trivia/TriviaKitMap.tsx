@@ -112,7 +112,7 @@ function TriviaKitMap({ pieces, playerId, activeCategoryId, highlight, core, cla
           </g>
         )
       })}
-      <g className="trivia-kit-core">
+      <g className="trivia-kit-core" data-kit-core="" data-player-id={playerId}>
         <circle r={KIT_CORE - 3} />
         {core === 'final' ? (
           <CircleHelp x={-12} y={-12} width={24} height={24} strokeWidth={2} />

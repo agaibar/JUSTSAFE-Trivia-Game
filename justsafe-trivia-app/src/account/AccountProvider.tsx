@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AccountContext, type AccountScreen } from '@/account/accountContext'
 import {
+  entryDue,
+  entryShownThisVisit,
   parseAccountLink,
   initialAccountState,
+  rememberEntryShown,
   rememberSignedIn,
   stateAfterSessionCheck,
   wasSignedInHere,
@@ -10,6 +13,7 @@ import {
   type AccountState,
 } from '@/account/accountState'
 import { ACCOUNT_DELETED, SIGNED_IN, SIGNED_OUT } from '@/account/accountText'
+import { parseJoinLink } from '@/multiplayer/roomCode'
 import * as api from '@/services/accountApi'
 import { ApiError } from '@/services/apiClient'
 import type { Account, Profile } from '@/types/account'
@@ -23,7 +27,20 @@ function AccountProvider({ children }: { children: ReactNode }) {
   // is opened in a tab where the app is already running (only the #fragment changes). The
   // token is then removed from the address bar and the history entry.
   const [link, setLink] = useState(() => takeAccountLink())
+  // The first access (nobody signed in): the Welcome screen before Home. Someone who signed
+  // in here before waits for the session check (App shows nothing meanwhile): signed in,
+  // straight to Home.
+  const [entryPending] = useState(() =>
+    entryDue({
+      shownThisVisit: entryShownThisVisit(),
+      openedFromLink: link !== null || (typeof window !== 'undefined' && parseJoinLink(window.location.hash) !== null),
+    }),
+  )
   const [screen, openScreen] = useState<AccountScreen | null>(link?.kind ?? null)
+  const [entry, setEntry] = useState(entryPending)
+  useEffect(() => {
+    if (entry) rememberEntryShown()
+  }, [entry])
   useEffect(() => {
     const onHashChange = () => {
       const found = takeAccountLink()
@@ -36,21 +53,28 @@ function AccountProvider({ children }: { children: ReactNode }) {
   }, [])
   const [announcement, setAnnouncement] = useState('')
 
+  // A new account state; signed in (at start-up, or from the Welcome's Sign in / Create
+  // account): the Welcome screen is over, on to Home.
+  const settle = useCallback((next: AccountState) => {
+    setState(next)
+    if (next.status === 'authenticated') setEntry(false)
+  }, [])
+
   const check = useCallback(async () => {
     setState((prev) => (prev.status === 'authenticated' ? prev : { status: 'checking' }))
-    setState(await sessionState())
-  }, [])
+    settle(await sessionState())
+  }, [settle])
 
   // Only someone who signed in on this device before is checked at start-up (the state
   // already says "checking"): a guest sends nothing.
   useEffect(() => {
     if (!signedInBefore) return
     let current = true
-    void sessionState().then((next) => current && setState(next))
+    void sessionState().then((next) => current && settle(next))
     return () => {
       current = false
     }
-  }, [signedInBefore])
+  }, [signedInBefore, settle])
 
   // Keep the device hint in step (an unreachable backend changes nothing).
   useEffect(() => {
@@ -58,11 +82,14 @@ function AccountProvider({ children }: { children: ReactNode }) {
     if (state.status === 'guest') rememberSignedIn(false)
   }, [state.status])
 
-  const signedIn = useCallback((account: Account) => {
-    setState({ status: 'authenticated', account })
-    setAnnouncement(SIGNED_IN)
-    return account
-  }, [])
+  const signedIn = useCallback(
+    (account: Account) => {
+      settle({ status: 'authenticated', account })
+      setAnnouncement(SIGNED_IN)
+      return account
+    },
+    [settle],
+  )
 
   const withProfile = useCallback((profile: Profile) => {
     setState((prev) => (prev.status === 'authenticated' ? { ...prev, account: { ...prev.account, profile } } : prev))
@@ -74,8 +101,8 @@ function AccountProvider({ children }: { children: ReactNode }) {
       state,
       check,
       signIn: async (email: string, password: string) => signedIn(await api.signIn({ email, password })),
-      register: async (email: string, password: string, displayName: string) => {
-        const account = signedIn(await api.register({ email, password, displayName }))
+      register: async (email: string, password: string, displayName: string, privacyNoticeAccepted: boolean) => {
+        const account = signedIn(await api.register({ email, password, displayName, privacyNoticeAccepted }))
         // Same update as the sign-in: the dialog goes straight to "Check your email".
         openScreen('check-email')
         return account
@@ -114,8 +141,10 @@ function AccountProvider({ children }: { children: ReactNode }) {
       screen,
       openScreen,
       announcement,
+      entry,
+      leaveEntry: () => setEntry(false),
     }),
-    [state, check, signedIn, withProfile, screen, announcement, link],
+    [state, check, signedIn, withProfile, screen, announcement, link, entry],
   )
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>

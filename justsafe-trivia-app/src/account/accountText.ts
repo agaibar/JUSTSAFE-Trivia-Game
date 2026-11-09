@@ -13,6 +13,18 @@ export const SIGN_IN_OR_CREATE = 'Sign in or create an account'
 export const signedInAs = (name: string) => `Signed in as ${name}.`
 export const CONTINUE_AS_GUEST = 'Continue as a guest'
 
+// The first access (no account session): the Welcome screen with the three ways in, never an
+// obligation — playing as a guest is the first choice.
+export const ENTRY_TITLE = 'Welcome to JUSTSAFE Trivia'
+export const ENTRY_INTRO = 'Explore climate knowledge, learn and build your resilience.'
+export const ENTRY_GUEST_HINT = 'Play now. Your games are kept on this device.'
+export const ENTRY_SIGN_IN_HINT = 'Use your JUSTSAFE Trivia account.'
+export const ENTRY_CREATE_HINT = 'Save your finished games and see your progress.'
+// Going on as a guest from the Welcome screen, confirmed (where the games are kept).
+export const GUEST_CONFIRM_TITLE = 'Continue as a guest?'
+export const GUEST_CONFIRM_EXPLANATION =
+  'Your games and progress will be saved on this device. You can sign in or create an account later.'
+
 // Welcome, under the ways to play: only the state of the session (the header holds the
 // actions). "Signed in as Adrián · Email not verified" / "Signed in as Adrián" /
 // "Playing as a guest · Rixitos" (the device's nickname, if set; then the Sign in link) /
@@ -37,6 +49,10 @@ export const SIGN_OUT_EXPLANATION = 'You will be signed out, but your account an
 // --- Forms ---
 
 export const EMAIL_LABEL = 'Email'
+// Creating an account: the email typed a second time, to catch a typing mistake (it is not
+// a proof of the address: the verification email does that).
+export const CONFIRM_EMAIL_LABEL = 'Confirm email'
+export const CONFIRM_EMAIL_HINT = 'Type your email again. Pasting is turned off in this field.'
 export const PASSWORD_LABEL = 'Password'
 export const CONFIRM_PASSWORD_LABEL = 'Confirm password'
 export const PASSWORD_HINT = 'At least 8 characters. Avoid common words or only numbers.'
@@ -45,6 +61,17 @@ export const DISPLAY_NAME_LABEL = 'Display name (optional)'
 export const DISPLAY_NAME_HINT = 'How your name appears in the game.'
 export const SIGN_IN_BUTTON = 'Sign in'
 export const CREATE_ACCOUNT_BUTTON = 'Create account'
+
+// Creating an account: the Privacy Notice acknowledgement (a required, unticked box). The
+// notice itself is a placeholder until the data protection review (PrivacyNoticePage).
+export const PRIVACY_NOTICE_TITLE = 'Privacy Notice'
+// The same version string as the backend's (backend/accounts/services.py).
+export const PRIVACY_NOTICE_VERSION = 'draft-2026-11'
+export const PRIVACY_ACK_LABEL = 'I have read the Privacy Notice and understand how my account data will be used.'
+export const PRIVACY_ACK_REQUIRED = 'Required to create an account.'
+export const PRIVACY_NOTICE_LINK = 'Read the Privacy Notice'
+export const BACK_TO_CREATE_ACCOUNT = 'Back to create account'
+export const PRIVACY_ACK_ERROR = 'To create an account, confirm that you have read the Privacy Notice.'
 export const NEW_HERE = 'New here?'
 export const HAVE_ACCOUNT = 'Already have an account?'
 export const CHECKING_ACCOUNT = 'Checking your account…'
@@ -170,16 +197,22 @@ export function signInErrors(values: { email: string; password: string }): Recor
 
 export function registrationErrors(values: {
   email: string
+  confirmEmail: string
   password: string
   confirm: string
   displayName: string
+  privacyNoticeAccepted: boolean
 }): Record<string, string> {
   const errors: Record<string, string> = {}
   if (!EMAIL_SHAPE.test(values.email.trim())) errors.email = 'Enter your email address, for example name@example.org.'
+  // Exactly the same address (only spaces around it are ignored, as for the email).
+  if (values.confirmEmail.trim() === '') errors.confirm_email = 'Type your email again to confirm it.'
+  else if (values.confirmEmail.trim() !== values.email.trim()) errors.confirm_email = 'The two emails are not the same.'
   if (values.password.length < MIN_PASSWORD) errors.password = `The password needs at least ${MIN_PASSWORD} characters.`
   if (values.confirm !== values.password) errors.confirm = 'The two passwords are not the same.'
   if (values.displayName.trim().length > DISPLAY_NAME_MAX)
     errors.display_name = `The display name can have up to ${DISPLAY_NAME_MAX} characters.`
+  if (!values.privacyNoticeAccepted) errors.privacy_notice_accepted = PRIVACY_ACK_ERROR
   return errors
 }
 
@@ -204,6 +237,16 @@ export const STAT_LABELS = {
   gamesWon: 'Games won',
   questionsAnswered: 'Questions answered',
   correctAnswers: 'Correct answers',
+} as const
+
+// The breakdowns each statistic opens (Profile).
+export const STAT_BREAKDOWN = {
+  byMode: 'Games by mode',
+  answeredByCategory: 'Questions answered by category',
+  correctByCategory: 'Correct answers by category',
+  single: 'Single Player',
+  oneDevice: 'Multiplayer · One device',
+  multiDevice: 'Multiplayer · Multiple devices',
 } as const
 
 const COUNT = new Intl.NumberFormat('en')

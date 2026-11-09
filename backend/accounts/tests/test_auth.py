@@ -1,4 +1,5 @@
 from accounts.models import Profile, User
+from accounts.services import PRIVACY_NOTICE_VERSION
 from accounts.tests.helpers import PASSWORD, ApiTestCase, BrowserClient
 
 
@@ -114,3 +115,27 @@ class GuestTests(ApiTestCase):
 
     def test_health_stays_public(self):
         self.assertEqual(BrowserClient().get('/api/health/').json(), {'status': 'ok', 'database': 'ok'})
+
+
+class PrivacyNoticeTests(ApiTestCase):
+    """An account is only created once the person confirms having read the Privacy Notice."""
+
+    def test_without_the_confirmation_no_account_is_created(self):
+        for value in (False, None):
+            with self.subTest(value=value):
+                extra = {} if value is None else {'privacy_notice_accepted': value}
+                client = BrowserClient()
+                response = client.post(
+                    '/api/auth/register/',
+                    {'email': 'ana@example.org', 'password': PASSWORD, **extra},
+                    format='json',
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertIn('privacy_notice_accepted', response.json())
+        self.assertFalse(User.objects.exists())
+
+    def test_the_confirmation_is_kept_with_the_notice_version(self):
+        self.assertEqual(BrowserClient().register().status_code, 201)
+        user = User.objects.get()
+        self.assertIsNotNone(user.privacy_notice_accepted_at)
+        self.assertEqual(user.privacy_notice_version, PRIVACY_NOTICE_VERSION)

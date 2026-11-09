@@ -24,6 +24,11 @@ if (import.meta.env.DEV) void import('./components/dev/soundLabStore.ts').then((
 // Game sounds may only start after the first press or key (browsers' autoplay rule).
 unlockSoundsOnInteraction()
 
+// The Privacy Notice on a page of its own (/privacy), for a direct link (account creation
+// shows it inside the app).
+const PrivacyNoticePage =
+  window.location.pathname === '/privacy' ? lazy(() => import('./components/info/PrivacyNoticePage.tsx')) : null
+
 const DevPage = ConnectionCheck ?? SoundLab
 
 createRoot(document.getElementById('root')!).render(
@@ -32,6 +37,12 @@ createRoot(document.getElementById('root')!).render(
       <Suspense>
         <DevPage />
       </Suspense>
+    ) : PrivacyNoticePage ? (
+      <AccessibilityProvider>
+        <Suspense>
+          <PrivacyNoticePage />
+        </Suspense>
+      </AccessibilityProvider>
     ) : (
       <AccessibilityProvider>
         <AccountProvider>
