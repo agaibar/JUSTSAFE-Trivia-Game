@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { House, Play } from 'lucide-react'
 import { MenuDialog, MenuItem } from '@/components/layout/MenuDialog'
+import { MENU_TEXT } from '@/app/appText'
 
 type LeaveGameDialogProps = {
   open: boolean
@@ -17,15 +18,15 @@ function LeaveGameDialog({ open, onOpenChange, onExit }: LeaveGameDialogProps) {
     <MenuDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Leave this game?"
-      description="Your current game will be lost."
+      title={MENU_TEXT.leaveGameTitle}
+      description={MENU_TEXT.leaveGameDescription}
       descriptionId={descriptionId}
     >
       <MenuItem icon={Play} variant="default" onClick={() => onOpenChange(false)}>
-        Continue playing
+        {MENU_TEXT.continuePlaying}
       </MenuItem>
       <MenuItem icon={House} aria-describedby={descriptionId} onClick={onExit}>
-        Exit to home
+        {MENU_TEXT.exitToHome}
       </MenuItem>
     </MenuDialog>
   )

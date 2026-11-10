@@ -5,7 +5,7 @@ Recorded on 2026-11-06 by the product owner. No decision of the current phases m
 ## Closing / production
 
 1. **Definitive question bank**: integrate the real (validated) bank, replace the invented development questions.
-2. **Translations**: the web application (navigation, sections, explanations, How to play, system messages, Profile…); later the questions, when the translated bank exists.
+2. **Translations**: the web application (navigation, sections, explanations, How to play, system messages, Profile…); later the questions, when the translated bank exists. *Groundwork done, nothing translated yet (2026-11-10): interface wording gathered in the text modules, `src/i18n/`, three separate layers — TECHNICAL_PREPARATION_2026-11.md §3.*
 3. **Project design and accessibility guide**: integrate it when the consortium delivers it (typography, colours, components, iconography, accessibility requirements). Do not invent a definitive guide before.
 4. **Review with the communication and design partners**: incorporate their feedback when it arrives; no full redesign round before.
 5. **GDPR / data protection / accounts** (very important, before production; first UI in place since 2026-11-09: a required Privacy Notice box at account creation and a placeholder `/privacy` page, version `draft-2026-11` — replace the page's content and the version, decide the legal basis, and whether those who acknowledged the draft must see the definitive notice again): information given when an account is created, which data, purpose, legal basis, retention (how long), storage location, who can access, transfer / use of the data by others, minors' data, privacy notice, consent where needed, explicit acceptance at account creation (a checkbox; the account cannot be created without the mandatory conditions), later data management, erasure / export. No legal texts invented now.
@@ -13,9 +13,9 @@ Recorded on 2026-11-06 by the product owner. No decision of the current phases m
 7. **Rewards / avatars**: avatar system, cosmetic rewards (profile photo frames, accessories, details) for Daily Challenges and other achievements.
 8. **Board Trivia**: a possible classic board Trivia; the current mode could become "Trivia Express". No renaming now.
 9. **Production**: final preparation (real bank, accounts, GDPR, translations, accessibility, QA, deployment).
-10. **PWA / offline / cache**: cache strategy, offline where it makes sense, service worker, assets, version updates, behaviour without a connection.
+10. **PWA / offline / cache**: cache strategy, offline where it makes sense, service worker, assets, version updates, behaviour without a connection. *Implemented and validated (real offline play) 2026-11-10 (TECHNICAL_PREPARATION_2026-11.md §1); pending: installation over HTTPS on pilot devices, definitive icons, deployment headers.*
 11. **Performance**: bundle review, chunks above 500 kB reported by the build, the 3D die bundle, lazy loading.
-12. **Final multiplayer review**: synchronisation, states, reconnection, devices, results, accessibility, UX.
+12. **Final multiplayer review**: synchronisation, states, reconnection, devices, results, accessibility, UX. *Facilitator inventory and PostgreSQL / Redis recommendation: TECHNICAL_PREPARATION_2026-11.md §8–9.*
 
 ## Tasks noted during the Profile / history phase
 
@@ -29,6 +29,6 @@ Recorded on 2026-11-06 by the product owner. No decision of the current phases m
 
 - **Background music / ambient sound** — a future sound design decision, mainly for the board Trivia ("Trivia Classic"); none now. The current game sounds are short generated cues (Web Audio), replaceable by recorded files later without touching the screens.
 - **Browser compatibility** — test and fix on Chrome Android, Samsung Internet, Safari / iOS and Firefox (the development tests run on desktop Chrome).
-- **Screen Wake Lock on HTTPS / production** — it cannot work on the plain-HTTP local network; verify it on phones once the app is served over HTTPS.
+- **Screen Wake Lock on HTTPS / production** — it cannot work on the plain-HTTP local network; verify it on phones once the app is served over HTTPS. *Reviewed 2026-11-10, unchanged; test matrix in TECHNICAL_PREPARATION_2026-11.md §7.*
 - **Final accessibility review** — the whole app, with the project guide when it arrives.
-- **Final voice + timer review** — reading aloud with the time per question (30 s is short for the longest questions at the slowest voice: MVP_DECISIONS §11) and the automatic continue, with the real bank.
+- **Final voice + timer review** — reading aloud with the time per question (30 s is short for the longest questions at the slowest voice: MVP_DECISIONS §11) and the automatic continue, with the real bank. *Analysis and proposal (a shared reading allowance) and `npm run reading-report`: TECHNICAL_PREPARATION_2026-11.md §4–5.*

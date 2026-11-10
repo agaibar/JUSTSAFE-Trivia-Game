@@ -120,3 +120,6 @@ export function howToPlaySpeech(categoryNames: string[]): string[] {
     ...SECTIONS.flatMap((section) => [`${section.heading}.`, ...section.paragraphs]),
   ]
 }
+
+// The mark beside a category that has questions now.
+export const AVAILABLE_NOW = 'Available now'

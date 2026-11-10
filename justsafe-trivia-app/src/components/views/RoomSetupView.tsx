@@ -16,6 +16,9 @@ import {
   FACILITATOR_LABEL,
   FACILITATOR_MODE_DESCRIPTION,
   refusalText,
+  ROOM_SETUP_TEXT,
+  ROOM_TEXT,
+  roomSetupSummary,
   SERVER_UNAVAILABLE,
   timeLabel,
 } from '@/multiplayer/lobbyText'
@@ -24,6 +27,8 @@ import { createRoom } from '@/services/roomsApi'
 import type { Category, CategoryId, Question } from '@/types/question'
 import { MAX_PLAYERS, QUESTIONS_PER_PLAYER_OPTIONS, type QuestionsPerPlayer, type QuizDifficulty } from '@/types/quiz'
 import type { RoomConfigInput, RoomMembership, TimePerQuestion } from '@/types/room'
+import { COMMON_TEXT } from '@/app/appText'
+import { GAME_MODE_TEXT } from '@/components/game/gameText'
 
 type RoomSetupViewProps = {
   categories: Category[]
@@ -63,7 +68,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
   // A facilitator may leave the name empty: the room then shows "Facilitator".
   const nameMissing = name.trim() === '' && !facilitated
   const problem = nameMissing
-    ? 'Enter your name.'
+    ? ROOM_TEXT.nameMissing
     : trivia
       ? triviaAvailabilityMessage(availability)
       : availabilityMessage(availability)
@@ -103,7 +108,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
       <div className="flex flex-col items-start gap-4 lg:col-span-2">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
-          Back
+          {COMMON_TEXT.back}
         </Button>
         <h1
           id="room-setup-title"
@@ -111,10 +116,10 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
           tabIndex={-1}
           className="text-2xl font-bold outline-none sm:text-3xl"
         >
-          Create a room
+          {ROOM_SETUP_TEXT.title}
         </h1>
         <p className="text-muted-foreground">
-          Multiplayer · Multiple devices. Set up the game; the other players join from their own device.
+          {ROOM_SETUP_TEXT.intro}
         </p>
       </div>
 
@@ -123,7 +128,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
           value={name}
           onChange={setName}
           hint={
-            facilitated ? 'Optional. Shown to the players next to "Facilitator".' : 'Shown to the other players.'
+            facilitated ? ROOM_SETUP_TEXT.nameHintFacilitated : ROOM_SETUP_TEXT.nameHint
           }
         />
 
@@ -148,17 +153,17 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
             className="mt-1 size-5 shrink-0 accent-primary focus-visible:outline-none"
           />
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-lg font-bold">Facilitator mode</span>
+            <span className="text-lg font-bold">{ROOM_SETUP_TEXT.facilitatorMode}</span>
             <span className="text-base text-muted-foreground">{FACILITATOR_MODE_DESCRIPTION}</span>
           </span>
         </label>
 
         <OptionGroup
-          legend="Players"
+          legend={ROOM_SETUP_TEXT.players}
           hint={
             facilitated
-              ? 'Not counting you: you do not play. The game starts when every player has joined.'
-              : 'You included. The game starts when everyone has joined.'
+              ? ROOM_SETUP_TEXT.playersHintFacilitated
+              : ROOM_SETUP_TEXT.playersHint
           }
           options={SEAT_OPTIONS.map((value) => ({ value, label: value }))}
           value={String(seats)}
@@ -169,7 +174,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
         {!trivia && (
           <>
             <OptionGroup
-              legend="Questions per player"
+              legend={ROOM_SETUP_TEXT.questionsPerPlayer}
               options={QUESTIONS_PER_PLAYER_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
               value={String(questionsPerPlayer)}
               onChange={(value) => setQuestionsPerPlayer(Number(value) as QuestionsPerPlayer)}
@@ -191,15 +196,15 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">
         <div className="flex flex-col gap-4 rounded-2xl border-2 border-primary/40 bg-card p-5">
-          <h2 className="text-lg font-semibold">Your room</h2>
+          <h2 className="text-lg font-semibold">{ROOM_SETUP_TEXT.yourRoom}</h2>
           <div aria-live="polite" className="flex flex-col gap-1">
             <p className="text-lg font-semibold">
-              {trivia ? 'Trivia' : 'Quiz'} · {seats} players
+              {roomSetupSummary(trivia ? GAME_MODE_TEXT.trivia : GAME_MODE_TEXT.quiz, seats)}
             </p>
             <p className="text-muted-foreground">
               {DIFFICULTY_LABELS[difficulty]} · {timeLabel(time)}
             </p>
-            {facilitated && <p className="text-muted-foreground">With a facilitator: you don't play</p>}
+            {facilitated && <p className="text-muted-foreground">{ROOM_SETUP_TEXT.withFacilitator}</p>}
             {problem && (
               <p
                 ref={problemRef}
@@ -217,7 +222,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
             )}
           </div>
           <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={create} disabled={busy}>
-            {busy ? 'Creating the room…' : 'Create room'}
+            {busy ? ROOM_SETUP_TEXT.creating : ROOM_SETUP_TEXT.create}
           </Button>
         </div>
       </div>

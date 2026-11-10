@@ -1,5 +1,6 @@
 import KitElementCard from '@/components/game/KitElementCard'
 import type { ResilienceElement } from '@/types/resilienceKit'
+import { collectedText, KIT_ELEMENTS_LABEL } from '@/components/game/gameText'
 
 type KitStripProps = {
   // The whole kit for the session, locked elements included.
@@ -15,9 +16,9 @@ function KitStrip({ elements, unlockedIds }: KitStripProps) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-base text-muted-foreground">
-        {collected} of {elements.length} collected
+        {collectedText(collected, elements.length)}
       </p>
-      <ul aria-label="Resilience Kit elements" className="grid grid-cols-1 gap-3">
+      <ul aria-label={KIT_ELEMENTS_LABEL} className="grid grid-cols-1 gap-3">
         {elements.map((element) => (
           <li key={element.id}>
             <KitElementCard element={element} unlocked={unlockedIds.includes(element.id)} />

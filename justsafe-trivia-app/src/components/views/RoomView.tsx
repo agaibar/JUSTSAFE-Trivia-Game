@@ -24,11 +24,16 @@ import {
   refusalText,
   REMOVED_TEXT,
   REMOVED_TITLE,
+  removePlayerLabel,
+  ROOM_TEXT,
+  turnOrderSpoken,
   waitingText,
+  youSuffix,
 } from '@/multiplayer/lobbyText'
 import { spokenCode } from '@/multiplayer/roomCode'
 import { gameInProgress, me } from '@/multiplayer/roomState'
 import type { RoomPlayer, RoomSnapshot } from '@/types/room'
+import { COMMON_TEXT } from '@/app/appText'
 
 type RoomViewProps = {
   ticket: RoomTicket
@@ -71,7 +76,7 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
     )
   }
   if (state.ended === 'left') {
-    return <RoomEnded title="You left the game" text={refusalText('left')} onExit={onExit} />
+    return <RoomEnded title={ROOM_TEXT.youLeftTitle} text={refusalText('left')} onExit={onExit} />
   }
   // The host removed this player from the lobby (B9); the room goes on without them.
   if (state.ended === 'removed') {
@@ -80,7 +85,7 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
   if (!finishedGame && (state.ended || room?.status === 'closed' || room?.status === 'finished')) {
     return (
       <RoomEnded
-        title="Room closed"
+        title={ROOM_TEXT.closedTitle}
         text={state.ended === 'refused' ? refusalText('closed') : closedText(room?.close_reason ?? null)}
         onExit={onExit}
       />
@@ -89,7 +94,7 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
   if (!room) {
     return (
       <p role="status" className="text-muted-foreground">
-        Connecting to the room…
+        {ROOM_TEXT.connecting}
       </p>
     )
   }
@@ -105,7 +110,7 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
       {state.connection === 'reconnecting' && (
         <p role="status" className="flex items-center gap-2 rounded-lg border-2 border-learning px-3 py-2 font-semibold">
           <WifiOff aria-hidden="true" className="size-5 shrink-0" />
-          Connection lost. Reconnecting…
+          {ROOM_TEXT.reconnecting}
         </p>
       )}
       {room.game ? (
@@ -208,7 +213,7 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
               key={`free-${i}`}
               className="flex min-h-12 items-center rounded-xl border-2 border-dashed border-input px-4 text-muted-foreground"
             >
-              Free seat
+              {ROOM_TEXT.freeSeat}
             </li>
           ))}
         </ul>
@@ -243,7 +248,7 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
             onClick={() => (room.ready ? onStart() : waitingRef.current?.focus())}
           >
             <Play aria-hidden="true" className="size-5" />
-            Start game
+            {ROOM_TEXT.startGame}
           </Button>
         )}
         <Button
@@ -253,9 +258,9 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
           onClick={() => setConfirming(true)}
         >
           <LogOut aria-hidden="true" className="size-5" />
-          {isHost ? 'Close the room' : 'Leave the room'}
+          {isHost ? ROOM_TEXT.closeRoom : ROOM_TEXT.leaveRoom}
         </Button>
-        {isHost && <p className="text-base text-muted-foreground">If you close the room, everyone leaves it.</p>}
+        {isHost && <p className="text-base text-muted-foreground">{ROOM_TEXT.closeRoomHint}</p>}
       </div>
       <LeaveRoomDialog
         kind={isHost ? 'close-room' : 'leave-lobby'}
@@ -318,12 +323,12 @@ function PlayerRow({ player, you, onRemove }: PlayerRowProps) {
         <Button
           variant="outline"
           aria-haspopup="dialog"
-          aria-label={`Remove ${player.label}`}
+          aria-label={removePlayerLabel(player.label)}
           className="h-auto min-h-11 shrink-0 gap-1.5 px-3 text-base"
           onClick={onRemove}
         >
           <UserMinus aria-hidden="true" className="size-5" />
-          Remove
+          {ROOM_TEXT.remove}
         </Button>
       )}
     </li>
@@ -343,15 +348,15 @@ function JoinPanel({ room }: { room: RoomSnapshot }) {
       className="flex flex-col items-center gap-4 rounded-2xl border-2 border-input bg-card p-5 text-center lg:col-start-2 lg:row-span-2 lg:row-start-2"
     >
       <h2 id="join-panel-title" className="text-xl font-semibold">
-        Join this room
+        {ROOM_TEXT.joinThisRoom}
       </h2>
       <RoomQr url={room.join_url} label={`QR code to join room ${spokenCode(room.code)}`} />
-      <p className="text-base">Scan the QR code with the phone’s camera, or enter the code:</p>
+      <p className="text-base">{ROOM_TEXT.scanOrEnter}</p>
       <p>
         <RoomCode code={room.code} className="font-mono text-4xl font-bold tracking-[0.2em]" />
       </p>
       <p className="flex flex-col text-base text-muted-foreground">
-        Join a room at
+        {ROOM_TEXT.joinAt}
         <span className="font-semibold break-all text-foreground">{room.join_url}</span>
       </p>
       {canCopy && (
@@ -363,7 +368,7 @@ function JoinPanel({ room }: { room: RoomSnapshot }) {
           }}
         >
           <Copy aria-hidden="true" className="size-5" />
-          {copied ? 'Link copied' : 'Copy link'}
+          {copied ? ROOM_TEXT.linkCopied : ROOM_TEXT.copyLink}
         </Button>
       )}
     </section>
@@ -376,21 +381,21 @@ function GameStarted({ room, you, onLeave }: { room: RoomSnapshot; you: number; 
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const [confirming, setConfirming] = useState(false)
   const seated = [...room.players].filter((p) => p.seat !== null).sort((a, b) => (a.seat ?? 0) - (b.seat ?? 0))
-  const order = seated.map((p) => (p.id === you ? `${p.label} (you)` : p.label))
-  const note = 'Development version: playing the game on several devices is the next step.'
-  useAutoRead('room-started', ['The game has started.', `Turn order: ${order.join(', ')}.`, note])
+  const order = seated.map((p) => (p.id === you ? youSuffix(p.label) : p.label))
+  const note = ROOM_TEXT.startedNote
+  useAutoRead('room-started', [ROOM_TEXT.gameStartedSpoken, turnOrderSpoken(order), note])
 
   return (
     <section aria-labelledby="started-title" className="mx-auto flex w-full max-w-xl flex-col gap-6">
       <h1 id="started-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
-        The game has started
+        {ROOM_TEXT.gameStarted}
       </h1>
       <p className="text-muted-foreground">
-        Room <RoomCode code={room.code} /> · {configSummary(room)}
+        {ROOM_TEXT.room} <RoomCode code={room.code} /> · {configSummary(room)}
       </p>
       <section aria-labelledby="order-title" className="flex flex-col gap-2">
         <h2 id="order-title" className="text-xl font-semibold">
-          Turn order
+          {ROOM_TEXT.turnOrder}
         </h2>
         <ol className="flex list-decimal flex-col gap-1 pl-6 text-lg">
           {order.map((line) => (
@@ -409,7 +414,7 @@ function GameStarted({ room, you, onLeave }: { room: RoomSnapshot; you: number; 
         onClick={() => setConfirming(true)}
       >
         <LogOut aria-hidden="true" className="size-5" />
-        Leave the game
+        {ROOM_TEXT.leaveGame}
       </Button>
       <LeaveRoomDialog kind="leave-game" open={confirming} onOpenChange={setConfirming} onConfirm={onLeave} />
     </section>
@@ -430,11 +435,11 @@ function RoomEnded({ title, text, onExit, onRejoin }: RoomEndedProps) {
       </p>
       {onRejoin && (
         <Button size="touch" onClick={onRejoin}>
-          Join again
+          {ROOM_TEXT.joinAgain}
         </Button>
       )}
       <Button size="touch" variant={onRejoin ? 'outline' : 'default'} onClick={onExit}>
-        Back to start
+        {COMMON_TEXT.backToStart}
       </Button>
     </section>
   )

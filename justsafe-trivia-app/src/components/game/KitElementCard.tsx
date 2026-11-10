@@ -1,6 +1,7 @@
 import { Award, Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ResilienceElement } from '@/types/resilienceKit'
+import { LOCKED_LABEL, UNLOCKED_LABEL } from '@/components/game/gameText'
 
 type KitElementCardProps = {
   element: ResilienceElement
@@ -57,7 +58,7 @@ function StatePill({ unlocked }: { unlocked: boolean }) {
           : 'border-input bg-card text-muted-foreground',
       )}
     >
-      {unlocked ? 'Unlocked' : 'Locked'}
+      {unlocked ? UNLOCKED_LABEL : LOCKED_LABEL}
     </span>
   )
 }

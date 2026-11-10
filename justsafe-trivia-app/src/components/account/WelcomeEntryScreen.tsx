@@ -12,7 +12,6 @@ import {
   ENTRY_TITLE,
   SIGN_IN_BUTTON,
 } from '@/account/accountText'
-import euEmblem from '@/assets/eu/funded-by-eu-en.jpg'
 import justsafeLogo from '@/assets/brand/justsafe-logo.png'
 import AccessibilityPanel from '@/components/accessibility/AccessibilityPanel'
 import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
@@ -28,9 +27,11 @@ import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
 import type { CategoryId } from '@/types/question'
 import './welcomeEntry.css'
+import { COMMON_TEXT, HOME_TEXT } from '@/app/appText'
+import { EU_EMBLEM, EU_EMBLEM_ALT, FUNDING_LINE } from '@/legal/euFunding'
 
-// The same funding statement as Home (GA Art. 17: the emblem and the grant on the entry).
-const FUNDING = 'Horizon Europe · Grant Agreement No. 101215174'
+// The same funding statement as Home (GA Art. 17: the emblem and the grant on the entry):
+// src/legal/euFunding.
 // The way out to Home, as the Welcome fades.
 const LEAVE_MS = 260
 
@@ -74,11 +75,11 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, children }: WelcomeE
       <CategoryWorld scene="common" />
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-wrap items-center justify-between gap-2 px-3 py-2 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:px-8">
-          <img src={justsafeLogo} alt="JUSTSAFE" className="h-10 w-auto max-w-none shrink-0 sm:h-12" />
-          <nav aria-label="Information" className="ml-auto flex items-center gap-2">
-            <HeaderButton icon={CircleHelp} label="How to play" onClick={onOpenHowToPlay} />
-            <HeaderButton icon={Info} label="About" onClick={onOpenAbout} />
-            <HeaderButton icon={AccessibilitySymbol} label="Accessibility" onClick={() => setPanelOpen(true)} />
+          <img src={justsafeLogo} alt={HOME_TEXT.logoAlt} className="h-10 w-auto max-w-none shrink-0 sm:h-12" />
+          <nav aria-label={HOME_TEXT.informationLabel} className="ml-auto flex items-center gap-2">
+            <HeaderButton icon={CircleHelp} label={COMMON_TEXT.howToPlay} onClick={onOpenHowToPlay} />
+            <HeaderButton icon={Info} label={COMMON_TEXT.about} onClick={onOpenAbout} />
+            <HeaderButton icon={AccessibilitySymbol} label={COMMON_TEXT.accessibility} onClick={() => setPanelOpen(true)} />
           </nav>
         </div>
       </header>
@@ -105,7 +106,7 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, children }: WelcomeE
               )
             })}
           </ul>
-          <p className="eyebrow text-ochre-foreground">A climate resilience game</p>
+          <p className="eyebrow text-ochre-foreground">{HOME_TEXT.eyebrow}</p>
           <h1
             id="welcome-entry-title"
             ref={titleRef}
@@ -149,8 +150,8 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, children }: WelcomeE
       {/* On its own small light surface, so the line reads clearly over the world. */}
       <footer className="flex justify-center px-4 pb-6">
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-2.5 shadow-sm">
-          <img src={euEmblem} alt="Funded by the European Union" className="h-10 w-auto bg-white sm:h-12" />
-          <p className="max-w-xs text-sm font-medium text-foreground">{FUNDING}</p>
+          <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white sm:h-12" />
+          <p className="max-w-xs text-sm font-medium text-foreground">{FUNDING_LINE}</p>
         </div>
       </footer>
 

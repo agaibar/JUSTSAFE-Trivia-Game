@@ -4,7 +4,7 @@ import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
 import RoomGameMenu from '@/components/multiplayer/RoomGameMenu'
 import TriviaGame from '@/components/trivia/TriviaGame'
 import { useRoomRecording } from '@/history/useLocalProfile'
-import { BACK_FROM_AWAY_TEXT, refusalText } from '@/multiplayer/lobbyText'
+import { BACK_FROM_AWAY_TEXT, refusalText, ROOM_TEXT } from '@/multiplayer/lobbyText'
 import { secondsLeft, triviaViewFrom } from '@/multiplayer/roomGame'
 import { getCategories } from '@/services/contentService'
 import type { Category, CategoryId } from '@/types/question'
@@ -75,7 +75,7 @@ function RoomTrivia({
   if (!view || !categories) {
     return (
       <p role="status" className="text-muted-foreground">
-        Loading the game…
+        {ROOM_TEXT.loadingGame}
       </p>
     )
   }

@@ -1,0 +1,17 @@
+// The EU funding acknowledgement (Grant Agreement 101215174, Art. 17): legal and visibility
+// obligations, kept apart from the interface wording (src/i18n/) and from the game
+// content. Its translations, when needed, follow the official versions (the EU provides
+// the emblem and the statement in each official language); never reworded here.
+import euEmblem from '@/assets/eu/funded-by-eu-en.jpg'
+
+// The official "Funded by the European Union" emblem (GA Art. 17.2), in English: never
+// redrawn or recoloured (high contrast must not alter it), shown on white as supplied.
+export const EU_EMBLEM = euEmblem
+export const EU_EMBLEM_ALT = 'Funded by the European Union'
+
+// The funding line (Grant Agreement facts), on Home, the Welcome screen and About.
+export const FUNDING_LINE = 'Horizon Europe · Grant Agreement No. 101215174'
+
+// GA Art. 17.3 disclaimer, verbatim, with the granting authority named.
+export const EU_DISCLAIMER =
+  'Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Climate, Infrastructure and Environment Executive Agency (CINEA). Neither the European Union nor the granting authority can be held responsible for them.'

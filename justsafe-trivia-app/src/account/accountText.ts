@@ -256,3 +256,10 @@ export function formatCount(value: unknown): string {
   const n = typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0
   return COUNT.format(n)
 }
+
+// Profile: its Account section, the photo, and the checks made before sending.
+export const ACCOUNT_SECTION_TITLE = 'Account'
+export const PROFILE_PHOTO_ALT = 'Your profile photo'
+export const PHOTO_WRONG_FILE = 'Choose a JPEG, PNG or WebP image of up to 5 MB.'
+export const PASSWORD_REQUIRED = 'Enter your password.'
+export const upToCharacters = (max: number) => `Up to ${max} characters.`

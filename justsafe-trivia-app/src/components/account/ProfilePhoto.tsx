@@ -7,6 +7,8 @@ import {
   formErrors,
   PHOTO_HINT,
   PHOTO_REMOVED,
+  PHOTO_WRONG_FILE,
+  PROFILE_PHOTO_ALT,
   PHOTO_UPDATED,
   REMOVE_PHOTO,
   UPLOADING_PHOTO,
@@ -16,7 +18,7 @@ import { Button } from '@/components/ui/button'
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_BYTES = 5 * 1024 * 1024
-const WRONG_FILE = 'Choose a JPEG, PNG or WebP image of up to 5 MB.'
+const WRONG_FILE = PHOTO_WRONG_FILE
 
 // The profile photo: a round preview (the chosen picture shows at once while it uploads),
 // or the first letter of the name when there is none. Choosing a file uploads it; the
@@ -80,7 +82,7 @@ function ProfilePhoto({ name }: { name: string }) {
             // The photo is the person's own; its description is the context ("Your photo").
             <img
               src={shown}
-              alt="Your profile photo"
+              alt={PROFILE_PHOTO_ALT}
               className={busy ? 'size-full object-cover opacity-60' : 'size-full object-cover'}
             />
           ) : (

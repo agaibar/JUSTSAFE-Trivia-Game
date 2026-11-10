@@ -9,6 +9,7 @@ import CategoryWorld from '@/components/layout/CategoryWorld'
 import HeaderButton from '@/components/layout/HeaderButton'
 import { SceneContext, type Scene } from '@/components/layout/sceneContext'
 import { cn } from '@/lib/utils'
+import { APP_TEXT, COMMON_TEXT } from '@/app/appText'
 
 type AppShellProps = {
   children: ReactNode
@@ -54,13 +55,13 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
             >
               {/* The official file, unmodified; the button keeps the name "JUSTSAFE Trivia". */}
               <img src={justsafeLogo} alt="" className="h-10 w-auto max-w-none shrink-0 self-center sm:h-12" />
-              <span className="sr-only">JUSTSAFE Trivia, home</span>
+              <span className="sr-only">{APP_TEXT.homeButton}</span>
             </button>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <HeaderButton icon={AccessibilitySymbol} label="Accessibility" onClick={() => setPanelOpen(true)} />
+            <HeaderButton icon={AccessibilitySymbol} label={COMMON_TEXT.accessibility} onClick={() => setPanelOpen(true)} />
             {showAccount && <AccountHeaderButton />}
-            {onOpenMenu && <HeaderButton icon={Menu} label="Menu" onClick={onOpenMenu} />}
+            {onOpenMenu && <HeaderButton icon={Menu} label={COMMON_TEXT.menu} onClick={onOpenMenu} />}
           </div>
         </div>
       </header>

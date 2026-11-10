@@ -16,6 +16,7 @@ import KitReward, { type KitRewardContent } from '@/components/game/KitReward'
 import { Button } from '@/components/ui/button'
 import type { AnswerRecord } from '@/types/game'
 import type { Question } from '@/types/question'
+import { LEARNING_TEXT } from '@/components/game/gameText'
 
 type LearningPanelProps = {
   question: Question
@@ -63,9 +64,9 @@ function LearningPanel({
   withKit = true,
   progress,
   isLastQuestion,
-  nextLabel = 'Next question',
+  nextLabel = LEARNING_TEXT.nextQuestion,
   verdict: verdictText,
-  answerLabel = 'Your answer',
+  answerLabel = LEARNING_TEXT.yourAnswer,
   waitingFor,
   autoContinue,
   readingDelayMs,
@@ -78,8 +79,8 @@ function LearningPanel({
   const recapRef = useRef<HTMLUListElement>(null)
   const selectedIndex = question.options.findIndex((o) => o.id === answer.selectedOptionId)
   const correctIndex = question.options.findIndex((o) => o.id === question.correctOptionId)
-  const verdict = verdictText ?? (answer.isCorrect ? 'Correct!' : 'Not quite.')
-  const connectionHeading = withKit ? 'Building resilience' : 'In practice'
+  const verdict = verdictText ?? (answer.isCorrect ? LEARNING_TEXT.correct : LEARNING_TEXT.notQuite)
+  const connectionHeading = withKit ? LEARNING_TEXT.buildingResilience : LEARNING_TEXT.inPractice
   const ConnectionIcon = withKit ? Backpack : ShieldCheck
   const chunks = learningSpeech(question, answer, verdict, reward && [reward.title, reward.detail], connectionHeading)
   // The verdict's sound as the learning state appears (correct, a learning moment, or out
@@ -116,7 +117,7 @@ function LearningPanel({
     ? [{ index: selectedIndex, result: { tone: 'correct', label: answerLabel } }]
     : [
         { index: selectedIndex, result: { tone: 'learning', label: answerLabel } },
-        { index: correctIndex, result: { tone: 'correct', label: 'Correct answer' } },
+        { index: correctIndex, result: { tone: 'correct', label: LEARNING_TEXT.correctAnswer } },
       ]
 
   return (
@@ -154,7 +155,7 @@ function LearningPanel({
       <ContentCard
         label={
           <h2 className="eyebrow text-muted-foreground">
-            Remember
+            {LEARNING_TEXT.remember}
           </h2>
         }
       >
@@ -162,7 +163,7 @@ function LearningPanel({
           {question.feedback.takeaway}
         </p>
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">Why</h3>
+          <h3 className="text-lg font-semibold">{LEARNING_TEXT.why}</h3>
           <p>{question.feedback.explanation}</p>
         </div>
       </ContentCard>
@@ -182,7 +183,7 @@ function LearningPanel({
           <p className="text-lg font-semibold text-muted-foreground">{waitingToContinueText(waitingFor)}</p>
         ) : (
           <Button ref={nextRef} size="touch" className="w-full sm:w-auto sm:self-start" onClick={onNext}>
-            {isLastQuestion ? 'See results' : nextLabel}
+            {isLastQuestion ? LEARNING_TEXT.seeResults : nextLabel}
           </Button>
         )}
         {/* Staying removes the line and its button: the focus goes to Next. */}

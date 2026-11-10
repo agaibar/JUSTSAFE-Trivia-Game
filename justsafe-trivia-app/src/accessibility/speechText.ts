@@ -8,6 +8,22 @@ import type { ResilienceElement } from '@/types/resilienceKit'
 // Letters follow display order, as on the question screen.
 const LETTERS = ['A', 'B', 'C', 'D']
 
+// The spoken wording (interface text: see src/i18n/); the content itself comes from the
+// question bank.
+const SPOKEN = {
+  question: (number: number, total: number | undefined) =>
+    total === undefined ? `Question ${number}.` : `Question ${number} of ${total}.`,
+  option: (letter: string, text: string) => `Option ${letter}: ${text}`,
+  remember: (takeaway: string) => `Remember: ${takeaway}`,
+  why: (explanation: string) => `Why: ${explanation}`,
+  categoryProgress: (area: string, name: string, percent: number) => `${area}, ${name}: ${percent} percent.`,
+  collectedCount: (collected: number, total: number) => `${collected} of ${total} collected.`,
+  collected: (names: string[]) => `Collected: ${names.join(', ')}.`,
+  correctAnswer: (option: string) => `The correct answer is ${option}`,
+  heading: (heading: string, text: string) => `${heading}: ${text}`,
+  buildingResilience: 'Building resilience',
+}
+
 // Everything needed to answer without seeing the screen. The answering instruction
 // (wording owned by the interface) is read on the first question of a round only,
 // so it is not repeated before every question. Without a total (Trivia: the game lasts
@@ -19,29 +35,28 @@ export function questionSpeech(
   instruction?: string,
 ): string[] {
   return [
-    total === undefined ? `Question ${number}.` : `Question ${number} of ${total}.`,
+    SPOKEN.question(number, total),
     question.prompt,
-    ...question.options.map((option, index) => `Option ${LETTERS[index]}: ${option.text}`),
+    ...question.options.map((option, index) => SPOKEN.option(LETTERS[index], option.text)),
     ...(number === 1 && instruction ? [instruction] : []),
   ]
 }
 
 function optionSpeech(question: Question, optionId: string): string {
   const index = question.options.findIndex((o) => o.id === optionId)
-  return index < 0 ? '' : `Option ${LETTERS[index]}: ${question.options[index].text}`
+  return index < 0 ? '' : SPOKEN.option(LETTERS[index], question.options[index].text)
 }
 
 // The learning content of the feedback: the key message, then the explanation.
 export function rememberSpeech(question: Question): string[] {
-  return [`Remember: ${question.feedback.takeaway}`, `Why: ${question.feedback.explanation}`]
+  return [SPOKEN.remember(question.feedback.takeaway), SPOKEN.why(question.feedback.explanation)]
 }
 
 type CategoryProgressInput = { category: Category; progress: number }[]
 
 function categoriesSpeech(categories: CategoryProgressInput): string[] {
   return categories.map(
-    ({ category, progress }) =>
-      `${category.resilienceArea}, ${category.name}: ${Math.round(progress)} percent.`,
+    ({ category, progress }) => SPOKEN.categoryProgress(category.resilienceArea, category.name, Math.round(progress)),
   )
 }
 
@@ -63,8 +78,8 @@ export function resultSpeech(input: ResultSpeechInput): string[] {
     `${input.label}.`,
     `${input.title}.`,
     ...categoriesSpeech(input.categories),
-    `${input.collectedElements.length} of ${input.total} collected.`,
-    names.length > 0 ? `Collected: ${names.join(', ')}.` : input.encouragement,
+    SPOKEN.collectedCount(input.collectedElements.length, input.total),
+    names.length > 0 ? SPOKEN.collected(names) : input.encouragement,
   ]
 }
 
@@ -76,15 +91,15 @@ export function feedbackSpeech(
   question: Question,
   answer: AnswerRecord,
   verdict: string,
-  connectionHeading = 'Building resilience',
+  connectionHeading = SPOKEN.buildingResilience,
 ): string[] {
   const correct = optionSpeech(question, question.correctOptionId)
   return [
     verdict,
     // After a correct answer the player has just chosen it: no need to repeat it.
-    ...(answer.isCorrect ? [] : [`The correct answer is ${correct}`]),
+    ...(answer.isCorrect ? [] : [SPOKEN.correctAnswer(correct)]),
     ...rememberSpeech(question),
-    `${connectionHeading}: ${question.feedback.resilienceConnection}`,
+    SPOKEN.heading(connectionHeading, question.feedback.resilienceConnection),
   ]
 }
 

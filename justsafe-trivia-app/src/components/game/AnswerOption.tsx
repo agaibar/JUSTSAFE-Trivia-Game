@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Check, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { QUESTION_TEXT } from '@/components/game/gameText'
 
 export type AnswerResult = {
   tone: 'correct' | 'learning'
@@ -60,7 +61,7 @@ function AnswerOption({ letter, children, choice, result }: AnswerOptionProps) {
         {selected && (
           <span aria-hidden="true" className="inline-flex items-center gap-1 text-base font-bold text-primary">
             <CircleCheck className="size-5" />
-            Selected
+            {QUESTION_TEXT.selected}
           </span>
         )}
         <span>

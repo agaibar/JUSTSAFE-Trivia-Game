@@ -3,6 +3,7 @@ import { ArrowLeft, Check } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useDialogReturnFocus } from '@/components/layout/useDialogReturnFocus'
 import { Button } from '@/components/ui/button'
+import { COMMON_TEXT } from '@/app/appText'
 
 type ScreenDialogProps = {
   open: boolean
@@ -48,13 +49,13 @@ function ScreenDialog({ open, onOpenChange, title, description, done, onBack, ba
             {onBack ? (
               <Button variant="outline" className="h-12 gap-2 px-3 text-[1rem] font-semibold" onClick={onBack}>
                 <ArrowLeft aria-hidden="true" className="size-5" />
-                {backLabel ?? 'Back'}
+                {backLabel ?? COMMON_TEXT.back}
               </Button>
             ) : (
               <Dialog.Close asChild>
                 <Button variant="outline" className="h-12 gap-2 px-3 text-[1rem] font-semibold">
                   <ArrowLeft aria-hidden="true" className="size-5" />
-                  Back
+                  {COMMON_TEXT.back}
                 </Button>
               </Dialog.Close>
             )}
@@ -78,7 +79,7 @@ function ScreenDialog({ open, onOpenChange, title, description, done, onBack, ba
                 onClick={() => onOpenChange(false)}
               >
                 <Check aria-hidden="true" />
-                Done
+                {COMMON_TEXT.done}
               </Button>
             )}
           </div>

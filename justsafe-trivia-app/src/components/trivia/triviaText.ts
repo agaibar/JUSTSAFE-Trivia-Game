@@ -337,3 +337,8 @@ export const TIMED_OUT_VERDICT = 'You ran out of time.'
 export const timedOutVerdict = (name: string) => `${name} ran out of time.`
 // In the review, instead of the chosen answer when the time ran out.
 export const TIMED_OUT_ANSWER = 'No answer — ran out of time.'
+
+// A complete piece on wider screens (phones show the tick only).
+export const PIECE_COMPLETE_SHORT = 'Complete'
+// The heading of the Kit's review on the result screen.
+export const RESULT_REVIEW_TITLE = 'Your Resilience Kit'

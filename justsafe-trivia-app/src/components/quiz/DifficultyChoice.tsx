@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Check } from 'lucide-react'
-import { BOTH_DIFFICULTIES_BUTTON, DIFFICULTY_LABELS } from '@/components/quiz/quizText'
+import { BOTH_DIFFICULTIES_BUTTON, DIFFICULTY_LABELS, SETUP_TEXT } from '@/components/quiz/quizText'
 import { DIFFICULTY_LEVELS, levelsOf, toggleLevel } from '@/components/quiz/difficulty'
 import { cn } from '@/lib/utils'
 import type { QuizDifficulty } from '@/types/quiz'
@@ -23,9 +23,9 @@ function DifficultyChoice({ value, onChange }: DifficultyChoiceProps) {
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-3" aria-describedby={hintId}>
-      <legend className="text-lg font-semibold">Difficulty</legend>
+      <legend className="text-lg font-semibold">{SETUP_TEXT.difficulty}</legend>
       <p id={hintId} className="text-base text-muted-foreground">
-        Choose one or both.
+        {SETUP_TEXT.difficultyHint}
       </p>
       {/* Laid out by the room there is, not by device: a level's tile is never narrower
           than "Challenge" at the current text size (em, which grows with the text-size

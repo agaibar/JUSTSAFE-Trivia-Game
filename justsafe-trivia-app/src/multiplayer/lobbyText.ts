@@ -241,3 +241,69 @@ export const BACK_FROM_AWAY_TEXT =
 export const PLACE_RELEASED_TITLE = 'Your place was released'
 export const PLACE_RELEASED_TEXT =
   'Your previous place was released because this device was disconnected for too long. You can join again if there is space.'
+
+// The rooms' screens: the room itself (lobby, started, ended), creating and joining one,
+// and the in-game Menu.
+export const ROOM_TEXT = {
+  room: 'Room',
+  youLeftTitle: 'You left the game',
+  closedTitle: 'Room closed',
+  connecting: 'Connecting to the room…',
+  reconnecting: 'Connection lost. Reconnecting…',
+  loadingGame: 'Loading the game…',
+  freeSeat: 'Free seat',
+  startGame: 'Start game',
+  closeRoom: 'Close the room',
+  leaveRoom: 'Leave the room',
+  closeRoomHint: 'If you close the room, everyone leaves it.',
+  remove: 'Remove',
+  joinThisRoom: 'Join this room',
+  scanOrEnter: 'Scan the QR code with the phone’s camera, or enter the code:',
+  joinAt: 'Join a room at',
+  copyLink: 'Copy link',
+  linkCopied: 'Link copied',
+  gameStarted: 'The game has started',
+  gameStartedSpoken: 'The game has started.',
+  startedNote: 'Development version: playing the game on several devices is the next step.',
+  turnOrder: 'Turn order',
+  leaveGame: 'Leave the game',
+  joinAgain: 'Join again',
+  backToGame: 'Back to the game',
+  yourName: 'Your name',
+  nameMissing: 'Enter your name.',
+} as const
+
+export const removePlayerLabel = (label: string) => `Remove ${label}`
+export const youSuffix = (label: string) => `${label} (you)`
+export const turnOrderSpoken = (order: string[]) => `Turn order: ${order.join(', ')}.`
+
+export const ROOM_SETUP_TEXT = {
+  title: 'Create a room',
+  intro: 'Multiplayer · Multiple devices. Set up the game; the other players join from their own device.',
+  nameHint: 'Shown to the other players.',
+  nameHintFacilitated: 'Optional. Shown to the players next to "Facilitator".',
+  facilitatorMode: 'Facilitator mode',
+  players: 'Players',
+  playersHint: 'You included. The game starts when everyone has joined.',
+  playersHintFacilitated: 'Not counting you: you do not play. The game starts when every player has joined.',
+  questionsPerPlayer: 'Questions per player',
+  yourRoom: 'Your room',
+  withFacilitator: "With a facilitator: you don't play",
+  create: 'Create room',
+  creating: 'Creating the room…',
+} as const
+
+// "Trivia · 4 players", as the set-up's summary says it.
+export const roomSetupSummary = (game: string, seats: number) => `${game} · ${seats} players`
+
+export const JOIN_TEXT = {
+  title: 'Join a room',
+  intro: 'Multiplayer · Multiple devices.',
+  roomCode: 'Room code',
+  looking: 'Looking for the room…',
+  nameHint: 'Shown to the other players. Any name is fine.',
+  join: 'Join room',
+  joining: 'Joining…',
+} as const
+
+export const enterCodeText = (length: number) => `Enter the ${length}-character room code.`

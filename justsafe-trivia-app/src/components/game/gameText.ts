@@ -1,0 +1,39 @@
+// The wording of a question and its learning state, shared by both games (Trivia and the
+// Quiz) and every mode, in one place (interface text: see src/i18n/).
+
+export const QUESTION_TEXT = {
+  // Says that choosing is not answering: only Confirm answers.
+  instruction: 'Choose one answer, then press Confirm answer.',
+  confirm: 'Confirm answer',
+  chooseFirst: 'Choose an answer first',
+  selected: 'Selected',
+} as const
+
+export const LEARNING_TEXT = {
+  correct: 'Correct!',
+  notQuite: 'Not quite.',
+  // The resilience connection's heading: with a Kit (Trivia), or without (the Quiz).
+  buildingResilience: 'Building resilience',
+  inPractice: 'In practice',
+  yourAnswer: 'Your answer',
+  correctAnswer: 'Correct answer',
+  remember: 'Remember',
+  why: 'Why',
+  nextQuestion: 'Next question',
+  seeResults: 'See results',
+} as const
+
+export const GAME_MODE_TEXT = {
+  legend: 'Game mode',
+  trivia: 'Trivia',
+  quiz: 'Quiz',
+} as const
+
+export const KIT_ELEMENTS_LABEL = 'Resilience Kit elements'
+export const collectedText = (collected: number, total: number) => `${collected} of ${total} collected`
+
+// The question's place in the round (the path above it).
+export const questionPositionText = (current: number, total?: number) =>
+  total === undefined ? `Question ${current}` : `Question ${current} of ${total}`
+export const UNLOCKED_LABEL = 'Unlocked'
+export const LOCKED_LABEL = 'Locked'

@@ -3,6 +3,7 @@ import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLORS } from '@/components/game/cat
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import { cn } from '@/lib/utils'
 import type { Category, CategoryId } from '@/types/question'
+import { SETUP_TEXT } from '@/components/quiz/quizText'
 
 type CategoryChoiceProps = {
   categories: Category[]
@@ -35,9 +36,9 @@ function CategoryChoice({ categories, selected, onChange, error }: CategoryChoic
       className="flex min-w-0 flex-col gap-3"
       aria-describedby={error ? `${hintId} ${errorId}` : hintId}
     >
-      <legend className="text-lg font-semibold">Categories</legend>
+      <legend className="text-lg font-semibold">{SETUP_TEXT.categories}</legend>
       <p id={hintId} className="text-base text-muted-foreground">
-        Choose one or more.
+        {SETUP_TEXT.categoriesHint}
       </p>
       {/* minmax(0, 1fr): tiles may shrink, so the page never scrolls sideways. Two
           columns on wide screens at the standard text size only. */}

@@ -11,8 +11,10 @@ import { initialPlayerNames, NAME_MAX_LENGTH, PLAYER_ONE_SAVED, withAccountName 
 import {
   availabilityMessage,
   defaultPlayerName,
+  playerNameLabel,
   PLAYERS_HINT,
   QUIZ_DESCRIPTION,
+  SETUP_TEXT,
   summaryLines,
   timeLabel,
 } from '@/components/quiz/quizText'
@@ -37,6 +39,8 @@ import {
   type TimePerQuestion,
 } from '@/types/quiz'
 import { DEFAULT_PARTS_PER_PIECE, type TriviaConfig } from '@/types/trivia'
+import { COMMON_TEXT } from '@/app/appText'
+import { GAME_MODE_TEXT } from '@/components/game/gameText'
 
 type QuizSetupViewProps = {
   categories: Category[]
@@ -141,7 +145,7 @@ function QuizSetupView({
         partsPerPiece: DEFAULT_PARTS_PER_PIECE,
       })
     : summaryLines({
-        mode: 'Quiz',
+        mode: GAME_MODE_TEXT.quiz,
         players: playerCount,
         questionsPerPlayer,
         difficulty,
@@ -167,16 +171,16 @@ function QuizSetupView({
       <div className="flex flex-col items-start gap-4 lg:col-span-2">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
-          Back
+          {COMMON_TEXT.back}
         </Button>
         <h1 id="setup-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
-          {multiplayer ? 'One device' : 'Single Player'}
+          {multiplayer ? SETUP_TEXT.oneDevice : SETUP_TEXT.singlePlayer}
         </h1>
-        <p className="text-muted-foreground">{multiplayer ? 'Multiplayer · Set up your game.' : 'Set up your game.'}</p>
+        <p className="text-muted-foreground">{multiplayer ? SETUP_TEXT.introOneDevice : SETUP_TEXT.intro}</p>
         {developmentContent && (
           <p className="flex items-start gap-2 rounded-lg border border-dashed border-input px-3 py-2 text-sm text-muted-foreground">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            Development version: practice questions, not the JUSTSAFE question bank.
+            {SETUP_TEXT.developmentContent}
           </p>
         )}
       </div>
@@ -194,7 +198,7 @@ function QuizSetupView({
         {multiplayer && (
           <>
             <OptionGroup
-              legend="Players"
+              legend={SETUP_TEXT.players}
               hint={PLAYERS_HINT}
               options={MULTIPLAYER_COUNTS.map((value) => ({
                 value,
@@ -205,7 +209,7 @@ function QuizSetupView({
               columns={3}
             />
             <fieldset className="flex min-w-0 flex-col gap-3">
-              <legend className="text-lg font-semibold">Player names</legend>
+              <legend className="text-lg font-semibold">{SETUP_TEXT.playerNames}</legend>
               {names.slice(0, playerCount).map((name, i) => {
                 // Signed in: Player 1 is the account holder, whose results are saved.
                 const holderHint = i === 0 && signedIn
@@ -214,7 +218,7 @@ function QuizSetupView({
                     <label className="flex flex-col gap-1">
                       <span className="flex items-center gap-2 text-base">
                         <PlayerBadge number={i + 1} />
-                        {defaultPlayerName(i + 1)} name
+                        {playerNameLabel(i + 1)}
                       </span>
                       <input
                         type="text"
@@ -242,7 +246,7 @@ function QuizSetupView({
         {!trivia && (
           <>
             <OptionGroup
-              legend={multiplayer ? 'Questions per player' : 'Questions'}
+              legend={multiplayer ? SETUP_TEXT.questionsPerPlayer : SETUP_TEXT.questions}
               options={QUESTIONS_PER_PLAYER_OPTIONS.map((n) => ({
                 value: String(n),
                 label: String(n),
@@ -269,7 +273,7 @@ function QuizSetupView({
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">
         {/* A V5.2 game card: the game that will be played, and Start. */}
         <div className="card-game flex flex-col gap-4 p-5">
-          <h2 className="eyebrow text-muted-foreground">Your game</h2>
+          <h2 className="eyebrow text-muted-foreground">{SETUP_TEXT.yourGame}</h2>
           {/* Live: screen readers hear every change of the configuration. */}
           <div aria-live="polite" className="flex flex-col gap-1">
             <p className="text-lg font-semibold">{summary.main}</p>
@@ -287,13 +291,13 @@ function QuizSetupView({
             )}
           </div>
           <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={start}>
-            {trivia ? 'Start Trivia' : 'Start Quiz'}
+            {trivia ? SETUP_TEXT.startTrivia : SETUP_TEXT.startQuiz}
           </Button>
         </div>
 
         {onBackToStart && (
           <Button size="touch" variant="outline" className="w-full sm:w-auto sm:self-start" onClick={onBackToStart}>
-            Back to start
+            {COMMON_TEXT.backToStart}
           </Button>
         )}
       </div>

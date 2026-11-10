@@ -4,11 +4,20 @@ import NameField from '@/components/multiplayer/NameField'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { ticketFor } from '@/multiplayer/deviceTokens'
-import { GAME_NAMES, playersCount, refusalText, SERVER_UNAVAILABLE } from '@/multiplayer/lobbyText'
+import {
+  enterCodeText,
+  GAME_NAMES,
+  JOIN_TEXT,
+  playersCount,
+  refusalText,
+  ROOM_TEXT,
+  SERVER_UNAVAILABLE,
+} from '@/multiplayer/lobbyText'
 import { CODE_LENGTH, normaliseCode } from '@/multiplayer/roomCode'
 import { ApiError } from '@/services/apiClient'
 import { joinRoom, previewRoom } from '@/services/roomsApi'
 import type { RoomMembership, RoomPreview } from '@/types/room'
+import { COMMON_TEXT } from '@/app/appText'
 
 type JoinRoomViewProps = {
   // From a scanned QR or a shared link: already filled in.
@@ -65,9 +74,9 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
     check.status === 'problem'
       ? null
       : !code
-        ? `Enter the ${CODE_LENGTH}-character room code.`
+        ? enterCodeText(CODE_LENGTH)
         : name.trim() === ''
-          ? 'Enter your name.'
+          ? ROOM_TEXT.nameMissing
           : null
 
   const join = async () => {
@@ -95,12 +104,12 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
       <div className="flex flex-col items-start gap-4">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
-          Back
+          {COMMON_TEXT.back}
         </Button>
         <h1 id="join-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
-          Join a room
+          {JOIN_TEXT.title}
         </h1>
-        <p className="text-muted-foreground">Multiplayer · Multiple devices.</p>
+        <p className="text-muted-foreground">{JOIN_TEXT.intro}</p>
       </div>
 
       <form
@@ -112,7 +121,7 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
       >
         <div className="flex flex-col gap-1">
           <label htmlFor={codeId} className="text-lg font-semibold">
-            Room code
+            {JOIN_TEXT.roomCode}
           </label>
           <p id={`${codeId}-hint`} className="text-base text-muted-foreground">
             {CODE_LENGTH} letters and numbers, shown on the host’s screen.
@@ -132,7 +141,7 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
         </div>
 
         <div aria-live="polite" className="min-h-7">
-          {check.status === 'checking' && <p className="text-muted-foreground">Looking for the room…</p>}
+          {check.status === 'checking' && <p className="text-muted-foreground">{JOIN_TEXT.looking}</p>}
           {check.status === 'ok' && (
             <p className="font-semibold">
               {GAME_NAMES[check.preview.game_type]} · {playersCount(check.preview)}
@@ -150,7 +159,7 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
           )}
         </div>
 
-        <NameField value={name} onChange={setName} hint="Shown to the other players. Any name is fine." />
+        <NameField value={name} onChange={setName} hint={JOIN_TEXT.nameHint} />
 
         {problem && (
           <p ref={problemRef} tabIndex={-1} className="flex items-start gap-2 font-semibold text-learning outline-none">
@@ -165,7 +174,7 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
         )}
 
         <Button type="submit" size="touch" className="w-full sm:w-auto sm:self-start" disabled={busy}>
-          {busy ? 'Joining…' : 'Join room'}
+          {busy ? JOIN_TEXT.joining : JOIN_TEXT.join}
         </Button>
       </form>
     </section>

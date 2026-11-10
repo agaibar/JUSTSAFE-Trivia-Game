@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Rabbit, RotateCcw, Square, Turtle, Volume2 } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
+import {
+  ACCESSIBILITY_TEXT as T,
+  autoContinueHint,
+  SPEECH_RATE_LABELS,
+  SPEECH_SAMPLE,
+  TEXT_SIZE_LABELS,
+} from '@/accessibility/accessibilityText'
 import { speech } from '@/accessibility/speech'
 import type { SpeechRate, TextSize } from '@/accessibility/settings'
 import { useSpeech } from '@/accessibility/useSpeech'
@@ -10,26 +17,21 @@ import ScreenDialog from '@/components/layout/ScreenDialog'
 import { Button } from '@/components/ui/button'
 import { FEEDBACK_AUTO_ADVANCE_SECONDS } from '@/core/feedbackTiming'
 
-const TEXT_SIZE_STEPS: SliderStep<TextSize>[] = [
-  { value: 'standard', label: 'Standard' },
-  { value: 'large', label: 'Large' },
-  { value: 'extra-large', label: 'Extra large' },
-]
+const TEXT_SIZE_STEPS: SliderStep<TextSize>[] = (['standard', 'large', 'extra-large'] as const).map((value) => ({
+  value,
+  label: TEXT_SIZE_LABELS[value],
+}))
 
 const ON_OFF_OPTIONS: Option<'off' | 'on'>[] = [
-  { value: 'off', label: 'Off' },
-  { value: 'on', label: 'On' },
+  { value: 'off', label: T.off },
+  { value: 'on', label: T.on },
 ]
 
 // Rates from speech.ts (rateFor): 0.75×, 1×, 1.25×, 1.5×.
-const SPEECH_RATE_STEPS: SliderStep<SpeechRate>[] = [
-  { value: 'slow', label: '0.75× Slow', mark: '0.75×' },
-  { value: 'normal', label: '1× Normal', mark: '1×' },
-  { value: 'fast', label: '1.25× Fast', mark: '1.25×' },
-  { value: 'faster', label: '1.5× Faster', mark: '1.5×' },
-]
-
-const SAMPLE = ['This is how questions are read aloud.', 'Option A: an example answer.']
+const SPEECH_RATE_STEPS: SliderStep<SpeechRate>[] = (['slow', 'normal', 'fast', 'faster'] as const).map((value) => ({
+  value,
+  ...SPEECH_RATE_LABELS[value],
+}))
 
 // The ends of the text-size slider: a small and a large letter, at fixed sizes.
 function Letter({ size }: { size: string }) {
@@ -55,14 +57,14 @@ function AccessibilityPanel() {
     <ScreenDialog
       open={isPanelOpen}
       onOpenChange={handleOpenChange}
-      title="Accessibility"
-      description="Changes apply straight away and are saved on this device."
+      title={T.title}
+      description={T.description}
       done
     >
       <div className="flex flex-col gap-8">
         <StepSlider
-          label="Text size"
-          hint="Makes all text in the game larger."
+          label={T.textSize}
+          hint={T.textSizeHint}
           steps={TEXT_SIZE_STEPS}
           value={settings.textSize}
           onChange={(textSize) => {
@@ -74,8 +76,8 @@ function AccessibilityPanel() {
         />
 
         <OptionGroup
-          legend="High contrast"
-          hint="Stronger colours and borders for easier reading."
+          legend={T.highContrast}
+          hint={T.highContrastHint}
           options={ON_OFF_OPTIONS}
           value={settings.highContrast ? 'on' : 'off'}
           onChange={(value) => {
@@ -95,11 +97,11 @@ function AccessibilityPanel() {
 
         <section aria-labelledby="pace-title" className="flex flex-col gap-6">
           <h3 id="pace-title" className="text-xl font-bold">
-            Sounds and pace
+            {T.soundsAndPace}
           </h3>
           <OptionGroup
-            legend="Game sounds"
-            hint="Short sounds for the die, your answers, rewards and the end of the game. Everything they mark is also shown on screen."
+            legend={T.gameSounds}
+            hint={T.gameSoundsHint}
             options={ON_OFF_OPTIONS}
             value={settings.gameSounds ? 'on' : 'off'}
             onChange={(value) => {
@@ -108,8 +110,8 @@ function AccessibilityPanel() {
             }}
           />
           <OptionGroup
-            legend="Continue automatically after answers"
-            hint={`After the explanation of each answer, the game goes on by itself after ${FEEDBACK_AUTO_ADVANCE_SECONDS} seconds (after reading aloud has finished). You can always continue sooner or stay. Games on several devices follow the room.`}
+            legend={T.autoContinue}
+            hint={autoContinueHint(FEEDBACK_AUTO_ADVANCE_SECONDS)}
             options={ON_OFF_OPTIONS}
             value={settings.autoContinue ? 'on' : 'off'}
             onChange={(value) => {
@@ -122,7 +124,7 @@ function AccessibilityPanel() {
         {/* Reset is secondary and sits in its own block, so it is not mistaken for Done. */}
         <div className="flex flex-col items-start gap-3 border-t border-border pt-6">
           <p id="reset-hint" className="text-base text-muted-foreground">
-            Restores all accessibility settings to their defaults.
+            {T.resetHint}
           </p>
           <Button
             variant="outline"
@@ -131,11 +133,11 @@ function AccessibilityPanel() {
             className="w-full sm:w-auto"
             onClick={() => {
               resetSettings()
-              setStatus('Accessibility settings are back to their defaults.')
+              setStatus(T.resetDone)
             }}
           >
             <RotateCcw aria-hidden="true" />
-            Reset accessibility settings
+            {T.reset}
           </Button>
           <p role="status" className="text-base text-muted-foreground">
             {status}
@@ -165,13 +167,13 @@ function ReadingSection({ autoRead, rate, onChange }: ReadingSectionProps) {
   return (
     <section aria-labelledby="reading-title" className="flex flex-col gap-6">
       <h3 id="reading-title" className="text-xl font-bold">
-        Reading aloud
+        {T.readingAloud}
       </h3>
       {supported ? (
         <>
           <OptionGroup
-            legend="Read questions automatically"
-            hint="Reads each new question and its answers aloud; after you confirm an answer, the result, what to learn and your Resilience Kit; and at the end, your round result. If you use a screen reader (such as NVDA, VoiceOver or TalkBack), keep this off."
+            legend={T.autoRead}
+            hint={T.autoReadHint}
             options={ON_OFF_OPTIONS}
             value={autoRead ? 'on' : 'off'}
             onChange={(value) => onChange({ autoReadQuestions: value === 'on' })}
@@ -179,8 +181,8 @@ function ReadingSection({ autoRead, rate, onChange }: ReadingSectionProps) {
           <div className="flex flex-col items-start gap-2">
             <div className="w-full">
               <StepSlider
-                label="Voice speed"
-                hint="How fast questions and feedback are read aloud."
+                label={T.voiceSpeed}
+                hint={T.voiceSpeedHint}
                 steps={SPEECH_RATE_STEPS}
                 value={rate}
                 onChange={(speechRate) => onChange({ speechRate })}
@@ -191,7 +193,7 @@ function ReadingSection({ autoRead, rate, onChange }: ReadingSectionProps) {
             {/* Secondary: just a quick way to hear the chosen speed. */}
             <button
               type="button"
-              onClick={() => (trying ? stop() : speak('try', SAMPLE))}
+              onClick={() => (trying ? stop() : speak('try', SPEECH_SAMPLE))}
               className="inline-flex min-h-11 items-center gap-2 rounded-md px-1 text-base font-semibold text-primary underline underline-offset-4 hover:no-underline"
             >
               {trying ? (
@@ -199,12 +201,12 @@ function ReadingSection({ autoRead, rate, onChange }: ReadingSectionProps) {
               ) : (
                 <Volume2 aria-hidden="true" className="size-5" />
               )}
-              {trying ? 'Stop' : 'Try reading'}
+              {trying ? T.stopReading : T.tryReading}
             </button>
           </div>
         </>
       ) : (
-        <p className="text-muted-foreground">Read-aloud is not available in this browser.</p>
+        <p className="text-muted-foreground">{T.readingUnavailable}</p>
       )}
     </section>
   )

@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { ListChecks } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { CategoryId } from '@/types/question'
+import { GAME_MODE_TEXT } from '@/components/game/gameText'
 
 export type SetupGameMode = 'quiz' | 'trivia'
 
@@ -23,14 +24,14 @@ function GameModePicker({ value, onChange, descriptions }: GameModePickerProps) 
   const name = useId()
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 text-lg font-semibold">Game mode</legend>
+      <legend className="mb-3 text-lg font-semibold">{GAME_MODE_TEXT.legend}</legend>
       <ModeOption
         name={name}
         value="trivia"
         checked={value === 'trivia'}
         onChange={onChange}
         mark={<TriviaMark />}
-        label="Trivia"
+        label={GAME_MODE_TEXT.trivia}
         description={descriptions.trivia}
         primary
       />
@@ -40,7 +41,7 @@ function GameModePicker({ value, onChange, descriptions }: GameModePickerProps) 
         checked={value === 'quiz'}
         onChange={onChange}
         mark={<QuizMark />}
-        label="Quiz"
+        label={GAME_MODE_TEXT.quiz}
         description={descriptions.quiz}
       />
     </fieldset>

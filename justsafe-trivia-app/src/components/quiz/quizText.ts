@@ -181,3 +181,32 @@ export function quizResultSpeech(input: ResultSpeechInput): string[] {
     ...input.pieces.flatMap(pieceSpeech),
   ]
 }
+
+// The set-up screen (Single Player and One device; both games).
+export const SETUP_TEXT = {
+  singlePlayer: 'Single Player',
+  oneDevice: 'One device',
+  intro: 'Set up your game.',
+  introOneDevice: 'Multiplayer · Set up your game.',
+  developmentContent: 'Development version: practice questions, not the JUSTSAFE question bank.',
+  players: 'Players',
+  playerNames: 'Player names',
+  questions: 'Questions',
+  questionsPerPlayer: 'Questions per player',
+  yourGame: 'Your game',
+  startTrivia: 'Start Trivia',
+  startQuiz: 'Start Quiz',
+  categories: 'Categories',
+  categoriesHint: 'Choose one or more.',
+  difficulty: 'Difficulty',
+  difficultyHint: 'Choose one or both.',
+} as const
+
+// A player's name field on One device: "Player 2 name".
+export const playerNameLabel = (number: number) => `${defaultPlayerName(number)} name`
+
+// The Quiz result's actions and title with several players.
+export const QUIZ_RESULT_TEXT = {
+  results: 'Results',
+  changeSettings: 'Change settings',
+} as const

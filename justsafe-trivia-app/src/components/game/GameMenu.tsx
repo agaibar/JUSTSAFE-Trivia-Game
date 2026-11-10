@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CircleHelp, LogOut, Play } from 'lucide-react'
 import AccessibilitySymbol from '@/components/accessibility/AccessibilitySymbol'
 import { MenuDialog, MenuItem, MenuSeparator } from '@/components/layout/MenuDialog'
+import { COMMON_TEXT, MENU_TEXT } from '@/app/appText'
 
 type GameMenuProps = {
   open: boolean
@@ -47,8 +48,8 @@ function GameMenu({ open, onOpenChange, onOpenAccessibility, onOpenHowToPlay, on
       <MenuDialog
         open={open}
         onOpenChange={handleOpenChange}
-        title="Leave this round?"
-        description="You will return to the start screen. Your answers and the Resilience Kit elements unlocked in this round are not saved."
+        title={MENU_TEXT.leaveRoundTitle}
+        description={MENU_TEXT.leaveRoundDescription}
         descriptionId="game-menu-description"
       >
         <MenuItem
@@ -57,10 +58,10 @@ function GameMenu({ open, onOpenChange, onOpenAccessibility, onOpenHowToPlay, on
           aria-describedby="game-menu-description"
           onClick={() => goTo('menu')}
         >
-          Cancel
+          {COMMON_TEXT.cancel}
         </MenuItem>
         <MenuItem icon={LogOut} onClick={onExit}>
-          Leave round
+          {MENU_TEXT.leaveRound}
         </MenuItem>
       </MenuDialog>
     )
@@ -70,22 +71,22 @@ function GameMenu({ open, onOpenChange, onOpenAccessibility, onOpenHowToPlay, on
     <MenuDialog
       open={open}
       onOpenChange={handleOpenChange}
-      title="Game paused"
-      description="Your progress in this round is kept while the game is paused."
+      title={MENU_TEXT.gamePaused}
+      description={MENU_TEXT.gamePausedDescription}
     >
       {/* First in order, so it receives focus when the menu opens. */}
       <MenuItem icon={Play} variant="default" onClick={() => handleOpenChange(false)}>
-        Continue
+        {COMMON_TEXT.continue}
       </MenuItem>
       <MenuItem icon={AccessibilitySymbol} aria-haspopup="dialog" onClick={onOpenAccessibility}>
-        Accessibility
+        {COMMON_TEXT.accessibility}
       </MenuItem>
       <MenuItem icon={CircleHelp} aria-haspopup="dialog" onClick={onOpenHowToPlay}>
-        How to play
+        {COMMON_TEXT.howToPlay}
       </MenuItem>
       <MenuSeparator />
       <MenuItem ref={exitRef} icon={LogOut} onClick={() => goTo('confirm-exit')}>
-        Leave round
+        {MENU_TEXT.leaveRound}
       </MenuItem>
     </MenuDialog>
   )

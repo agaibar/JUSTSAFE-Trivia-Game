@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { questionPositionText } from '@/components/game/gameText'
 
 type QuestionPathProps = {
   // 1-based position of the current question.
@@ -32,7 +33,7 @@ function QuestionPath({ current, total }: QuestionPathProps) {
         </ol>
       )}
       <p className="text-base font-bold">
-        {total === undefined ? `Question ${current}` : `Question ${current} of ${total}`}
+        {questionPositionText(current, total)}
       </p>
     </div>
   )

@@ -9,6 +9,7 @@ import {
   PLAY_AGAIN_BUTTON,
   RESULT_KIT_COMPLETE,
   RESULT_LABEL,
+  RESULT_REVIEW_TITLE,
   RESULT_TITLE,
   resultSummary,
   REVIEW_HINT,
@@ -80,7 +81,7 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
         <div className="flex flex-col gap-1">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Backpack aria-hidden="true" className="size-5 text-primary" />
-            Your Resilience Kit
+            {RESULT_REVIEW_TITLE}
           </h2>
           <p className="text-base text-muted-foreground">{REVIEW_HINT}</p>
         </div>

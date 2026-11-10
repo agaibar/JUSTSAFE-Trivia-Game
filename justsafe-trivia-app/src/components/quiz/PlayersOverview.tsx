@@ -3,6 +3,7 @@ import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { defaultPlayerName, NO_ANSWERS_YET } from '@/components/quiz/quizText'
 import type { Score } from '@/core/quiz/quizProgress'
 import { cn } from '@/lib/utils'
+import { SETUP_TEXT } from '@/components/quiz/quizText'
 
 export type PlayerProgress = { id: string; name: string; score: Score }
 
@@ -19,7 +20,7 @@ type PlayersOverviewProps = {
 // colour alone.
 function PlayersOverview({ players, activePlayerId }: PlayersOverviewProps) {
   return (
-    <ul aria-label="Players" className="grid grid-cols-[minmax(0,1fr)] gap-1.5 sm:grid-cols-2 sm:gap-2">
+    <ul aria-label={SETUP_TEXT.players} className="grid grid-cols-[minmax(0,1fr)] gap-1.5 sm:grid-cols-2 sm:gap-2">
       {players.map((player, index) => {
         const active = player.id === activePlayerId
         const number = index + 1

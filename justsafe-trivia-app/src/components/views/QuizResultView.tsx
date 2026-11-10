@@ -15,6 +15,7 @@ import {
   encouragement,
   multiplayerResultSpeech,
   progressText,
+  QUIZ_RESULT_TEXT,
   quizResultSpeech,
   RESULT_LABEL,
   RESULTS_BY_CATEGORY,
@@ -34,6 +35,7 @@ import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
 import type { GameRecord } from '@/types/gameRecord'
 import type { Category, CategoryId } from '@/types/question'
+import { COMMON_TEXT } from '@/app/appText'
 
 export type PlayerResult = {
   id: string
@@ -302,7 +304,7 @@ function QuizResultView({
             <ListenButton source="result" chunks={chunks} what="your results" />
           </div>
           <h1 id="result-title" ref={headingRef} tabIndex={-1} className="display-title text-4xl outline-none sm:text-5xl">
-            {single ? progressText(players[0].score) : 'Results'}
+            {single ? progressText(players[0].score) : QUIZ_RESULT_TEXT.results}
           </h1>
           {single ? (
             <p className="text-xl">{encouragement(players[0].score)}</p>
@@ -341,13 +343,13 @@ function QuizResultView({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Button size="touch" onClick={onPlayAgain}>
-          Play again
+          {COMMON_TEXT.playAgain}
         </Button>
         <Button variant="outline" size="touch" onClick={onChangeSettings}>
-          Change settings
+          {QUIZ_RESULT_TEXT.changeSettings}
         </Button>
         <Button variant="outline" size="touch" onClick={onExit}>
-          Back to start
+          {COMMON_TEXT.backToStart}
         </Button>
       </div>
     </section>

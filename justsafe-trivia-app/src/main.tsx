@@ -5,6 +5,8 @@ import AccountProvider from './account/AccountProvider.tsx'
 import './index.css'
 import App from './App.tsx'
 import { unlockSoundsOnInteraction } from './audio/sounds.ts'
+import { applyDocumentLanguage, DEFAULT_LOCALE } from './i18n/locale.ts'
+import { registerServiceWorker } from './pwa/serviceWorker.ts'
 
 // Development only: /connection-check tests this device's access to the app, the API and
 // the realtime channel (local-network testing). Removed from production builds.
@@ -23,6 +25,12 @@ if (import.meta.env.DEV) void import('./components/dev/soundLabStore.ts').then((
 
 // Game sounds may only start after the first press or key (browsers' autoplay rule).
 unlockSoundsOnInteraction()
+
+// The interface's language (only English for now: src/i18n/locale.ts).
+applyDocumentLanguage(DEFAULT_LOCALE)
+
+// The installable app's service worker (production builds only: src/pwa/serviceWorker.ts).
+void registerServiceWorker()
 
 // The Privacy Notice on a page of its own (/privacy), for a direct link (account creation
 // shows it inside the app).

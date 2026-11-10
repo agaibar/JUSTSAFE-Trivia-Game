@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { entryDue, entryShownThisVisit, rememberEntryShown } from '@/account/accountState'
 import PrivacyAcknowledgement from '@/components/account/PrivacyAcknowledgement'
-import PrivacyNoticeContent from '@/components/info/PrivacyNoticeContent'
+import PrivacyNoticeContent from '@/legal/PrivacyNoticeContent'
 
 describe('the Privacy Notice box at account creation', () => {
   it('is required, never ticked in advance, labelled, with the notice opened inside the app', () => {

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { LogOut, Trash2 } from 'lucide-react'
 import { useAccount } from '@/account/accountContext'
 import {
+  ACCOUNT_SECTION_TITLE,
   BIRTH_YEAR_HINT,
   BIRTH_YEAR_LABEL,
   CANCEL,
@@ -18,12 +19,14 @@ import {
   formErrors,
   LOADING_PROGRESS,
   parseBirthYear,
+  PASSWORD_REQUIRED,
   PROFILE_TITLE,
   PROGRESS_UNAVAILABLE,
   SAVE_CHANGES,
   SIGN_OUT,
   signedInAs,
   STATISTICS_TITLE,
+  upToCharacters,
 } from '@/account/accountText'
 import { countryOptions } from '@/account/countries'
 import FormMessage from '@/components/account/FormMessage'
@@ -160,7 +163,7 @@ function ProfileForm({ account }: { account: Account }) {
     const year = parseBirthYear(birthYear)
     const found: Record<string, string> = {}
     if ('error' in year) found.birth_year = year.error
-    if (displayName.trim().length > DISPLAY_NAME_MAX) found.display_name = `Up to ${DISPLAY_NAME_MAX} characters.`
+    if (displayName.trim().length > DISPLAY_NAME_MAX) found.display_name = upToCharacters(DISPLAY_NAME_MAX)
     setErrors(found)
     if (Object.keys(found).length > 0 || 'error' in year) {
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
@@ -296,7 +299,7 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
   const confirmDelete = async (event: FormEvent) => {
     event.preventDefault()
     if (!password) {
-      setError('Enter your password.')
+      setError(PASSWORD_REQUIRED)
       return
     }
     setBusy(true)
@@ -312,7 +315,7 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
   return (
     <section aria-labelledby="profile-account" className="flex flex-col gap-4 border-t border-border pt-6">
       <h3 id="profile-account" className="text-xl font-bold">
-        Account
+        {ACCOUNT_SECTION_TITLE}
       </h3>
       <div className="flex flex-wrap gap-3">
         <Button variant="outline" size="touch" aria-haspopup="dialog" onClick={() => setConfirmingSignOut(true)}>

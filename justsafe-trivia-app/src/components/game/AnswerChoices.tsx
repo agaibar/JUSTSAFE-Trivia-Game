@@ -6,6 +6,7 @@ import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerOption from '@/components/game/AnswerOption'
 import { Button } from '@/components/ui/button'
 import type { Question } from '@/types/question'
+import { QUESTION_TEXT } from '@/components/game/gameText'
 
 type AnswerChoicesProps = {
   question: Question
@@ -25,7 +26,7 @@ type AnswerChoicesProps = {
 const LETTERS = ['A', 'B', 'C', 'D']
 
 // Says that choosing is not answering: only Confirm answers.
-const INSTRUCTION = 'Choose one answer, then press Confirm answer.'
+const INSTRUCTION = QUESTION_TEXT.instruction
 
 // Select → (change freely) → Confirm answer (D-FLOW-02). The selection is interface
 // state only: the game engine sees the answer when it is confirmed.
@@ -94,13 +95,13 @@ function AnswerChoices({
       <div className="flex flex-col gap-3">
         {/* Never silently disabled: pressing it without a choice explains why. */}
         <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={confirm}>
-          Confirm answer
+          {QUESTION_TEXT.confirm}
         </Button>
         <div role="alert">
           {missingAttempts > 0 && (
             <p key={missingAttempts} className="flex items-center gap-2 font-semibold text-learning">
               <Info aria-hidden="true" className="size-5 shrink-0" />
-              Choose an answer first
+              {QUESTION_TEXT.chooseFirst}
             </p>
           )}
         </div>

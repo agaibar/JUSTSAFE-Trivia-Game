@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { NAME_MAX_LENGTH } from '@/components/quiz/playerNames'
+import { ROOM_TEXT } from '@/multiplayer/lobbyText'
 
 type NameFieldProps = {
   value: string
@@ -14,7 +15,7 @@ function NameField({ value, onChange, hint }: NameFieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-lg font-semibold">
-        Your name
+        {ROOM_TEXT.yourName}
       </label>
       {hint && (
         <p id={`${id}-hint`} className="text-base text-muted-foreground">

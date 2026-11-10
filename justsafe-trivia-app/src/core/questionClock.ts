@@ -2,8 +2,8 @@
 // current time is always passed in. Like the server's deadline, the clock lives outside
 // the game session: the rules only learn that the time ran out (the TIMEOUT action).
 //
-// A clock can be paused (a dialog over the game, the page hidden, the question read
-// aloud): pausing banks the time already used, so nothing is lost or gained however long
+// A clock can be paused (a dialog over the game, the page hidden; never for reading
+// aloud, PO 2026-11-08): pausing banks the time already used, so nothing is lost or gained however long
 // the pause lasts. Multiplayer never uses it: the server's clock decides there.
 
 export type QuestionClock = {

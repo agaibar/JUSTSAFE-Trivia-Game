@@ -8,6 +8,7 @@ import categories from '@/content/categories.json'
 import { cn } from '@/lib/utils'
 import type { CategoryCounts, ModeCounts, StatBreakdown, Statistics } from '@/types/account'
 import type { CategoryId } from '@/types/question'
+import { GAME_MODE_TEXT } from '@/components/game/gameText'
 
 // One line of a breakdown: what it counts (icon, its colour) and how many. A mode's row is
 // drawn like its button on Home (`tone`): Single Player solid, Multiplayer outlined.
@@ -107,12 +108,12 @@ function StatisticsCards({ stats }: { stats: Statistics }) {
     <div className="flex flex-col gap-6">
       <StatBlock
         id="trivia"
-        title="Trivia"
+        title={GAME_MODE_TEXT.trivia}
         mark={<TriviaMark size="size-9" contained />}
         items={statsOf(stats.trivia, stats.trivia.gamesWon)}
         open={open}
       />
-      <StatBlock id="quiz" title="Quiz" mark={<QuizMark size="size-9" />} items={statsOf(stats.quiz)} open={open} />
+      <StatBlock id="quiz" title={GAME_MODE_TEXT.quiz} mark={<QuizMark size="size-9" />} items={statsOf(stats.quiz)} open={open} />
     </div>
   )
 }

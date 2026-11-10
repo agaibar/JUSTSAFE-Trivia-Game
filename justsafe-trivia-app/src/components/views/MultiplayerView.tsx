@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronRight, DoorOpen, MonitorSmartphone, Smartphone, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
+import { COMMON_TEXT, MULTIPLAYER_TEXT } from '@/app/appText'
 
 type MultiplayerViewProps = {
   onOneDevice: () => void
@@ -20,7 +21,7 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
       <div className="flex flex-col items-start gap-4">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
-          Back
+          {COMMON_TEXT.back}
         </Button>
         <h1
           id="multiplayer-title"
@@ -28,7 +29,7 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
           tabIndex={-1}
           className="text-2xl font-bold outline-none sm:text-3xl"
         >
-          Multiplayer
+          {MULTIPLAYER_TEXT.title}
         </h1>
       </div>
 
@@ -41,8 +42,8 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
           >
             <Smartphone aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-lg font-semibold">One device</span>
-              <span>2–4 players take turns on this device.</span>
+              <span className="text-lg font-semibold">{MULTIPLAYER_TEXT.oneDevice}</span>
+              <span>{MULTIPLAYER_TEXT.oneDeviceHint}</span>
             </span>
             <ChevronRight aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
           </button>
@@ -51,18 +52,18 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
           <div className="flex items-start gap-3">
             <MonitorSmartphone aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
             <div className="flex min-w-0 flex-col gap-1">
-              <h2 className="text-lg font-semibold">Multiple devices</h2>
-              <p>2–4 players, each on their own phone, tablet or computer.</p>
+              <h2 className="text-lg font-semibold">{MULTIPLAYER_TEXT.multipleDevices}</h2>
+              <p>{MULTIPLAYER_TEXT.multipleDevicesHint}</p>
             </div>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button size="touch" className="gap-2" onClick={onCreateRoom}>
               <DoorOpen aria-hidden="true" className="size-5" />
-              Create a room
+              {MULTIPLAYER_TEXT.createRoom}
             </Button>
             <Button size="touch" variant="outline" className="gap-2" onClick={onJoinRoom}>
               <UserPlus aria-hidden="true" className="size-5" />
-              Join a room
+              {MULTIPLAYER_TEXT.joinRoom}
             </Button>
           </div>
         </li>

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Check } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
-import { kitPieceLabel, shortPieceProgress } from '@/components/trivia/triviaText'
+import { kitPieceLabel, PIECE_COMPLETE_SHORT, shortPieceProgress } from '@/components/trivia/triviaText'
 import type { TriviaPiece, TriviaPieceState } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
 import type { Category } from '@/types/question'
@@ -111,7 +111,7 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight, active 
             {complete ? (
               <>
                 <Check className="size-4 shrink-0 sm:hidden" strokeWidth={3} />
-                <span className="hidden sm:inline">Complete</span>
+                <span className="hidden sm:inline">{PIECE_COMPLETE_SHORT}</span>
               </>
             ) : (
               shortPieceProgress(piece)

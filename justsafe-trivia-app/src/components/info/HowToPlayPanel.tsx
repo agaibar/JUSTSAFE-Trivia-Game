@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import ListenButton from '@/components/accessibility/ListenButton'
 import CategoryBadge from '@/components/game/CategoryBadge'
 import {
+  AVAILABLE_NOW,
   CATEGORIES_HEADING,
   CATEGORIES_INTRO,
   howToPlaySpeech,
@@ -87,7 +88,7 @@ function HowToPlayPanel({ open, onOpenChange }: HowToPlayPanelProps) {
                     <CategoryBadge category={category} />
                     {available.includes(category.id) && (
                       <span className="rounded-full border border-primary px-2 text-sm font-bold text-primary">
-                        Available now
+                        {AVAILABLE_NOW}
                       </span>
                     )}
                   </span>
