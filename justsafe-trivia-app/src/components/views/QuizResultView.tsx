@@ -293,12 +293,12 @@ function QuizResultView({
   useResultsArrival(chunks)
 
   return (
-    <section aria-labelledby="result-title" className="flex flex-col gap-8">
+    <section aria-labelledby="result-title" className="flex flex-col gap-6">
       {/* A thin JUSTSAFE ochre band (the "Most correct answers" gold) warms the header;
           decorative only, the card's text is unchanged. */}
       <div className="card-game flex flex-col overflow-hidden">
         <div aria-hidden="true" className="h-2 border-b-2 border-ink bg-reward" />
-        <div className="flex flex-col gap-3 px-5 py-6 sm:px-8">
+        <div className="flex flex-col gap-3 px-5 py-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="eyebrow text-reward-foreground">{RESULT_LABEL}</p>
             <ListenButton source="result" chunks={chunks} what="your results" />

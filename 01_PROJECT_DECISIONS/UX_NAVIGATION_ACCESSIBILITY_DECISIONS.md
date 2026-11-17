@@ -245,3 +245,14 @@ D-READ-07 — The question's time runs while it is read aloud; the learning stat
 Decision: the time per question starts when the question appears, on every device and in every mode, also during the automatic reading (supersedes the C3 pause for reading). After an answer the reading says the verdict, then the game progress (Kit reward), then what to learn.
 Reason: one shared timing for every player (several devices); game-critical information first, since the game may go on before the end of a long explanation (still in Questions and answers).
 Status: Implemented (pending review).
+
+D-NAV-14 — Home shows the player's game at a glance (2026-11-17)
+Decision: under the two ways to play, Home shows a player panel in place of the session line: who is playing (account display name or email; the device's nickname or "Guest"), "Open profile", three existing figures (Games played = Trivia + Quiz; Trivia wins — a Quiz has no winner; Correct answers), where they come from ("Saved to your account" for a signed-in account, from the backend as in the Profile; "On this device" for guests, and for accounts while the backend is unreachable), the last games kept on this device (3 on large and tall screens, otherwise 2), and "Sign in or create an account" without an account. Nothing new is counted or stored. The JUSTSAFE world (board and die) stays the main visual at its place and proportion; the space comes from the layout: on large screens the title, ways to play and panel sit beside the world (capped by the screen height), the title goes to one line and the eyebrow hides on short screens, the three steps show only on tall screens; on phones and tablets the world stays on top and the two ways to play sit side by side. Target: no scroll at 1366 × 657 and 1920 × 960 with standard text; on phones the world, title, ways to play and identity (and the figures on taller phones) in the first screen. Home's footer and Menu gain "Privacy" (the /privacy page).
+Reason: PO request — Home as a real entry screen, the state of the game understood at a glance.
+Status: Implemented (pending review). Refines D-NAV-12 (the header still holds Accessibility, Profile and Menu).
+
+D-A11Y-11 — Controls for values: sliders or buttons (2026-11-17)
+Decision: the Accessibility panel gains "Controls for values" — Sliders (default) / Buttons. With Buttons, every StepSlider (text size, voice speed, time per question, and any future one) shows one native radio button per existing value instead of the slider: the short mark shown ("30 s"), the full words said ("30 seconds"), Tab to the group and arrow keys between values, a visible focus ring, the chosen one filled. Same values, no new options. Stored with the other settings (same version: older saved settings get Sliders).
+Reason: pilot observation — pressing the values directly is easier than dragging a slider.
+Status: Implemented (pending review).
+

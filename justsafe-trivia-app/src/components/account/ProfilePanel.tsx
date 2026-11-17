@@ -29,7 +29,10 @@ import {
   upToCharacters,
 } from '@/account/accountText'
 import { countryOptions } from '@/account/countries'
+import { EXTRA_PROFILE_FIELDS } from '@/account/profileFields'
+import { useAccountStatistics } from '@/account/useAccountStatistics'
 import FormMessage from '@/components/account/FormMessage'
+import ProfileAvatar from '@/components/account/ProfileAvatar'
 import ProfilePhoto from '@/components/account/ProfilePhoto'
 import StatisticsCards from '@/components/account/StatisticsCards'
 import SignOutDialog from '@/components/account/SignOutDialog'
@@ -42,11 +45,11 @@ import { AllRecentGames, RecentGames, type OpenGame } from '@/components/profile
 import { Button } from '@/components/ui/button'
 import { BACK_TO_PROFILE, BACK_TO_LAST_GAMES } from '@/history/historyText'
 import { useLocalProfile } from '@/history/useLocalProfile'
-import { getStatistics } from '@/services/accountApi'
-import type { Account, Statistics as AccountStatistics } from '@/types/account'
+import type { Account } from '@/types/account'
 import type { GameRecord } from '@/types/gameRecord'
 
-// The player's page. Signed in: photo and profile, the account's statistics, and the
+// The player's page. Signed in: name (photo, country and birth year only when
+// EXTRA_PROFILE_FIELDS is on — data minimisation), the account's statistics, and the
 // account actions (sign out, delete). Every profile field is optional. Without an
 // account: the profile of this device (LocalProfile). Both have the same Recent game
 // section (the games kept on this device, with their questions and answers).
@@ -135,7 +138,11 @@ function ProfileContent({ account, onSignedOut, recent }: ProfileContentProps) {
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-5">
         {!account.emailVerified && <VerificationNotice />}
-        <ProfilePhoto name={name} />
+        {EXTRA_PROFILE_FIELDS ? (
+          <ProfilePhoto name={name} />
+        ) : (
+          <ProfileAvatar name={name} className="size-20 text-3xl sm:size-24 sm:text-4xl" />
+        )}
         <p className="text-base text-muted-foreground">{signedInAs(account.email)}</p>
         <ProfileForm account={account} />
       </div>
@@ -171,7 +178,12 @@ function ProfileForm({ account }: { account: Account }) {
     }
     setBusy(true)
     try {
-      const profile = await updateProfile({ displayName: displayName.trim(), country, birthYear: year.value })
+      // Only the fields shown are sent (the profile is updated field by field).
+      const profile = await updateProfile(
+        EXTRA_PROFILE_FIELDS
+          ? { displayName: displayName.trim(), country, birthYear: year.value }
+          : { displayName: displayName.trim() },
+      )
       setDisplayName(profile.displayName)
       setMessage({ tone: 'success', text: CHANGES_SAVED })
     } catch (error) {
@@ -194,18 +206,22 @@ function ProfileForm({ account }: { account: Account }) {
         error={errors.display_name}
         maxLength={DISPLAY_NAME_MAX}
       />
-      <CountrySelect value={country} onChange={setCountry} options={countries} error={errors.country} />
-      <TextField
-        label={BIRTH_YEAR_LABEL}
-        hint={BIRTH_YEAR_HINT}
-        inputMode="numeric"
-        autoComplete="bday-year"
-        value={birthYear}
-        onChange={setBirthYear}
-        error={errors.birth_year}
-        maxLength={4}
-        inputClassName="max-w-40"
-      />
+      {EXTRA_PROFILE_FIELDS && (
+        <CountrySelect value={country} onChange={setCountry} options={countries} error={errors.country} />
+      )}
+      {EXTRA_PROFILE_FIELDS && (
+        <TextField
+          label={BIRTH_YEAR_LABEL}
+          hint={BIRTH_YEAR_HINT}
+          inputMode="numeric"
+          autoComplete="bday-year"
+          value={birthYear}
+          onChange={setBirthYear}
+          error={errors.birth_year}
+          maxLength={4}
+          inputClassName="max-w-40"
+        />
+      )}
       <Button type="submit" size="touch" disabled={busy} className="self-start sm:min-w-48">
         {SAVE_CHANGES}
       </Button>
@@ -250,31 +266,21 @@ function CountrySelect({ value, onChange, options, error }: CountrySelectProps) 
 // The account's statistics, fetched each time the profile opens. (Its recent games are
 // the device's: the Recent game section.)
 function Statistics() {
-  const [stats, setStats] = useState<AccountStatistics | 'loading' | 'unavailable'>('loading')
-
-  useEffect(() => {
-    let current = true
-    getStatistics()
-      .then((data) => current && setStats(data))
-      .catch(() => current && setStats('unavailable'))
-    return () => {
-      current = false
-    }
-  }, [])
+  const stats = useAccountStatistics()
 
   return (
     <section aria-labelledby="profile-statistics" className="flex flex-col gap-4">
       <h3 id="profile-statistics" className="text-xl font-bold">
         {STATISTICS_TITLE}
       </h3>
-      {stats === 'loading' ? (
+      {stats.status === 'loading' ? (
         <p role="status" className="text-muted-foreground">
           {LOADING_PROGRESS}
         </p>
-      ) : stats === 'unavailable' ? (
+      ) : stats.status === 'unavailable' ? (
         <p className="text-muted-foreground">{PROGRESS_UNAVAILABLE}</p>
       ) : (
-        <StatisticsCards stats={stats} />
+        <StatisticsCards stats={stats.statistics} />
       )}
     </section>
   )

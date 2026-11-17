@@ -86,6 +86,20 @@ function AccessibilityPanel() {
           }}
         />
 
+        <OptionGroup
+          legend={T.simpleControls}
+          hint={T.simpleControlsHint}
+          options={[
+            { value: 'sliders', label: T.sliders },
+            { value: 'buttons', label: T.buttons },
+          ]}
+          value={settings.simpleControls ? 'buttons' : 'sliders'}
+          onChange={(value) => {
+            setStatus('')
+            updateSettings({ simpleControls: value === 'buttons' })
+          }}
+        />
+
         <ReadingSection
           autoRead={settings.autoReadQuestions}
           rate={settings.speechRate}

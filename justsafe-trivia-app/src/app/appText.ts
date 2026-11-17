@@ -53,6 +53,28 @@ export const HOME_TEXT = {
   // The Welcome screen's header: the logo's name and its links.
   logoAlt: 'JUSTSAFE',
   informationLabel: 'Information',
+  privacy: 'Privacy',
+} as const
+
+// Home's player panel (components/home/PlayerPanel): who is playing, three figures and
+// the last games. Only figures that already exist (account/homeSummary.ts).
+export const PLAYER_PANEL_TEXT = {
+  title: 'Your game',
+  guestName: 'Guest',
+  guestStatus: 'Playing as a guest',
+  unavailableStatus: 'Accounts are not available right now',
+  signedInStatus: 'Signed in',
+  emailNotVerified: 'Email not verified',
+  openProfile: 'Open profile',
+  figuresLabel: 'Your statistics',
+  gamesPlayed: 'Games played',
+  triviaWins: 'Trivia wins',
+  correctAnswers: 'Correct answers',
+  loading: 'Loading…',
+  onThisDevice: 'On this device',
+  savedToAccount: 'Saved to your account',
+  recentTitle: 'Recent games',
+  noGames: 'No games yet. Choose a way to play to start.',
 } as const
 
 export const MULTIPLAYER_TEXT = {

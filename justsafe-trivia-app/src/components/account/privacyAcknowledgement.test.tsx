@@ -36,12 +36,19 @@ describe('the Privacy Notice box at account creation', () => {
     expect(html).toContain('confirm that you have read the Privacy Notice.')
   })
 
-  it('the notice stays a draft and offers nothing to accept', () => {
+  it('the notice is the MVP draft: informs, offers nothing to tick, and marks what is still pending', () => {
     const html = renderToStaticMarkup(<PrivacyNoticeContent headingLevel={3} />)
-    expect(html).toContain('Draft — pending review')
+    expect(html).toContain('Draft for the MVP')
     expect(html).toContain('<h3')
     expect(html).not.toContain('<input')
-    expect(html).not.toMatch(/accept|consent|I have read/i)
+    expect(html).toContain('Fundación Ibercivis is responsible')
+    // Minimisation: an account holds email, password and an optional display name only.
+    expect(html).not.toMatch(/country|birth|photo/i)
+    // Undecided points are labelled, never invented.
+    expect(html).toContain('Children and young people')
+    expect(html).toContain('Contact details will be added')
+    expect(html.match(/To be confirmed/g)).toHaveLength(3)
+    expect(html).toContain('Version: mvp-draft-2026-11')
   })
 })
 

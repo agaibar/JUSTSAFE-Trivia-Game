@@ -18,7 +18,6 @@ import {
   registrationErrors,
   signInErrors,
   SIGN_OUT_EXPLANATION,
-  welcomeSessionText,
 } from '@/account/accountText'
 import { COUNTRY_CODES, countryName, countryOptions } from '@/account/countries'
 import { belongsToAccount, newClientGameId, RETRY_DELAY_MS, saveWithOneRetry } from '@/account/saveGame'
@@ -144,33 +143,6 @@ describe('error messages for people', () => {
     )
     expect(formErrors(new ApiError('403', 403, 'rejected', { detail: ['CSRF Failed: x'] })).form).toMatch(/try again/)
     expect(formErrors(new ApiError('400', 400, 'rejected', { other: ['?'] }), ['email']).form).toMatch(/try again/)
-  })
-})
-
-describe('Welcome: only the state of the session', () => {
-  it('a guest, with the way in next to it', () => {
-    expect(welcomeSessionText({ status: 'guest' })).toBe('Playing as a guest')
-    expect(welcomeSessionText({ status: 'guest', nickname: ' Rixitos ' })).toBe('Playing as a guest · Rixitos')
-    expect(welcomeSessionText({ status: 'guest', nickname: '' })).toBe('Playing as a guest')
-    expect(welcomeSessionText({ status: 'unavailable' })).toBe('Accounts are not available right now')
-  })
-
-  it('signed in: the name, and "Email not verified" only while it is not', () => {
-    expect(welcomeSessionText({ status: 'authenticated', name: 'Adrián', emailVerified: false })).toBe(
-      'Signed in as Adrián · Email not verified',
-    )
-    expect(welcomeSessionText({ status: 'authenticated', name: 'Adrián', emailVerified: true })).toBe(
-      'Signed in as Adrián',
-    )
-  })
-
-  it('never offers Profile or Accessibility (they are in the header)', () => {
-    for (const input of [
-      { status: 'guest' as const },
-      { status: 'authenticated' as const, name: 'A', emailVerified: true },
-    ]) {
-      expect(welcomeSessionText(input)).not.toMatch(/Profile|Accessibility/)
-    }
   })
 })
 

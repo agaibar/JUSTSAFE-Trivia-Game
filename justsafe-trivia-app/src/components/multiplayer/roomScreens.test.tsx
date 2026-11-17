@@ -21,8 +21,9 @@ vi.mock('@/components/accessibility/ListenButton', () => ({ default: () => null 
 vi.mock('@/audio/useSoundCue', () => ({ useSoundCue: () => () => {} }))
 // The screens read the game-sounds setting (to time their readings): the defaults.
 vi.mock('@/accessibility/accessibilityContext', async () => {
+  const { createContext } = await import('react')
   const { DEFAULT_SETTINGS } = await import('@/accessibility/settings')
-  return { useAccessibility: () => ({ settings: DEFAULT_SETTINGS }) }
+  return { useAccessibility: () => ({ settings: DEFAULT_SETTINGS }), AccessibilityContext: createContext(null) }
 })
 
 // A dialog's portal needs a document: rendered in place instead.

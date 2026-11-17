@@ -9,6 +9,11 @@ export const ACCESSIBILITY_TEXT = {
   textSizeHint: 'Makes all text in the game larger.',
   highContrast: 'High contrast',
   highContrastHint: 'Stronger colours and borders for easier reading.',
+  simpleControls: 'Controls for values',
+  simpleControlsHint:
+    'Settings with several values, such as text size, voice speed and time per question, can be a slider or one button per value. Buttons need a single press and nothing to drag.',
+  sliders: 'Sliders',
+  buttons: 'Buttons',
   soundsAndPace: 'Sounds and pace',
   gameSounds: 'Game sounds',
   gameSoundsHint:

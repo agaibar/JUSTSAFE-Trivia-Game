@@ -26,7 +26,7 @@ import {
   waitingToRollText,
   YOUR_TURN_TITLE,
 } from '@/components/trivia/triviaText'
-import { MOTION, reducedMotion } from '@/components/trivia/motion'
+import { MOTION, reducedMotion, ROLL_LANDING, ROLL_SPIN_START } from '@/components/trivia/motion'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Category } from '@/types/question'
@@ -102,13 +102,33 @@ function TriviaDieView({
   // says each, and its reading waits for the landing's sound.
   const play = useSoundCue()
   const landedOn = roll?.kind === 'category' ? roll.categoryId : undefined
+  // The roll's two sounds are timed with the throw (2026-11-17): the rattle when the die
+  // starts to spin, the landing when it first touches the ground (motion.ts), not at the
+  // press and at the reveal. With reduced motion there is no throw: both at once, as the
+  // result.
+  const cues = useRef({ play, landedOn })
+  useLayoutEffect(() => {
+    cues.current = { play, landedOn }
+  })
+  const rolling = status === 'rolling'
+  useEffect(() => {
+    if (!rolling || reducedMotion()) return
+    const timers = [
+      setTimeout(() => cues.current.play('roll'), MOTION.roll * ROLL_SPIN_START),
+      setTimeout(() => cues.current.play(landingCue(cues.current.landedOn)), MOTION.roll * ROLL_LANDING),
+    ]
+    return () => timers.forEach(clearTimeout)
+  }, [rolling])
   const shown = useRef<typeof status | null>(null)
   useEffect(() => {
     const before = shown.current
     shown.current = status
     if (before === status) return
-    if (status === 'rolling') play('roll')
-    else if (status === 'revealed' && before === 'rolling') play(landingCue(landedOn))
+    if (status === 'rolling') {
+      if (reducedMotion()) play('roll')
+    } else if (status === 'revealed' && before === 'rolling') {
+      if (reducedMotion()) play(landingCue(landedOn))
+    }
     // Entering the final question: its own anticipation, once (on every device), in place
     // of the turn's chime.
     else if (status === 'ready' && before === null && final) play('finalQuestion')

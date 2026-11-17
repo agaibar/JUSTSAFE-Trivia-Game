@@ -17,7 +17,7 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
 
   return (
-    <section aria-labelledby="multiplayer-title" className="flex flex-col gap-6">
+    <section aria-labelledby="multiplayer-title" className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <div className="flex flex-col items-start gap-4">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
@@ -33,12 +33,13 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
         </h1>
       </div>
 
-      <ul className="flex flex-col gap-3">
-        <li>
+      {/* The two ways side by side from tablets on (never stretched across a desktop). */}
+      <ul className="grid gap-3 md:grid-cols-2">
+        <li className="flex">
           <button
             type="button"
             onClick={onOneDevice}
-            className="flex w-full items-start gap-3 rounded-xl border-2 border-primary bg-card p-4 text-left hover:bg-primary/5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="flex h-full w-full items-start gap-3 rounded-xl border-2 border-primary bg-card p-4 text-left hover:bg-primary/5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <Smartphone aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
             <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -56,12 +57,12 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
               <p>{MULTIPLAYER_TEXT.multipleDevicesHint}</p>
             </div>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button size="touch" className="gap-2" onClick={onCreateRoom}>
+          <div className="flex flex-wrap gap-2">
+            <Button size="touch" className="flex-1 basis-44 gap-2" onClick={onCreateRoom}>
               <DoorOpen aria-hidden="true" className="size-5" />
               {MULTIPLAYER_TEXT.createRoom}
             </Button>
-            <Button size="touch" variant="outline" className="gap-2" onClick={onJoinRoom}>
+            <Button size="touch" variant="outline" className="flex-1 basis-44 gap-2" onClick={onJoinRoom}>
               <UserPlus aria-hidden="true" className="size-5" />
               {MULTIPLAYER_TEXT.joinRoom}
             </Button>

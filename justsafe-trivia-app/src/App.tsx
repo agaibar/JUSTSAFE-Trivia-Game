@@ -6,7 +6,8 @@ import { documentTitle, screenTitle } from '@/app/pageTitle'
 import { useAppDialogs } from '@/app/useAppDialogs'
 import { useFinishedGame } from '@/app/useFinishedGame'
 import { useLocalGameTiming } from '@/app/useLocalGameTiming'
-import { AccountAnnouncer, WelcomeAccountLine } from '@/components/account/AccountEntry'
+import { AccountAnnouncer } from '@/components/account/AccountEntry'
+import PlayerPanel from '@/components/home/PlayerPanel'
 import EmailLinkPanel from '@/components/account/EmailLinkPanel'
 import ProfilePanel from '@/components/account/ProfilePanel'
 import SaveNotice from '@/components/account/SaveNotice'
@@ -226,7 +227,7 @@ function App() {
           onHomeScreen={setHomeScreen}
           onOpenHowToPlay={dialogs.openHowToPlay}
           onOpenAbout={dialogs.openAbout}
-          account={<WelcomeAccountLine />}
+          account={<PlayerPanel />}
           accountName={playerOneName}
           signedIn={account.state.status === 'authenticated'}
           review={finishedRecord}

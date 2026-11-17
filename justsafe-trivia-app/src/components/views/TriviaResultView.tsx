@@ -47,7 +47,12 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
   useResultsArrival(chunks)
 
   return (
-    <section aria-labelledby="trivia-result-title" className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+    // Large screens: the result and the buttons on the left, the review beside them (in
+    // the reading order: result, review, buttons), so nothing waits below the fold.
+    <section
+      aria-labelledby="trivia-result-title"
+      className="mx-auto grid w-full max-w-3xl gap-6 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8"
+    >
       {/* The Kit, complete, then the title and summary (side by side from 640px). */}
       <div className="card-game relative flex flex-col items-center gap-5 overflow-hidden px-4 py-6 text-center sm:flex-row sm:gap-8 sm:px-8 sm:text-left lg:py-8">
         <span aria-hidden="true" className="trivia-final-light" />
@@ -77,7 +82,7 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
       </div>
 
       {/* The review, on a solid panel. */}
-      <div className="card-game flex flex-col gap-3 p-4 sm:p-5">
+      <div className="card-game flex flex-col gap-3 p-4 sm:p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <div className="flex flex-col gap-1">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Backpack aria-hidden="true" className="size-5 text-primary" />
@@ -103,7 +108,7 @@ function TriviaResultView({ pieces, questionsPlayed, onPlayAgain, onExit }: Triv
         </ul>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-start-1 lg:row-start-2">
         {onPlayAgain && (
           <Button size="touch" onClick={onPlayAgain}>
             {PLAY_AGAIN_BUTTON}

@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react'
+import { useContext, useId, type ReactNode } from 'react'
+import { AccessibilityContext } from '@/accessibility/accessibilityContext'
 import { cn } from '@/lib/utils'
 
 export type SliderStep<T extends string> = {
@@ -18,13 +19,26 @@ type StepSliderProps<T extends string> = {
   // Decorative symbols at both ends (e.g. a small and a large "A").
   start: ReactNode
   end: ReactNode
+  // 'buttons': one button per value. By default, the player's choice (Accessibility:
+  // Controls for values); a slider outside the accessibility provider.
+  mode?: 'slider' | 'buttons'
 }
 
 // A setting with a few ordered values, shown as a slider. A native range input keeps
 // keyboard (arrows, Home, End) and screen-reader behaviour standard; aria-valuetext says
 // the value in words. The current value is also written beside the label, and each mark
 // under the track can be pressed directly (a large touch target), so nobody has to drag.
-function StepSlider<T extends string>({ label, hint, steps, value, onChange, start, end }: StepSliderProps<T>) {
+//
+// With "Controls for values: Buttons" (settings.simpleControls) the same steps are one
+// button each instead (StepButtons): same values, same words, one press. Every StepSlider
+// follows that setting, so a new one gets it too.
+function StepSlider<T extends string>(props: StepSliderProps<T>) {
+  const simple = useContext(AccessibilityContext)?.settings.simpleControls ?? false
+  const mode = props.mode ?? (simple ? 'buttons' : 'slider')
+  return mode === 'buttons' ? <StepButtons {...props} /> : <Slider {...props} />
+}
+
+function Slider<T extends string>({ label, hint, steps, value, onChange, start, end }: StepSliderProps<T>) {
   const id = useId()
   const hintId = `${id}-hint`
   const index = Math.max(
@@ -90,6 +104,51 @@ function StepSlider<T extends string>({ label, hint, steps, value, onChange, sta
         </span>
       </div>
     </div>
+  )
+}
+
+// The values as a row of native radio buttons shown as large tiles (as OptionGroup): Tab
+// reaches the group, the arrow keys move between values, and the choice is said with its
+// full words ("30 seconds"); the short mark ("30 s") is what is shown.
+function StepButtons<T extends string>({ label, hint, steps, value, onChange }: StepSliderProps<T>) {
+  const name = useId()
+  const hintId = `${name}-hint`
+  return (
+    <fieldset className="flex flex-col gap-2" aria-describedby={hint ? hintId : undefined}>
+      <legend className="mb-2 text-lg font-semibold">{label}</legend>
+      {hint && (
+        <p id={hintId} className="text-base text-muted-foreground">
+          {hint}
+        </p>
+      )}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2">
+        {steps.map((step) => {
+          const checked = step.value === value
+          return (
+            <label
+              key={step.value}
+              className={cn(
+                'flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 px-2 py-1.5 text-center leading-tight transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                checked
+                  ? 'border-primary bg-primary text-primary-foreground font-bold'
+                  : 'border-input bg-card font-semibold hover:border-primary hover:bg-primary/10',
+              )}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={step.value}
+                checked={checked}
+                onChange={() => onChange(step.value)}
+                className="sr-only"
+              />
+              <span aria-hidden="true">{step.mark ?? step.label}</span>
+              <span className="sr-only">{step.label}</span>
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }
 

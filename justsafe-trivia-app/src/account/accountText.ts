@@ -25,23 +25,6 @@ export const GUEST_CONFIRM_TITLE = 'Continue as a guest?'
 export const GUEST_CONFIRM_EXPLANATION =
   'Your games and progress will be saved on this device. You can sign in or create an account later.'
 
-// Welcome, under the ways to play: only the state of the session (the header holds the
-// actions). "Signed in as Adrián · Email not verified" / "Signed in as Adrián" /
-// "Playing as a guest · Rixitos" (the device's nickname, if set; then the Sign in link) /
-// accounts unavailable.
-export function welcomeSessionText(
-  input:
-    | { status: 'guest' | 'unavailable'; nickname?: string }
-    | { status: 'authenticated'; name: string; emailVerified: boolean },
-): string {
-  if (input.status !== 'authenticated') {
-    const nickname = input.nickname?.trim()
-    if (input.status === 'unavailable') return 'Accounts are not available right now'
-    return nickname ? `Playing as a guest · ${nickname}` : 'Playing as a guest'
-  }
-  return input.emailVerified ? `Signed in as ${input.name}` : `Signed in as ${input.name} · Email not verified`
-}
-
 // Signing out is confirmed first, and says that nothing is deleted.
 export const SIGN_OUT_TITLE = 'Sign out?'
 export const SIGN_OUT_EXPLANATION = 'You will be signed out, but your account and saved game data will not be deleted.'
@@ -63,10 +46,10 @@ export const SIGN_IN_BUTTON = 'Sign in'
 export const CREATE_ACCOUNT_BUTTON = 'Create account'
 
 // Creating an account: the Privacy Notice acknowledgement (a required, unticked box). The
-// notice itself is a placeholder until the data protection review (PrivacyNoticePage).
+// notice is the MVP draft (legal/privacyNotice.ts) until the data protection review.
 export const PRIVACY_NOTICE_TITLE = 'Privacy Notice'
 // The same version string as the backend's (backend/accounts/services.py).
-export const PRIVACY_NOTICE_VERSION = 'draft-2026-11'
+export const PRIVACY_NOTICE_VERSION = 'mvp-draft-2026-11'
 export const PRIVACY_ACK_LABEL = 'I have read the Privacy Notice and understand how my account data will be used.'
 export const PRIVACY_ACK_REQUIRED = 'Required to create an account.'
 export const PRIVACY_NOTICE_LINK = 'Read the Privacy Notice'

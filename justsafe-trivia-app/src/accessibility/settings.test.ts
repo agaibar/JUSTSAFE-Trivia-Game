@@ -25,7 +25,14 @@ describe('accessibility settings persistence', () => {
       speechRate: 'normal',
       gameSounds: true,
       autoContinue: true,
+      simpleControls: false,
     })
+  })
+
+  it('controls for values: sliders by default; buttons kept; saved before it, or invalid: sliders', () => {
+    expect(parseSettings(JSON.stringify({ version: 1, settings: { simpleControls: true } })).simpleControls).toBe(true)
+    expect(parseSettings(JSON.stringify({ version: 1, settings: { highContrast: true } })).simpleControls).toBe(false)
+    expect(parseSettings(JSON.stringify({ version: 1, settings: { simpleControls: 'yes' } })).simpleControls).toBe(false)
   })
 
   it('settings saved before the sound and continue options keep theirs and get the defaults', () => {

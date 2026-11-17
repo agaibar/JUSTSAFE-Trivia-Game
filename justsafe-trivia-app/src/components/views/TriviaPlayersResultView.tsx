@@ -83,8 +83,8 @@ function TriviaPlayersResultView({ players, firstId, onPlayAgain, onExit }: Triv
 
   return (
     // Desktop / projection: wider, the player cards side by side.
-    <section aria-labelledby="trivia-result-title" className="mx-auto flex w-full max-w-5xl flex-col gap-8 lg:gap-10">
-      <div className="card-game relative flex flex-col items-center gap-3 overflow-hidden px-4 py-8 text-center lg:py-10">
+    <section aria-labelledby="trivia-result-title" className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="card-game relative flex flex-col items-center gap-3 overflow-hidden px-4 py-6 text-center lg:py-8">
         {/* The final moment: the trophy arrives in a soft gold light (once). */}
         <span aria-hidden="true" className="trivia-final-light" />
         <span

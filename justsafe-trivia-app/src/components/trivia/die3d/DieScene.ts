@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { ROLL_LANDING, ROLL_SPIN_START } from '@/components/trivia/motion'
 
 // Box sides in three.js material order (+x, -x, +y, -y, +z, -z): the outward normal and
 // the direction that is "up" in that side's texture.
@@ -50,7 +51,7 @@ const KEYS = [
   [0.2, 0.14, -0.04, 0.94, 1.08],
   [0.38, 0.58, -0.22, 1, 1],
   [0.6, 0.26, 0.14, 1, 1],
-  [0.76, 0, 0, 1.1, 0.88],
+  [ROLL_LANDING, 0, 0, 1.1, 0.88],
   [0.84, 0.12, 0, 0.97, 1.04],
   [0.91, 0, 0, 1.04, 0.95],
   [1, 0, 0, 1, 1],
@@ -319,7 +320,7 @@ export class DieScene {
       this.holder.scale.set(sx, sy, sx)
       // After the crouch, the spin: two whole turns around a random axis that unwind as
       // the die comes down onto its result.
-      const e = easeInOut(Math.min(1, Math.max(0, (p - 0.16) / 0.64)))
+      const e = easeInOut(Math.min(1, Math.max(0, (p - ROLL_SPIN_START) / 0.64)))
       const spin = new THREE.Quaternion().setFromAxisAngle(this.roll.axis, (1 - e) * Math.PI * 4)
       this.mesh.quaternion.slerpQuaternions(this.roll.from, this.roll.to, e).premultiply(spin)
       if (p >= 1) {

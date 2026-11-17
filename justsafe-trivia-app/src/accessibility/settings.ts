@@ -15,6 +15,9 @@ export interface AccessibilitySettings {
   // After an answer's explanation, the next step comes on its own (Single Player, One
   // device; see useFeedbackAutoAdvance). Several devices follow the room instead.
   autoContinue: boolean
+  // Settings with a scale of values (text size, voice speed, time per question...) shown
+  // as one button per value instead of a slider (StepSlider): one press, nothing to drag.
+  simpleControls: boolean
 }
 
 // Automatic reading stays off: screen-reader users must not get a second voice.
@@ -25,6 +28,7 @@ export const DEFAULT_SETTINGS: AccessibilitySettings = {
   speechRate: 'normal',
   gameSounds: true,
   autoContinue: true,
+  simpleControls: false,
 }
 
 const STORAGE_KEY = 'justsafe.accessibility'
@@ -66,6 +70,7 @@ export function parseSettings(raw: string | null): AccessibilitySettings {
       // Added later in the same version: settings saved before them get the defaults.
       gameSounds: pick(s.gameSounds, [true, false], DEFAULT_SETTINGS.gameSounds),
       autoContinue: pick(s.autoContinue, [true, false], DEFAULT_SETTINGS.autoContinue),
+      simpleControls: pick(s.simpleControls, [true, false], DEFAULT_SETTINGS.simpleControls),
     }
   } catch {
     return DEFAULT_SETTINGS

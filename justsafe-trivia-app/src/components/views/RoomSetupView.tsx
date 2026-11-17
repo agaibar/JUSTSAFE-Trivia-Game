@@ -103,7 +103,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
   return (
     <section
       aria-labelledby="room-setup-title"
-      className="mx-auto flex w-full max-w-6xl flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:items-start lg:gap-x-12"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6 lg:grid lg:gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:items-start lg:gap-x-12"
     >
       <div className="flex flex-col items-start gap-4 lg:col-span-2">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
@@ -123,7 +123,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
         </p>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-8">
+      <div className="flex min-w-0 flex-col gap-6 lg:gap-8">
         <NameField
           value={name}
           onChange={setName}

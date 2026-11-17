@@ -1,14 +1,15 @@
 import { FileClock } from 'lucide-react'
 import { PRIVACY_NOTICE_VERSION } from '@/account/accountText'
+import {
+  PRIVACY_NOTICE_DRAFT_TEXT,
+  PRIVACY_NOTICE_DRAFT_TITLE,
+  PRIVACY_NOTICE_PENDING_LABEL,
+  PRIVACY_NOTICE_SECTIONS,
+} from '@/legal/privacyNotice'
 
 // The Privacy Notice's text: shown inside account creation (SignInPanel) and on its own
 // page (/privacy). `headingLevel`: below the page's h1 (2), or the dialog's title (3).
-//
-// PLACEHOLDER: the definitive text — controller, data collected and why, legal basis,
-// retention, who can access it, transfers, rights and contact — comes from the data
-// protection review (BACKLOG: GDPR). Nothing legal is written here before that; only what
-// the notice will contain and that it is a draft. Replace this content then, and change
-// PRIVACY_NOTICE_VERSION in accountText.ts and in backend/accounts/services.py.
+// The words live in legal/privacyNotice.ts (MVP draft); this only lays them out.
 function PrivacyNoticeContent({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
@@ -16,22 +17,30 @@ function PrivacyNoticeContent({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
       <div role="note" className="flex items-start gap-3 rounded-2xl border-2 border-reward-border bg-reward-surface p-4">
         <FileClock aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-reward-foreground" />
         <div className="flex flex-col gap-1">
-          <p className="font-bold">Draft — pending review</p>
-          <p>
-            The definitive Privacy Notice of JUSTSAFE Trivia is being prepared with the project&apos;s data
-            protection review. It will replace this page before accounts are used outside testing.
-          </p>
+          <p className="font-bold">{PRIVACY_NOTICE_DRAFT_TITLE}</p>
+          <p>{PRIVACY_NOTICE_DRAFT_TEXT}</p>
         </div>
       </div>
-      <section className="flex flex-col gap-2">
-        <Heading className="text-xl font-bold">What this notice will explain</Heading>
-        <ul className="list-disc space-y-1 pl-6">
-          <li>Who is responsible for the data of JUSTSAFE Trivia accounts, and how to contact them.</li>
-          <li>Which data an account holds, and why.</li>
-          <li>How long it is kept, and who can access it.</li>
-          <li>Your rights, and how to exercise them.</li>
-        </ul>
-      </section>
+      {PRIVACY_NOTICE_SECTIONS.map((section) => (
+        <section key={section.id} aria-labelledby={`privacy-${section.id}`} className="flex flex-col gap-2">
+          <Heading id={`privacy-${section.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-bold">
+            {section.heading}
+            {section.pending && (
+              <span className="rounded-full border-2 border-reward-border bg-reward-surface px-2.5 py-0.5 text-sm font-semibold text-reward-foreground">
+                {PRIVACY_NOTICE_PENDING_LABEL}
+              </span>
+            )}
+          </Heading>
+          {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          {section.bullets && (
+            <ul className="list-disc space-y-1 pl-6">
+              {section.bullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
       <p className="text-base text-muted-foreground">Version: {PRIVACY_NOTICE_VERSION}</p>
     </div>
   )

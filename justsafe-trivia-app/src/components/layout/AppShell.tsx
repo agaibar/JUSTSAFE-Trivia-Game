@@ -73,7 +73,9 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
           // at 1366 × 650, a phone held sideways).
           wide
             ? 'max-w-screen-2xl py-2 sm:py-6 lg:px-8 [@media(max-height:44rem)]:sm:py-3 [@media(max-height:32rem)]:sm:py-2'
-            : 'max-w-2xl py-8',
+            : // The Quiz's reading column: wide enough for its cards side by side on
+              // tablets, with less air above and below (2026-11-17).
+              'max-w-3xl py-4 sm:py-6',
         )}
       >
         <SceneContext.Provider value={setScene}>{children}</SceneContext.Provider>

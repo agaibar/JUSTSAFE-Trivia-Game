@@ -18,6 +18,13 @@ export const MOTION = {
   rewardFly: 700,
 } as const
 
+// Moments of the die's throw, as shares of MOTION.roll: the spin starts after the crouch,
+// and the die first touches the ground. The 3D throw (DieScene) and the CSS die's
+// keyframes (trivia.css: trivia-die-roll, 76%) are built on them; the roll's sounds are
+// timed with them (TriviaDieView), so what is heard matches what is seen.
+export const ROLL_SPIN_START = 0.16
+export const ROLL_LANDING = 0.76
+
 export const EASE = {
   // Things arriving and settling.
   out: 'cubic-bezier(0.2, 0.7, 0.25, 1)',
