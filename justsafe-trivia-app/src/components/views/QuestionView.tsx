@@ -59,6 +59,9 @@ type QuestionViewProps = {
   // One device: the players overview already shows every score, so the progress line
   // under the question path is left out (the learning state keeps its own).
   hidePathProgress?: boolean
+  // The position line ("Question 3 of 10"). Trivia shows its position in the category
+  // band instead.
+  showPath?: boolean
   // The Quiz has no Resilience Kit: its learning state speaks of practice, not the Kit.
   withKit?: boolean
   confirmed?: ConfirmedAnswer
@@ -90,6 +93,7 @@ function QuestionView({
   overview,
   progress,
   hidePathProgress = false,
+  showPath = true,
   withKit = true,
   confirmed,
   waitingFor,
@@ -104,16 +108,18 @@ function QuestionView({
   useCategoryScene(question.categoryId)
 
   return (
-    <section aria-labelledby="question-prompt" className="flex flex-col gap-5">
+    <section aria-labelledby="question-prompt" className="flex flex-col gap-[clamp(0.5rem,1.6svh,1.25rem)]">
       {overview}
       {/* Every part of the screen sits on a solid surface, never on the world itself. */}
-      <div className="flex flex-col gap-1 rounded-2xl bg-card px-4 py-2 shadow-ink-sm">
-        <QuestionPath current={questionNumber} total={totalQuestions} />
-        {/* After Confirm the updated line moves under the result. */}
-        {progress && !confirmed && !hidePathProgress && (
-          <p className="text-right text-base text-muted-foreground">{progress}</p>
-        )}
-      </div>
+      {(showPath || (progress && !confirmed && !hidePathProgress)) && (
+        <div className="flex flex-col gap-1 rounded-2xl bg-card px-4 py-2 shadow-ink-sm">
+          {showPath && <QuestionPath current={questionNumber} total={totalQuestions} />}
+          {/* After Confirm the updated line moves under the result. */}
+          {progress && !confirmed && !hidePathProgress && (
+            <p className="text-right text-base text-muted-foreground">{progress}</p>
+          )}
+        </div>
+      )}
 
       <ContentCard label={category && <CategoryBadge category={category} />}>
         <h1
@@ -135,7 +141,7 @@ function QuestionView({
       <TimeLeft seconds={confirmed ? null : secondsLeft} />
 
       {/* The answers and the learning state: one paper tray over the world. */}
-      <div className="rounded-3xl bg-background p-4 shadow-ink-sm sm:p-5">
+      <div className="@container rounded-3xl bg-background p-[clamp(0.75rem,1.8svh,1.25rem)] shadow-ink-sm">
         {confirmed ? (
           <LearningPanel
             question={question}
@@ -228,7 +234,7 @@ function WatchedChoices({ question, questionNumber, waitingFor, selectedId }: Wa
               data-chosen={chosen || undefined}
               className={cn(
                 // The same V5.2 tiles as AnswerOption, never pressable here.
-                'flex min-h-16 items-center gap-4 rounded-xl border-2 bg-card px-4 py-3 text-lg font-semibold shadow-[0_3px_0_var(--ink)]',
+                'flex min-h-14 items-center gap-4 rounded-xl border-2 bg-card px-4 py-2.5 text-lg font-semibold shadow-[0_3px_0_var(--ink)] [@media(min-height:50rem)]:min-h-16 [@media(min-height:50rem)]:py-3',
                 chosen ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'border-ink',
               )}
             >

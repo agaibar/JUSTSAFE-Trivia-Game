@@ -54,17 +54,21 @@ export function RecentGames({ games, onOpenGame, onViewAll }: RecentGamesProps) 
   )
 }
 
-type AllRecentGamesProps = { games: GameRecord[]; onOpenGame: OpenGame; onBack: () => void }
+// Without onBack (opened straight from Home) there is no back button here: the panel's
+// own Back returns to Home.
+type AllRecentGamesProps = { games: GameRecord[]; onOpenGame: OpenGame; onBack?: () => void }
 
 // Every game kept on this device, newest first, in place of the Profile page.
 export function AllRecentGames({ games, onOpenGame, onBack }: AllRecentGamesProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   return (
     <div className="flex flex-col gap-6">
-      <Button variant="outline" size="touch" className={`self-start ${WRAP}`} onClick={onBack}>
-        <ArrowLeft aria-hidden="true" />
-        {BACK_TO_PROFILE}
-      </Button>
+      {onBack && (
+        <Button variant="outline" size="touch" className={`self-start ${WRAP}`} onClick={onBack}>
+          <ArrowLeft aria-hidden="true" />
+          {BACK_TO_PROFILE}
+        </Button>
+      )}
       <h3 ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
         {LAST_GAMES_TITLE}
       </h3>

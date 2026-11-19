@@ -56,24 +56,19 @@ export const HOME_TEXT = {
   privacy: 'Privacy',
 } as const
 
-// Home's player panel (components/home/PlayerPanel): who is playing, three figures and
-// the last games. Only figures that already exist (account/homeSummary.ts).
-export const PLAYER_PANEL_TEXT = {
-  title: 'Your game',
+// Home's player summary (components/home/PlayerSummary): who is playing (the way into
+// the Profile), the Profile's statistics and the last game (account/homeSummary.ts).
+export const PLAYER_SUMMARY_TEXT = {
   guestName: 'Guest',
-  guestStatus: 'Playing as a guest',
   unavailableStatus: 'Accounts are not available right now',
-  signedInStatus: 'Signed in',
   emailNotVerified: 'Email not verified',
-  openProfile: 'Open profile',
-  figuresLabel: 'Your statistics',
-  gamesPlayed: 'Games played',
-  triviaWins: 'Trivia wins',
-  correctAnswers: 'Correct answers',
+  // Said before the name (the name and status are the visible label).
+  openProfile: 'Open profile:',
   loading: 'Loading…',
-  onThisDevice: 'On this device',
-  savedToAccount: 'Saved to your account',
-  recentTitle: 'Recent games',
+  // "22 played · 21 won" (the Profile's Games played, Games won).
+  played: 'played',
+  won: 'won',
+  lastGame: 'Last game',
   noGames: 'No games yet. Choose a way to play to start.',
 } as const
 

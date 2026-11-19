@@ -4,11 +4,11 @@ import { speech } from '@/accessibility/speech'
 import { localTimerPaused } from '@/hooks/useLocalQuestionTimer'
 import { usePageVisible } from '@/hooks/usePageVisible'
 
-export type InfoPanel = 'how-to-play' | 'about'
+export type InfoPanel = 'how-to-play' | 'about' | 'privacy'
 
 // The app's own dialogs and what they do to the game around them:
 // - one menu at a time: the Welcome menu outside a round, the pause menu inside it;
-// - information panels (How to play, About), opened from either menu and stacked over it;
+// - information panels (How to play, About, Privacy), opened from either menu and stacked over it;
 // - the logo pressed during a game: confirm before leaving it;
 // - the Accessibility panel (its state lives in the accessibility provider).
 export function useAppDialogs({ accountScreenOpen }: { accountScreenOpen: boolean }) {
@@ -54,6 +54,7 @@ export function useAppDialogs({ accountScreenOpen }: { accountScreenOpen: boolea
     setInfoPanel,
     openHowToPlay: () => setInfoPanel('how-to-play'),
     openAbout: () => setInfoPanel('about'),
+    openPrivacy: () => setInfoPanel('privacy'),
     closeInfoPanel: () => setInfoPanel(null),
     isLeaveOpen,
     setLeaveOpen,

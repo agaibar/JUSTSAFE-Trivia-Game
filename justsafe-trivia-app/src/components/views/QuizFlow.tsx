@@ -40,7 +40,9 @@ type QuizFlowProps = {
   // Home's links: the same How to play and About as the menu.
   onOpenHowToPlay: () => void
   onOpenAbout: () => void
-  account: ReactNode
+  onOpenPrivacy: () => void
+  // Home's player summary (who is playing; statistics and last game): see WelcomeView.
+  player: { identity: ReactNode; statistics: ReactNode; lastGame: ReactNode }
   accountName?: string
   signedIn: boolean
   // The finished Quiz as recorded on this device, for its questions and answers.
@@ -72,7 +74,8 @@ export default function QuizFlow({
   onHomeScreen,
   onOpenHowToPlay,
   onOpenAbout,
-  account,
+  onOpenPrivacy,
+  player,
   accountName,
   signedIn,
   review,
@@ -102,7 +105,8 @@ export default function QuizFlow({
           onMultiplayer={() => onHomeScreen('multiplayer')}
           onOpenHowToPlay={onOpenHowToPlay}
           onOpenAbout={onOpenAbout}
-          account={account}
+          onOpenPrivacy={onOpenPrivacy}
+          player={player}
         />
       )
     case 'loading':

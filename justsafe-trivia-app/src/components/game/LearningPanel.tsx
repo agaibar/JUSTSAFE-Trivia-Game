@@ -121,25 +121,34 @@ function LearningPanel({
       ]
 
   return (
-    <section ref={sectionRef} aria-labelledby="verdict" className="flex scroll-mt-4 flex-col gap-5">
-      <FeedbackCallout variant={answer.isCorrect ? 'correct' : 'learning'}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2
-            id="verdict"
-            ref={verdictRef}
-            tabIndex={-1}
-            className="text-2xl font-black tracking-tight outline-none sm:text-3xl"
-          >
-            {verdict}
-          </h2>
-          <div className="ml-auto">
-            <ListenButton source="feedback" chunks={chunks} what="the result and what to learn" />
+    // One column where it is narrow; from 48rem of its own width (a container query: the
+    // answer tray), two — the result (verdict, answers, Kit reward, Next) on the left, what
+    // to learn (Remember, why, resilience) on the right — in the same reading order.
+    <section
+      ref={sectionRef}
+      aria-labelledby="verdict"
+      className="flex scroll-mt-4 flex-col gap-[clamp(0.75rem,1.8svh,1.25rem)] @3xl:grid @3xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @3xl:items-start @3xl:gap-x-6"
+    >
+      <div className="@3xl:col-start-1 @3xl:row-start-1">
+        <FeedbackCallout variant={answer.isCorrect ? 'correct' : 'learning'}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="verdict"
+              ref={verdictRef}
+              tabIndex={-1}
+              className="text-2xl font-black tracking-tight outline-none sm:text-3xl"
+            >
+              {verdict}
+            </h2>
+            <div className="ml-auto">
+              <ListenButton source="feedback" chunks={chunks} what="the result and what to learn" />
+            </div>
           </div>
-        </div>
-        {progress && <p className="font-medium text-foreground">{progress}</p>}
-      </FeedbackCallout>
+          {progress && <p className="font-medium text-foreground">{progress}</p>}
+        </FeedbackCallout>
+      </div>
 
-      <ul ref={recapRef} className="flex flex-col gap-3">
+      <ul ref={recapRef} className="flex flex-col gap-3 @3xl:col-start-1 @3xl:row-start-2">
         {recap
           .filter((item) => item.index >= 0)
           .map(({ index, result }) => (
@@ -152,33 +161,40 @@ function LearningPanel({
       </ul>
 
       {/* The key message and its explanation read as one unit. */}
-      <ContentCard
-        label={
-          <h2 className="eyebrow text-muted-foreground">
-            {LEARNING_TEXT.remember}
-          </h2>
-        }
-      >
-        <p className="text-xl leading-snug font-bold sm:text-2xl">
-          {question.feedback.takeaway}
-        </p>
-        <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">{LEARNING_TEXT.why}</h3>
-          <p>{question.feedback.explanation}</p>
-        </div>
-      </ContentCard>
+      <div className="@3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1">
+        <ContentCard
+          label={
+            <h2 className="eyebrow text-muted-foreground">
+              {LEARNING_TEXT.remember}
+            </h2>
+          }
+        >
+          <p className="text-xl leading-snug font-bold sm:text-2xl">
+            {question.feedback.takeaway}
+          </p>
+          <div className="flex flex-col gap-1">
+            <h3 className="text-lg font-semibold">{LEARNING_TEXT.why}</h3>
+            <p>{question.feedback.explanation}</p>
+          </div>
+        </ContentCard>
+      </div>
 
-      {/* How this builds resilience, then the Kit reward for a correct answer. */}
-      <div className="flex flex-col gap-3">
+      {/* How this builds resilience, then the Kit reward for a correct answer (beside the
+          result in two columns: it is the result's reward). */}
+      <div className="flex flex-col gap-3 @3xl:col-start-2 @3xl:row-start-4">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <ConnectionIcon aria-hidden="true" className="size-5 text-primary" />
           {connectionHeading}
         </h2>
         <p>{question.feedback.resilienceConnection}</p>
-        {reward && <KitReward {...reward} />}
       </div>
+      {reward && (
+        <div className="@3xl:col-start-1 @3xl:row-start-3">
+          <KitReward {...reward} />
+        </div>
+      )}
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 @3xl:col-start-1 @3xl:row-start-4 @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:gap-x-5">
         {waitingFor ? (
           <p className="text-lg font-semibold text-muted-foreground">{waitingToContinueText(waitingFor)}</p>
         ) : (

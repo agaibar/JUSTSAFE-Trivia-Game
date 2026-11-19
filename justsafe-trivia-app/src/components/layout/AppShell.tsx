@@ -41,24 +41,29 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
             signed in); then the contextual Menu (start screen: How to play, About; in a
             round: Continue, Accessibility, How to play, Leave round).
             Header text keeps a fixed size; 64px is the minimum height. The logo never
-            shrinks or distorts: on narrow screens the row wraps instead, never
-            shrinking labels or targets (D-A11Y-03). */}
+            distorts: on narrow screens it scales down (its proportions kept) so the row
+            never wraps or overlaps the buttons, whose labels and targets never shrink
+            (D-A11Y-03). */}
         {/* The header spans the app's full width on every screen (an application, not a
             page column). */}
-        <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-nowrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:px-8">
           {/* The logo is the way home, like a web app's. */}
-          <div className="flex flex-1 basis-0">
+          <div className="flex min-w-0 flex-1">
             <button
               type="button"
               onClick={onHome}
-              className="-mx-1.5 flex min-h-11 items-center rounded-lg px-1.5 text-left transition-colors hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="-mx-1.5 flex min-h-11 max-w-full min-w-0 items-center rounded-lg px-1.5 text-left transition-colors hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {/* The official file, unmodified; the button keeps the name "JUSTSAFE Trivia". */}
-              <img src={justsafeLogo} alt="" className="h-10 w-auto max-w-none shrink-0 self-center sm:h-12" />
+              <img
+                src={justsafeLogo}
+                alt=""
+                className="h-auto max-h-10 w-full max-w-28 min-w-10 self-center object-contain object-left sm:h-12 sm:max-h-none sm:w-auto sm:max-w-none"
+              />
               <span className="sr-only">{APP_TEXT.homeButton}</span>
             </button>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <HeaderButton icon={AccessibilitySymbol} label={COMMON_TEXT.accessibility} onClick={() => setPanelOpen(true)} />
             {showAccount && <AccountHeaderButton />}
             {onOpenMenu && <HeaderButton icon={Menu} label={COMMON_TEXT.menu} onClick={onOpenMenu} />}
@@ -75,7 +80,7 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
             ? 'max-w-screen-2xl py-2 sm:py-6 lg:px-8 [@media(max-height:44rem)]:sm:py-3 [@media(max-height:32rem)]:sm:py-2'
             : // The Quiz's reading column: wide enough for its cards side by side on
               // tablets, with less air above and below (2026-11-17).
-              'max-w-3xl py-4 sm:py-6',
+              'max-w-3xl py-4 sm:py-6 lg:max-w-5xl',
         )}
       >
         <SceneContext.Provider value={setScene}>{children}</SceneContext.Provider>

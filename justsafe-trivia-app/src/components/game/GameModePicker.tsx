@@ -160,8 +160,10 @@ export function QuizMark({ size = 'size-10' }: { size?: string }) {
       <span className="bg-ew-soft" />
       <span className="bg-cj-soft" />
       <span className="bg-di-soft" />
-      <span className="absolute inset-0 m-auto grid size-6 place-items-center rounded-full bg-card text-foreground">
-        <ListChecks className="size-4" />
+      {/* The checklist in proportion to the mark, so the four colours show at every
+          size (a fixed circle covered them in small marks). */}
+      <span className="absolute inset-0 m-auto grid size-[60%] place-items-center rounded-full bg-card text-foreground">
+        <ListChecks className="size-[70%]" />
       </span>
     </span>
   )

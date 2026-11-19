@@ -10,7 +10,7 @@ type ContentCardProps = {
 // Card for text the player reads (question, takeaway).
 function ContentCard({ label, children }: ContentCardProps) {
   return (
-    <div className="card-game flex flex-col gap-4 p-5 sm:p-6">
+    <div className="card-game flex flex-col gap-[clamp(0.5rem,1.5svh,1rem)] p-[clamp(1rem,2.2svh,1.5rem)]">
       {label && <div className="flex min-h-11 flex-wrap items-center gap-3">{label}</div>}
       {children}
     </div>

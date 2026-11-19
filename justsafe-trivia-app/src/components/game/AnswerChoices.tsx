@@ -58,7 +58,7 @@ function AnswerChoices({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-[clamp(0.75rem,1.8svh,1.25rem)]">
       {/* Listen sits right before the options it reads. The minimum width scales with
           the text size: with larger text Listen moves below rather than squeezing the
           instruction into a narrow column. */}

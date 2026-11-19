@@ -54,7 +54,13 @@ import type { GameRecord } from '@/types/gameRecord'
 // account: the profile of this device (LocalProfile). Both have the same Recent game
 // section (the games kept on this device, with their questions and answers).
 // onSignedOut: after a confirmed sign-out the app returns to its start screen.
-function ProfilePanel({ onSignedOut }: { onSignedOut: () => void }) {
+// openTo: open straight on one game's questions and answers ({ game }: Home's last game)
+// or on the last games ('recent': Home's Last 10 games); onClosed: the Profile was closed
+// (the caller forgets openTo).
+export type ProfileOpenTo = { game: string } | 'recent' | null
+type ProfilePanelProps = { onSignedOut: () => void; openTo?: ProfileOpenTo; onClosed?: () => void }
+
+function ProfilePanel({ onSignedOut, openTo = null, onClosed }: ProfilePanelProps) {
   const { state, screen, openScreen } = useAccount()
   const account = state.status === 'authenticated' ? state.account : null
   const open = screen === 'profile' && state.status !== 'checking'
@@ -66,9 +72,14 @@ function ProfilePanel({ onSignedOut }: { onSignedOut: () => void }) {
     wasSignedIn.current = account !== null
   }, [screen, account, openScreen])
 
+  const close = () => {
+    openScreen(null)
+    onClosed?.()
+  }
+
   return (
-    <ScreenDialog open={open} onOpenChange={(next) => !next && openScreen(null)} title={PROFILE_TITLE}>
-      <ProfileBody account={account} onSignedOut={onSignedOut} />
+    <ScreenDialog open={open} onOpenChange={(next) => !next && close()} title={PROFILE_TITLE}>
+      <ProfileBody account={account} onSignedOut={onSignedOut} openTo={openTo} />
     </ScreenDialog>
   )
 }
@@ -76,54 +87,78 @@ function ProfilePanel({ onSignedOut }: { onSignedOut: () => void }) {
 // The page, then in its place the list of all recent games, then one game's questions
 // and answers. Each level stays mounted (hidden) under the next one, so going back finds
 // it as it was, with focus on the button that opened the next level.
-function ProfileBody({ account, onSignedOut }: { account: Account | null; onSignedOut: () => void }) {
+// A level opened straight from Home (no opener inside the Profile) has no back button of
+// its own: the panel's one Back returns to Home, the previous screen.
+type ProfileBodyProps = { account: Account | null; onSignedOut: () => void; openTo: ProfileOpenTo }
+
+function ProfileBody({ account, onSignedOut, openTo }: ProfileBodyProps) {
   const { games } = useLocalProfile()
-  const [allOpener, setAllOpener] = useState<HTMLButtonElement | null>(null)
-  const [reviewing, setReviewing] = useState<{ game: GameRecord; opener: HTMLButtonElement } | null>(null)
+  // The list of the last games, and the button that opened it (none when the Profile
+  // opened on it from Home: going back then shows the Profile's page).
+  const [all, setAll] = useState<{ opener: HTMLButtonElement | null } | null>(
+    openTo === 'recent' ? { opener: null } : null,
+  )
+  // Opened on a game from Home: its review first (no opener here either).
+  const [reviewing, setReviewing] = useState<{ game: GameRecord; opener: HTMLButtonElement | null } | null>(() => {
+    const game = openTo && openTo !== 'recent' ? games.find((g) => g.id === openTo.game) : undefined
+    return game ? { game, opener: null } : null
+  })
   const openGame: OpenGame = (game, opener) => setReviewing({ game, opener })
   // Going back: the opener gets focus once the level it is on is shown again (after the
   // update is committed: a hidden button cannot take focus).
   const returnFocus = useRef<HTMLButtonElement | null>(null)
-  const backTo = (opener: HTMLButtonElement) => {
+  const backTo = (opener: HTMLButtonElement | null) => {
     returnFocus.current = opener
   }
   useEffect(() => {
     returnFocus.current?.focus()
     returnFocus.current = null
-  }, [allOpener, reviewing])
+  }, [all, reviewing])
 
   const recent = (
-    <RecentGames games={games} onOpenGame={openGame} onViewAll={(opener) => setAllOpener(opener)} />
+    <RecentGames games={games} onOpenGame={openGame} onViewAll={(opener) => setAll({ opener })} />
   )
   return (
     <>
-      <div hidden={allOpener !== null || reviewing !== null}>
+      <div hidden={all !== null || reviewing !== null}>
         {account ? (
           <ProfileContent account={account} onSignedOut={onSignedOut} recent={recent} />
         ) : (
           <LocalProfileContent recent={recent} />
         )}
       </div>
-      {allOpener && (
+      {all && (
         <div hidden={reviewing !== null}>
           <AllRecentGames
             games={games}
             onOpenGame={openGame}
-            onBack={() => {
-              setAllOpener(null)
-              backTo(allOpener)
-            }}
+            // Opened straight from Home: no back button of its own (the panel's Back goes home).
+            onBack={
+              all.opener
+                ? () => {
+                    setAll(null)
+                    backTo(all.opener)
+                  }
+                : undefined
+            }
           />
         </div>
       )}
       {reviewing && (
         <GameRecordReview
           record={reviewing.game}
-          backLabel={allOpener ? BACK_TO_LAST_GAMES : BACK_TO_PROFILE}
-          onBack={() => {
-            setReviewing(null)
-            backTo(reviewing.opener)
-          }}
+          // Opened straight from Home (no opener): no back button of its own (the panel's
+          // Back goes home). Otherwise back to the level it was opened from: the last
+          // games, or the Profile's page.
+          backLabel={all ? BACK_TO_LAST_GAMES : BACK_TO_PROFILE}
+          onBack={
+            reviewing.opener
+              ? () => {
+                  setReviewing(null)
+                  backTo(reviewing.opener)
+                }
+              : undefined
+          }
         />
       )}
     </>

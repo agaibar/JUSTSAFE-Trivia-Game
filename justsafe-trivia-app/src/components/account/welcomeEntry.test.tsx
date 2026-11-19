@@ -13,7 +13,7 @@ const render = () =>
   renderToStaticMarkup(
     <AccessibilityProvider>
       <AccountContext.Provider value={account}>
-        <WelcomeEntryScreen onOpenHowToPlay={noop} onOpenAbout={noop}>
+        <WelcomeEntryScreen onOpenHowToPlay={noop} onOpenAbout={noop} onOpenPrivacy={noop}>
           {null}
         </WelcomeEntryScreen>
       </AccountContext.Provider>

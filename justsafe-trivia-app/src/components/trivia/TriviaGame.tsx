@@ -8,6 +8,7 @@ import TriviaGameComplete from '@/components/trivia/TriviaGameComplete'
 import TriviaKitRow from '@/components/trivia/TriviaKitRow'
 import TriviaPlayersPanel from '@/components/trivia/TriviaPlayersPanel'
 import TriviaQuestionHeader from '@/components/trivia/TriviaQuestionHeader'
+import { questionPositionText } from '@/components/game/gameText'
 import TriviaRewardFlight, { type RewardFlightEvent } from '@/components/trivia/TriviaRewardFlight'
 import { MOTION, reducedMotion } from '@/components/trivia/motion'
 import { triviaReview } from '@/components/trivia/triviaReview'
@@ -312,7 +313,9 @@ function TriviaGame({
       {/* Called, not rendered as <Screen />: a nested component would be a new type on
           every render and remount the screen (the die would lose its spin). */}
       <div className="flex min-w-0 flex-1 flex-col pt-1 sm:pt-2 lg:pt-0">
-        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col 2xl:max-w-4xl">{screen()}</div>
+        {/* As wide as a comfortable reading line allows (the learning state then sets its
+            parts side by side instead of in one long column). */}
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col lg:max-w-[68rem]">{screen()}</div>
       </div>
       {flying && rewardEvent && <TriviaRewardFlight event={rewardEvent} onLanded={setLandedKey} />}
       <TriviaGameComplete
@@ -392,16 +395,19 @@ function TriviaGame({
       // verdict and the next button have their Trivia entrance (trivia.css).
       <div
         key={`${session.turnIndex}-${question.id}`}
-        className="trivia-question trivia-screen-in flex flex-col gap-4 lg:gap-5"
+        className="trivia-question trivia-screen-in flex flex-col gap-[clamp(0.5rem,1.6svh,1.25rem)]"
         data-answer={answer ? (answer.isCorrect ? 'correct' : 'wrong') : undefined}
         // A reward flies to the Kit: "Roll again" arrives as it lands (trivia.css).
         data-reward={rewardEvent && !reducedMotion() ? 'flying' : undefined}
       >
-        {category && <TriviaQuestionHeader category={category} final={finalTurn} />}
+        {category && (
+          <TriviaQuestionHeader category={category} final={finalTurn} position={questionPositionText(questionNumber)} />
+        )}
         <QuestionView
           question={question}
-          // The header above shows the category: the card does not repeat it.
+          // The header above shows the category and the position: the card does not repeat them.
           category={undefined}
+          showPath={false}
           questionNumber={questionNumber}
           // Said before the question: whose turn, and that it is the final question.
           turnLabel={[turn, finalTurn ? FINAL_QUESTION_LABEL : undefined].filter(Boolean).join('. ') || undefined}

@@ -8,7 +8,16 @@ import './trivia.css'
 // its name, as the context of the question (the shared question card does not repeat
 // it). Decorative colour: the name is always there. It unfolds as the question arrives.
 // The final question says so, on a gold label, in place of "Category".
-function TriviaQuestionHeader({ category, final = false }: { category: Category; final?: boolean }) {
+// position: "Question 3", on the band's right (Trivia has no separate path line).
+function TriviaQuestionHeader({
+  category,
+  final = false,
+  position,
+}: {
+  category: Category
+  final?: boolean
+  position?: string
+}) {
   const Icon = CATEGORY_ICONS[category.id] ?? FALLBACK_CATEGORY_ICON
   return (
     <div
@@ -29,6 +38,7 @@ function TriviaQuestionHeader({ category, final = false }: { category: Category;
         )}
         <span className="text-xl font-extrabold lg:text-2xl">{category.name}</span>
       </p>
+      {position && <p className="ml-auto shrink-0 text-base font-bold">{position}</p>}
     </div>
   )
 }

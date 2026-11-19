@@ -73,7 +73,8 @@ function AnswerOption({ letter, children, choice, result }: AnswerOptionProps) {
   )
 
   const base =
-    'flex h-full min-h-16 w-full items-center gap-4 rounded-xl border-2 px-4 py-3 text-left text-lg font-semibold'
+    // 56px on short windows, 64px where there is height (never under the 44px minimum).
+    'flex h-full min-h-14 w-full items-center gap-4 rounded-xl border-2 px-4 py-2.5 text-left text-lg font-semibold [@media(min-height:50rem)]:min-h-16 [@media(min-height:50rem)]:py-3'
 
   if (result) {
     return (

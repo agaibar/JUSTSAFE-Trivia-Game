@@ -8,9 +8,11 @@ import type { GameRecord } from '@/types/gameRecord'
 
 type GameRecordReviewProps = {
   record: GameRecord
-  // "Back to Profile", or "Back to Recent games" when opened from that list.
-  backLabel: string
-  onBack: () => void
+  // "Back to Profile", or "Back to last 10 games" when opened from that list. Without
+  // onBack (opened straight from Home) there is no back button here: the panel's own Back
+  // returns to Home.
+  backLabel?: string
+  onBack?: () => void
 }
 
 // A recent game's questions and answers in the Profile, in place of the page: the game in
@@ -20,16 +22,18 @@ function GameRecordReview({ record, backLabel, onBack }: GameRecordReviewProps) 
   const lines = recordLines(record)
   return (
     <div className="flex flex-col gap-6">
-      <Button
-        variant="outline"
-        size="touch"
-        // Long labels wrap (Extra large text on phones) instead of overflowing.
-        className="h-auto min-h-14 self-start py-3 text-left whitespace-normal"
-        onClick={onBack}
-      >
-        <ArrowLeft aria-hidden="true" />
-        {backLabel}
-      </Button>
+      {onBack && (
+        <Button
+          variant="outline"
+          size="touch"
+          // Long labels wrap (Extra large text on phones) instead of overflowing.
+          className="h-auto min-h-14 self-start py-3 text-left whitespace-normal"
+          onClick={onBack}
+        >
+          <ArrowLeft aria-hidden="true" />
+          {backLabel}
+        </Button>
+      )}
       <div className="flex flex-col gap-1">
         <h3 ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
           {lines.title} · {lines.date}

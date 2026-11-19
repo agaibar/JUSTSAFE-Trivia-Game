@@ -3,35 +3,25 @@ import type { AccountStatisticsState } from '@/account/useAccountStatistics'
 import type { Statistics } from '@/types/account'
 import type { GameRecord } from '@/types/gameRecord'
 
-// What the Home player panel shows, from data that already exists (nothing new is
+// What Home says about the player, from data that already exists (nothing new is
 // counted or stored here):
 // - who is playing: the account's display name or email, or the device's nickname;
-// - statistics: a signed-in account's own (backend, every device the account played on,
-//   as in the Profile); without an account, or while the account's are unavailable, the
-//   statistics kept on this device (`source: 'device'`);
-// - recent games: always this device's (only they keep their questions and answers).
+// - statistics: the Profile's own — a signed-in account's (backend, every device the
+//   account played on); without an account, or while the account's are unavailable, the
+//   ones kept on this device;
+// - the last game: always this device's (only it keeps its questions and answers).
+// Home shows a summary of these; the Profile has every figure, its breakdowns and the
+// last games.
 export type HomeSummary = {
   kind: 'checking' | 'guest' | 'unavailable' | 'account'
   // Null: a guest without a nickname.
   name: string | null
   emailVerified: boolean
   // Null while a signed-in account's statistics are loading.
-  figures: HomeFigures | null
-  source: 'account' | 'device'
-  recent: readonly GameRecord[]
-}
-
-// The three figures of the panel. Games won: Trivia only (a Quiz has no winner).
-export type HomeFigures = { gamesPlayed: number; triviaWins: number; correctAnswers: number }
-
-export const HOME_RECENT_GAMES = 3
-
-export function homeFigures(stats: Statistics): HomeFigures {
-  return {
-    gamesPlayed: stats.trivia.gamesPlayed + stats.quiz.gamesPlayed,
-    triviaWins: stats.trivia.gamesWon,
-    correctAnswers: stats.trivia.correctAnswers + stats.quiz.correctAnswers,
-  }
+  statistics: Statistics | null
+  lastGame: GameRecord | null
+  // How many games this device keeps (the Profile's last games).
+  gamesKept: number
 }
 
 type SummaryInput = {
@@ -41,19 +31,19 @@ type SummaryInput = {
 }
 
 export function homeSummary({ account, local, accountStatistics }: SummaryInput): HomeSummary {
-  const recent = local.games.slice(0, HOME_RECENT_GAMES)
-  const device = { figures: homeFigures(local.statistics), source: 'device' as const }
+  const lastGame = local.games[0] ?? null
+  const gamesKept = local.games.length
   if (account.status === 'authenticated') {
     const { email, emailVerified, profile } = account.account
     const name = profile.displayName || email
-    const stats =
+    const statistics =
       accountStatistics.status === 'ready'
-        ? { figures: homeFigures(accountStatistics.statistics), source: 'account' as const }
+        ? accountStatistics.statistics
         : accountStatistics.status === 'loading'
-          ? { figures: null, source: 'account' as const }
-          : device
-    return { kind: 'account', name, emailVerified, recent, ...stats }
+          ? null
+          : local.statistics
+    return { kind: 'account', name, emailVerified, statistics, lastGame, gamesKept }
   }
   const nickname = local.nickname.trim() || null
-  return { kind: account.status, name: nickname, emailVerified: false, recent, ...device }
+  return { kind: account.status, name: nickname, emailVerified: false, statistics: local.statistics, lastGame, gamesKept }
 }

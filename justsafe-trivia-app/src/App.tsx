@@ -7,9 +7,9 @@ import { useAppDialogs } from '@/app/useAppDialogs'
 import { useFinishedGame } from '@/app/useFinishedGame'
 import { useLocalGameTiming } from '@/app/useLocalGameTiming'
 import { AccountAnnouncer } from '@/components/account/AccountEntry'
-import PlayerPanel from '@/components/home/PlayerPanel'
+import { PlayerIdentity, PlayerLastGame, PlayerStatistics } from '@/components/home/PlayerSummary'
 import EmailLinkPanel from '@/components/account/EmailLinkPanel'
-import ProfilePanel from '@/components/account/ProfilePanel'
+import ProfilePanel, { type ProfileOpenTo } from '@/components/account/ProfilePanel'
 import SaveNotice from '@/components/account/SaveNotice'
 import SignInPanel from '@/components/account/SignInPanel'
 import WelcomeEntryScreen from '@/components/account/WelcomeEntryScreen'
@@ -18,6 +18,7 @@ import GameMenu from '@/components/game/GameMenu'
 import LeaveGameDialog from '@/components/game/LeaveGameDialog'
 import WelcomeMenu from '@/components/game/WelcomeMenu'
 import AboutPanel from '@/components/info/AboutPanel'
+import PrivacyPanel from '@/components/info/PrivacyPanel'
 import HowToPlayPanel from '@/components/info/HowToPlayPanel'
 import AppShell from '@/components/layout/AppShell'
 import TriviaGame from '@/components/trivia/TriviaGame'
@@ -54,6 +55,9 @@ function App() {
   const dialogs = useAppDialogs({ accountScreenOpen: account.screen !== null })
   // Outside a game: the home screen or the Multiplayer screen.
   const [homeScreen, setHomeScreen] = useState<'home' | 'multiplayer'>('home')
+  // Home's last game, and its Last 10 games, open the Profile on them (cleared when the
+  // Profile closes).
+  const [profileOpenTo, setProfileOpenTo] = useState<ProfileOpenTo>(null)
   // Which set-up the Quiz uses: Single Player or Multiplayer · One device.
   const [setupVariant, setSetupVariant] = useState<SetupVariant>('single')
   // The game mode the set-up opens with: Trivia (the main game), or the Quiz again when
@@ -119,6 +123,7 @@ function App() {
     <>
       <HowToPlayPanel open={dialogs.infoPanel === 'how-to-play'} onOpenChange={(open) => !open && dialogs.closeInfoPanel()} />
       <AboutPanel open={dialogs.infoPanel === 'about'} onOpenChange={(open) => !open && dialogs.closeInfoPanel()} />
+      <PrivacyPanel open={dialogs.infoPanel === 'privacy'} onOpenChange={(open) => !open && dialogs.closeInfoPanel()} />
       <SignInPanel />
       <EmailLinkPanel />
       <AccountAnnouncer />
@@ -131,7 +136,11 @@ function App() {
     // (Opening Sign in checks the session too: the Welcome stays under that dialog.)
     if (account.state.status === 'checking' && account.screen === null) return <div className="min-h-svh bg-background" />
     return (
-      <WelcomeEntryScreen onOpenHowToPlay={dialogs.openHowToPlay} onOpenAbout={dialogs.openAbout}>
+      <WelcomeEntryScreen
+        onOpenHowToPlay={dialogs.openHowToPlay}
+        onOpenAbout={dialogs.openAbout}
+        onOpenPrivacy={dialogs.openPrivacy}
+      >
         {sharedDialogs}
       </WelcomeEntryScreen>
     )
@@ -227,7 +236,23 @@ function App() {
           onHomeScreen={setHomeScreen}
           onOpenHowToPlay={dialogs.openHowToPlay}
           onOpenAbout={dialogs.openAbout}
-          account={<PlayerPanel />}
+          onOpenPrivacy={dialogs.openPrivacy}
+          player={{
+            identity: <PlayerIdentity />,
+            statistics: <PlayerStatistics />,
+            lastGame: (
+              <PlayerLastGame
+                onOpenGame={(gameId) => {
+                  setProfileOpenTo({ game: gameId })
+                  account.openScreen('profile')
+                }}
+                onOpenRecent={() => {
+                  setProfileOpenTo('recent')
+                  account.openScreen('profile')
+                }}
+              />
+            ),
+          }}
           accountName={playerOneName}
           signedIn={account.state.status === 'authenticated'}
           review={finishedRecord}
@@ -271,6 +296,7 @@ function App() {
           onOpenChange={dialogs.setMenuOpen}
           onOpenHowToPlay={dialogs.openHowToPlay}
           onOpenAbout={dialogs.openAbout}
+          onOpenPrivacy={dialogs.openPrivacy}
         />
       )}
       {inRound && (
@@ -288,7 +314,7 @@ function App() {
       )}
       <LeaveGameDialog open={dialogs.isLeaveOpen} onOpenChange={dialogs.setLeaveOpen} onExit={goHome} />
       {sharedDialogs}
-      <ProfilePanel onSignedOut={goHome} />
+      <ProfilePanel onSignedOut={goHome} openTo={profileOpenTo} onClosed={() => setProfileOpenTo(null)} />
       {saving.saveFailed && <SaveNotice onRetry={saving.retrySave} onDismiss={saving.dismissSaveFailure} />}
       {/* A new version of the app: offered on Home and Multiplayer only, never during a
           game, a set-up or in a room (nothing is ever reloaded under a game). */}

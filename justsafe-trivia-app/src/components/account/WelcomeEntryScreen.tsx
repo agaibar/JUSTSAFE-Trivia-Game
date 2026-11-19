@@ -38,6 +38,7 @@ const LEAVE_MS = 260
 type WelcomeEntryScreenProps = {
   onOpenHowToPlay: () => void
   onOpenAbout: () => void
+  onOpenPrivacy: () => void
   // The dialogs it can open (How to play, About, Sign in / Create account), from App.
   children: ReactNode
 }
@@ -51,7 +52,7 @@ type WelcomeEntryScreenProps = {
 // Its own frame: the logo (not a link: there is nowhere to go back to), How to play,
 // About and Accessibility; no Back, no Menu. The common JUSTSAFE world behind it and the
 // four categories over the title are decoration (the text says it all).
-function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, children }: WelcomeEntryScreenProps) {
+function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, children }: WelcomeEntryScreenProps) {
   const { openScreen, leaveEntry } = useAccount()
   const { setPanelOpen } = useAccessibility()
   const titleRef = useFocusOnMount<HTMLHeadingElement>()
@@ -152,6 +153,16 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, children }: WelcomeE
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-2.5 shadow-sm">
           <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white sm:h-12" />
           <p className="max-w-xs text-sm font-medium text-foreground">{FUNDING_LINE}</p>
+          {/* The Privacy Notice (in the app, like How to play and About), before choosing how
+              to start. */}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={onOpenPrivacy}
+            className="inline-flex min-h-11 items-center rounded-md px-1 text-sm font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {HOME_TEXT.privacy}
+          </button>
         </div>
       </footer>
 
