@@ -21,7 +21,9 @@ type HowToPlayPanelProps = {
 }
 
 // Short onboarding guide, opened from the Welcome menu or the in-round menu. Read
-// aloud through the shared speech layer (Listen); no automatic reading in dialogs.
+// aloud through the shared speech layer (Listen); no automatic reading in dialogs. Read,
+// not configured: its Back (top bar) and Escape close it, no "Done" at its end — like About
+// and the Privacy Notice (Accessibility, a settings panel, keeps its "Done").
 function HowToPlayPanel({ open, onOpenChange }: HowToPlayPanelProps) {
   const [categories, setCategories] = useState<Category[]>([])
   const [available, setAvailable] = useState<CategoryId[]>([])
@@ -42,18 +44,24 @@ function HowToPlayPanel({ open, onOpenChange }: HowToPlayPanelProps) {
   }, [])
 
   return (
-    <ScreenDialog open={open} onOpenChange={onOpenChange} title={TITLE} done>
-      <div className="flex max-w-prose flex-col gap-8">
-        <div className="flex flex-col gap-4">
-          <div className="flex justify-end">
-            <ListenButton
-              source="how-to-play"
-              chunks={howToPlaySpeech(categories.map((c) => c.name))}
-              what="how to play"
-            />
-          </div>
-          <p className="text-lg">{INTRO}</p>
-        </div>
+    <ScreenDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={TITLE}
+      size="reading"
+      // Listen on the top bar, at the right of Back and the title (2026-11-23): the guide
+      // starts right under it.
+      headerAction={
+        <ListenButton
+          source="how-to-play"
+          chunks={howToPlaySpeech(categories.map((c) => c.name))}
+          what="how to play"
+        />
+      }
+    >
+      {/* One column to read, a block after another; a long guide, it scrolls (2026-11-20). */}
+      <div className="mx-auto flex max-w-[75ch] flex-col gap-8">
+        <p className="text-lg">{INTRO}</p>
 
         <ol className="flex flex-col gap-4">
           {STEPS.map(({ title, text, icon: Icon }, index) => (

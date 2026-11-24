@@ -15,25 +15,31 @@ type WelcomeViewProps = {
   onOpenAbout: () => void
   onOpenPrivacy: () => void
   // The player (components/home/PlayerSummary): who is playing (the way into the
-  // Profile), their statistics and their last game — secondary to the ways to play,
-  // which never need an account.
+  // Profile), their statistics with their correct answers by category (one way into the
+  // Profile) and their last game — secondary to the ways to play, which never need an
+  // account.
   player?: { identity: ReactNode; statistics: ReactNode; lastGame: ReactNode }
 }
+
+// Large screens: the three pieces above the world are separated by thin lines and air,
+// not cards (Proposal A, 2026-11-19).
+const PIECE_SEPARATOR = 'lg:border-l lg:border-ink/15 lg:pl-[clamp(1rem,2vw,2.25rem)]'
 
 const FOOTER_LINK =
   'inline-flex min-h-11 items-center rounded-md px-1 font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
-// The start screen (V5.2, with the player summary, 2026-11-18): one composition around
-// the JUSTSAFE world (a game board with the die), the main visual.
-// - Large screens, three zones (compact from 1024px: narrower sides, the ways to play one
-//   above the other; full from 1280px): on the left what to do — the title, the line about the
-//   game, the steps (where the height allows), the two ways to play, the last game; in
-//   the centre the world, as large as its column and the height allow (it never pushes
-//   the page down), with some air on both sides and at most 44% of the window's width, so
-//   it never crowds the text on laptops; on the right the player — who is playing, then their statistics —
-//   one column centred with the world. The side columns keep to their content's width.
-// - Tablets: the world on top, who is playing, then the text beside the statistics; phones: one column (the world first visually only: the reading
-//   order starts with who is playing).
+// The start screen (V5.2; Proposal A, 2026-11-19): one composition with the JUSTSAFE
+// world (a game board with the die).
+// - Large screens (from 1024px), about one third + two thirds: on the left what to do —
+//   the title, the line about the game, the three steps, the two ways to play (one above
+//   the other under 1280px). On the right one area: a row of three pieces of equal width
+//   — who is playing, the statistics, the correct answers by category — and under it the
+//   last game (under who is playing, its foot level with the ways to play) and the world
+//   (under the statistics and categories), as tall as the left column's height leaves (at
+//   least a minimum), so its bottom meets the left column's (2026-11-19).
+// - Tablets: the world on top, who is playing, then the text and the last game beside the
+//   statistics and the categories; phones: one column (the world first visually only:
+//   the reading order starts with who is playing).
 // The title, gaps and world scale continuously with the window (clamp/min). Text size
 // settings scale the text; when it no longer fits, the page simply scrolls.
 function WelcomeView({
@@ -62,31 +68,41 @@ function WelcomeView({
 
   return (
     <section aria-labelledby="welcome-title" className="mx-auto flex w-full flex-1 flex-col gap-[clamp(0.75rem,2svh,1.5rem)]">
-      <div className="grid flex-1 content-center items-center gap-x-[clamp(1rem,2.2vw,2.5rem)] gap-y-[clamp(0.75rem,2.2svh,1.75rem)] md:grid-cols-2 md:[grid-template-areas:'world_world'_'identity_identity'_'hero_stats'] lg:grid-cols-[minmax(14rem,17rem)_minmax(0,1fr)_minmax(13rem,15rem)] lg:grid-rows-[auto_auto] lg:[grid-template-areas:'hero_world_identity'_'hero_world_stats'] xl:grid-cols-[minmax(15rem,22rem)_minmax(0,1fr)_minmax(13rem,16rem)]">
-        {/* Who is playing: first in the reading order; at the top of the right side on large
-            screens, above the statistics. */}
-        {player && <div className="flex md:[grid-area:identity] lg:self-end lg:[grid-area:identity]">{player.identity}</div>}
+      {/* Large screens: the grid keeps its content's height (centred in the page), so the
+          world's row ends where the left column ends. */}
+      <div className="grid flex-1 content-center items-center gap-x-[clamp(1rem,2.2vw,2.5rem)] gap-y-[clamp(0.75rem,2.2svh,1.75rem)] md:grid-cols-2 md:[grid-template-areas:'world_world'_'identity_identity'_'hero_stats'_'last_stats'] lg:my-auto lg:flex-none lg:grid-cols-[minmax(17rem,3fr)_repeat(3,minmax(0,2fr))] lg:grid-rows-[auto_1fr] lg:items-stretch lg:gap-x-0 lg:gap-y-[clamp(0.75rem,2svh,1.5rem)] lg:[grid-template-areas:'hero_identity_stats_stats'_'hero_last_world_world']">
+        {/* Who is playing: first in the reading order; the first of the three pieces at the
+            top of the right side on large screens. */}
+        {player && (
+          <div className="flex md:[grid-area:identity] lg:min-w-0 lg:self-start lg:pr-[clamp(1rem,2vw,2.25rem)]">
+            {player.identity}
+          </div>
+        )}
 
-        <div className="flex flex-col items-start gap-[clamp(0.75rem,1.8svh,1.25rem)] md:self-start md:[grid-area:hero] lg:self-center lg:[grid-area:hero]">
-          <p className="eyebrow hidden text-ochre-foreground sm:block">{HOME_TEXT.eyebrow}</p>
+        {/* Large screens (2026-11-20): as tall as the right side — the introduction at the
+            top (a little more air between its parts, shrinking on short screens), the ways
+            to play at the bottom, level with the last game beside them. */}
+        <div className="flex flex-col items-start gap-[clamp(0.75rem,1.8svh,1.25rem)] md:self-start md:[grid-area:hero] lg:self-stretch lg:pr-[clamp(2rem,4vw,5.5rem)]">
+          <p className="eyebrow hidden text-ochre-foreground sm:block lg:mb-[clamp(0.25rem,1.6svh,0.75rem)]">{HOME_TEXT.eyebrow}</p>
           <h1
             id="welcome-title"
             ref={headingRef}
             tabIndex={-1}
-            className="display-title text-[calc(var(--text-scale)*clamp(2.25rem,min(1.1rem+3.4vw,7.5svh),5rem))] outline-none"
+            className="display-title text-[calc(var(--text-scale)*clamp(2.25rem,min(1.1rem+3.4vw,7.5svh),5rem))] outline-none lg:mb-[clamp(0rem,1svh,0.5rem)]"
           >
             {/* One line, except on large screens tall enough for two. */}
             <span className="lg:block [@media(max-height:46rem)]:lg:inline">{HOME_TEXT.titleFirst}</span>{' '}
             <span className="lg:block [@media(max-height:46rem)]:lg:inline">{HOME_TEXT.titleSecond}</span>
           </h1>
-          <p className="max-w-[34rem] text-muted-foreground lg:text-lg">{HOME_TEXT.intro}</p>
+          <p className="max-w-[34rem] text-muted-foreground lg:mb-[clamp(0.25rem,1.8svh,1rem)] lg:text-lg">{HOME_TEXT.intro}</p>
 
-          <ol aria-label={HOME_TEXT.stepsLabel} className="hidden flex-col gap-2 [@media(min-height:52rem)]:xl:flex">
+          {/* Part of the introduction (every size): the three things the game is about. */}
+          <ol aria-label={HOME_TEXT.stepsLabel} className="flex flex-col gap-1.5 lg:gap-[clamp(0.5rem,1.8svh,1rem)]">
             {HOME_TEXT.steps.map((step, index) => (
               <li key={step} className="flex items-center gap-3 font-bold lg:text-lg">
                 <span
                   aria-hidden="true"
-                  className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-base font-bold text-primary-foreground"
+                  className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
                 >
                   {index + 1}
                 </span>
@@ -98,7 +114,7 @@ function WelcomeView({
           {/* The two ways to play: side by side, also on phones (one tap each). On large
               screens they share the left column's width (never wider than it, so they never
               run under the world): one above the other under 1280px, side by side above. */}
-          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto lg:grid lg:w-full lg:grid-cols-1 xl:grid-cols-2">
+          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto lg:mt-auto lg:grid lg:w-full lg:grid-cols-1 xl:grid-cols-2">
             <Button size="touch" className="w-full gap-2 px-3 sm:w-auto sm:min-w-52 sm:px-6 lg:w-full lg:min-w-0 lg:px-3" onClick={onSinglePlayer}>
               <User aria-hidden="true" className="size-5" />
               {HOME_TEXT.singlePlayer}
@@ -113,22 +129,39 @@ function WelcomeView({
               {HOME_TEXT.multiplayer}
             </Button>
           </div>
-
-          {player?.lastGame}
         </div>
 
+        {/* The last game: under the ways to play on phones; on tablets under the text; on
+            large screens under who is playing (the second column of the right side), its
+            foot level with the ways to play, the world beside it. */}
         {player && (
-          <div className="flex w-full max-w-md flex-col md:self-start md:[grid-area:stats] lg:max-w-none lg:self-start lg:[grid-area:stats]">
-            {player.statistics}
+          <div className="flex min-w-0 md:self-start md:[grid-area:last] lg:self-end lg:pr-[clamp(1rem,2vw,2.25rem)]">
+            {player.lastGame}
           </div>
+        )}
+
+        {player && (
+          <>
+            {/* The statistics and the correct answers by category: one target across the
+                second and third pieces (the line between them is drawn inside it). */}
+            <div className={`flex w-full max-w-md flex-col md:self-start md:[grid-area:stats] lg:max-w-none lg:min-w-0 lg:self-stretch ${PIECE_SEPARATOR}`}>
+              {player.statistics}
+            </div>
+          </>
         )}
 
         {/* The world: first on phones and tablets, smaller there so the ways to play stay
             near the top (phones: at most 56% of the width and a third of the height;
-            tablets: capped by the height too); in the centre on large screens, as large as
-            its column and the height allow. */}
-        <div className="order-first mx-auto w-full max-w-[min(18rem,56vw,calc(33svh*1.25))] sm:max-w-sm md:max-w-[min(32rem,calc((100svh-24rem)*1.25))] md:[grid-area:world] lg:order-none lg:w-[min(100%-2.5rem,calc((100svh-12.5rem)*1.3),44vw)] xl:w-[min(100%,calc((100svh-12.5rem)*1.3),44vw)] lg:max-w-none lg:self-center lg:[grid-area:world]">
-          <HomeWorld />
+            tablets: capped by the height too). Large screens: under the statistics and the
+            categories, centred, as tall as the row the left column leaves it (at least a minimum, at
+            most its width allows), its bottom on the left column's bottom; never cropped
+            (its own 5:4 drawing sits at the bottom of that space). */}
+        <div className="order-first mx-auto w-full max-w-[min(18rem,56vw,calc(33svh*1.25))] sm:max-w-sm md:max-w-[min(32rem,calc((100svh-24rem)*1.25))] md:[grid-area:world] lg:relative lg:order-none lg:mx-0 lg:min-h-[clamp(15rem,40svh,28rem)] lg:max-w-none lg:[grid-area:world]">
+          <div className="lg:absolute lg:inset-0 lg:flex lg:items-end lg:justify-center">
+            <div className="lg:flex lg:aspect-[5/4] lg:h-full lg:max-w-full lg:items-end">
+              <HomeWorld />
+            </div>
+          </div>
         </div>
       </div>
 

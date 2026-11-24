@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { homeSummary } from '@/account/homeSummary'
-import { PlayerIdentityView, PlayerLastGameView, PlayerStatisticsView } from '@/components/home/PlayerSummary'
+import {
+  PlayerIdentityView,
+  PlayerLastGameView,
+  PlayerStatisticsView,
+} from '@/components/home/PlayerSummary'
 import { EMPTY_STATISTICS } from '@/history/gameRecord'
 import type { Account, Statistics } from '@/types/account'
 import type { GameRecord } from '@/types/gameRecord'
@@ -85,6 +89,8 @@ describe('Home player summary: how it reads', () => {
     expect(html).toContain('>Guest</span>')
     expect(html).not.toMatch(/on this device/i)
     expect(html).toContain('Sign in or create an account')
+    // No account behind a guest: a person icon, not an initial (nor a photo).
+    expect(html).not.toMatch(/>G<\/span>/)
   })
 
   it('signed in: the name, "Email not verified" only while it is not, no Sign in', () => {
@@ -102,12 +108,13 @@ describe('Home player summary: how it reads', () => {
       local: guestLocal,
       accountStatistics: { status: 'loading' },
     })
-    expect(renderToStaticMarkup(<PlayerIdentityView summary={verified} onOpenProfile={noop} onSignIn={noop} />)).not.toContain(
-      'Email not verified',
-    )
+    const verifiedHtml = renderToStaticMarkup(<PlayerIdentityView summary={verified} onOpenProfile={noop} onSignIn={noop} />)
+    expect(verifiedHtml).not.toContain('Email not verified')
+    // The account's state, secondary, under the name.
+    expect(verifiedHtml).toContain('Signed in')
   })
 
-  it("statistics: one button; the Profile's games (the Quiz has no winner) and correct answers by category", () => {
+  it("statistics and categories: one button together; the Profile's games (the Quiz has no winner), correct answers by category", () => {
     const withCategories = homeSummary({
       account: { status: 'guest' },
       local: {
@@ -126,13 +133,19 @@ describe('Home player summary: how it reads', () => {
     expect(html).toMatch(/>Trivia<.*>22<\/span> played.*>21<\/span> won/)
     expect(html).toMatch(/>Quiz<.*>24<\/span> played/)
     expect(html.match(/ won/g)).toHaveLength(1)
+    expect(html).not.toMatch(/On this device|All games|View last|<ul/)
+    // Trivia, the Quiz and the categories are parts of that one target, never targets of
+    // their own.
+    expect(html).not.toMatch(/<a |role="button"|tabindex/i)
     expect(html).toContain('Correct answers by category')
-    // Trivia and Quiz together, every category shown with its name, 0 where none.
+    // One arrow, beside "Your statistics"; none beside the categories' heading.
+    expect(html.match(/lucide-chevron-right/g)).toHaveLength(1)
+    expect(html.indexOf('lucide-chevron-right')).toBeLessThan(html.indexOf('Correct answers by category'))
+    // Trivia and Quiz together, every category named (for screen readers), 0 where none.
     expect(html).toMatch(/>Climate Science<\/span><span[^>]*>10<\/span>/)
     expect(html).toMatch(/>Extreme Weather<\/span><span[^>]*>0<\/span>/)
     expect(html).toMatch(/>Climate Justice<\/span><span[^>]*>0<\/span>/)
     expect(html).toMatch(/>Disinformation<\/span><span[^>]*>2<\/span>/)
-    expect(html).not.toMatch(/On this device|All games|View last|<ul/)
   })
 
   it('last game: one button to that game, and the last 10 games beside it when there are more', () => {

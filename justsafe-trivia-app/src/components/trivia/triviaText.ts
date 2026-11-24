@@ -11,12 +11,14 @@ const DIFFICULTY_SUMMARY: Record<QuizDifficulty, string> = {
   both: 'Basic + Challenge',
 }
 
-// Short description of the game mode on the set-up page.
-export const TRIVIA_DESCRIPTION =
-  'Roll the die, answer a question from that category and build your Resilience Kit. The game ends when your Kit is complete.'
-// One device: the turn rule is part of the game, so it is said before playing.
+// The set-up's Game mode cards: one sentence for the choice (2026-11-20). The full
+// description and the turn rule are said on the pre-game screen, just before playing.
+export const TRIVIA_SETUP_DESCRIPTION = 'Roll the die and build your Resilience Kit.'
+export const TRIVIA_SETUP_DESCRIPTION_ONE_DEVICE = 'Take turns. The first to complete their Kit wins.'
+// Create room (no pre-game screen there): the whole turn rule, said before the room is
+// created, in as few words as keep it whole (2026-11-20).
 export const TRIVIA_DESCRIPTION_ONE_DEVICE =
-  'Take turns rolling the die. A correct answer lets you roll again; a wrong answer passes the turn. The game ends when a player completes their Resilience Kit.'
+  'Take turns rolling the die. A correct answer rolls again; a wrong one passes the turn. The first to complete their Resilience Kit wins.'
 
 type SummaryInput = { players: number; difficulty: QuizDifficulty; totalCategories: number; partsPerPiece: number }
 
@@ -165,23 +167,25 @@ export function triviaRewardLines(
       }
     case 'part':
       if (!reward.pieceCompleted) {
+        // Concise (2026-11-23): about a line shorter in the learning state's column.
         return {
-          title: `You earned a part of your ${name} Kit piece!`,
-          detail: `${pieceProgressText(reward.piece)} — it builds your ${area}.`,
+          title: `${name} part earned!`,
+          detail: `${pieceProgressText(reward.piece)} · builds your ${area}.`,
           complete: false,
         }
       }
-      return {
-        title: `${name} Kit piece complete!`,
-        detail: reward.kitCompleted ? `It builds your ${area}. ${ALL_PIECES_TEXT}` : `It builds your ${area}.`,
-        complete: true,
+      // The fourth piece (2026-11-23): one short line, so the final question's button stays
+      // in view; the Kit's own animation celebrates it.
+      if (reward.kitCompleted) {
+        return { title: ALL_PIECES_TITLE, detail: `${name} complete · final question next.`, complete: true }
       }
+      return { title: `${name} Kit piece complete!`, detail: `It builds your ${area}.`, complete: true }
   }
 }
 
 // --- The final question (the four Kit pieces are in) ---
 
-export const ALL_PIECES_TEXT = 'All four pieces! Answer one final question to complete your Kit.'
+export const ALL_PIECES_TITLE = 'All four Kit pieces!'
 export const FINAL_QUESTION_LABEL = 'Final question'
 // The final die, before the roll: the final challenge (its faces hide the category until
 // it lands), then what it is for.
@@ -255,10 +259,13 @@ export const firstToCompleteText = (name: string) => `${name} was the first to c
 // Several devices: everyone else left (or was away too long) before a Kit was complete.
 export const NOBODY_COMPLETED_TEXT = 'The game ended before anyone completed the Resilience Kit.'
 export const GROUP_CONGRATULATIONS = "Congratulations everyone! You've learned a lot!"
-export const FIRST_TO_COMPLETE_LABEL = 'First to complete'
+// On the card of the player who completed their Kit first (a label, not a rank).
+export const FIRST_TO_COMPLETE_LABEL = 'First to complete the Kit'
 export const PLAYERS_KITS_TITLE = "Everyone's Resilience Kit"
-export const PLAYERS_REVIEW_HINT = 'Open a category to review its questions.'
 export const KIT_COMPLETE_STATUS = 'Resilience Kit complete'
+// On a player's card, the pieces they completed, e.g. "2 of 4 Kit pieces".
+export const kitPiecesText = (completed: number, total: number) =>
+  `${completed} of ${total} Kit ${total === 1 ? 'piece' : 'pieces'}`
 export const questionsPlayedText = (count: number) => `${count} ${count === 1 ? 'question' : 'questions'} played`
 
 // The group's achievement, e.g. "Together you completed 7 Kit pieces."

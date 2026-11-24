@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowLeft, Info } from 'lucide-react'
+import HomeWorld from '@/components/home/HomeWorld'
 import NameField from '@/components/multiplayer/NameField'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
@@ -100,25 +101,39 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
   }
 
   return (
-    <section aria-labelledby="join-title" className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <div className="flex flex-col items-start gap-4">
+    // From 640px (2026-11-19): Back on the title's row, the room code and your name side by
+    // side (what the room is, under its code), then Join: the whole form high on the page.
+    // 2026-11-20: the form on a V5.2 game card with the thin JUSTSAFE ochre band (as the
+    // results' header); from 1024px the Home world beside it (decorative, the board and the
+    // die the game is played with), so the screen is as finished as the rest of the app.
+    <section
+      aria-labelledby="join-title"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-6 sm:gap-5 lg:max-w-6xl"
+    >
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
           {COMMON_TEXT.back}
         </Button>
-        <h1 id="join-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
-          {JOIN_TEXT.title}
-        </h1>
-        <p className="text-muted-foreground">{JOIN_TEXT.intro}</p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3 sm:gap-y-0.5">
+          <h1 id="join-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
+            {JOIN_TEXT.title}
+          </h1>
+          <p className="text-muted-foreground">{JOIN_TEXT.intro}</p>
+        </div>
       </div>
 
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+      <div className="card-game flex flex-col overflow-hidden">
+      <div aria-hidden="true" className="h-2 border-b-2 border-ink bg-reward" />
       <form
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-6 p-5 sm:gap-5 sm:p-6 lg:p-8"
         onSubmit={(e) => {
           e.preventDefault()
           void join()
         }}
       >
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 sm:items-start sm:gap-x-8 sm:gap-y-5">
         <div className="flex flex-col gap-1">
           <label htmlFor={codeId} className="text-lg font-semibold">
             {JOIN_TEXT.roomCode}
@@ -138,9 +153,7 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
             onChange={(e) => setTyped(e.target.value)}
             className="min-h-14 w-full max-w-xs rounded-xl border-2 border-input bg-card px-4 py-2 font-mono text-2xl font-bold tracking-[0.3em] uppercase outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
-        </div>
-
-        <div aria-live="polite" className="min-h-7">
+        <div aria-live="polite" className="mt-2 min-h-7">
           {check.status === 'checking' && <p className="text-muted-foreground">{JOIN_TEXT.looking}</p>}
           {check.status === 'ok' && (
             <p className="font-semibold">
@@ -158,8 +171,10 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
             </p>
           )}
         </div>
+        </div>
 
         <NameField value={name} onChange={setName} hint={JOIN_TEXT.nameHint} />
+        </div>
 
         {problem && (
           <p ref={problemRef} tabIndex={-1} className="flex items-start gap-2 font-semibold text-learning outline-none">
@@ -177,6 +192,13 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
           {busy ? JOIN_TEXT.joining : JOIN_TEXT.join}
         </Button>
       </form>
+      </div>
+
+      {/* Large screens only: on phones and tablets the form stays high and short. */}
+      <div className="hidden lg:mx-auto lg:block lg:w-full lg:max-w-md">
+        <HomeWorld />
+      </div>
+      </div>
     </section>
   )
 }

@@ -12,10 +12,12 @@ type AboutPanelProps = {
 // The official "Funded by the European Union" emblem (GA Art. 17.2), the same file as
 // on Home: never redrawn or recoloured (high contrast must not alter it), on white as
 // supplied. With the GA Art. 17.3 disclaimer, verbatim (src/legal/euFunding).
+// Read, not configured: its Back (top bar) and Escape close it, no "Done" at its end.
 function AboutPanel({ open, onOpenChange }: AboutPanelProps) {
   return (
-    <ScreenDialog open={open} onOpenChange={onOpenChange} title={COMMON_TEXT.about} done>
-      <div className="flex max-w-prose flex-col gap-8">
+    <ScreenDialog open={open} onOpenChange={onOpenChange} title={COMMON_TEXT.about} size="reading">
+      {/* One column to read, a section after another (2026-11-20: wider than before). */}
+      <div className="mx-auto flex max-w-[75ch] flex-col gap-8">
         <section aria-labelledby="about-game" className="flex flex-col gap-2">
           <h3 id="about-game" className="text-xl font-bold">
             {T.gameTitle}
@@ -52,15 +54,16 @@ function AboutPanel({ open, onOpenChange }: AboutPanelProps) {
           aria-labelledby="about-funding"
           className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
         >
-          <h3 id="about-funding" className="text-xl font-bold">
-            {T.fundingTitle}
-          </h3>
-          <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-16 w-auto self-start bg-white" />
+          {/* Large screens: the emblem (same size, unmodified) on the heading's row. */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+            <h3 id="about-funding" className="text-xl font-bold">
+              {T.fundingTitle}
+            </h3>
+            <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-16 w-auto shrink-0 self-start bg-white lg:self-auto" />
+          </div>
           <p className="text-base">{FUNDING_LINE}</p>
           <p className="text-base">{EU_DISCLAIMER}</p>
         </section>
-
-        <p className="text-base text-muted-foreground">{T.version}</p>
       </div>
     </ScreenDialog>
   )

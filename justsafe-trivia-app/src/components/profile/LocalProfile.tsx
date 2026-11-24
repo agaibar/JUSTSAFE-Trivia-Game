@@ -5,6 +5,7 @@ import { SIGN_IN_OR_CREATE } from '@/account/accountText'
 import FormMessage from '@/components/account/FormMessage'
 import StatisticsCards from '@/components/account/StatisticsCards'
 import TextField from '@/components/account/TextField'
+import { PROFILE_AREA, PROFILE_GRID } from '@/components/account/profileLayout'
 import { NAME_MAX_LENGTH } from '@/components/quiz/playerNames'
 import { Button } from '@/components/ui/button'
 import {
@@ -27,19 +28,23 @@ function LocalProfileContent({ recent }: { recent: ReactNode }) {
   const { statistics } = useLocalProfile()
   const { openScreen } = useAccount()
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-5">
+    // Large screens: the same areas as with an account (profileLayout).
+    <div className={PROFILE_GRID}>
+      <div className={`flex flex-col gap-5 lg:gap-4 ${PROFILE_AREA.identity}`}>
         <p className="text-base text-muted-foreground">{LOCAL_PROFILE_INTRO}</p>
         <NicknameForm />
       </div>
-      <section aria-labelledby="profile-device-statistics" className="flex flex-col gap-4">
+      <section aria-labelledby="profile-device-statistics" className={`flex flex-col gap-4 lg:gap-3 ${PROFILE_AREA.statistics}`}>
         <h3 id="profile-device-statistics" className="text-xl font-bold">
           {DEVICE_STATISTICS_TITLE}
         </h3>
         <StatisticsCards stats={statistics} />
       </section>
-      {recent}
-      <section aria-labelledby="profile-device-account" className="flex flex-col gap-4 border-t border-border pt-6">
+      <div className={PROFILE_AREA.recent}>{recent}</div>
+      <section
+        aria-labelledby="profile-device-account"
+        className={`flex flex-col gap-4 border-t border-border pt-6 lg:gap-3 lg:pt-4 ${PROFILE_AREA.account}`}
+      >
         <h3 id="profile-device-account" className="text-xl font-bold">
           {ACCOUNT_SECTION_TITLE}
         </h3>
@@ -73,7 +78,7 @@ function NicknameForm() {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="flex max-w-md flex-col gap-5">
+    <form noValidate onSubmit={submit} className="flex max-w-md flex-col gap-5 lg:gap-4">
       <TextField
         label={NICKNAME_LABEL}
         hint={NICKNAME_HINT}

@@ -145,6 +145,17 @@
   --cat-surface: var(--category-disinformation-surface);
 }
 
+/* The Kit in the desktop side column (TriviaKitRow, 2026-11-20): it takes the height the
+   card has left after its title and pieces — the card is the height of the game's row,
+   capped at the window — never wider than the column, never larger than a poster. The
+   SVG keeps its square drawing centred in that box. */
+.trivia-kit-big {
+  flex: 1 1 0;
+  min-height: 7rem;
+  max-height: 22rem;
+  width: 100%;
+}
+
 /* --- Die ----------------------------------------------------------------------------
    An object, not a widget: faces with light and a bevel, a shadow on the ground, a halo
    for the result. States (data-state on .trivia-die): idle → rolling → settled. */
@@ -165,10 +176,20 @@
   margin-block: calc(var(--die-size) * 0.16) calc(var(--die-size) * 0.2);
 }
 
-/* Desktop: the die beside the Kit, a little larger (a larger share of the height). */
+/* Desktop: the die is the game's object, after the Kit the largest thing on the screen
+   (2026-11-20) — its panel only supports it. */
 @media (min-width: 64rem) {
   .trivia-die {
-    --die-size: clamp(5rem, min(40vw, 31svh), 20rem);
+    --die-size: clamp(5rem, min(40vw, 36svh), 21rem);
+  }
+}
+
+/* One device (desktop, a window not short): the players' tracker is over the game, so
+   the die leaves its height too (2026-11-20). Short windows set the die beside its panel
+   (below). */
+@media (min-width: 64rem) and (min-height: 50rem) {
+  .trivia-with-tracker .trivia-die {
+    --die-size: clamp(5rem, min(40vw, 36svh - 3rem), 21rem);
   }
 }
 
@@ -210,6 +231,70 @@
   /* "Choose": the categories are taller than the screen; the die stays at their top. */
   .trivia-die-stage.trivia-die-choosing {
     align-items: flex-start;
+  }
+}
+
+/* A short desktop window (from 1024px wide, under 50rem high: a laptop, 2026-11-20): the
+   same side-by-side composition, with the desktop's die — the game's column is wide, its
+   height is what is short — so the die, its panel (or the categories) and the players
+   above fit the window. */
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .trivia-die-stage {
+    flex-direction: row;
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+  .trivia-die-stage .trivia-die-spot {
+    flex: none;
+  }
+  /* The panel (or the categories) beside the die: as wide as its content needs, not the
+     rest of the row (2026-11-20), so the die keeps the weight. */
+  .trivia-die-stage .trivia-die-side {
+    flex: 0 1 26rem;
+    min-width: 0;
+  }
+  .trivia-die-stage.trivia-die-choosing .trivia-die-side {
+    flex-basis: 36rem;
+  }
+  .trivia-die-stage .trivia-die-side[data-final] {
+    flex-basis: 34rem;
+  }
+  /* The height goes to the die, not to the air around it. */
+  .trivia-die {
+    --die-size: clamp(5rem, min(30vw, 44svh), 20rem);
+    margin-block: calc(var(--die-size) * 0.08) calc(var(--die-size) * 0.12);
+  }
+  .trivia-with-tracker .trivia-die {
+    --die-size: clamp(5rem, min(30vw, 44svh - 3rem), 20rem);
+  }
+  /* "Choose": the die stays large beside the categories (it no longer steps back). */
+  .trivia-die-choosing .trivia-die {
+    --die-size: clamp(5rem, min(20vw, 42svh), 16rem);
+  }
+  .trivia-with-tracker .trivia-die-choosing .trivia-die {
+    --die-size: clamp(5rem, min(20vw, 42svh - 3rem), 16rem);
+  }
+}
+
+/* "Choose" on a desktop window not short: the column is wide, so the die stays large
+   beside the categories, as on a short window, rather than stepping back above them
+   (2026-11-20). */
+@media (min-width: 64rem) and (min-height: 50rem) {
+  .trivia-die-stage.trivia-die-choosing {
+    flex-direction: row;
+    gap: clamp(1.5rem, 3vw, 3.5rem);
+  }
+  .trivia-die-stage.trivia-die-choosing .trivia-die-spot {
+    flex: none;
+  }
+  .trivia-die-stage.trivia-die-choosing .trivia-die-side {
+    flex: 0 1 40rem;
+    min-width: 0;
+  }
+  .trivia-die-choosing .trivia-die {
+    --die-size: clamp(5rem, min(20vw, 34svh), 19rem);
+  }
+  .trivia-with-tracker .trivia-die-choosing .trivia-die {
+    --die-size: clamp(5rem, min(20vw, 34svh - 3rem), 19rem);
   }
 }
 
@@ -700,6 +785,21 @@
   animation: trivia-turn-in 900ms var(--ease-out);
 }
 
+/* One device, from 1024px (2026-11-24): the next player slides from the strip on the right
+   into the first place, the top of the Kit's card. */
+.trivia-lead-in {
+  animation: trivia-lead-in var(--motion-standard) var(--ease-out);
+}
+
+@keyframes trivia-lead-in {
+  0% { opacity: 0; transform: translateX(1.5rem); }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trivia-lead-in { animation: none; }
+}
+
 /* The large Kit of the new player arriving when the turn passes. */
 .trivia-kit-swap {
   animation: trivia-screen-in var(--motion-standard) var(--ease-out);
@@ -823,6 +923,10 @@
 .trivia-assembly .trivia-kit-territory:nth-of-type(2) { --x: 1; --y: -1; animation-delay: 240ms; }
 .trivia-assembly .trivia-kit-territory:nth-of-type(3) { --x: 1; --y: 1; animation-delay: 330ms; }
 .trivia-assembly .trivia-kit-territory:nth-of-type(4) { --x: -1; --y: 1; animation-delay: 420ms; }
+.trivia-assembly .trivia-kit-highlight {
+  /* The pieces' highlights (drawn after them) light up once the pieces are together. */
+  animation: trivia-fade-in 400ms var(--ease-out) 650ms both;
+}
 .trivia-assembly .trivia-kit-core {
   transform-box: fill-box;
   transform-origin: center;
@@ -860,6 +964,7 @@
   .trivia-complete-text,
   .trivia-assembly::before,
   .trivia-assembly .trivia-kit-territory,
+  .trivia-assembly .trivia-kit-highlight,
   .trivia-assembly .trivia-kit-core,
   .trivia-assembly-ring {
     animation: none;
@@ -946,7 +1051,7 @@
 /* --- The Resilience Kit map (TriviaKitMap, V5.2) -----------------------------------
    One object: a core and four territories that fit together, two parts each. A part
    not earned is dimmed (still visible); an earned part shows its world's art; a complete
-   piece lights its icon, gets a gold halo and an outline in its colour. Never colour
+   piece lights its icon, gets a thin gold line and an outline in its colour. Never colour
    alone: the pieces' names and "0/2", "1/2", "Complete" are always given as text. */
 
 .trivia-kitmap {
@@ -1014,7 +1119,11 @@
   color: #fff;
 }
 
-/* Complete: an outline in the piece's colour and a gold halo around it. */
+/* Complete: a very thin gold line inside the piece's whole edge and an outline in its
+   colour on top (TriviaKitMap's highlight, drawn over its neighbours, 2026-11-23); thin
+   (2026-11-24), so the piece keeps its own colour and art, and its lit medal says
+   "complete". The line's stroke is clipped to the piece: half its width shows, inside,
+   and the colour outline covers half of that. */
 .trivia-kit-territory[data-state='complete'] .trivia-kit-outline {
   stroke: var(--cat);
   stroke-width: 3.5px;
@@ -1022,9 +1131,21 @@
 .trivia-kit-halo {
   fill: none;
   stroke: var(--reward);
-  stroke-width: 11px;
+  stroke-width: 8px;
   stroke-linejoin: round;
-  stroke-opacity: 0.55;
+}
+.trivia-kit-edge {
+  fill: none;
+  stroke: var(--cat);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+.trivia-kit-highlight {
+  pointer-events: none;
+  transition: transform var(--motion-standard) var(--ease-out);
+}
+.trivia-kit-highlight[data-active] .trivia-kit-edge {
+  stroke-width: 4px;
 }
 
 /* The category being played: raised (TriviaKitMap moves it out) with a thick ink edge. */
@@ -1111,7 +1232,7 @@
 .trivia-kit-territory[data-lit] .trivia-kit-medal {
   animation: trivia-kit-pop-big 900ms ease-out;
 }
-.trivia-kit-territory[data-lit] .trivia-kit-halo {
+.trivia-kit-highlight[data-lit] .trivia-kit-halo {
   animation: trivia-kit-halo-in 1100ms var(--ease-out);
 }
 @keyframes trivia-kit-snap {
@@ -1120,9 +1241,9 @@
   100% { transform: scale(1); }
 }
 @keyframes trivia-kit-halo-in {
-  0% { stroke-width: 2px; stroke-opacity: 1; }
-  45% { stroke-width: 22px; stroke-opacity: 0.8; }
-  100% { stroke-width: 11px; stroke-opacity: 0.55; }
+  0% { stroke-width: 2px; }
+  45% { stroke-width: 16px; }
+  100% { stroke-width: 8px; }
 }
 
 /* The reward's part: it shines while it waits to fly. */
@@ -1134,5 +1255,6 @@
   50% { filter: drop-shadow(0 0 0.9rem rgb(245 196 0 / 0.95)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .trivia-kit-territory { transition: none; }
+  .trivia-kit-territory,
+  .trivia-kit-highlight { transition: none; }
 }

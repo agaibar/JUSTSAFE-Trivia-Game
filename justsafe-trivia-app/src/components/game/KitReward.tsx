@@ -18,15 +18,20 @@ function KitReward({ title, detail, complete, animate = false }: KitRewardConten
   return (
     <div
       className={cn(
-        'flex items-start gap-3 rounded-xl border-2 border-reward-border bg-reward-surface p-4',
+        // In the learning state's two columns (its container from 48rem): less padding above
+        // and below (2026-11-20).
+        'flex items-start gap-3 rounded-xl border-2 border-reward-border bg-reward-surface p-4 @3xl:px-3 @3xl:py-2.5',
         complete && 'border-l-8',
         animate && 'kit-reward-appear',
       )}
     >
       <Icon aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-reward-foreground" />
-      <div className="flex flex-col gap-1">
-        <p className="text-lg font-bold text-reward-foreground">{title}</p>
-        <p>{detail}</p>
+      {/* In the two columns, the title and its detail run on as one paragraph (the title
+          still first and bold), so the reward takes a line less (2026-11-20). */}
+      <div className="flex flex-col gap-1 @3xl:block">
+        <p className="text-lg font-bold text-reward-foreground @3xl:inline">{title}</p>
+        <span className="sr-only @3xl:not-sr-only"> </span>
+        <p className="@3xl:inline">{detail}</p>
       </div>
     </div>
   )

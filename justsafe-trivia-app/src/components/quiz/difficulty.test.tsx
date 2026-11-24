@@ -22,14 +22,14 @@ describe('difficulty choice', () => {
     expect(toggleLevel('challenge', 'challenge')).toBe('challenge')
   })
 
-  it('shows two checkboxes and Both as a toggle button', () => {
+  it('shows the two levels as checkboxes, with no separate Both control', () => {
     const one = renderToStaticMarkup(<DifficultyChoice value="challenge" onChange={() => {}} />)
     expect(one.match(/type="checkbox"/g)).toHaveLength(2)
     expect(one.match(/checked=""/g)).toHaveLength(1)
-    expect(one).toContain('aria-pressed="false"')
+    expect(one).not.toContain('<button')
 
+    // Both levels played: both boxes ticked.
     const both = renderToStaticMarkup(<DifficultyChoice value="both" onChange={() => {}} />)
     expect(both.match(/checked=""/g)).toHaveLength(2)
-    expect(both).toContain('aria-pressed="true"')
   })
 })

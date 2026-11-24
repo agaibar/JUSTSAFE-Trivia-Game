@@ -10,6 +10,7 @@ the room meanwhile; a lost race is retried from a fresh read (C1-13).
 """
 
 import hashlib
+import random as system_random
 import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -37,6 +38,9 @@ from play.rules.names import display_labels
 # Uppercase letters and digits without look-alikes: B/8, I/1, O/0, S/5, Z/2 (C1-2).
 CODE_ALPHABET = 'ACDEFGHJKLMNPQRTUVWXY234679'
 CODE_ATTEMPTS = 10
+# Who rolls first in a new game (as play/actions.py's die and draw). start_game may be
+# given its own (tests).
+_random = system_random.SystemRandom().random
 
 # A dropped device keeps its seat this long in the lobby; during the game, a player away
 # this long becomes INACTIVE and is skipped (§4).
@@ -534,11 +538,11 @@ def heartbeat(channel_name: str, now: datetime) -> Change | None:
 
 
 @_retrying
-def start_game(code: str, participant_id: int, now: datetime) -> Change:
+def start_game(code: str, participant_id: int, now: datetime, random=None) -> Change:
     """
     The host starts a full lobby (C1-3): seats are fixed in join order, host first. Trivia
     (C2): the game begins with every category that has questions for the difficulty, in
-    Kit order. Refused: not_host, started, closed, not_ready, no_questions.
+    Kit order, and a player drawn at random rolls first (the seats stay as they are). Refused: not_host, started, closed, not_ready, no_questions.
     """
     room = _get_room(code)
     me = room.participants.filter(pk=participant_id).first()
@@ -566,6 +570,7 @@ def start_game(code: str, participant_id: int, now: datetime) -> Change:
             category_ids,
             room.config['difficulty'],
             room.config.get('parts_per_piece', 2),
+            trivia_game.draw_first_player(len(seated), random or _random),
         )
     for seat, player in enumerate(seated, start=1):
         player.seat = seat

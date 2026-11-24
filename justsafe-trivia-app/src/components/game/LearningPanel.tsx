@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { Backpack, ShieldCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Backpack, BookOpen, ChevronRight, ShieldCheck } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { learningSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
@@ -12,14 +12,18 @@ import AutoContinueNote from '@/components/game/AutoContinueNote'
 import type { AutoContinue } from '@/components/game/autoContinueText'
 import ContentCard from '@/components/game/ContentCard'
 import FeedbackCallout from '@/components/game/FeedbackCallout'
+import ExplanationDialog from '@/components/game/ExplanationDialog'
 import KitReward, { type KitRewardContent } from '@/components/game/KitReward'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import type { AnswerRecord } from '@/types/game'
-import type { Question } from '@/types/question'
+import type { Category, Question } from '@/types/question'
 import { LEARNING_TEXT } from '@/components/game/gameText'
 
 type LearningPanelProps = {
   question: Question
+  // The question's category: the look of its full explanation (Read more).
+  category?: Category
   answer: AnswerRecord
   // Kit reward after a correct answer (absent after a wrong one).
   reward?: KitRewardContent
@@ -59,6 +63,7 @@ type RecapItem = { index: number; result: AnswerResult }
 // Quiz), and the Kit reward.
 function LearningPanel({
   question,
+  category,
   answer,
   reward,
   withKit = true,
@@ -77,6 +82,10 @@ function LearningPanel({
   const sectionRef = useRef<HTMLElement>(null)
   const verdictRef = useRef<HTMLHeadingElement>(null)
   const recapRef = useRef<HTMLUListElement>(null)
+  // The full explanation (why, and how it builds resilience) in a dialog over the game,
+  // opened with "Read more" (2026-11-23): the result stays compact, with the key message,
+  // and a long explanation never makes the game screen scroll. Listen still reads it all.
+  const [explanationOpen, setExplanationOpen] = useState(false)
   const selectedIndex = question.options.findIndex((o) => o.id === answer.selectedOptionId)
   const correctIndex = question.options.findIndex((o) => o.id === question.correctOptionId)
   const verdict = verdictText ?? (answer.isCorrect ? LEARNING_TEXT.correct : LEARNING_TEXT.notQuite)
@@ -122,16 +131,26 @@ function LearningPanel({
 
   return (
     // One column where it is narrow; from 48rem of its own width (a container query: the
-    // answer tray), two — the result (verdict, answers, Kit reward, Next) on the left, what
-    // to learn (Remember, why, resilience) on the right — in the same reading order.
+    // answer tray), two — the result (verdict, answers, Kit reward) on the left, what to
+    // learn (Remember, why, resilience) on the right, then Next under both, at the right.
+    // What to learn is usually the longer part: its column takes three fifths of the width
+    // (2026-11-20), so its lines are fuller and it grows less in height — never wider than
+    // a comfortable reading line (46rem) on a very wide screen.
+    // Each column flows on its own (2026-11-19), so the result and its Kit reward stay
+    // together. Next ends the right column (2026-11-23): right under what to learn, or level
+    // with the end of the result when that is longer — never on a row of its own under both
+    // (four rows: the left column's last block and what to learn both reach into the
+    // flexible third row, so the panel is only as tall as its longer column).
     <section
       ref={sectionRef}
       aria-labelledby="verdict"
-      className="flex scroll-mt-4 flex-col gap-[clamp(0.75rem,1.8svh,1.25rem)] @3xl:grid @3xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @3xl:items-start @3xl:gap-x-6"
+      className="flex scroll-mt-4 flex-col gap-(--space-flow) @3xl:grid @3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @3xl:grid-rows-[auto_auto_1fr_auto] @3xl:items-start @3xl:gap-x-6"
     >
       <div className="@3xl:col-start-1 @3xl:row-start-1">
-        <FeedbackCallout variant={answer.isCorrect ? 'correct' : 'learning'}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <FeedbackCallout variant={answer.isCorrect ? 'correct' : 'learning'} compact>
+          {/* The verdict and the progress, on one row when they fit; nothing else (2026-11-23:
+              Listen moved to what to learn, so this card is as low as its words). */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2
               id="verdict"
               ref={verdictRef}
@@ -140,70 +159,101 @@ function LearningPanel({
             >
               {verdict}
             </h2>
-            <div className="ml-auto">
-              <ListenButton source="feedback" chunks={chunks} what="the result and what to learn" />
-            </div>
+            {progress && <p className="font-medium text-foreground">{progress}</p>}
           </div>
-          {progress && <p className="font-medium text-foreground">{progress}</p>}
         </FeedbackCallout>
       </div>
 
-      <ul ref={recapRef} className="flex flex-col gap-3 @3xl:col-start-1 @3xl:row-start-2">
+      <ul
+        ref={recapRef}
+        // A little room above (pt-1.5) for the first answer's tag on its top edge.
+        className={cn('flex flex-col gap-3 pt-1.5 @3xl:col-start-1 @3xl:row-start-2', !reward && '@3xl:row-span-3')}
+      >
         {recap
           .filter((item) => item.index >= 0)
           .map(({ index, result }) => (
             <li key={index}>
-              <AnswerOption letter={LETTERS[index]} result={result}>
+              <AnswerOption letter={LETTERS[index]} result={result} compact>
                 {question.options[index].text}
               </AnswerOption>
             </li>
           ))}
       </ul>
 
-      {/* The key message and its explanation read as one unit. */}
-      <div className="@3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1">
+      {/* The key message; its explanation and how this builds resilience open with
+          "Read more" (a dialog). */}
+      <div className="flex flex-col gap-(--space-flow) @3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1 @3xl:max-w-[46rem]">
+        {/* Listen on Remember's row, at its right (2026-11-23): it reads the whole learning
+            state (the result included), as before. Its negative margin lets it reach into
+            the card's padding, so the row grows by little more than the label. */}
         <ContentCard
+          plainLabel
           label={
-            <h2 className="eyebrow text-muted-foreground">
-              {LEARNING_TEXT.remember}
-            </h2>
+            <>
+              <h2 className="eyebrow text-muted-foreground">{LEARNING_TEXT.remember}</h2>
+              <div className="-my-2 ml-auto">
+                <ListenButton source="feedback" chunks={chunks} what="the result and what to learn" />
+              </div>
+            </>
           }
         >
-          <p className="text-xl leading-snug font-bold sm:text-2xl">
+          {/* In two columns, one step smaller (2026-11-20): still the largest text of the
+              learning state, and the explanation beside it stays whole in the window. */}
+          <p className="text-xl leading-snug font-bold sm:text-2xl @3xl:text-xl">
             {question.feedback.takeaway}
           </p>
-          <div className="flex flex-col gap-1">
-            <h3 className="text-lg font-semibold">{LEARNING_TEXT.why}</h3>
-            <p>{question.feedback.explanation}</p>
-          </div>
+          {/* Opens the full explanation (a dialog): a 44px target at the card's left, under
+              the key message. A JUSTSAFE ochre (gold) pill with an arrow (2026-11-23), so it
+              reads as "there is more to open", lighter than the game's main buttons. */}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setExplanationOpen(true)}
+            className="group -my-1 inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border-2 border-ochre bg-ochre-surface px-3.5 font-semibold text-ink transition-colors hover:border-reward-border hover:bg-ochre/25 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <BookOpen aria-hidden="true" className="size-5 text-ochre-foreground" />
+            {LEARNING_TEXT.readMore}
+            <ChevronRight aria-hidden="true" className="size-5 text-ochre-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          </button>
         </ContentCard>
       </div>
 
-      {/* How this builds resilience, then the Kit reward for a correct answer (beside the
-          result in two columns: it is the result's reward). */}
-      <div className="flex flex-col gap-3 @3xl:col-start-2 @3xl:row-start-4">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <ConnectionIcon aria-hidden="true" className="size-5 text-primary" />
-          {connectionHeading}
-        </h2>
-        <p>{question.feedback.resilienceConnection}</p>
-      </div>
+      {/* The full explanation, over the game (which stays as it is underneath). */}
+      <ExplanationDialog
+        open={explanationOpen}
+        onOpenChange={setExplanationOpen}
+        question={question}
+        category={category}
+        connectionHeading={connectionHeading}
+        ConnectionIcon={ConnectionIcon}
+      />
+
+      {/* The Kit reward for a correct answer (beside what to learn in two columns: it is
+          the result's reward). */}
       {reward && (
-        <div className="@3xl:col-start-1 @3xl:row-start-3">
+        <div className="@3xl:col-start-1 @3xl:row-span-2 @3xl:row-start-3">
           <KitReward {...reward} />
         </div>
       )}
 
-      <div className="flex flex-col gap-3 @3xl:col-start-1 @3xl:row-start-4 @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:gap-x-5">
+      {/* Next: the final action, at the bottom right once everything above has been read
+          (2026-11-20), at the end of the right column (2026-11-23) — never in the middle
+          of the explanation. When
+          the game goes on by itself (switched off for the MVP), the note sits to its left.
+          Staying removes the note: the focus goes to Next. */}
+      <div className="flex flex-col gap-2 sm:flex-row-reverse sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-3 @3xl:col-start-2 @3xl:row-start-4">
         {waitingFor ? (
           <p className="text-lg font-semibold text-muted-foreground">{waitingToContinueText(waitingFor)}</p>
         ) : (
-          <Button ref={nextRef} size="touch" className="w-full sm:w-auto sm:self-start" onClick={onNext}>
+          <Button ref={nextRef} size="touch" className="w-full shrink-0 sm:w-auto" onClick={onNext}>
             {isLastQuestion ? LEARNING_TEXT.seeResults : nextLabel}
           </Button>
         )}
-        {/* Staying removes the line and its button: the focus goes to Next. */}
-        {autoContinue && <AutoContinueNote autoContinue={autoContinue} onStayed={() => nextRef.current?.focus()} />}
+        {autoContinue && (
+          <div className="min-w-0 max-w-full">
+            <AutoContinueNote autoContinue={autoContinue} onStayed={() => nextRef.current?.focus()} />
+          </div>
+        )}
       </div>
     </section>
   )

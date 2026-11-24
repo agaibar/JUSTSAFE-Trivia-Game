@@ -38,7 +38,8 @@ def game_room(names=('Host', 'Ana'), **config):
         tokens.append(token)
         connect(room, token, f'chan-{i}')
     ids = {p.display_name: p.pk for p in room.participants.all()}
-    rooms.start_game(room.code, ids[names[0]], T0)
+    # The host rolls first (the first player is drawn at random: fixed here).
+    rooms.start_game(room.code, ids[names[0]], T0, fixed(0.0))
     room.refresh_from_db()
     return room, ids, tokens
 
@@ -95,6 +96,17 @@ class StartTests(TestCase):
         self.assertEqual(state['config']['categoryIds'], ['climate-science', 'extreme-weather'])
         self.assertEqual(state['config']['partsPerPiece'], 2)
 
+    def test_a_player_drawn_at_random_rolls_first_and_the_seats_stay(self):
+        room, _, token = rooms.create_room(trivia_config(2), 'Host', None, T0)
+        connect(room, token, 'chan-0')
+        _, ana, ana_token = rooms.join_room(room.code, 'Ana', None, None, T0)
+        connect(room, ana_token, 'chan-1')
+        rooms.start_game(room.code, room.participants.get(is_host=True).pk, T0, fixed(0.75))
+        room.refresh_from_db()
+        self.assertEqual(room.state['playerIndex'], 1)
+        self.assertEqual(room_snapshot(room)['game']['active_player_id'], ana.pk)
+        self.assertEqual([p['name'] for p in room.state['config']['players']], ['Host', 'Ana'])
+
     def test_no_playable_category_refuses_the_start(self):
         room, _, token = rooms.create_room(trivia_config(2), 'Host', None, T0)
         connect(room, token, 'chan-0')
@@ -121,7 +133,7 @@ class FacilitatorGameTests(TestCase):
             _, _, player_token = rooms.join_room(room.code, name, None, None, T0)
             connect(room, player_token, f'chan-{i}')
         ids = {p.display_name: p.pk for p in room.participants.all()}
-        rooms.start_game(room.code, facilitator.pk, T0)
+        rooms.start_game(room.code, facilitator.pk, T0, fixed(0.0))
         room.refresh_from_db()
         return room, ids, token
 
@@ -760,7 +772,7 @@ class AutoContinueTests(TestCase):
             _, _, player_token = rooms.join_room(room.code, name, None, None, T0)
             connect(room, player_token, f'chan-{i}')
         ids = {p.display_name: p.pk for p in room.participants.all()}
-        rooms.start_game(room.code, facilitator.pk, T0)
+        rooms.start_game(room.code, facilitator.pk, T0, fixed(0.0))
         room.refresh_from_db()
         to_question(room, ids['Ana'])
         send(room, ids['Ana'], 'ANSWER', at(1), option_id='b')

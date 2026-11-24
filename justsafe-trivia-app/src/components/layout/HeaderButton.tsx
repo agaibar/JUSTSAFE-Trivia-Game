@@ -17,9 +17,11 @@ function HeaderButton({ icon: Icon, label, onClick }: HeaderButtonProps) {
       variant="outline"
       aria-haspopup="dialog"
       onClick={onClick}
-      className="h-auto min-h-12 min-w-12 flex-col gap-0.5 px-2 py-1 text-[1rem] leading-tight font-semibold sm:flex-row sm:gap-2 sm:px-3"
+      // Label (16px) and target (48px) never shrink (D-A11Y-03); from 640px, with the label
+      // beside it, a slightly smaller icon and padding keep the controls in proportion.
+      className="h-auto min-h-12 min-w-12 flex-col gap-0.5 px-2 py-1 text-[1rem] leading-tight font-semibold sm:flex-row sm:gap-1.5 sm:px-2.5"
     >
-      <Icon aria-hidden="true" className="size-6" />
+      <Icon aria-hidden="true" className="size-6 sm:size-5" />
       {label}
     </Button>
   )

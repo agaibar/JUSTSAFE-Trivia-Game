@@ -49,7 +49,7 @@ export const CREATE_ACCOUNT_BUTTON = 'Create account'
 // notice is the MVP draft (legal/privacyNotice.ts) until the data protection review.
 export const PRIVACY_NOTICE_TITLE = 'Privacy Notice'
 // The same version string as the backend's (backend/accounts/services.py).
-export const PRIVACY_NOTICE_VERSION = 'mvp-draft-2026-11'
+export const PRIVACY_NOTICE_VERSION = 'mvp-draft-2026-11-19'
 export const PRIVACY_ACK_LABEL = 'I have read the Privacy Notice and understand how my account data will be used.'
 export const PRIVACY_ACK_REQUIRED = 'Required to create an account.'
 export const PRIVACY_NOTICE_LINK = 'Read the Privacy Notice'

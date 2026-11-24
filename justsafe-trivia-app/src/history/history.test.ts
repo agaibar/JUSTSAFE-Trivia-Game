@@ -137,14 +137,14 @@ describe('a finished game as this device records it', () => {
       title: 'Trivia',
       date: '5 Nov 2026',
       mode: 'Single Player',
-      result: 'Resilience Kit complete · 11 questions · 9 correct',
+      result: 'Kit complete · 9 of 11 correct',
     })
   })
 
   it('four pieces without the final question answered right are not a win; older records keep theirs', () => {
     const notYet = triviaRecord(triviaSession([{ id: 'p1', name: 'María' }], fourPieces), bank, categories, meta)
     expect(recordSummary(notYet).won).toBe(false)
-    expect(recordLines(notYet).result).toBe('4 of 4 Kit pieces, final question not answered · 10 questions · 8 correct')
+    expect(recordLines(notYet).result).toBe('4 of 4 Kit pieces · 8 of 10 correct')
     // Recorded before the final question existed: won with the four pieces, as played.
     const { finalRule: _rule, ...older } = notYet
     expect(recordSummary(older).won).toBe(true)
@@ -164,8 +164,8 @@ describe('a finished game as this device records it', () => {
     expect(record.playMode).toBe('one_device')
     expect(record.questions.map((q) => q.playerId)).toContain('p2')
     expect(recordSummary(record)).toEqual({ answered: 2, correct: 1, kitPieces: { completed: 0, total: 4 }, won: false })
-    expect(recordLines(record).mode).toBe('Multiplayer · One device · 2 players')
-    expect(recordLines(record).result).toBe('0 of 4 Kit pieces · 2 questions · 1 correct')
+    expect(recordLines(record).mode).toBe('One device · 2 players')
+    expect(recordLines(record).result).toBe('0 of 4 Kit pieces · 1 of 2 correct')
   })
 
   it('records a Quiz, with no Kit', () => {
@@ -185,7 +185,7 @@ describe('a finished game as this device records it', () => {
     expect(record).toMatchObject({ gameType: 'quiz', timePerQuestion: null, categories: [{ id: 'extreme-weather' }] })
     expect(record.partsPerPiece).toBeUndefined()
     expect(recordSummary(record)).toEqual({ answered: 1, correct: 1 })
-    expect(recordLines(record).result).toBe('1 question · 1 correct')
+    expect(recordLines(record).result).toBe('1 of 1 correct')
   })
 })
 
@@ -247,7 +247,7 @@ describe('a game on several devices, as this device records it', () => {
       ['8', 'Test question extreme-weather-1', true],
     ])
     expect(recordSummary(record)).toMatchObject({ answered: 1, correct: 0 })
-    expect(recordLines(record).mode).toBe('Multiplayer · Multiple devices')
+    expect(recordLines(record).mode).toBe('Multiple devices · 2 players')
   })
 
   it("records the facilitator's session for review, never as a game they played", () => {
@@ -262,7 +262,7 @@ describe('a game on several devices, as this device records it', () => {
     ])
     // Not in the facilitator's statistics: no game played, no answers.
     expect(withGame(EMPTY_STATISTICS, record)).toEqual(EMPTY_STATISTICS)
-    expect(recordLines(record).result).toBe('Session you facilitated · 2 players')
+    expect(recordLines(record)).toMatchObject({ mode: 'Multiple devices · 2 players', result: 'Session you facilitated' })
     // Kept and read back like any game.
     const data = new Map<string, string>()
     const store = createLocalProfileStore({

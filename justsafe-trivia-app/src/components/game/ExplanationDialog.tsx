@@ -1,0 +1,119 @@
+import type { CSSProperties } from 'react'
+import { CircleHelp, Lightbulb, type LucideIcon } from 'lucide-react'
+import { explanationSpeech } from '@/accessibility/speechText'
+import ListenButton from '@/components/accessibility/ListenButton'
+import CategoryBadge from '@/components/game/CategoryBadge'
+import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
+import ScreenDialog from '@/components/layout/ScreenDialog'
+import { LEARNING_TEXT } from '@/components/game/gameText'
+import type { Category, CategoryId, Question } from '@/types/question'
+
+type ExplanationDialogProps = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  question: Question
+  // The question's category: its colours, icon and name give the panel its identity.
+  category?: Category
+  // "Building resilience" (Trivia) or "In practice" (the Quiz), and its icon.
+  connectionHeading: string
+  ConnectionIcon: LucideIcon
+}
+
+const KNOWN_CATEGORIES: CategoryId[] = ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation']
+
+// The category's colours as custom properties (--cat: text and icons, 6.7:1 or more on
+// white; --cat-light: borders and the pattern; --cat-pale: the panel's surface). A
+// category without colours yet: the game's own.
+function categoryTone(category?: Category): CSSProperties {
+  const id = category?.id
+  if (!id || !KNOWN_CATEGORIES.includes(id)) {
+    return { '--cat': 'var(--primary)', '--cat-light': 'var(--border)', '--cat-pale': 'var(--muted)' } as CSSProperties
+  }
+  return {
+    '--cat': `var(--category-${id})`,
+    '--cat-light': `var(--category-${id}-light)`,
+    '--cat-pale': `var(--category-${id}-surface)`,
+  } as CSSProperties
+}
+
+// The full explanation after an answer ("Read more", 2026-11-23), over the game, which
+// stays as it is underneath. It wears its category (2026-11-23): the category's badge in
+// the top bar (no generic title), its pale surface with a light dot pattern, and the key
+// message, why and how it builds resilience on white cards with the category's colour, so
+// it reads as something to learn, not a form. Back, Escape or a click outside return to
+// the result; a long explanation scrolls inside the panel, never the page.
+function ExplanationDialog({
+  open,
+  onOpenChange,
+  question,
+  category,
+  connectionHeading,
+  ConnectionIcon,
+}: ExplanationDialogProps) {
+  const CategoryIcon = (category && CATEGORY_ICONS[category.id]) ?? FALLBACK_CATEGORY_ICON
+  return (
+    <ScreenDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      // The panel's name for screen readers: "Explanation: Climate Science".
+      title={
+        <>
+          <span className="sr-only">{LEARNING_TEXT.explanationTitle}{category ? ': ' : ''}</span>
+          {category && <CategoryBadge category={category} />}
+        </>
+      }
+      size="reading"
+      backLabel={LEARNING_TEXT.backToQuestion}
+      onBack={() => onOpenChange(false)}
+      headerAction={
+        <ListenButton
+          source="explanation"
+          chunks={explanationSpeech(question, connectionHeading)}
+          what="the explanation"
+        />
+      }
+      style={categoryTone(category)}
+      headerClassName="border-b-4 border-(--cat) bg-card"
+      bodyClassName="bg-(--cat-pale) bg-[radial-gradient(var(--cat-light)_1.5px,transparent_1.75px)] bg-size-[20px_20px]"
+    >
+      <div className="mx-auto flex max-w-[70ch] flex-col gap-3">
+        {/* The key message first, as on the result; the category's icon beside it on wider
+            screens (a picture only: the badge names the category). */}
+        <section aria-labelledby="explanation-remember" className="relative rounded-2xl bg-card p-4 shadow-ink-sm sm:px-5 sm:pr-24">
+          <h3 id="explanation-remember" className="eyebrow flex items-center gap-2 text-(--cat)">
+            <Lightbulb aria-hidden="true" className="size-5" />
+            {LEARNING_TEXT.remember}
+          </h3>
+          <p className="mt-2 text-xl leading-snug font-bold sm:text-2xl">{question.feedback.takeaway}</p>
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 right-5 hidden size-16 -translate-y-1/2 place-items-center rounded-full border-2 border-ink bg-(--cat-pale) text-(--cat) sm:grid"
+          >
+            <CategoryIcon className="size-8" />
+          </span>
+        </section>
+
+        <ExplanationSection Icon={CircleHelp} heading={LEARNING_TEXT.why} text={question.feedback.explanation} />
+        <ExplanationSection Icon={ConnectionIcon} heading={connectionHeading} text={question.feedback.resilienceConnection} />
+      </div>
+    </ScreenDialog>
+  )
+}
+
+// One part of the explanation: its heading after an icon on the category's colour, its
+// text below, on a white card edged in the category's colour.
+function ExplanationSection({ Icon, heading, text }: { Icon: LucideIcon; heading: string; text: string }) {
+  return (
+    <section className="rounded-2xl border-2 border-l-8 border-(--cat-light) border-l-(--cat) bg-card p-4 sm:px-5">
+      <h3 className="flex items-center gap-3 text-xl font-bold">
+        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-(--cat) text-white">
+          <Icon className="size-5" />
+        </span>
+        {heading}
+      </h3>
+      <p className="mt-2 text-lg">{text}</p>
+    </section>
+  )
+}
+
+export default ExplanationDialog

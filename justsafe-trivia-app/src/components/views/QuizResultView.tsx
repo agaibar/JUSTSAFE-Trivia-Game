@@ -4,9 +4,9 @@ import { useResultsArrival } from '@/audio/useResultsArrival'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLORS } from '@/components/game/categoryColors'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
-import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { CategoryQuestions, MostCorrectTag } from '@/components/review/GameReview'
-import { playerTitle, useOneOpen } from '@/components/review/reviewState'
+import { ResultPlayerCard, ResultPlayersGrid } from '@/components/results/ResultPlayers'
+import { useOneOpen } from '@/components/review/reviewState'
 import { YOUR_ANSWER_LABEL } from '@/components/trivia/triviaText'
 import {
   categoryResultText,
@@ -29,17 +29,19 @@ import {
   OPEN_CATEGORY_HINT,
   OPEN_PLAYER_HINT,
   SEE_ANSWERS,
-  SEE_PLAYER_ANSWERS,
 } from '@/history/historyText'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
 import type { GameRecord } from '@/types/gameRecord'
 import type { Category, CategoryId } from '@/types/question'
+import type { PlayerColor } from '@/types/quiz'
 import { COMMON_TEXT } from '@/app/appText'
 
 export type PlayerResult = {
   id: string
   name: string
+  // One device: the player's identity colour for the game.
+  color?: PlayerColor
   score: Score
   // One result per JUSTSAFE category (quizProgress still calls them pieces; the Quiz
   // has no Kit and shows them only as the score in each category).
@@ -176,15 +178,16 @@ function CategoryResultCard({ result, chosenLabel, open, linear, onToggle }: Cat
   )
 }
 
-// Closed, the categories are a grid of alike cards (two columns from tablets, the cards
-// of a row as tall as each other). While one is open (reviewing its answers), they stand
-// one under another in the same order: the open card has the full width for its
-// questions, the others stay short rows around it.
+// Closed, the categories are a grid of alike cards (two columns from tablets, all in one
+// row on large screens where they fit — 2026-11-19 — the cards of a row as tall as each
+// other). While one is open (reviewing its answers), they stand one under another in the
+// same order: the open card has the full width for its questions, the others stay short
+// rows around it.
 function CategoryResults({ results, chosenLabel }: { results: CategoryResult[]; chosenLabel: string }) {
   const [openCategory, toggleCategory] = useOneOpen()
   const linear = openCategory !== null
   return (
-    <ul className={cn('grid gap-4', !linear && 'sm:grid-cols-2')}>
+    <ul className={cn('grid gap-4', !linear && 'sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]')}>
       {results.map((result) => (
         <CategoryResultCard
           key={result.categoryId}
@@ -208,43 +211,63 @@ type PlayerResultCardProps = {
   onToggle: () => void
 }
 
-// One player of a One device result: a compact row (number, name, score, and "Most
-// correct answers" for the player clearly ahead) that opens their category cards. One
+// One player of a One device result (2026-11-23): a compact card (ResultPlayerCard) with
+// the nickname, "Most correct answers" for the player clearly ahead, the score and a small
+// mark per category in its colour, and the button that opens their category cards. One
 // player open at a time, so four players never make a long page.
 function PlayerResultCard({ player, number, best, results, open, onToggle }: PlayerResultCardProps) {
-  const panelId = useId()
+  const { correct, answered } = player.score
   return (
-    <li className="card-game flex flex-col">
-      <h2>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={onToggle}
-          className="flex min-h-16 w-full items-center gap-3 rounded-2xl p-4 text-left hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-5"
-        >
-          <PlayerBadge number={number} active />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-xl font-bold [overflow-wrap:anywhere]">{playerTitle(player.name, number)}</span>
-            <span className="font-semibold">{progressText(player.score)}</span>
-            {/* The row opens: said by aria-expanded, so shown only (and only while closed). */}
-            {!open && (
-              <span aria-hidden="true" className="text-base font-semibold text-muted-foreground underline underline-offset-4">
-                {SEE_PLAYER_ANSWERS}
-              </span>
-            )}
-            {best && <MostCorrectTag />}
-          </span>
-          <ChevronDown aria-hidden="true" className={cn('size-6 shrink-0 text-muted-foreground', open && 'rotate-180')} />
-        </button>
-      </h2>
-      {open && (
-        <div id={panelId} className="flex flex-col gap-4 border-t-2 border-border p-4 sm:p-5">
+    <ResultPlayerCard
+      number={number}
+      name={player.name}
+      color={player.color}
+      headingLevel={2}
+      tags={best ? <MostCorrectTag /> : undefined}
+      open={open}
+      onToggle={onToggle}
+      summary={
+        // The score and the categories on one row beside the button where the card allows
+        // (2026-11-23: the four cards and the buttons fit a laptop's window).
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="flex items-baseline gap-1.5">
+            <span aria-hidden="true" className="display-title text-2xl tabular-nums">
+              {correct}
+              <span className="text-lg text-muted-foreground"> / {answered}</span>
+            </span>
+            <span aria-hidden="true" className="text-base font-semibold">
+              correct
+            </span>
+            <span className="sr-only">{progressText(player.score)}</span>
+          </p>
+          {/* Each category's score, in its colour and icon (the words are in the cards). */}
+          <ul aria-hidden="true" className="flex flex-wrap gap-1">
+            {results.map((result) => {
+              const Icon = CATEGORY_ICONS[result.categoryId] ?? FALLBACK_CATEGORY_ICON
+              const style = CATEGORY_COLORS[result.categoryId] ?? FALLBACK_CATEGORY_COLORS
+              return (
+                <li
+                  key={result.categoryId}
+                  className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-card py-0.5 pr-1.5 pl-0.5 text-base font-semibold tabular-nums"
+                >
+                  <span className={cn('grid size-6 place-items-center rounded-full text-white', style.band)}>
+                    <Icon className="size-3.5" />
+                  </span>
+                  {result.correct}/{result.total}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      }
+    >
+      {() => (
+        <div className="flex flex-col gap-3">
           <p className="eyebrow text-muted-foreground">{RESULTS_BY_CATEGORY}</p>
           <CategoryResults results={results} chosenLabel={CHOSEN_ANSWER_LABEL} />
         </div>
       )}
-    </li>
+    </ResultPlayerCard>
   )
 }
 
@@ -293,30 +316,45 @@ function QuizResultView({
   useResultsArrival(chunks)
 
   return (
-    <section aria-labelledby="result-title" className="flex flex-col gap-6">
+    // Several players (2026-11-23): narrower, so the header and the 2 × 2 players are seen
+    // together. A laptop's window (h-short): a little less air between the parts.
+    <section
+      aria-labelledby="result-title"
+      className={cn('flex flex-col gap-6 lg:gap-5 h-short:lg:gap-4', !single && 'mx-auto w-full max-w-7xl')}
+    >
       {/* A thin JUSTSAFE ochre band (the "Most correct answers" gold) warms the header;
           decorative only, the card's text is unchanged. */}
       <div className="card-game flex flex-col overflow-hidden">
         <div aria-hidden="true" className="h-2 border-b-2 border-ink bg-reward" />
-        <div className="flex flex-col gap-3 px-5 py-5 sm:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="eyebrow text-reward-foreground">{RESULT_LABEL}</p>
-            <ListenButton source="result" chunks={chunks} what="your results" />
+        {/* Large screens (2026-11-23): Listen at the right of the eyebrow and the title, not
+            on a row of its own, so the players (or the categories) and the buttons fit the
+            window. */}
+        <div className="flex flex-col gap-3 px-5 py-5 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6 lg:gap-y-1 lg:py-3 h-short:lg:gap-y-0 h-short:lg:py-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 lg:contents">
+            <p className="eyebrow text-reward-foreground lg:col-start-1 lg:row-start-1">{RESULT_LABEL}</p>
+            <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+              <ListenButton source="result" chunks={chunks} what="your results" />
+            </div>
           </div>
-          <h1 id="result-title" ref={headingRef} tabIndex={-1} className="display-title text-4xl outline-none sm:text-5xl">
-            {single ? progressText(players[0].score) : QUIZ_RESULT_TEXT.results}
-          </h1>
-          {single ? (
-            <p className="text-xl">{encouragement(players[0].score)}</p>
-          ) : (
-            <p className="text-lg text-muted-foreground">{CHANCE_TO_LEARN}</p>
-          )}
+          {/* Large screens (2026-11-20): the line under the title beside it, so the
+              categories and the buttons fit the window. */}
+          <div className="flex flex-col gap-3 lg:col-start-1 lg:row-start-2 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-6 lg:gap-y-1">
+            <h1 id="result-title" ref={headingRef} tabIndex={-1} className="display-title text-4xl outline-none sm:text-5xl">
+              {single ? progressText(players[0].score) : QUIZ_RESULT_TEXT.results}
+            </h1>
+            {single ? (
+              <p className="text-xl">{encouragement(players[0].score)}</p>
+            ) : (
+              <p className="text-lg text-muted-foreground">{CHANCE_TO_LEARN}</p>
+            )}
+          </div>
         </div>
       </div>
 
       {single ? (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-4 h-short:lg:gap-3">
+          {/* Large screens: the hint beside its heading (2026-11-23), a line less. */}
+          <div className="flex flex-col gap-1 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-4">
             <h2 className="text-xl font-bold">{RESULTS_BY_CATEGORY}</h2>
             <p className="text-base text-muted-foreground">{OPEN_CATEGORY_HINT}</p>
           </div>
@@ -325,7 +363,7 @@ function QuizResultView({
       ) : (
         <div className="flex flex-col gap-3">
           <p className="text-base text-muted-foreground">{OPEN_PLAYER_HINT}</p>
-          <ul className="flex flex-col gap-3">
+          <ResultPlayersGrid uniform={openPlayer === null}>
             {sorted.map((player) => (
               <PlayerResultCard
                 key={player.id}
@@ -337,7 +375,7 @@ function QuizResultView({
                 onToggle={() => togglePlayer(player.id)}
               />
             ))}
-          </ul>
+          </ResultPlayersGrid>
         </div>
       )}
 

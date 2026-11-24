@@ -89,8 +89,10 @@ function Slider<T extends string>({ label, hint, steps, value, onChange, start, 
                 type="button"
                 tabIndex={-1}
                 onClick={() => onChange(step.value)}
+                // One line each ("No limit" never splits into two).
                 className={cn(
-                  'min-h-11 min-w-11 rounded-md px-1 text-sm',
+                  // Large screens: lower (pointer shortcuts; the slider is the control).
+                  'min-h-11 min-w-11 rounded-md px-1 text-sm whitespace-nowrap lg:min-h-8',
                   i === index ? 'font-bold text-primary' : 'text-muted-foreground',
                 )}
               >

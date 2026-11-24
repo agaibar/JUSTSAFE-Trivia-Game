@@ -18,5 +18,4 @@ export const ABOUT_TEXT = {
   partners:
     'Its questions are designed with the project partners Žilinská univerzita v Žiline (UNIZA, Slovakia) and Panepistimio Aigaiou (UAEGEAN, Greece).',
   fundingTitle: 'Funding',
-  version: 'Pilot version',
 } as const

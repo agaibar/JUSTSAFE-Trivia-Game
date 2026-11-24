@@ -27,6 +27,7 @@ import TriviaChooseView from '@/components/views/TriviaChooseView'
 import TriviaDieView from '@/components/views/TriviaDieView'
 import TriviaPlayersResultView from '@/components/views/TriviaPlayersResultView'
 import TriviaResultView from '@/components/views/TriviaResultView'
+import { turnOrder } from '@/core/random'
 import { dieFaces } from '@/core/trivia/die'
 import {
   getCurrentPlayer,
@@ -270,6 +271,8 @@ function TriviaGame({
   // Several devices: "Your turn" on the active player's own device.
   const turn = multiplayer ? (remote && yours ? YOUR_TURN_TITLE : turnLabel(player.name)) : undefined
   const lastAnswer = session.answers.at(-1)
+  // One device: the player whose turn it is leads the players (and their Kit carries their name).
+  const lead = multiplayer && !remote
   // The four pieces: this turn rolls the final die (the final question). Once answered
   // right, the Kit is complete (its core lights up in gold).
   const finalTurn = session.turn?.final === true || (session.phase === 'roll' && isInFinal(session, player.id))
@@ -284,18 +287,31 @@ function TriviaGame({
   //   at a readable width.
   // At every size the game takes the height left in the viewport (flex-1 down to the
   // screen), so the die and its panel sit in that space instead of leaving it empty.
+  // The Kit is the game's visual anchor (2026-11-20): a wide column, its card the height of
+  // the game, the Kit as large as that leaves. A short window (under 50rem high, a laptop):
+  // the columns a little closer, the Kit's still wide.
   return (
     <div
       className={cn(
-        'flex flex-1 flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-6 xl:grid-cols-[22rem_minmax(0,1fr)] xl:gap-x-14',
-        multiplayer ? 'lg:grid-rows-[auto_1fr]' : 'lg:grid-rows-[1fr]',
+        'flex flex-1 flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(17rem,20rem)_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-6 xl:grid-cols-[24rem_minmax(0,1fr)] xl:gap-x-14',
+        'h-short:lg:grid-cols-[18rem_minmax(0,1fr)] h-short:lg:gap-x-6 h-short:lg:gap-y-2 h-short:xl:grid-cols-[22rem_minmax(0,1fr)] h-short:xl:gap-x-8',
+        // One device: the tracker takes height over the game (trivia.css sizes the die by it).
+        multiplayer ? 'trivia-with-tracker lg:grid-rows-[auto_1fr]' : 'lg:grid-rows-[1fr]',
       )}
     >
       {multiplayer && (
-        <div className="lg:col-span-2">
+        // One device (2026-11-24): in turn order from the player whose turn it is — the
+        // engine's own rotation (turnOrder, as the pre-game's Turn order) — who from 1024px
+        // is shown on their Kit, the others in the strip beside it. Several devices: setup
+        // order, across the top (the server may pass over a player away).
+        <div className={lead ? 'lg:col-start-2 lg:row-start-1' : 'lg:col-span-2'}>
           <TriviaPlayersPanel
-            players={players.map((p) => ({ ...p, pieces: kitOf(p.id), away: remote?.away[p.id] }))}
+            players={(() => {
+              const tracker = players.map((p, i) => ({ ...p, number: i + 1, pieces: kitOf(p.id), away: remote?.away[p.id] }))
+              return lead ? turnOrder(tracker, session.playerIndex) : tracker
+            })()}
             activePlayerId={player.id}
+            lead={lead}
           />
         </div>
       )}
@@ -306,9 +322,10 @@ function TriviaGame({
         // The final question is the Kit's own challenge: its four complete pieces stay as
         // they are (no category raised as if still in play).
         activeCategoryId={finalTurn ? undefined : session.turn?.categoryId}
-        besideDie={session.phase === 'roll' || session.phase === 'rolled'}
         core={kitCore}
-        owner={multiplayer ? { name: player.name, number: session.playerIndex + 1, others: !yours } : undefined}
+        owner={multiplayer ? { name: player.name, number: session.playerIndex + 1, color: player.color, others: !yours, lead } : undefined}
+        // Lead: the card from the strip's top down to the game's bottom.
+        className={lead ? 'lg:col-start-1 lg:row-span-2 lg:row-start-1' : undefined}
       />
       {/* Called, not rendered as <Screen />: a nested component would be a new type on
           every render and remount the screen (the die would lose its spin). */}
@@ -395,7 +412,7 @@ function TriviaGame({
       // verdict and the next button have their Trivia entrance (trivia.css).
       <div
         key={`${session.turnIndex}-${question.id}`}
-        className="trivia-question trivia-screen-in flex flex-col gap-[clamp(0.5rem,1.6svh,1.25rem)]"
+        className="trivia-question trivia-screen-in flex flex-col gap-(--space-stack)"
         data-answer={answer ? (answer.isCorrect ? 'correct' : 'wrong') : undefined}
         // A reward flies to the Kit: "Roll again" arrives as it lands (trivia.css).
         data-reward={rewardEvent && !reducedMotion() ? 'flying' : undefined}
@@ -407,6 +424,7 @@ function TriviaGame({
           question={question}
           // The header above shows the category and the position: the card does not repeat them.
           category={undefined}
+          learningCategory={category}
           showPath={false}
           questionNumber={questionNumber}
           // Said before the question: whose turn, and that it is the final question.

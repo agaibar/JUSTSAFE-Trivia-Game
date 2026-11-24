@@ -18,13 +18,16 @@ const VARIANTS: Record<FeedbackVariant, { icon: LucideIcon; className: string }>
 
 type FeedbackCalloutProps = {
   variant: FeedbackVariant
+  // In the learning state's two columns (its container from 48rem): less padding above
+  // and below (2026-11-20).
+  compact?: boolean
   children: ReactNode
 }
 
-function FeedbackCallout({ variant, children }: FeedbackCalloutProps) {
+function FeedbackCallout({ variant, compact = false, children }: FeedbackCalloutProps) {
   const { icon: Icon, className } = VARIANTS[variant]
   return (
-    <div className={cn('flex items-start gap-3 rounded-2xl border-2 border-l-8 p-4', className)}>
+    <div className={cn('flex items-start gap-3 rounded-2xl border-2 border-l-8 p-4', compact && '@3xl:py-3 h-short:@3xl:py-2', className)}>
       <Icon aria-hidden="true" className="mt-0.5 size-8 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">{children}</div>
     </div>

@@ -110,15 +110,15 @@ describe('Quiz result: the category cards are the way into the questions', () =>
     expect(html).not.toContain('type="checkbox"')
   })
 
-  it('One device: one compact closed row per player first (Player → Category → Questions)', () => {
+  it('One device: one compact closed card per player first (Player → Category → Questions)', () => {
     const four = ['Ana', 'Juan', 'Lucía', 'Marta'].map((name, i) => ({ id: `p${i + 1}`, name }))
     const html = quizResult(four)
-    expect(html).toMatch(/<h2><button[^>]*aria-expanded="false"[^>]*>.*Player 1 — Ana/)
-    expect(html).toContain('Player 4 — Marta')
-    // Each closed row says it opens (shown only: aria-expanded says it to screen
-    // readers), under its score; and the header carries the learning line.
-    expect(count(html, 'See questions and answers')).toBe(4)
-    expect(html).toMatch(/correct of \d+ questions<\/span><span aria-hidden="true"[^>]*>See questions and answers/)
+    // The nickname only; "Player n" for screen readers.
+    expect(html).toMatch(/<h2[^>]*><span class="sr-only">Player 1: <\/span>Ana<\/h2>/)
+    expect(html).not.toContain('Player 1 — Ana')
+    // Each card's own button, seen and named with the player.
+    expect(count(html, '>Questions and answers<')).toBe(4)
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-label="Questions and answers: Marta"/)
     expect(html).toContain('Every question is a chance to learn.')
     // Only the four players: no category card is built until a player opens.
     expect(count(html, 'aria-expanded="false"')).toBe(4)
@@ -134,15 +134,15 @@ describe('Quiz result: the category cards are the way into the questions', () =>
     ]
     const ahead = quizResult(players, ['p3'])
     expect(count(ahead, 'Most correct answers')).toBe(1)
-    expect(ahead).toMatch(/See questions and answers<\/span><span[^>]*>.*Most correct answers/)
     // Lucía first (information only: no positions or medals), still "Player 3".
-    expect(ahead.indexOf('Player 3 — Lucía')).toBeLessThan(ahead.indexOf('Player 1 — Ana'))
-    expect(ahead.indexOf('Player 3 — Lucía')).toBeLessThan(ahead.indexOf('Most correct answers'))
-    expect(ahead.indexOf('Player 1 — Ana')).toBeLessThan(ahead.indexOf('Player 2 — Juan'))
+    expect(ahead.indexOf('Player 3: </span>Lucía')).toBeLessThan(ahead.indexOf('Player 1: </span>Ana'))
+    expect(ahead.indexOf('Lucía')).toBeLessThan(ahead.indexOf('Most correct answers'))
+    expect(ahead.indexOf('Most correct answers')).toBeLessThan(ahead.indexOf('>Ana<'))
+    expect(ahead.indexOf('Player 1: </span>Ana')).toBeLessThan(ahead.indexOf('Player 2: </span>Juan'))
     expect(ahead).not.toMatch(/1st|2nd|Winner|Podium/)
     const tie = quizResult(players)
     expect(tie).not.toContain('Most correct answers')
-    expect(tie.indexOf('Player 1 — Ana')).toBeLessThan(tie.indexOf('Player 2 — Juan'))
+    expect(tie.indexOf('>Ana<')).toBeLessThan(tie.indexOf('>Juan<'))
   })
 
   it('a category with every answer right shows the green tick only (written for screen readers)', () => {
@@ -246,10 +246,12 @@ describe('recent games in the Profile', () => {
     expect(renderToStaticMarkup(<RecentGames games={[]} onOpenGame={noop} onViewAll={noop} />)).toContain(
       'No games yet.',
     )
-    const all = renderToStaticMarkup(<AllRecentGames games={[one, two]} onOpenGame={noop} onBack={noop} />)
+    const all = renderToStaticMarkup(<AllRecentGames games={[one, two]} onOpenGame={noop} />)
     expect(count(all, 'Questions and answers:')).toBe(2)
-    expect(all).toContain('Last 10 games')
-    expect(all).toContain('Back to Profile')
+    // Its title and its one Back are the panel's top bar: no second title, no Back here.
+    expect(all).toContain('aria-label="Last 10 games"')
+    expect(all).not.toContain('>Last 10 games<')
+    expect(all).not.toContain('Back to Profile')
   })
 
   it('a facilitated session: told apart in words, no personal result, every player in its review', () => {
@@ -260,8 +262,9 @@ describe('recent games in the Profile', () => {
     const session = { ...record, playMode: 'multi_device' as const, holderId: null }
     const card = renderToStaticMarkup(<RecentGames games={[session]} onOpenGame={noop} onViewAll={noop} />)
     expect(card).toContain('>Facilitator</span>')
-    expect(card).toContain('Session you facilitated · 2 players')
-    expect(card).not.toMatch(/\d+ questions · \d+ correct/)
+    expect(card).toContain('Multiple devices · 2 players')
+    expect(card).toContain('Session you facilitated')
+    expect(card).not.toMatch(/\d+ of \d+ correct/)
     expect(card).toContain('Questions and answers: Quiz, 6 Nov 2026, session you facilitated')
     const review = renderToStaticMarkup(
       <AccessibilityProvider>

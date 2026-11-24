@@ -147,6 +147,18 @@ class TimeoutAndSkipTests(TestCase):
         self.assertEqual(game.next_active_index(0, [True, False]), 0)
         self.assertIsNone(game.next_active_index(0, [False, False]))
 
+    def test_a_drawn_player_rolls_first_and_the_order_stays(self):
+        players = [*PLAYERS, {'id': '3', 'name': 'Luis'}]
+        state = game.new_session(players, CATEGORIES, 'basic', 2, 2)
+        self.assertEqual((state['playerIndex'], state['turnIndex']), (2, 0))
+        self.assertEqual(state['config']['players'], players)
+        with self.assertRaises(ValueError):
+            game.new_session(players, CATEGORIES, 'basic', 2, 3)
+
+    def test_the_first_player_is_drawn_from_every_player(self):
+        self.assertEqual([game.draw_first_player(4, lambda r=r: r) for r in (0.0, 0.3, 0.5, 0.99)], [0, 1, 2, 3])
+        self.assertEqual(game.draw_first_player(1, lambda: 0.99), 0)
+
     def test_a_skip_passes_the_turn_whatever_the_phase(self):
         players = [*PLAYERS, {'id': '3', 'name': 'Luis'}]
         state = to_question(game.new_session(players, CATEGORIES, 'basic', 2))

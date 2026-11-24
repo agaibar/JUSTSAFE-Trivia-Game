@@ -10,7 +10,7 @@ import {
   quizTransition,
 } from '@/core/quiz/quizEngine'
 import { categoryResults, kitPieces, pieceState, playerScore, rewardForLastAnswer } from '@/core/quiz/quizProgress'
-import { seededRandom, shuffle } from '@/core/random'
+import { drawPlayerColors, seededRandom, shuffle, turnOrder, withFirstPlayerDrawn } from '@/core/random'
 import { CORRECT, makeQuestion, WRONG } from '@/core/testFixtures'
 import type { CategoryId, Difficulty, Question } from '@/types/question'
 import type { QuizConfig, QuizSession } from '@/types/quiz'
@@ -48,6 +48,18 @@ describe('random', () => {
     expect(shuffle(items, seededRandom(7))).toEqual(shuffle(items, seededRandom(7)))
     expect(items).toEqual([1, 2, 3, 4, 5])
     expect([...shuffle(items, seededRandom(7))].sort()).toEqual(items)
+  })
+
+  it("draws a different identity colour for each player, none for one player", () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const four = drawPlayerColors(4, seededRandom(seed))
+      expect(new Set(four).size).toBe(4)
+      expect([...four].sort()).toEqual(['blue', 'green', 'pink', 'purple'])
+      const two = drawPlayerColors(2, seededRandom(seed))
+      expect(two).toHaveLength(2)
+      expect(two[0]).not.toBe(two[1])
+    }
+    expect(drawPlayerColors(1, seededRandom(1))).toEqual([undefined])
   })
 })
 
@@ -161,6 +173,25 @@ describe('quiz session', () => {
       s = next(answer(s))
     }
     expect(order).toEqual(['p1 Q1', 'p2 Q1', 'p3 Q1', 'p1 Q2'])
+  })
+
+  it('starts with the player drawn to go first, then round-robin in setup order', () => {
+    const config = withFirstPlayerDrawn(makeConfig({ players: playersOf(3), questionsPerPlayer: 5 }), () => 0.7)
+    let s = createQuizSession(config, bank, seededRandom(5))
+    const order: string[] = []
+    for (let i = 0; i < getTotalTurns(s); i++) {
+      const turn = getCurrentTurn(s)
+      order.push(`${turn.player.id} Q${turn.questionNumber}`)
+      s = next(answer(s))
+    }
+    expect(order.slice(0, 4)).toEqual(['p3 Q1', 'p1 Q1', 'p2 Q1', 'p3 Q2'])
+    // The pre-game screen's turn order is the real one.
+    expect(turnOrder(config.players, config.firstPlayerIndex).map((p) => p.id)).toEqual(['p3', 'p1', 'p2'])
+    // Every player answers all their questions; the players keep their order.
+    expect(order.filter((t) => t.startsWith('p1'))).toHaveLength(5)
+    expect(s.phase).toBe('completed')
+    expect(s.config.players.map((p) => p.id)).toEqual(['p1', 'p2', 'p3'])
+    expect(() => createQuizSession(makeConfig({ players: playersOf(3), firstPlayerIndex: 3 }), bank, seededRandom(5))).toThrow()
   })
 
   it('records the answer for the player whose turn it is', () => {

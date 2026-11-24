@@ -21,7 +21,7 @@ function goBack(event: MouseEvent<HTMLAnchorElement>) {
 // The Privacy Notice on its own page (/privacy), for a direct link. In the app it opens
 // as a panel (PrivacyPanel; account creation shows it within its form). The top bar is
 // the panels' own: Back on the left, the title beside it, always in view while the
-// notice scrolls.
+// notice scrolls — the one way back (the notice is read, not confirmed: no "Done").
 function PrivacyNoticePage() {
   useEffect(() => {
     document.title = `${PRIVACY_NOTICE_TITLE} – JUSTSAFE Trivia`
@@ -45,12 +45,6 @@ function PrivacyNoticePage() {
       <main className="mx-auto flex w-full max-w-prose flex-col gap-6 p-4 sm:p-8">
         <h1 className="display-title text-4xl">{PRIVACY_NOTICE_TITLE}</h1>
         <PrivacyNoticeContent />
-        <p>
-          <a href="/" onClick={goBack} className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4">
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            {APP_TEXT.backToApp}
-          </a>
-        </p>
       </main>
     </div>
   )

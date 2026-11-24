@@ -1,7 +1,8 @@
 // What the room screens say, as data: the lobby's lines, announcements for changes, and
 // plain-language refusals. Shared by the screen, its read-aloud and the live region, so
 // they never differ. Functional wording for phase C1; the visual iteration comes later.
-import { DIFFICULTY_LABELS, timeLabel } from '@/components/quiz/quizText'
+import { DIFFICULTY_LABELS, QUIZ_DESCRIPTION, timeLabel } from '@/components/quiz/quizText'
+import { TRIVIA_DESCRIPTION_ONE_DEVICE } from '@/components/trivia/triviaText'
 import { spokenCode } from '@/multiplayer/roomCode'
 import type { CloseReason, RoomEvent, RoomPlayer, RoomSnapshot } from '@/types/room'
 
@@ -23,6 +24,11 @@ export function configSummary(room: RoomSnapshot): string {
   if (room.config.facilitated) parts.push('With a facilitator')
   return parts.join(' · ')
 }
+
+// The waiting room's eyebrow, and the rule of its game (as said when the room was set up).
+export const lobbyEyebrow = (room: RoomSnapshot) => `Room · ${GAME_NAMES[room.game_type]}`
+export const lobbyRule = (room: RoomSnapshot) =>
+  room.game_type === 'trivia' ? TRIVIA_DESCRIPTION_ONE_DEVICE : QUIZ_DESCRIPTION
 
 export const hostOf = (room: RoomSnapshot) => room.players.find((p) => p.is_host)
 
@@ -252,19 +258,25 @@ export const ROOM_TEXT = {
   reconnecting: 'Connection lost. Reconnecting…',
   loadingGame: 'Loading the game…',
   freeSeat: 'Free seat',
+  // A seat's compact label (the host's crown beside it).
+  youTag: 'You',
+  connectionLostTag: 'Connection lost',
   startGame: 'Start game',
   closeRoom: 'Close the room',
   leaveRoom: 'Leave the room',
   closeRoomHint: 'If you close the room, everyone leaves it.',
   remove: 'Remove',
   joinThisRoom: 'Join this room',
+  // The waiting room (2026-11-20).
+  lobbyTitleHost: 'Your room is ready',
+  lobbyTitleGuest: "You're in the room",
+  invitePlayers: 'Invite players',
   scanOrEnter: 'Scan the QR code with the phone’s camera, or enter the code:',
   joinAt: 'Join a room at',
   copyLink: 'Copy link',
   linkCopied: 'Link copied',
   gameStarted: 'The game has started',
   gameStartedSpoken: 'The game has started.',
-  startedNote: 'Development version: playing the game on several devices is the next step.',
   turnOrder: 'Turn order',
   leaveGame: 'Leave the game',
   joinAgain: 'Join again',
@@ -276,16 +288,23 @@ export const ROOM_TEXT = {
 export const removePlayerLabel = (label: string) => `Remove ${label}`
 export const youSuffix = (label: string) => `${label} (you)`
 export const turnOrderSpoken = (order: string[]) => `Turn order: ${order.join(', ')}.`
+// As the game starts on several devices (GameStartIntro).
+export const STARTS_WORD = 'starts!'
+export const startsText = (name: string) => `${name} ${STARTS_WORD}`
 
 export const ROOM_SETUP_TEXT = {
   title: 'Create a room',
-  intro: 'Multiplayer · Multiple devices. Set up the game; the other players join from their own device.',
+  intro: 'Multiplayer · Multiple devices · Set up your game.',
   nameHint: 'Shown to the other players.',
-  nameHintFacilitated: 'Optional. Shown to the players next to "Facilitator".',
+  // With Facilitator mode, as short as the hints without it (2026-11-20), so each stays on
+  // its label's row: that you do not play is said by the option itself and by "Your room".
+  nameHintFacilitated: 'Optional. Shown to the players.',
   facilitatorMode: 'Facilitator mode',
+  // The "i" button beside it, which shows its explanation.
+  facilitatorInfo: 'What is Facilitator mode?',
   players: 'Players',
   playersHint: 'You included. The game starts when everyone has joined.',
-  playersHintFacilitated: 'Not counting you: you do not play. The game starts when every player has joined.',
+  playersHintFacilitated: 'Not counting you. The game starts when all have joined.',
   questionsPerPlayer: 'Questions per player',
   yourRoom: 'Your room',
   withFacilitator: "With a facilitator: you don't play",

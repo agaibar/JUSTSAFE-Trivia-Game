@@ -15,9 +15,23 @@ export const MAX_PLAYERS = 4
 export const TIME_PER_QUESTION_OPTIONS = [null, 30, 40, 50, 60] as const
 export type TimePerQuestion = (typeof TIME_PER_QUESTION_OPTIONS)[number]
 
+// A player's identity colour in a game with several players (2026-11-24): one of the four
+// category colours, each player a different one, drawn once for the game (drawPlayerColors)
+// and kept in its configuration, so every screen shows the same. Never the only cue: the
+// name is always beside it.
+export const PLAYER_COLORS = ['blue', 'green', 'pink', 'purple'] as const
+export type PlayerColor = (typeof PLAYER_COLORS)[number]
+
+// Several devices (2026-11-24): each player's colour by the order they entered the room —
+// the first player the first colour, and so on — the same four as One device. The order
+// they entered is not the order they play (the server draws who starts).
+export const entryColor = (index: number): PlayerColor => PLAYER_COLORS[index % PLAYER_COLORS.length]
+
 export interface Player {
   id: string
   name: string
+  // Absent: no colour (Single Player): the number identifies them.
+  color?: PlayerColor
 }
 
 // Set-up as data. Who controls the game (this device, a facilitator, an online host)
@@ -29,6 +43,10 @@ export interface QuizConfig {
   difficulty: QuizDifficulty
   // Absent: no limit (as before the timer existed).
   timePerQuestion?: TimePerQuestion
+  // Who plays first (index in players), drawn at random for each new game with several
+  // players (drawFirstPlayer). Absent: the first player. The order and the numbers never
+  // change: the turns go round from this player.
+  firstPlayerIndex?: number
 }
 
 // One resolved question. Progress and results are derived from these, never stored.

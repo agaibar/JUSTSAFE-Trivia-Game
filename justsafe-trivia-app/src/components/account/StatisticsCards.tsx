@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, MonitorSmartphone, Trophy, User, Users, type LucideIcon } from 'lucide-react'
 import { formatCount, STAT_BREAKDOWN, STAT_LABELS } from '@/account/accountText'
 import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLORS } from '@/components/game/categoryColors'
@@ -105,7 +105,8 @@ function StatisticsCards({ stats }: { stats: Statistics }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    // Large screens (the Profile's wide dialog): Trivia beside the Quiz, each two by two.
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
       <StatBlock
         id="trivia"
         title={GAME_MODE_TEXT.trivia}
@@ -137,14 +138,14 @@ type StatBlockProps = {
 
 function StatBlock({ id, title, mark, items, open }: StatBlockProps) {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-3 lg:gap-2">
       <h4 className="flex items-center gap-2 text-lg font-bold">
         {mark}
         {title}
       </h4>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {items.map((stat, index) => (
-          <StatCard key={stat.key} stat={stat} openKey={`${id}-${stat.key}`} open={open} index={index} />
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
+        {items.map((stat) => (
+          <StatCard key={stat.key} stat={stat} openKey={`${id}-${stat.key}`} open={open} />
         ))}
       </dl>
     </section>
@@ -153,16 +154,46 @@ function StatBlock({ id, title, mark, items, open }: StatBlockProps) {
 
 const cardClass = (value: number, won?: boolean) =>
   cn(
-    'flex h-full w-full flex-col-reverse justify-end gap-1 rounded-2xl border-2 px-4 py-3 text-left',
+    // Large screens (the Profile's wide dialog): a little lower, so the page fits a
+    // laptop's window (2026-11-20).
+    'flex h-full w-full flex-col-reverse justify-end gap-1 rounded-2xl border-2 px-4 py-3 text-left lg:py-2',
     value > 0 ? 'border-reward-border' : 'border-border',
     won ? 'bg-reward-surface' : 'bg-card',
   )
 
-function StatCard({ stat, openKey, open, index }: { stat: Stat; openKey: string; open: OpenState; index: number }) {
+// The box a breakdown must stay inside: the nearest scrolling ancestor (the Profile
+// dialog's body), else the window.
+function boundsOf(element: HTMLElement) {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node.getBoundingClientRect()
+  }
+  return new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+}
+
+function StatCard({ stat, openKey, open }: { stat: Stat; openKey: string; open: OpenState }) {
   const panelId = useId()
+  const cardRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  // Where the breakdown opens, measured each time it is shown (2026-11-20): under the card
+  // and from its left edge by default; from its right edge when it would pass the
+  // dialog's right side, and above the card when there is no room under it and more
+  // above — whatever the column or the screen size.
+  const [place, setPlace] = useState({ right: false, up: false })
   const { label, value, breakdown, won } = stat
+  const shown = open.shown === openKey
+  useLayoutEffect(() => {
+    const card = cardRef.current
+    const panel = panelRef.current
+    if (!shown || !card || !panel) return
+    const box = boundsOf(card)
+    const at = card.getBoundingClientRect()
+    const right = at.left + panel.offsetWidth > box.right - 8
+    // Above when it does not fit under the card and there is more room above.
+    const up = at.bottom + panel.offsetHeight > box.bottom - 8 && at.top - box.top > box.bottom - at.bottom
+    setPlace((current) => (current.right === right && current.up === up ? current : { right, up }))
+  }, [shown])
   const number = (
-    <dd className={cn('text-4xl leading-none font-extrabold tabular-nums', value > 0 && 'text-reward-foreground')}>
+    <dd className={cn('text-4xl leading-none font-extrabold lg:text-3xl tabular-nums', value > 0 && 'text-reward-foreground')}>
       {formatCount(value)}
     </dd>
   )
@@ -177,9 +208,9 @@ function StatCard({ stat, openKey, open, index }: { stat: Stat; openKey: string;
       </div>
     )
   }
-  const shown = open.shown === openKey
   return (
     <div
+      ref={cardRef}
       data-stat-card
       className="relative"
       onPointerEnter={(event) => event.pointerType === 'mouse' && open.show(openKey)}
@@ -204,27 +235,27 @@ function StatCard({ stat, openKey, open, index }: { stat: Stat; openKey: string;
             <span aria-hidden="true">{label}</span>
             <ChevronDown aria-hidden="true" className={cn('mt-0.5 size-4 shrink-0', shown && 'rotate-180')} />
           </span>
-          <span className={cn('text-4xl leading-none font-extrabold tabular-nums', value > 0 && 'text-reward-foreground')}>
+          <span className={cn('text-4xl leading-none font-extrabold lg:text-3xl tabular-nums', value > 0 && 'text-reward-foreground')}>
             {formatCount(value)}
           </span>
           {/* Its name for screen readers: the term, then the figure. */}
           <span className="sr-only">{`${label}, ${formatCount(value)}`}</span>
         </button>
-        {/* The gap above the panel belongs to it (padding), so the mouse can move onto it. */}
+        {/* The gap between card and panel belongs to the panel (padding), so the mouse can
+            move onto it. */}
         <div
+          ref={panelRef}
           id={panelId}
           hidden={!shown}
           className={cn(
-            'absolute top-full z-20 w-[max(100%,15rem)] pt-2',
-            // Never past the screen's edge: the right-hand cards open to the left.
-            index % 2 === 1 ? 'right-0' : 'left-0',
-            index === 1 && 'sm:right-auto sm:left-0',
-            index === 2 && 'sm:right-0 sm:left-auto',
+            'absolute z-20 w-[max(100%,15rem)]',
+            place.up ? 'bottom-full pb-2' : 'top-full pt-2',
+            place.right ? 'right-0' : 'left-0',
           )}
         >
-          <div className="rounded-2xl border-2 border-ink bg-card p-3 shadow-ink-sm">
-            <p className="mb-2 text-sm font-bold text-muted-foreground">{breakdown.title}</p>
-            <ul className="flex flex-col gap-1.5">
+          <div className="rounded-2xl border-2 border-ink bg-card px-3 py-2.5 shadow-ink-sm">
+            <p className="mb-1.5 text-sm font-bold text-muted-foreground">{breakdown.title}</p>
+            <ul className="flex flex-col gap-1">
               {breakdown.rows.map(({ key, label: rowLabel, icon: Icon, disc, tone, value: count }) =>
                 tone ? (
                   // A mode: like its button on Home (Single Player solid, Multiplayer outlined).
@@ -245,9 +276,9 @@ function StatCard({ stat, openKey, open, index }: { stat: Stat; openKey: string;
                   <li key={key} className="flex items-center gap-2 text-base">
                     <span
                       aria-hidden="true"
-                      className={cn('grid size-7 shrink-0 place-items-center rounded-full text-white', disc)}
+                      className={cn('grid size-6 shrink-0 place-items-center rounded-full text-white', disc)}
                     >
-                      <Icon className="size-4" />
+                      <Icon className="size-3.5" />
                     </span>
                     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{rowLabel}</span>
                     <span className="font-bold tabular-nums">{formatCount(count)}</span>

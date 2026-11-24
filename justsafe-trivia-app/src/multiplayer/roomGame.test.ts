@@ -112,9 +112,10 @@ describe('the server game as Trivia screens see it', () => {
     const view = triviaViewFrom(room(game()), 1, false)
     expect(view?.session).toEqual({
       config: {
+        // Their colours by the order they entered the room (the host first): as One device's.
         players: [
-          { id: '1', name: 'Host' },
-          { id: '2', name: 'Ana' },
+          { id: '1', name: 'Host', color: 'blue' },
+          { id: '2', name: 'Ana', color: 'green' },
         ],
         categoryIds: ['climate-science', 'extreme-weather'],
         difficulty: 'basic',

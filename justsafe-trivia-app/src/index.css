@@ -6,6 +6,12 @@
 @custom-variant dark (&:is(.dark *));
 /* Layouts that only fit at the standard text size (see data-text-size below). */
 @custom-variant standard-text (&:where([data-text-size='standard'] *));
+@custom-variant large-text (&:where([data-text-size]:not([data-text-size='standard']) *));
+/* Window height tiers of the game screens (2026-11-23): exactly one applies at any height.
+   Short: a laptop (1280 × 584, 1366 × 641); tall: everything above 50rem. Shared by every
+   game component, so the tier is tuned in one place. */
+@custom-variant h-short (@media (height <= 50rem));
+@custom-variant h-tall (@media (height > 50rem));
 
 /* Text-size setting: scales type only, not spacing, like a phone's text-size
    option. --text-scale is set on <html> by the accessibility layer. */
@@ -73,6 +79,10 @@
     --color-di-soft: var(--category-disinformation-soft);
     --color-di-light: var(--category-disinformation-light);
     --color-di-pale: var(--category-disinformation-surface);
+    --color-player-blue: var(--player-blue);
+    --color-player-green: var(--player-green);
+    --color-player-pink: var(--player-pink);
+    --color-player-purple: var(--player-purple);
     /* Game cards and buttons: an ink outline with a hard offset shadow. */
     --shadow-ink: 0 0 0 2px var(--ink), 4px 5px 0 var(--ink);
     --shadow-ink-sm: 0 0 0 2px var(--ink), 2px 3px 0 var(--ink);
@@ -130,6 +140,13 @@
        large-text mode only needs to override this value. */
     --text-scale: 1;
     --text-body: calc(1.125rem * var(--text-scale));
+    /* Game screen spacing (2026-11-23): fluid with the window height, between a floor and
+       a ceiling. Spacing only: type and controls never scale with the window.
+       Stack: between a game screen's blocks. Flow: inside the answer tray and the learning
+       state. Choices: around the answer options and Confirm. */
+    --space-stack: clamp(0.5rem, 1.6svh, 1.25rem);
+    --space-flow: clamp(0.5rem, 1.8svh, 1.25rem);
+    --space-choices: clamp(0.75rem, 1.8svh, 1.25rem);
     /* Feedback states. Never used alone: always with an icon and a text label. */
     --success: #17603A;               /* 6.7:1 on its surface */
     --success-surface: #E6F4EC;
@@ -163,6 +180,14 @@
     --category-disinformation-soft: #EE7FAA;
     --category-disinformation-light: #F6B1CB;
     --category-disinformation-surface: #FCE6EE;
+    /* The players' identity circles (2026-11-24): the category hues a step lighter, blue
+       towards cyan and purple towards violet so the two are told apart at a glance. Fills
+       only, always outlined in ink; on white 4.5–5.7:1 (graphics need 3:1). Never the only
+       cue: the name is always beside them. */
+    --player-blue: #2D7DB3;
+    --player-green: #2F7D3D;
+    --player-pink: #C4467C;
+    --player-purple: #7655BA;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -370,6 +395,26 @@
 @keyframes kit-reward-appear {
   0% { opacity: 0; transform: translateY(0.75rem) scale(0.97); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* The learning state's reading time before its countdown (AutoContinueNote): a thin bar
+   along the pill's foot, filling over the grace seconds (--grace). Hidden with reduced
+   motion: the words say it. */
+.auto-continue-grace {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 0.1875rem;
+  background: var(--primary);
+  transform-origin: left;
+  animation: auto-continue-grace var(--grace, 5s) linear both;
+}
+@keyframes auto-continue-grace {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auto-continue-grace { display: none; }
 }
 
 /* No dedicated setting yet: follow the operating-system preference. */

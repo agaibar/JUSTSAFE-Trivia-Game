@@ -59,6 +59,10 @@ class GameSocketTests(TransactionTestCase):
         patched = mock.patch.object(actions, '_random', lambda: next(self.randoms))
         patched.start()
         self.addCleanup(patched.stop)
+        # Who rolls first, drawn at the start: the host here.
+        first = mock.patch.object(rooms, '_random', lambda: 0.0)
+        first.start()
+        self.addCleanup(first.stop)
 
     async def test_a_whole_game_reaches_both_devices(self):
         # Roll and draw: climate-science, then extreme-weather, and again.

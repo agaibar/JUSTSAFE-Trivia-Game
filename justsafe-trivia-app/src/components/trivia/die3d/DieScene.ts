@@ -112,7 +112,12 @@ export class DieScene {
     this.restPose = options.home ? HOME_REST : REST
     this.options = options
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    // Home: the die is small beside the board, so its faces (1024px textures) are reduced
+    // about tenfold, and the GPU's filtering softens their lines and words. Drawn at twice
+    // the screen's density there (a small, still canvas: cheap), the browser's own
+    // reduction keeps them crisp. The game's larger dice keep the screen's density.
+    const density = Math.min(window.devicePixelRatio || 1, 2)
+    renderer.setPixelRatio(options.home ? density * 2 : density)
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.toneMapping = THREE.NeutralToneMapping

@@ -19,6 +19,12 @@ export const LEARNING_TEXT = {
   correctAnswer: 'Correct answer',
   remember: 'Remember',
   why: 'Why',
+  // The full explanation, in a dialog over the game opened under the key message
+  // (2026-11-23).
+  readMore: 'Read more',
+  // The explanation panel's name for screen readers (its top bar shows the category).
+  explanationTitle: 'Explanation',
+  backToQuestion: 'Back to question',
   nextQuestion: 'Next question',
   seeResults: 'See results',
 } as const

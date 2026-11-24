@@ -29,6 +29,7 @@ import RoomView from '@/components/views/RoomView'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { useQuizSession } from '@/hooks/useQuizSession'
 import { useTriviaSession } from '@/hooks/useTriviaSession'
+import { withFirstPlayerDrawn } from '@/core/random'
 import { useRoomFlow } from '@/multiplayer/useRoomFlow'
 import type { RoomMembership } from '@/types/room'
 import { APP_TEXT, COMMON_TEXT } from '@/app/appText'
@@ -206,7 +207,8 @@ function App() {
           onPlayAgain={() => {
             if (trivia.state.status !== 'playing') return
             beginGame()
-            trivia.start(trivia.state.session.config, trivia.state)
+            // A new game: a new first player (the same players, order and numbers).
+            trivia.start(withFirstPlayerDrawn(trivia.state.session.config, Math.random), trivia.state)
           }}
           onExit={exitTrivia}
         />
@@ -274,7 +276,8 @@ function App() {
           onPlayAgain={() => {
             if (state.status !== 'playing') return
             beginGame()
-            quiz.start(state.session.config)
+            // A new game: a new first player (the same players, order and numbers).
+            quiz.start(withFirstPlayerDrawn(state.session.config, Math.random))
           }}
           onBackToSetup={() => {
             setSetupMode('quiz')

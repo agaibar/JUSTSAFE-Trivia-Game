@@ -5,6 +5,7 @@
 import type { CategoryId, Question } from '@/types/question'
 import type { RoomSnapshot } from '@/types/room'
 import type { TriviaPhase, TriviaSession } from '@/types/trivia'
+import { entryColor } from '@/types/quiz'
 
 export type RoomTriviaView = {
   session: TriviaSession
@@ -60,7 +61,9 @@ export function triviaViewFrom(room: RoomSnapshot, you: number, resultsSeen: boo
   const bank = [...game.asked.filter((q) => q.id !== current?.id), ...(current ? [current] : [])]
   const session: TriviaSession = {
     config: {
-      players: game.players.map((p) => ({ id: String(p.id), name: label(p.id, p.name) })),
+      // Their colour by the order they entered the room (the server lists them so: the
+      // host, then each player as they joined), as in the waiting room.
+      players: game.players.map((p, i) => ({ id: String(p.id), name: label(p.id, p.name), color: entryColor(i) })),
       categoryIds: game.category_ids,
       difficulty: game.difficulty,
       partsPerPiece: game.parts_per_piece,

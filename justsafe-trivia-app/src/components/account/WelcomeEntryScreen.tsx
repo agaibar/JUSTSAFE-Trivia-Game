@@ -85,12 +85,17 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, child
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+      {/* From 640px wide the vertical air (and the title and emblem, a little) follow the
+          window's height — as designed from 800px high, the least about 600px high — so
+          the whole entrance, the three ways in and the funding line, fits a laptop's
+          browser window without scrolling. Phones keep their spacing (and scroll when they
+          must); so does a window lower than about 575px. */}
+      <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-[clamp(0.5rem,18svh_-_6rem,3rem)]">
         <section
           aria-labelledby="welcome-entry-title"
-          className="welcome-entry-card w-full max-w-5xl rounded-[2rem] border-2 border-ink bg-card px-5 py-8 text-center shadow-ink sm:px-10 sm:py-12 lg:px-14"
+          className="welcome-entry-card w-full max-w-5xl rounded-[2rem] border-2 border-ink bg-card px-5 py-8 text-center shadow-ink sm:px-10 sm:py-[clamp(1rem,14svh_-_4rem,3rem)] lg:px-14"
         >
-          <ul aria-hidden="true" className="mb-5 flex justify-center gap-2.5 sm:mb-6">
+          <ul aria-hidden="true" className="mb-5 flex justify-center gap-2.5 sm:mb-[clamp(0.75rem,6svh_-_1.5rem,1.5rem)]">
             {categories.map(({ id }, i) => {
               const Icon = CATEGORY_ICONS[id as CategoryId] ?? FALLBACK_CATEGORY_ICON
               return (
@@ -112,13 +117,13 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, child
             id="welcome-entry-title"
             ref={titleRef}
             tabIndex={-1}
-            className="display-title mt-2 text-4xl outline-none sm:text-5xl lg:text-6xl"
+            className="display-title mt-2 text-4xl outline-none sm:text-5xl lg:text-[clamp(3rem,6svh_+_0.75rem,3.75rem)]"
           >
             {ENTRY_TITLE}
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground sm:text-xl">{ENTRY_INTRO}</p>
 
-          <ul className="mt-8 grid gap-4 text-left sm:mt-10 md:grid-cols-3 md:gap-5">
+          <ul className="mt-8 grid gap-4 text-left sm:mt-[clamp(1.25rem,10svh_-_2.5rem,2.5rem)] md:grid-cols-3 md:gap-5">
             <EntryOption
               icon={UserRound}
               label={CONTINUE_AS_GUEST}
@@ -149,9 +154,9 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, child
       </main>
 
       {/* On its own small light surface, so the line reads clearly over the world. */}
-      <footer className="flex justify-center px-4 pb-6">
+      <footer className="flex justify-center px-4 pb-6 sm:pb-[clamp(0.5rem,8svh_-_2.5rem,1.5rem)]">
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-2.5 shadow-sm">
-          <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white sm:h-12" />
+          <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white sm:h-[clamp(2.5rem,4svh_+_1rem,3rem)]" />
           <p className="max-w-xs text-sm font-medium text-foreground">{FUNDING_LINE}</p>
           {/* The Privacy Notice (in the app, like How to play and About), before choosing how
               to start. */}
@@ -206,7 +211,7 @@ function EntryOption({ icon: Icon, label, hint, onClick, primary, dialog, order 
         aria-haspopup={dialog ? 'dialog' : undefined}
         onClick={onClick}
         className={cn(
-          'group flex h-full min-h-36 w-full flex-col gap-3 rounded-2xl border-2 border-ink p-5 text-left transition-[transform,box-shadow,background-color] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5 sm:p-6',
+          'group flex h-full min-h-36 w-full flex-col gap-3 rounded-2xl border-2 border-ink p-5 text-left transition-[transform,box-shadow,background-color] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5 sm:p-[clamp(1rem,4svh_-_0.5rem,1.5rem)]',
           primary
             ? 'bg-primary text-primary-foreground shadow-ink-sm hover:bg-primary/90'
             : 'bg-card text-foreground hover:bg-muted',

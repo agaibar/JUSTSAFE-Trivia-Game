@@ -13,9 +13,8 @@ import RoomSetupView from '@/components/views/RoomSetupView'
 import WelcomeView from '@/components/views/WelcomeView'
 import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from '@/core/quiz/quizEngine'
 import { kitPieces, playerScore } from '@/core/quiz/quizProgress'
-import type { Random } from '@/core/random'
+import { turnOrder, type Random } from '@/core/random'
 import type { QuizState } from '@/hooks/useQuizSession'
-import { isDevelopmentContent } from '@/services/contentService'
 import type { GameRecord } from '@/types/gameRecord'
 import type { RoomMembership } from '@/types/room'
 import { APP_TEXT, COMMON_TEXT } from '@/app/appText'
@@ -41,7 +40,7 @@ type QuizFlowProps = {
   onOpenHowToPlay: () => void
   onOpenAbout: () => void
   onOpenPrivacy: () => void
-  // Home's player summary (who is playing; statistics and last game): see WelcomeView.
+  // Home's player summary (who is playing; statistics, categories and last game): see WelcomeView.
   player: { identity: ReactNode; statistics: ReactNode; lastGame: ReactNode }
   accountName?: string
   signedIn: boolean
@@ -143,13 +142,13 @@ export default function QuizFlow({
           bank={state.bank}
           initialConfig={lastConfig}
           initialMode={setupMode}
-          developmentContent={isDevelopmentContent}
           variant={setupVariant}
           onStart={onStart}
           onStartTrivia={onStartTrivia}
           // Single Player is one level below Home; One device is below Multiplayer.
+          // (One device's own "Back to start" was removed on 2026-11-23: Back and the header's
+          // Home already lead there.)
           onBack={setupVariant === 'single' ? onExit : onBackToMultiplayer}
-          onBackToStart={setupVariant === 'one-device' ? onExit : undefined}
           accountName={accountName}
           signedIn={signedIn}
         />
@@ -201,7 +200,12 @@ export default function QuizFlow({
       overview={
         multiplayer && (
           <PlayersOverview
-            players={players.map((p) => ({ ...p, score: playerScore(session, p.id) }))}
+            // The player whose turn it is first, then the order they play in (the engine's
+            // rotation, as the pre-game's Turn order).
+            players={turnOrder(
+              players.map((p, i) => ({ ...p, number: i + 1, score: playerScore(session, p.id) })),
+              players.findIndex((p) => p.id === turn.player.id),
+            )}
             activePlayerId={turn.player.id}
           />
         )

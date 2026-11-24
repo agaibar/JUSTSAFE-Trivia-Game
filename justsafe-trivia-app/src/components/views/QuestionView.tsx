@@ -43,6 +43,9 @@ export type ConfirmedAnswer = {
 type QuestionViewProps = {
   question: Question
   category?: Category
+  // The category of the full explanation (Read more), when the card shows none (Trivia
+  // shows it in its own header). Defaults to `category`.
+  learningCategory?: Category
   questionNumber: number
   // Absent when the game has no fixed length (Trivia: until the Kit is complete).
   totalQuestions?: number
@@ -87,6 +90,7 @@ type QuestionViewProps = {
 function QuestionView({
   question,
   category,
+  learningCategory,
   questionNumber,
   totalQuestions,
   turnLabel,
@@ -106,30 +110,53 @@ function QuestionView({
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   // The question's category world fills the screen behind it (V5.2), in Quiz and Trivia.
   useCategoryScene(question.categoryId)
+  // After Confirm the updated progress line moves under the result.
+  const progressLine = progress && !confirmed && !hidePathProgress
+  const position = (showPath || progressLine) && (
+    <>
+      {showPath && <QuestionPath current={questionNumber} total={totalQuestions} />}
+      {progressLine && <p className="text-right text-base text-muted-foreground">{progress}</p>}
+    </>
+  )
+  // From 640px (2026-11-20), with a category on the card: the position on the card's top
+  // row, beside the category, instead of a bar of its own above it (one block less, so
+  // the question, its answers and Confirm fit the window).
+  const positionOnCard = Boolean(category)
 
   return (
-    <section aria-labelledby="question-prompt" className="flex flex-col gap-[clamp(0.5rem,1.6svh,1.25rem)]">
+    <section aria-labelledby="question-prompt" className="flex flex-col gap-(--space-stack)">
       {overview}
       {/* Every part of the screen sits on a solid surface, never on the world itself. */}
-      {(showPath || (progress && !confirmed && !hidePathProgress)) && (
-        <div className="flex flex-col gap-1 rounded-2xl bg-card px-4 py-2 shadow-ink-sm">
-          {showPath && <QuestionPath current={questionNumber} total={totalQuestions} />}
-          {/* After Confirm the updated line moves under the result. */}
-          {progress && !confirmed && !hidePathProgress && (
-            <p className="text-right text-base text-muted-foreground">{progress}</p>
-          )}
+      {position && (
+        <div className={cn('flex flex-col gap-1 rounded-2xl bg-card px-4 py-2 shadow-ink-sm', positionOnCard && 'sm:hidden')}>
+          {position}
         </div>
       )}
 
-      <ContentCard label={category && <CategoryBadge category={category} />}>
+      <ContentCard
+        label={
+          category && (
+            <>
+              <CategoryBadge category={category} />
+              {position && <div className="ml-auto hidden min-w-0 flex-col gap-1 sm:flex">{position}</div>}
+            </>
+          )
+        }
+      >
         <h1
           id="question-prompt"
           ref={headingRef}
           tabIndex={-1}
           className={cn(
             'leading-snug font-extrabold outline-none',
-            // Smaller once answered, so the result needs less scrolling.
-            confirmed ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl',
+            // Smaller once answered, so the result needs less scrolling; on a short wide
+            // window (under 50rem high), the size of the result's own headings (2026-11-20),
+            // so the question stays on its line above the result and what to learn.
+            // Open, on a short wide window: one step smaller (still the screen's largest
+            // text), so the question, its four answers and Confirm fit the window.
+            confirmed
+              ? 'text-xl sm:text-2xl h-short:lg:text-xl'
+              : 'text-2xl sm:text-3xl h-short:lg:text-2xl',
           )}
         >
           {/* Focus lands here: screen readers also hear whose turn it is. */}
@@ -138,13 +165,16 @@ function QuestionView({
         </h1>
       </ContentCard>
 
-      <TimeLeft seconds={confirmed ? null : secondsLeft} />
+      {/* The time left is announced from here; it is seen on the instruction's row, beside
+          Listen (2026-11-23), so it never pushes the answers down. */}
+      <TimeAnnouncer seconds={confirmed ? null : secondsLeft} />
 
       {/* The answers and the learning state: one paper tray over the world. */}
-      <div className="@container rounded-3xl bg-background p-[clamp(0.75rem,1.8svh,1.25rem)] shadow-ink-sm">
+      <div className="@container rounded-3xl bg-background p-(--space-flow) shadow-ink-sm">
         {confirmed ? (
           <LearningPanel
             question={question}
+            category={learningCategory ?? category}
             answer={confirmed.answer}
             reward={confirmed.reward}
             withKit={withKit}
@@ -166,6 +196,7 @@ function QuestionView({
             questionNumber={questionNumber}
             waitingFor={waitingFor}
             selectedId={selectedOptionId}
+            timer={<TimeLeft seconds={secondsLeft} />}
           />
         ) : (
           <AnswerChoices
@@ -176,6 +207,7 @@ function QuestionView({
             initialSelectedId={selectedOptionId}
             onSelect={onSelect}
             onConfirm={onAnswer}
+            timer={<TimeLeft seconds={secondsLeft} />}
           />
         )}
       </div>
@@ -183,9 +215,9 @@ function QuestionView({
   )
 }
 
-// The time left: seen, never only heard. Screen readers hear it at 30, 10 and 5 seconds,
-// not every second.
-function TimeLeft({ seconds }: { seconds: number | null }) {
+// The time left: seen (TimeLeft), never only heard. Screen readers hear it at 30, 10 and
+// 5 seconds, not every second.
+function TimeAnnouncer({ seconds }: { seconds: number | null }) {
   // The live region starts empty and is filled a moment later: a region that appears
   // with its text is often not announced (e.g. "30 seconds left" as the question opens).
   const [ready, setReady] = useState(false)
@@ -194,28 +226,38 @@ function TimeLeft({ seconds }: { seconds: number | null }) {
     return () => clearTimeout(timer)
   }, [])
   return (
-    <>
-      <p aria-live="assertive" className="sr-only">
-        {ready ? timeAnnouncement(seconds) : ''}
-      </p>
-      {seconds !== null && (
-        <p className="flex items-center gap-2 self-start rounded-lg border-2 border-input bg-card px-3 py-1 text-lg font-semibold tabular-nums">
-          <Timer aria-hidden="true" className="size-5 shrink-0" />
-          {timeLeftText(seconds)}
-        </p>
-      )}
-    </>
+    <p aria-live="assertive" className="sr-only">
+      {ready ? timeAnnouncement(seconds) : ''}
+    </p>
+  )
+}
+
+// The time left as seen, on the instruction's row (nothing without a time limit).
+function TimeLeft({ seconds }: { seconds: number | null }) {
+  if (seconds === null) return null
+  return (
+    <p className="flex shrink-0 items-center gap-2 rounded-lg border-2 border-input bg-card px-3 py-1 text-lg font-semibold tabular-nums">
+      <Timer aria-hidden="true" className="size-5 shrink-0" />
+      {timeLeftText(seconds)}
+    </p>
   )
 }
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
-type WatchedChoicesProps = { question: Question; questionNumber: number; waitingFor: string; selectedId: string | null }
+type WatchedChoicesProps = {
+  question: Question
+  questionNumber: number
+  waitingFor: string
+  selectedId: string | null
+  // The time left, beside Listen.
+  timer?: ReactNode
+}
 
 // Another player answers (several devices): the options as they see them, never
 // selectable here. The one they have chosen (not confirmed yet) is marked, and follows
 // each change; it is only an answer once they confirm it.
-function WatchedChoices({ question, questionNumber, waitingFor, selectedId }: WatchedChoicesProps) {
+function WatchedChoices({ question, questionNumber, waitingFor, selectedId, timer }: WatchedChoicesProps) {
   const waiting = waitingToAnswerText(waitingFor)
   const chunks = [...questionSpeech(question, questionNumber, undefined), waiting]
   useAutoRead('question', chunks)
@@ -223,9 +265,13 @@ function WatchedChoices({ question, questionNumber, waitingFor, selectedId }: Wa
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
         <p className="min-w-[9em] flex-1 text-lg font-semibold text-muted-foreground">{waiting}</p>
-        <ListenButton source="question" chunks={chunks} what="the question" />
+        <div className="flex items-center gap-3">
+          {timer}
+          <ListenButton source="question" chunks={chunks} what="the question" />
+        </div>
       </div>
-      <ul className="grid gap-3 md:standard-text:auto-rows-fr md:standard-text:grid-cols-2">
+      {/* Each row as tall as its own taller answer (as AnswerChoices). */}
+      <ul className="grid gap-3 md:standard-text:grid-cols-2">
         {question.options.map((option, index) => {
           const chosen = option.id === selectedId
           return (
@@ -234,7 +280,7 @@ function WatchedChoices({ question, questionNumber, waitingFor, selectedId }: Wa
               data-chosen={chosen || undefined}
               className={cn(
                 // The same V5.2 tiles as AnswerOption, never pressable here.
-                'flex min-h-14 items-center gap-4 rounded-xl border-2 bg-card px-4 py-2.5 text-lg font-semibold shadow-[0_3px_0_var(--ink)] [@media(min-height:50rem)]:min-h-16 [@media(min-height:50rem)]:py-3',
+                'flex min-h-14 items-center gap-4 rounded-xl border-2 bg-card px-4 py-2.5 text-lg font-semibold shadow-[0_3px_0_var(--ink)] h-tall:min-h-16 h-tall:py-3',
                 chosen ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'border-ink',
               )}
             >

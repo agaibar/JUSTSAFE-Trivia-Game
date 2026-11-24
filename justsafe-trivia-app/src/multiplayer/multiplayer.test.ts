@@ -5,6 +5,8 @@ import {
   configSummary,
   facilitatorLine,
   LEAVE_CONFIRMATIONS,
+  lobbyEyebrow,
+  lobbyRule,
   PLACE_RELEASED_TEXT,
   eventAnnouncement,
   lobbySpeech,
@@ -145,6 +147,15 @@ describe('device tickets', () => {
 })
 
 describe('lobby texts', () => {
+  it('the waiting room says which game it is and its rule, as the set-up did', () => {
+    const trivia = room([HOST])
+    expect(lobbyEyebrow(trivia)).toBe('Room · Trivia')
+    expect(lobbyRule(trivia)).toContain('A correct answer rolls again; a wrong one passes the turn.')
+    const quiz = room([HOST], { game_type: 'quiz' })
+    expect(lobbyEyebrow(quiz)).toBe('Room · Quiz')
+    expect(lobbyRule(quiz)).toContain('learn from each answer')
+  })
+
   it('counts players against the seats', () => {
     expect(playersCount(room([HOST, player(2, 'María'), player(3, 'Pablo')]))).toBe('3 / 4 players')
   })

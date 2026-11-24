@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAccount } from '@/account/accountContext'
+import { openedNotice, PRIVACY_ACKNOWLEDGEMENT_START, setAcknowledged } from '@/account/privacyAcknowledgementState'
 import {
   ACCOUNT_PURPOSE,
   ACCOUNTS_UNAVAILABLE,
@@ -49,7 +50,7 @@ import TextField from '@/components/account/TextField'
 import PrivacyNoticeContent from '@/legal/PrivacyNoticeContent'
 import ScreenDialog from '@/components/layout/ScreenDialog'
 import { Button } from '@/components/ui/button'
-import { useFocusOnMount } from '@/hooks/useFocusOnMount'
+import { cn } from '@/lib/utils'
 
 type Mode = 'sign-in' | 'create-account'
 type PanelScreen = Mode | 'forgot-password' | 'check-email'
@@ -122,6 +123,17 @@ function SignInPanel() {
       description={!reading && (panel === 'sign-in' || panel === 'create-account') ? ACCOUNT_PURPOSE : undefined}
       onBack={reading ? () => setReadingNotice(false) : undefined}
       backLabel={reading ? BACK_TO_CREATE_ACCOUNT : undefined}
+      // The notice opens at its beginning, whatever the form was scrolled to; Back finds
+      // the form where it was.
+      scrollKey={reading ? 'privacy-notice' : (panel ?? undefined)}
+      // Denser on a laptop's window (2026-11-23): the panel as tall as the window allows
+      // and a little less air around the form, so Sign in is seen whole and Create account
+      // shows more before scrolling. Type and controls keep their size.
+      className="sm:max-h-[calc(100svh-2rem)]"
+      // Sign in on a short window (2026-11-24): a little less air still (around the form and
+      // under its description), so the form with a validation message under each field is
+      // seen whole, without scrolling (1280×584).
+      bodyClassName={panel === 'sign-in' || panel === null ? 'h-short:py-2 h-short:[&>p:first-child]:mb-3' : 'h-short:py-4'}
     >
       {panel === 'check-email' ? (
         <CheckEmail onContinue={() => openScreen(null)} />
@@ -185,8 +197,10 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
     confirm: '',
     displayName: '',
   })
-  // Creating an account: the Privacy Notice box, never ticked in advance.
-  const [privacyNoticeAccepted, setPrivacyNoticeAccepted] = useState(false)
+  // Creating an account: the Privacy Notice box, never ticked in advance, and only once the
+  // notice has been opened (kept here, so it survives the notice shown in the form's place).
+  const [privacyAck, setPrivacyAck] = useState(PRIVACY_ACKNOWLEDGEMENT_START)
+  const privacyNoticeAccepted = privacyAck.checked
   // Creating an account with an email that already has one: offer the way forward.
   const [registered, setRegistered] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -227,8 +241,14 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
 
   const set = (field: keyof typeof values) => (value: string) => setValues((v) => ({ ...v, [field]: value }))
 
+  // The Privacy Notice box cannot take the focus before the notice has been opened: then
+  // the focus goes to its way, "Read the Privacy Notice".
   const focusFirstError = () =>
-    requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus())
+    requestAnimationFrame(() => {
+      const first = formRef.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')
+      if (first?.disabled) noticeButtonRef.current?.focus()
+      else first?.focus()
+    })
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -257,7 +277,15 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
   if (creating && readingNotice) return <PrivacyNoticeStep />
 
   return (
-    <form ref={formRef} noValidate onSubmit={submit} className="flex max-w-md flex-col gap-5">
+    // Sign in (2026-11-24): the fields keep their width (max-w-md), but an error under one
+    // may use the panel's width, so "Enter your email address, for example …" stays on one
+    // line instead of wrapping under a narrow field and pushing the form down.
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={submit}
+      className={cn('flex flex-col gap-5', creating ? 'max-w-md h-short:sm:gap-4' : 'max-w-2xl h-short:sm:gap-2.5')}
+    >
       {formError && (
         <FormMessage ref={formErrorRef} tone="error">
           {formError}
@@ -273,6 +301,7 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
         error={errors.email}
         inputRef={emailRef}
         maxLength={254}
+        inputClassName={creating ? undefined : 'max-w-md'}
       />
       {registered && (
         <p className="-mt-3 flex flex-wrap items-center gap-x-4">
@@ -306,6 +335,7 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
         onChange={set('password')}
         error={errors.password}
         maxLength={128}
+        inputClassName={creating ? undefined : 'max-w-md'}
       />
       {creating && (
         <TextField
@@ -341,8 +371,9 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
       {creating && (
         <PrivacyAcknowledgement
           checked={privacyNoticeAccepted}
+          noticeOpened={privacyAck.noticeOpened}
           onChange={(checked) => {
-            setPrivacyNoticeAccepted(checked)
+            setPrivacyAck((current) => setAcknowledged(current, checked))
             // Ticked: its error goes at once.
             if (checked)
               setErrors((current) => {
@@ -351,22 +382,32 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
                 return rest
               })
           }}
-          onReadNotice={() => onReadNotice(true)}
+          onReadNotice={() => {
+            setPrivacyAck(openedNotice)
+            onReadNotice(true)
+          }}
           noticeButtonRef={noticeButtonRef}
           error={errors.privacy_notice_accepted}
         />
       )}
 
-      <Button type="submit" size="touch" disabled={busy} className="self-start sm:min-w-48">
-        {creating ? CREATE_ACCOUNT_BUTTON : SIGN_IN_BUTTON}
-      </Button>
-      {!creating && (
-        <p className="-mt-2">
+      {/* Forgot your password? beside Sign in when there is room (under it otherwise). */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Button type="submit" size="touch" disabled={busy} className="self-start sm:min-w-48">
+          {creating ? CREATE_ACCOUNT_BUTTON : SIGN_IN_BUTTON}
+        </Button>
+        {!creating && (
           <LinkButton onClick={() => onSwitch('forgot-password', values.email)}>{FORGOT_PASSWORD_LINK}</LinkButton>
-        </p>
-      )}
+        )}
+      </div>
 
-      <div className="flex flex-col gap-2 border-t border-border pt-5">
+      {/* The other ways (the other form, or playing as a guest): on one row from tablets. */}
+      <div
+        className={cn(
+          'flex flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6',
+          creating ? 'h-short:sm:pt-4' : 'max-w-md h-short:sm:pt-2.5',
+        )}
+      >
         <p className="flex flex-wrap items-center gap-x-2">
           <span className="text-muted-foreground">{creating ? HAVE_ACCOUNT : NEW_HERE}</span>
           <LinkButton onClick={() => onSwitch(creating ? 'sign-in' : 'create-account', values.email)}>
@@ -385,13 +426,35 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
 
 // The Privacy Notice within Create account, in place of the form (which keeps what was
 // typed). One way back, always in view: the dialog's header ("Back to create account",
-// Escape too). Reading it ticks nothing: the box is ticked, or not, in the form itself.
+// Escape too), which returns to the form, on the notice's link. The notice is read, not
+// confirmed: no "Done" at its end. Reading it ticks nothing: the box is ticked, or not,
+// in the form itself.
 function PrivacyNoticeStep() {
-  // The focus starts on the notice, so it is read from its beginning.
-  const startRef = useFocusOnMount<HTMLDivElement>()
+  // The focus starts on the notice, so it is read from its beginning. Without scrolling:
+  // the panel already shows the notice from its top (ScreenDialog's scrollKey); focusing
+  // a block taller than the panel would otherwise scroll it to the block's edge.
+  const startRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    startRef.current?.focus({ preventScroll: true })
+  }, [])
   return (
-    <div ref={startRef} tabIndex={-1} className="max-w-prose outline-none">
-      <PrivacyNoticeContent headingLevel={3} />
+    <div className="max-w-prose">
+      <div
+        ref={startRef}
+        tabIndex={-1}
+        // The notice holds nothing to tab to, and the way back is above it: Tab (or
+        // Shift+Tab) from it goes to the header's Back, never stays on the text.
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab' || event.target !== event.currentTarget) return
+          const back = event.currentTarget.closest('[role="dialog"]')?.querySelector<HTMLElement>('button')
+          if (!back) return
+          event.preventDefault()
+          back.focus()
+        }}
+        className="outline-none"
+      >
+        <PrivacyNoticeContent headingLevel={3} />
+      </div>
     </div>
   )
 }

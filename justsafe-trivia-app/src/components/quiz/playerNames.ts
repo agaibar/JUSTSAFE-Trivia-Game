@@ -6,6 +6,11 @@ import { defaultPlayerName } from '@/components/quiz/quizText'
 
 export const NAME_MAX_LENGTH = 20
 
+// A player's name in a card or row (2026-11-24): always one line, never broken; as many
+// characters as the room allows, then "…" — the card keeps its size. Read whole by screen
+// readers (the text is all there, only clipped); give the element a title with the name.
+export const PLAYER_NAME_ONE_LINE = 'truncate'
+
 // Under Player 1's name when signed in.
 export const PLAYER_ONE_SAVED = "Player 1's results are saved to your account."
 

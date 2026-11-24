@@ -15,7 +15,7 @@ import OptionGroup, { type Option } from '@/components/accessibility/OptionGroup
 import StepSlider, { type SliderStep } from '@/components/accessibility/StepSlider'
 import ScreenDialog from '@/components/layout/ScreenDialog'
 import { Button } from '@/components/ui/button'
-import { FEEDBACK_AUTO_ADVANCE_SECONDS } from '@/core/feedbackTiming'
+import { FEEDBACK_AUTO_ADVANCE_ENABLED, FEEDBACK_AUTO_ADVANCE_SECONDS } from '@/core/feedbackTiming'
 
 const TEXT_SIZE_STEPS: SliderStep<TextSize>[] = (['standard', 'large', 'extra-large'] as const).map((value) => ({
   value,
@@ -123,16 +123,19 @@ function AccessibilityPanel() {
               updateSettings({ gameSounds: value === 'on' })
             }}
           />
-          <OptionGroup
-            legend={T.autoContinue}
-            hint={autoContinueHint(FEEDBACK_AUTO_ADVANCE_SECONDS)}
-            options={ON_OFF_OPTIONS}
-            value={settings.autoContinue ? 'on' : 'off'}
-            onChange={(value) => {
-              setStatus('')
-              updateSettings({ autoContinue: value === 'on' })
-            }}
-          />
+          {/* Only while the automatic continue exists (switched off for the MVP). */}
+          {FEEDBACK_AUTO_ADVANCE_ENABLED && (
+            <OptionGroup
+              legend={T.autoContinue}
+              hint={autoContinueHint(FEEDBACK_AUTO_ADVANCE_SECONDS)}
+              options={ON_OFF_OPTIONS}
+              value={settings.autoContinue ? 'on' : 'off'}
+              onChange={(value) => {
+                setStatus('')
+                updateSettings({ autoContinue: value === 'on' })
+              }}
+            />
+          )}
         </section>
 
         {/* Reset is secondary and sits in its own block, so it is not mistaken for Done. */}

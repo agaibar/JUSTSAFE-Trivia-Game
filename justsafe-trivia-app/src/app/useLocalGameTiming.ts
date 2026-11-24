@@ -7,6 +7,7 @@ import { useFeedbackAutoAdvance } from '@/hooks/useFeedbackAutoAdvance'
 import { useLocalQuestionTimer } from '@/hooks/useLocalQuestionTimer'
 import type { QuizSession } from '@/types/quiz'
 import type { TriviaSession } from '@/types/trivia'
+import { FEEDBACK_AUTO_ADVANCE_ENABLED } from '@/core/feedbackTiming'
 
 type LocalGame<S> = {
   session: S | null
@@ -30,13 +31,14 @@ export function useLocalGameTiming({
   const { settings } = useAccessibility()
   const triviaTimer = useLocalQuestionTimer(trivia.session, paused, trivia.timeOut)
   const quizTimer = useLocalQuestionTimer(quiz.session, paused, quiz.timeOut)
-  // After an answer, the game goes on by itself (Accessibility setting, on by default): the
-  // same pauses, and it waits while the learning state is read aloud.
+  // After an answer, the game may go on by itself (Accessibility setting, on by default): the
+  // same pauses, and it waits while the learning state is read aloud. Switched off for the
+  // MVP (FEEDBACK_AUTO_ADVANCE_ENABLED): the player always goes on with Next.
   const speaking = useSyncExternalStore(speech.subscribe, speech.getState)
   const readingFeedback = speaking.speaking && speaking.source === 'feedback'
   const triviaAutoContinue = useFeedbackAutoAdvance({
     game: trivia.session,
-    enabled: settings.autoContinue,
+    enabled: FEEDBACK_AUTO_ADVANCE_ENABLED && settings.autoContinue,
     // The answer that completes a Kit ends the game: the result is the player's to open.
     isLast: (session) => getKitCompletedBy(session) !== undefined,
     reading: readingFeedback,
@@ -45,7 +47,7 @@ export function useLocalGameTiming({
   })
   const quizAutoContinue = useFeedbackAutoAdvance({
     game: quiz.session,
-    enabled: settings.autoContinue,
+    enabled: FEEDBACK_AUTO_ADVANCE_ENABLED && settings.autoContinue,
     isLast: isLastTurn,
     reading: readingFeedback,
     paused,

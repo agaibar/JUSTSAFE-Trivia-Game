@@ -32,8 +32,6 @@ export const MOST_CORRECT_LABEL = 'Most correct answers'
 // How the Quiz result's cards open (as Trivia's "Open a category to review its questions.").
 export const OPEN_CATEGORY_HINT = 'Open a category to see your questions and answers.'
 export const OPEN_PLAYER_HINT = 'Open a player, then a category, to see the questions and answers.'
-// On each closed player of a One device result: the row opens.
-export const SEE_PLAYER_ANSWERS = 'See questions and answers'
 // On each closed category card of the Quiz result (shorter: it shares the colour band).
 export const SEE_ANSWERS = 'See answers'
 // With several players, instead of "Your answer".
@@ -44,10 +42,12 @@ export const FACILITATED_SESSION = 'Session you facilitated'
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
+// How it was played, short (2026-11-23: every game card the same height): the number of
+// players says it was played together.
 const MODES: Record<GameRecord['playMode'], (players: number) => string> = {
   single: () => 'Single Player',
-  one_device: (players) => `Multiplayer · One device · ${players} players`,
-  multi_device: () => 'Multiplayer · Multiple devices',
+  one_device: (players) => `One device · ${playersText(players)}`,
+  multi_device: (players) => (players > 1 ? `Multiple devices · ${playersText(players)}` : 'Multiple devices'),
 }
 
 const playersText = (count: number) => `${formatCount(count)} ${count === 1 ? 'player' : 'players'}`
@@ -55,26 +55,24 @@ const playersText = (count: number) => `${formatCount(count)} ${count === 1 ? 'p
 const questionsText = (answered: number, correct: number) =>
   `${formatCount(answered)} ${answered === 1 ? 'question' : 'questions'} · ${formatCount(correct)} correct`
 
-// One recorded game in a few words: what, when, how it was played, the holder's result.
+// One recorded game in a few words, short enough for one line each on its card: what,
+// when, how it was played, the holder's result.
 export function recordLines(record: GameRecord): { title: string; date: string; mode: string; result: string } {
   const { answered, correct, kitPieces, won } = recordSummary(record)
   const date = DATE.format(new Date(record.finishedAt))
   const mode = MODES[record.playMode](record.players.length)
-  // Facilitated: nobody's result is "yours"; the players are in its questions and answers.
+  // Facilitated: nobody's result is "yours"; the players are in its questions and answers
+  // (and their number in the mode).
   if (record.holderId === null) {
     const title = record.gameType === 'quiz' ? 'Quiz' : 'Trivia'
-    return { title, date, mode, result: `${FACILITATED_SESSION} · ${playersText(record.players.length)}` }
+    return { title, date, mode, result: FACILITATED_SESSION }
   }
-  const questions = questionsText(answered, correct)
+  // e.g. "8 of 12 correct".
+  const questions = categoryResultText(correct, answered)
   if (record.gameType === 'quiz' || !kitPieces) return { title: 'Quiz', date, mode, result: questions }
-  const kit = won
-    ? record.players.length === 1
-      ? 'Resilience Kit complete'
-      : 'First to complete the Resilience Kit'
-    : kitPieces.completed === kitPieces.total
-      ? // The four pieces, but someone else answered their final question first.
-        `${formatCount(kitPieces.completed)} of ${kitPieces.total} Kit pieces, final question not answered`
-      : `${formatCount(kitPieces.completed)} of ${kitPieces.total} Kit pieces`
+  // Won: the Kit complete (with several players, the game ends as the first one completes
+  // it, so complete is first).
+  const kit = won ? 'Kit complete' : `${formatCount(kitPieces.completed)} of ${kitPieces.total} Kit pieces`
   return { title: 'Trivia', date, mode, result: `${kit} · ${questions}` }
 }
 

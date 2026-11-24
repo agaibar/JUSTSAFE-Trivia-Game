@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { INLINE_HINT } from '@/components/accessibility/inlineHint'
 import { cn } from '@/lib/utils'
 
 export type Option<T extends string> = {
@@ -20,6 +21,11 @@ type OptionGroupProps<T extends string> = {
   // Short options (e.g. numbers) side by side; by default Off/On pairs sit side by
   // side and longer lists stay a single, easy-to-scan column.
   columns?: 1 | 2 | 3 | 4
+  // Short options on a large screen's set-up (numbers): 48px tiles instead of 56px, so the
+  // whole set-up fits a laptop's window (still well above the 44px target).
+  compact?: boolean
+  // The hint on the legend's row on large screens (the set-ups).
+  inlineHint?: boolean
 }
 
 const GRID_COLUMNS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' } as const
@@ -34,19 +40,28 @@ function OptionGroup<T extends string>({
   value,
   onChange,
   columns = options.length === 2 ? 2 : 1,
+  compact = false,
+  inlineHint = false,
 }: OptionGroupProps<T>) {
   const name = useId()
   const hintId = `${name}-hint`
+  const legendId = `${name}-legend`
 
   return (
-    <fieldset className="flex flex-col gap-3" aria-describedby={hint ? hintId : undefined}>
-      <legend className="text-lg font-semibold">{legend}</legend>
+    <fieldset
+      className={cn('flex flex-col gap-3', inlineHint && INLINE_HINT.fieldset)}
+      aria-labelledby={legendId}
+      aria-describedby={hint ? hintId : undefined}
+    >
+      <legend id={legendId} className={cn('text-lg font-semibold', inlineHint && INLINE_HINT.legend)}>
+        {legend}
+      </legend>
       {hint && (
-        <p id={hintId} className="text-base text-muted-foreground">
+        <p id={hintId} className={cn('text-base text-muted-foreground', inlineHint && INLINE_HINT.hint)}>
           {hint}
         </p>
       )}
-      <div className={cn('grid gap-3', GRID_COLUMNS[columns], columns > 2 && 'gap-2')}>
+      <div className={cn('grid gap-3', GRID_COLUMNS[columns], columns > 2 && 'gap-2', inlineHint && INLINE_HINT.content)}>
         {options.map((option) => {
           const checked = option.value === value
           return (
@@ -56,6 +71,7 @@ function OptionGroup<T extends string>({
                 'flex min-h-14 items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
                 // Narrow tiles in a row of 3–4: centred, tighter padding.
                 columns > 2 && 'justify-center gap-2 px-2',
+                compact && 'lg:min-h-12',
                 option.disabled
                   ? 'cursor-not-allowed border-dashed border-input bg-muted text-muted-foreground'
                   : 'cursor-pointer',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { seededRandom, type Random } from '@/core/random'
+import { drawFirstPlayer, seededRandom, turnOrder, withFirstPlayerDrawn, type Random } from '@/core/random'
 import { CORRECT, makeQuestion, WRONG } from '@/core/testFixtures'
 import { dieFaces, rollDie } from '@/core/trivia/die'
 import { drawTriviaQuestion } from '@/core/trivia/questionDraw'
@@ -10,6 +10,7 @@ import {
   getKitCompletedBy,
   getNextPlayer,
   getCurrentTriviaQuestion,
+  nextPlayerIndex,
   triviaTransition,
 } from '@/core/trivia/triviaEngine'
 import {
@@ -522,5 +523,32 @@ describe('One device: turns and independent Kits', () => {
     expect(s.phase).toBe('completed')
     expect(['p1', 'p2', 'p3', 'p4'].filter((id) => hasWon(s, id))).toEqual([who(s)])
     expect(isKitComplete(s, who(s))).toBe(true)
+  })
+})
+
+describe('Trivia: who rolls first', () => {
+  const bank = makeBank(2)
+  const four = Array.from({ length: 4 }, (_, i) => ({ id: `p${i + 1}`, name: `Player ${i + 1}` }))
+
+  it('every player may be drawn; one player is never drawn', () => {
+    expect([0, 0.3, 0.5, 0.99].map((r) => drawFirstPlayer(4, () => r))).toEqual([0, 1, 2, 3])
+    expect(drawFirstPlayer(1, () => 0.99)).toBe(0)
+  })
+
+  it('the drawn player rolls first; the players keep their order', () => {
+    const config = withFirstPlayerDrawn(makeConfig({ players: four }), () => 0.6)
+    const s = createTriviaSession(config, bank)
+    expect(s).toMatchObject({ playerIndex: 2, turnIndex: 0, phase: 'roll' })
+    expect(getCurrentPlayer(s).id).toBe('p3')
+    expect(s.config.players.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4'])
+    // The pre-game screen's turn order is the one the turns follow (a wrong answer passes).
+    const played = [s.playerIndex]
+    while (played.length < 4) played.push(nextPlayerIndex(played.at(-1)!, 4, false))
+    expect(turnOrder(config.players, config.firstPlayerIndex)).toEqual(played.map((i) => config.players[i]))
+  })
+
+  it('without a draw the first player starts; a player who is not in the game is refused', () => {
+    expect(createTriviaSession(makeConfig({ players: four }), bank).playerIndex).toBe(0)
+    expect(() => createTriviaSession(makeConfig({ players: four, firstPlayerIndex: 4 }), bank)).toThrow()
   })
 })

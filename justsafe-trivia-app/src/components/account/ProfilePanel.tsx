@@ -39,11 +39,12 @@ import SignOutDialog from '@/components/account/SignOutDialog'
 import TextField from '@/components/account/TextField'
 import VerificationNotice from '@/components/account/VerificationNotice'
 import ScreenDialog from '@/components/layout/ScreenDialog'
+import { PROFILE_AREA, PROFILE_GRID } from '@/components/account/profileLayout'
 import GameRecordReview from '@/components/profile/GameRecordReview'
 import LocalProfileContent from '@/components/profile/LocalProfile'
 import { AllRecentGames, RecentGames, type OpenGame } from '@/components/profile/RecentGames'
 import { Button } from '@/components/ui/button'
-import { BACK_TO_PROFILE, BACK_TO_LAST_GAMES } from '@/history/historyText'
+import { BACK_TO_PROFILE, BACK_TO_LAST_GAMES, LAST_GAMES_TITLE } from '@/history/historyText'
 import { useLocalProfile } from '@/history/useLocalProfile'
 import type { Account } from '@/types/account'
 import type { GameRecord } from '@/types/gameRecord'
@@ -72,14 +73,30 @@ function ProfilePanel({ onSignedOut, openTo = null, onClosed }: ProfilePanelProp
     wasSignedIn.current = account !== null
   }, [screen, account, openScreen])
 
+  // The page shown has its own title and Back (Last 10 games, 2026-11-23): set by the body.
+  const [page, setPage] = useState<ProfilePage | null>(null)
   const close = () => {
     openScreen(null)
     onClosed?.()
   }
 
   return (
-    <ScreenDialog open={open} onOpenChange={(next) => !next && close()} title={PROFILE_TITLE}>
-      <ProfileBody account={account} onSignedOut={onSignedOut} openTo={openTo} />
+    <ScreenDialog
+      open={open}
+      onOpenChange={(next) => !next && close()}
+      title={page?.title ?? PROFILE_TITLE}
+      // Back (and Escape) return to the Profile's page when Last 10 games was opened from
+      // it; opened from Home, they close the panel: back to Home.
+      onBack={page?.back ?? undefined}
+      // Last 10 games opens at its top; Back finds the Profile where it was.
+      scrollKey={page ? 'last-games' : 'profile'}
+      size="wide"
+      // Last 10 games on a short window (a laptop's, 2026-11-24): a little less air above
+      // and below its list, so its last row is seen whole; the text keeps its size.
+      headerClassName={page ? 'h-short:lg:min-h-14' : undefined}
+      bodyClassName={page ? 'h-short:lg:py-2' : undefined}
+    >
+      <ProfileBody account={account} onSignedOut={onSignedOut} openTo={openTo} onPage={setPage} />
     </ScreenDialog>
   )
 }
@@ -89,9 +106,17 @@ function ProfilePanel({ onSignedOut, openTo = null, onClosed }: ProfilePanelProp
 // it as it was, with focus on the button that opened the next level.
 // A level opened straight from Home (no opener inside the Profile) has no back button of
 // its own: the panel's one Back returns to Home, the previous screen.
-type ProfileBodyProps = { account: Account | null; onSignedOut: () => void; openTo: ProfileOpenTo }
+// A page of the panel with its own title in the top bar, and where its Back goes (null:
+// it closes the panel).
+type ProfilePage = { title: string; back: (() => void) | null }
+type ProfileBodyProps = {
+  account: Account | null
+  onSignedOut: () => void
+  openTo: ProfileOpenTo
+  onPage: (page: ProfilePage | null) => void
+}
 
-function ProfileBody({ account, onSignedOut, openTo }: ProfileBodyProps) {
+function ProfileBody({ account, onSignedOut, openTo, onPage }: ProfileBodyProps) {
   const { games } = useLocalProfile()
   // The list of the last games, and the button that opened it (none when the Profile
   // opened on it from Home: going back then shows the Profile's page).
@@ -115,6 +140,28 @@ function ProfileBody({ account, onSignedOut, openTo }: ProfileBodyProps) {
     returnFocus.current = null
   }, [all, reviewing])
 
+  // Last 10 games is a page of its own (2026-11-23): its title and its one Back in the
+  // panel's top bar, back to where it was opened from (the Profile's page, or Home).
+  // A game's questions and answers keep their own back button, under the panel's.
+  useEffect(() => {
+    if (!all || reviewing) {
+      onPage(null)
+      return
+    }
+    const { opener } = all
+    onPage({
+      title: LAST_GAMES_TITLE,
+      back: opener
+        ? () => {
+            setAll(null)
+            backTo(opener)
+          }
+        : null,
+    })
+  }, [all, reviewing, onPage])
+  // The panel closes: its next opening starts on the Profile's title.
+  useEffect(() => () => onPage(null), [onPage])
+
   const recent = (
     <RecentGames games={games} onOpenGame={openGame} onViewAll={(opener) => setAll({ opener })} />
   )
@@ -129,19 +176,7 @@ function ProfileBody({ account, onSignedOut, openTo }: ProfileBodyProps) {
       </div>
       {all && (
         <div hidden={reviewing !== null}>
-          <AllRecentGames
-            games={games}
-            onOpenGame={openGame}
-            // Opened straight from Home: no back button of its own (the panel's Back goes home).
-            onBack={
-              all.opener
-                ? () => {
-                    setAll(null)
-                    backTo(all.opener)
-                  }
-                : undefined
-            }
-          />
+          <AllRecentGames games={games} onOpenGame={openGame} />
         </div>
       )}
       {reviewing && (
@@ -170,8 +205,8 @@ type ProfileContentProps = { account: Account; onSignedOut: () => void; recent: 
 function ProfileContent({ account, onSignedOut, recent }: ProfileContentProps) {
   const name = account.profile.displayName || account.email
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-5">
+    <div className={PROFILE_GRID}>
+      <div className={`flex flex-col gap-5 lg:gap-4 ${PROFILE_AREA.identity}`}>
         {!account.emailVerified && <VerificationNotice />}
         {EXTRA_PROFILE_FIELDS ? (
           <ProfilePhoto name={name} />
@@ -181,9 +216,13 @@ function ProfileContent({ account, onSignedOut, recent }: ProfileContentProps) {
         <p className="text-base text-muted-foreground">{signedInAs(account.email)}</p>
         <ProfileForm account={account} />
       </div>
-      <Statistics />
-      {recent}
-      <AccountActions onSignedOut={onSignedOut} />
+      <div className={PROFILE_AREA.statistics}>
+        <Statistics />
+      </div>
+      <div className={PROFILE_AREA.recent}>{recent}</div>
+      <div className={PROFILE_AREA.account}>
+        <AccountActions onSignedOut={onSignedOut} />
+      </div>
     </div>
   )
 }
@@ -231,7 +270,7 @@ function ProfileForm({ account }: { account: Account }) {
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={submit} className="flex max-w-md flex-col gap-5">
+    <form ref={formRef} noValidate onSubmit={submit} className="flex max-w-md flex-col gap-5 lg:gap-4">
       <TextField
         label={DISPLAY_NAME_LABEL}
         hint={DISPLAY_NAME_HINT}
@@ -304,7 +343,7 @@ function Statistics() {
   const stats = useAccountStatistics()
 
   return (
-    <section aria-labelledby="profile-statistics" className="flex flex-col gap-4">
+    <section aria-labelledby="profile-statistics" className="flex flex-col gap-4 lg:gap-3">
       <h3 id="profile-statistics" className="text-xl font-bold">
         {STATISTICS_TITLE}
       </h3>
@@ -354,7 +393,7 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
   }
 
   return (
-    <section aria-labelledby="profile-account" className="flex flex-col gap-4 border-t border-border pt-6">
+    <section aria-labelledby="profile-account" className="flex flex-col gap-4 border-t border-border pt-6 lg:gap-3 lg:pt-4">
       <h3 id="profile-account" className="text-xl font-bold">
         {ACCOUNT_SECTION_TITLE}
       </h3>

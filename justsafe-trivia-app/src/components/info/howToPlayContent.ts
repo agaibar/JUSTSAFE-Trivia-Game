@@ -2,7 +2,7 @@
 // so the two never diverge. It describes only what the current game supports; a
 // future game mode adds its own short section to SECTIONS.
 import { Backpack, Lightbulb, MessageCircleQuestion, TrendingUp, type LucideIcon } from 'lucide-react'
-import { FEEDBACK_AUTO_ADVANCE_SECONDS } from '@/core/feedbackTiming'
+import { FEEDBACK_AUTO_ADVANCE_ENABLED, FEEDBACK_AUTO_ADVANCE_SECONDS } from '@/core/feedbackTiming'
 
 export const TITLE = 'How to play'
 
@@ -19,7 +19,10 @@ export const STEPS: Step[] = [
   },
   {
     title: 'Learn',
-    text: 'See if you were right, the correct answer and what to remember. After a short while the game goes on by itself; you can continue sooner, or stay on the screen as long as you need.',
+    // The automatic continue is switched off for the MVP (FEEDBACK_AUTO_ADVANCE_ENABLED).
+    text: FEEDBACK_AUTO_ADVANCE_ENABLED
+      ? 'See if you were right, the correct answer and what to remember. After a short while the game goes on by itself; you can continue sooner, or stay on the screen as long as you need.'
+      : 'See if you were right, the correct answer and what to remember. Take your time: the game goes on when you press Next.',
     icon: Lightbulb,
   },
   { title: 'See your progress', text: 'Each answer moves your learning forward.', icon: TrendingUp },
@@ -71,7 +74,9 @@ export const SECTIONS: Section[] = [
     id: 'continue',
     heading: 'After each answer',
     paragraphs: [
-      `The result and what to learn stay on the screen, then the game goes on by itself after ${FEEDBACK_AUTO_ADVANCE_SECONDS} seconds. When they are read aloud, the ${FEEDBACK_AUTO_ADVANCE_SECONDS} seconds start after the reading. Press the Next button to go on sooner, or Stay on this screen to take your time. You can turn this off in Accessibility.`,
+      FEEDBACK_AUTO_ADVANCE_ENABLED
+        ? `The result and what to learn stay on the screen, then the game goes on by itself after ${FEEDBACK_AUTO_ADVANCE_SECONDS} seconds. When they are read aloud, the ${FEEDBACK_AUTO_ADVANCE_SECONDS} seconds start after the reading. Press the Next button to go on sooner, or Stay on this screen to take your time. You can turn this off in Accessibility.`
+        : 'In Single Player and on one device, the result and what to learn stay on the screen as long as you need. Press the Next button, at the end of the explanation, when you are ready.',
       'On several devices the room goes on for everyone at the same time. Only the player whose turn it is can continue sooner or stay. Every question can be reviewed later in Questions and answers, in your Profile.',
     ],
   },
@@ -93,7 +98,7 @@ export const SECTIONS: Section[] = [
     heading: 'Listen and Accessibility',
     paragraphs: [
       'Press Listen to hear a question, or the result and what to learn after you confirm your answer.',
-      'Accessibility, at the top of every screen, lets you make text larger, turn on high contrast, or have questions read aloud automatically. It also turns game sounds on or off (short sounds for the die — with a small accent for the category it lands on —, your answers, rewards, the complete Kit and the end of the game; everything they mark is also shown), and the automatic continue after each answer.',
+      `Accessibility, at the top of every screen, lets you make text larger, turn on high contrast, or have questions read aloud automatically. It also turns game sounds on or off (short sounds for the die — with a small accent for the category it lands on —, your answers, rewards, the complete Kit and the end of the game; everything they mark is also shown)${FEEDBACK_AUTO_ADVANCE_ENABLED ? ', and the automatic continue after each answer' : ''}.`,
       'While you play, the screen stays on where the browser allows it.',
     ],
   },

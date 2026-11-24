@@ -80,8 +80,10 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight, active 
       style={{ '--parts-share': `${(piece.parts / Math.max(1, piece.partsPerPiece)) * 100}%` } as CSSProperties}
       className={cn(
         'trivia-kit-piece trivia-cat relative flex min-w-0 items-center justify-center rounded-xl border-2 px-1 py-1 sm:justify-start sm:px-2 sm:py-1.5',
-        // Desktop side column: one piece per row, larger, to be read from across a room.
-        'lg:px-3 lg:py-2',
+        // Desktop side column (2026-11-20): two pieces per row, each a small tile — the
+        // icon and its parts on top, the whole name under them (two lines if it needs) —
+        // so the four take half the height of a list and the Kit above stays large.
+        'lg:items-stretch lg:px-1.5 lg:py-2 h-short:lg:py-1.5',
         STATE_STYLES[piece.state],
         highlight === 'part' && 'trivia-kit-gain',
         highlight === 'complete' && 'trivia-kit-complete',
@@ -90,20 +92,20 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight, active 
       <span className="sr-only">{kitPieceLabel(category.name, piece)}</span>
       <span
         aria-hidden="true"
-        className="relative flex min-w-0 flex-wrap items-center justify-center gap-x-1 gap-y-0.5 sm:flex-nowrap sm:gap-2 lg:gap-3"
+        className="relative flex min-w-0 flex-wrap items-center justify-center gap-x-1 gap-y-0.5 sm:flex-nowrap sm:gap-2 lg:grid lg:w-full lg:grid-cols-[auto_minmax(0,1fr)] lg:content-start lg:items-center lg:gap-x-2 lg:gap-y-1"
       >
         {/* Not started: the icon keeps its category colour (waiting, not switched off). */}
         <Icon
           className={cn(
-            'size-5 shrink-0 lg:size-7 2xl:size-8',
+            'size-5 shrink-0 lg:size-7',
             piece.state === 'locked' && 'text-[color:var(--cat)]',
           )}
         />
-        <span className="flex min-w-0 flex-col sm:items-start lg:gap-0.5">
+        <span className="flex min-w-0 flex-col sm:items-start lg:contents">
           {/* Wraps (never truncated): the whole name stays visible. A short screen below
               desktop (a phone held sideways) keeps the phone's compact bar: icon and parts
               (the full label is read by screen readers). */}
-          <span className="hidden text-sm leading-tight font-semibold text-foreground [overflow-wrap:anywhere] sm:block max-lg:[@media(max-height:32rem)]:hidden lg:text-base 2xl:text-lg">
+          <span className="hidden text-sm leading-tight font-semibold text-foreground [overflow-wrap:anywhere] sm:block max-lg:[@media(max-height:32rem)]:hidden lg:order-last lg:col-span-2 lg:text-base lg:hyphens-auto lg:[overflow-wrap:normal] 2xl:text-lg">
             {category.name}
           </span>
           <span className="flex items-center gap-1 text-sm leading-tight font-bold lg:gap-1.5 lg:text-base 2xl:text-lg">

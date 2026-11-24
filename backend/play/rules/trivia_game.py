@@ -16,8 +16,16 @@ from math import floor
 from play.rules.trivia import Answer, die_faces, final_die_faces, is_kit_complete, next_player_index, roll_die
 
 
-def new_session(players: list[dict], category_ids: list[str], difficulty: str, parts_per_piece: int) -> dict:
-    """`players`: [{id, name}] in turn order (TS: createTriviaSession)."""
+def new_session(
+    players: list[dict], category_ids: list[str], difficulty: str, parts_per_piece: int, first_player_index: int = 0
+) -> dict:
+    """
+    `players`: [{id, name}] in turn order (TS: createTriviaSession). `first_player_index`:
+    who rolls first (drawn at random for each game: draw_first_player); the order and the
+    players' numbers stay as they are.
+    """
+    if not 0 <= first_player_index < len(players):
+        raise ValueError('first_player_index must be a player')
     return {
         'config': {
             'players': players,
@@ -26,10 +34,15 @@ def new_session(players: list[dict], category_ids: list[str], difficulty: str, p
             'partsPerPiece': parts_per_piece,
         },
         'turnIndex': 0,
-        'playerIndex': 0,
+        'playerIndex': first_player_index,
         'phase': 'roll',
         'answers': [],
     }
+
+
+def draw_first_player(player_count: int, random) -> int:
+    """Who rolls first, every player equally likely (TS: drawFirstPlayer). One player: 0."""
+    return 0 if player_count <= 1 else floor(random() * player_count)
 
 
 def current_player_id(state: dict) -> str:

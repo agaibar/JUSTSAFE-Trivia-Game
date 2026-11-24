@@ -40,13 +40,15 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
             right: Accessibility, always present; the account (Sign in, or Profile when
             signed in); then the contextual Menu (start screen: How to play, About; in a
             round: Continue, Accessibility, How to play, Leave round).
-            Header text keeps a fixed size; 64px is the minimum height. The logo never
+            Header text keeps a fixed size; 64px is the minimum height (56px on desktop, a
+            slightly smaller logo, 2026-11-20: more of the window for the game; the buttons
+            keep their 44px targets). The logo never
             distorts: on narrow screens it scales down (its proportions kept) so the row
             never wraps or overlaps the buttons, whose labels and targets never shrink
             (D-A11Y-03). */}
         {/* The header spans the app's full width on every screen (an application, not a
             page column). */}
-        <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-nowrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-nowrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:min-h-14 lg:px-8 lg:py-1.5">
           {/* The logo is the way home, like a web app's. */}
           <div className="flex min-w-0 flex-1">
             <button
@@ -58,7 +60,7 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
               <img
                 src={justsafeLogo}
                 alt=""
-                className="h-auto max-h-10 w-full max-w-28 min-w-10 self-center object-contain object-left sm:h-12 sm:max-h-none sm:w-auto sm:max-w-none"
+                className="h-auto max-h-10 w-full max-w-28 min-w-10 self-center object-contain object-left sm:h-12 sm:max-h-none sm:w-auto sm:max-w-none lg:h-10"
               />
               <span className="sr-only">{APP_TEXT.homeButton}</span>
             </button>
@@ -75,12 +77,15 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
         className={cn(
           'mx-auto flex w-full flex-1 flex-col px-4 sm:px-6',
           // Wide screens (the game): less air above and below on a short screen (a laptop
-          // at 1366 × 650, a phone held sideways).
+          // at 1366 × 650, a phone held sideways). The 44rem step stops at 1024px, where the
+          // short tier takes over (the named tier sorts before arbitrary queries).
           wide
-            ? 'max-w-screen-2xl py-2 sm:py-6 lg:px-8 [@media(max-height:44rem)]:sm:py-3 [@media(max-height:32rem)]:sm:py-2'
+            ? 'max-w-screen-2xl py-2 sm:py-6 lg:px-8 [@media(max-height:44rem)]:sm:max-lg:py-3 h-short:lg:py-2 [@media(max-height:32rem)]:sm:py-2'
             : // The Quiz's reading column: wide enough for its cards side by side on
-              // tablets, with less air above and below (2026-11-17).
-              'max-w-3xl py-4 sm:py-6 lg:max-w-5xl',
+              // tablets, with less air above and below (2026-11-17), less still on a short
+              // screen, as the wide layout (2026-11-19); wider from 1280px (2026-11-20), so the
+              // learning state's two columns take fewer lines.
+              'max-w-3xl py-4 sm:py-6 lg:max-w-6xl xl:max-w-7xl [@media(max-height:44rem)]:sm:py-3',
         )}
       >
         <SceneContext.Provider value={setScene}>{children}</SceneContext.Provider>

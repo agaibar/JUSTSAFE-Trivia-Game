@@ -11,6 +11,11 @@ type GameModePickerProps = {
   onChange: (value: SetupGameMode) => void
   // The description of each mode for this set-up (One device says the turn rule).
   descriptions: Record<SetupGameMode, string>
+  // One-sentence descriptions (Single Player, One device): on the name's row on large
+  // screens, so each card is one row.
+  inlineDescriptions?: boolean
+  // Extra air below it (the multiplayer set-ups, 2026-11-23).
+  className?: string
 }
 
 // The game mode on the set-up: Trivia is the main game, so it comes first in a large
@@ -19,20 +24,28 @@ type GameModePickerProps = {
 // Selected = ink border with its hard edge (V5.2) + tint + the radio dot, never colour
 // alone. Each mode has its own mark, both in ink outline and the four category colours:
 // a ring of them round the gold Kit for Trivia, a checklist on them for the Quiz (a
-// climate literacy quiz across the four categories, with no Kit).
-function GameModePicker({ value, onChange, descriptions }: GameModePickerProps) {
+// climate literacy quiz across the four categories, with no Kit). Large screens: the two
+// side by side (Trivia first), so the options below them come higher up.
+function GameModePicker({ value, onChange, descriptions, inlineDescriptions = false, className }: GameModePickerProps) {
   const name = useId()
+  const legendId = `${name}-legend`
   return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 text-lg font-semibold">{GAME_MODE_TEXT.legend}</legend>
+    // The legend on its own line, the two modes side by side under it on large screens
+    // (2026-11-23), as every set-up group: the same hierarchy on all three set-ups.
+    <fieldset className={cn('min-w-0', className)} aria-labelledby={legendId}>
+      <legend id={legendId} className="mb-3 text-lg font-semibold lg:mb-2 h-short:lg:mb-1.5">
+        {GAME_MODE_TEXT.legend}
+      </legend>
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
       <ModeOption
         name={name}
         value="trivia"
         checked={value === 'trivia'}
         onChange={onChange}
-        mark={<TriviaMark />}
+        mark={<TriviaMark size="size-12 sm:size-14 lg:size-10" />}
         label={GAME_MODE_TEXT.trivia}
         description={descriptions.trivia}
+        inline={inlineDescriptions}
         primary
       />
       <ModeOption
@@ -43,7 +56,9 @@ function GameModePicker({ value, onChange, descriptions }: GameModePickerProps) 
         mark={<QuizMark />}
         label={GAME_MODE_TEXT.quiz}
         description={descriptions.quiz}
+        inline={inlineDescriptions}
       />
+      </div>
     </fieldset>
   )
 }
@@ -58,13 +73,22 @@ type ModeOptionProps = {
   description: string
   // The main game: a larger card with a filled icon.
   primary?: boolean
+  // The description beside the name on large screens (a one-sentence description).
+  inline?: boolean
 }
 
-function ModeOption({ name, value, checked, onChange, mark, label, description, primary }: ModeOptionProps) {
+function ModeOption({ name, value, checked, onChange, mark, label, description, primary, inline }: ModeOptionProps) {
   return (
     <label
       className={cn(
         'flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-card transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+        // Large screens (side by side, 2026-11-20): the radio, the mark and the name on one
+        // row, the description under them across the card (one line fewer), a little
+        // tighter, so the options below come higher up.
+        'lg:grid lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:items-center lg:gap-x-3 lg:gap-y-0.5 lg:px-4 lg:py-2.5',
+        // A one-sentence description on the name's row: the card is one row.
+        // A short window: 2px less above and below it (2026-11-23), room for the legend's line.
+        inline && 'lg:grid-cols-[auto_auto_auto_minmax(0,1fr)] lg:py-2 h-short:lg:py-1.5',
         primary ? 'p-4 sm:gap-4 sm:p-5' : 'px-4 py-3',
         checked
           ? 'border-ink bg-[color-mix(in_oklab,var(--primary)_5%,var(--card))] shadow-[0_4px_0_var(--ink)]'
@@ -77,12 +101,19 @@ function ModeOption({ name, value, checked, onChange, mark, label, description, 
         value={value}
         checked={checked}
         onChange={() => onChange(value)}
-        className={cn('mt-1 size-5 shrink-0 accent-primary focus-visible:outline-none', primary && 'sm:mt-3')}
+        className={cn('mt-1 size-5 shrink-0 accent-primary focus-visible:outline-none lg:mt-0', primary && 'sm:mt-3 lg:mt-0')}
       />
       {mark}
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={cn('font-bold', primary ? 'text-xl sm:text-2xl' : 'text-lg')}>{label}</span>
-        <span className="text-base text-muted-foreground">{description}</span>
+      <span className="flex min-w-0 flex-col gap-0.5 lg:contents">
+        <span className={cn('font-bold', primary ? 'text-xl sm:text-2xl lg:text-xl' : 'text-lg lg:text-xl')}>{label}</span>
+        <span
+          className={cn(
+            'text-base text-muted-foreground',
+            inline ? 'lg:col-start-4 lg:leading-snug' : 'lg:col-span-2 lg:col-start-2',
+          )}
+        >
+          {description}
+        </span>
       </span>
     </label>
   )

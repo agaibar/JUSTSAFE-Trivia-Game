@@ -60,8 +60,12 @@ export const HOME_TEXT = {
 // the Profile), the Profile's statistics and the last game (account/homeSummary.ts).
 export const PLAYER_SUMMARY_TEXT = {
   guestName: 'Guest',
+  // The heading of who is playing, on large screens (beside "Your statistics").
+  playingAs: 'Playing as',
   unavailableStatus: 'Accounts are not available right now',
   emailNotVerified: 'Email not verified',
+  // Under a signed-in player's name on Home (their account's state, secondary).
+  signedIn: 'Signed in',
   // Said before the name (the name and status are the visible label).
   openProfile: 'Open profile:',
   loading: 'Loading…',

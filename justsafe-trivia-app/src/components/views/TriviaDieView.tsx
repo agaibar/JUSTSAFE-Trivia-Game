@@ -175,25 +175,28 @@ function TriviaDieView({
       // screen). The die's size follows the viewport (trivia.css, --die-size).
       className={cn(
         'trivia-die-stage trivia-screen-in flex flex-1 flex-col items-center justify-center py-1 text-center sm:py-2',
-        // "Choose": the die steps back (smaller, trivia.css) so the choice and Confirm fit.
-        // A short desktop screen (a laptop): die and panel closer, so both stay in view.
-        choice ? 'trivia-die-choosing gap-2 sm:gap-3' : 'gap-3 sm:gap-5 lg:gap-6 [@media(max-height:44rem)]:lg:gap-3',
+        // "Choose": the die steps back a little (trivia.css) so the choice and Confirm fit.
+        // Desktop: the die is the protagonist, its panel compact (2026-11-20).
+        choice ? 'trivia-die-choosing gap-2 sm:gap-3' : 'gap-3 sm:gap-5 lg:gap-6 h-short:lg:gap-3',
       )}
     >
-      <div className={cn('trivia-die-spot', choice ? 'sm:py-1' : 'sm:py-4 [@media(max-height:44rem)]:lg:py-1')}>
+      <div className={cn('trivia-die-spot', choice ? 'sm:py-1' : 'sm:py-4 h-short:lg:py-1')}>
         <TriviaDie faces={faces} categories={categories} result={roll} settled={revealed} mystery={final} />
       </div>
       {/* "Choose": the die stays on its face; the categories to choose from below it. */}
-      {choice && <div className="trivia-die-side w-full text-left">{choice}</div>}
+      {choice && <div className="trivia-die-side w-full text-left lg:max-w-2xl">{choice}</div>}
       {/* The text and actions on a solid panel (the category world appears behind once
           the die lands); its edge takes the category's colour with the result. */}
       {!choice && (
         <div
           className={cn(
-            'trivia-die-panel trivia-die-side card-game flex w-full max-w-2xl flex-col items-center gap-3 px-4 py-5 sm:gap-4 sm:px-8 sm:py-6 lg:py-7 [@media(max-height:32rem)]:py-3',
+            'trivia-die-panel trivia-die-side card-game flex w-full max-w-2xl flex-col items-center gap-3 px-4 py-5 sm:gap-4 sm:px-8 sm:py-6 lg:max-w-md lg:gap-3 lg:px-6 lg:py-5 [@media(max-height:32rem)]:py-3',
             status === 'revealed' && 'trivia-cat',
+            // The final die: room for its "Final question" banner.
+            final && 'lg:max-w-xl',
           )}
           data-category={status === 'revealed' ? (category?.id ?? 'choose') : undefined}
+          data-final={final || undefined}
         >
           {/* Fixed minimum height: the actions below do not jump while the die spins. */}
           <div className="flex min-h-12 flex-col items-center justify-center sm:min-h-16">
@@ -255,7 +258,7 @@ function TriviaDieView({
                     {final ? FINAL_QUESTION_LABEL : waitingFor ? rolledByLabel(waitingFor) : ROLLED_LABEL}:{' '}
                   </span>
                   <span
-                    className="trivia-reveal trivia-cat text-3xl text-[color:var(--cat)] sm:text-4xl lg:text-5xl 2xl:text-6xl"
+                    className="trivia-reveal trivia-cat text-3xl text-[color:var(--cat)] sm:text-4xl lg:text-5xl 2xl:text-6xl h-short:lg:text-4xl"
                     data-category={category?.id ?? 'choose'}
                   >
                     {rolledHeading(categoryName)}

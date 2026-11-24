@@ -10,6 +10,10 @@ export function createQuizSession(
   questions: Question[],
   random: Random,
 ): QuizSession {
+  const first = config.firstPlayerIndex ?? 0
+  if (!Number.isInteger(first) || first < 0 || first >= config.players.length) {
+    throw new Error('The first player must be one of the players.')
+  }
   return {
     config,
     questionIdsByPlayer: planQuizQuestions(questions, config, random),
@@ -26,10 +30,11 @@ export type QuizTurn = {
   questionId: string
 }
 
-// Local turn order: round-robin (P1 Q1 → P2 Q1 → … → P1 Q2 → …).
+// Local turn order: round-robin from the player drawn to go first, in setup order (e.g.
+// P3 Q1 → P4 Q1 → P1 Q1 → P2 Q1 → P3 Q2 → …); every player answers the same number.
 export function getCurrentTurn(session: QuizSession): QuizTurn {
-  const { players } = session.config
-  const player = players[session.turnIndex % players.length]
+  const { players, firstPlayerIndex = 0 } = session.config
+  const player = players[(session.turnIndex + firstPlayerIndex) % players.length]
   const round = Math.floor(session.turnIndex / players.length)
   return {
     player,

@@ -1,4 +1,4 @@
-import { ChevronRight, LogIn } from 'lucide-react'
+import { ChevronRight, LogIn, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useAccount } from '@/account/accountContext'
 import { formatCount, SIGN_IN_OR_CREATE, STAT_BREAKDOWN, STATISTICS_TITLE } from '@/account/accountText'
@@ -45,7 +45,7 @@ export function PlayerIdentity() {
   )
 }
 
-// My statistics: the way into the Profile.
+// My statistics (games) and my correct answers by category: one way into the Profile.
 export function PlayerStatistics() {
   const { openScreen } = useAccount()
   const summary = usePlayerSummary()
@@ -63,10 +63,11 @@ export function PlayerLastGame(actions: LastGameActions) {
   return <PlayerLastGameView summary={summary} {...actions} />
 }
 
-// Said only when it matters: an account whose email is not verified, or accounts that
-// cannot be reached. ("Guest" and the Sign in link already say the rest.)
+// The account's state, in small type under the name: signed in (or the email still to
+// verify), or accounts that cannot be reached. ("Guest" and the Sign in link already say
+// the rest.)
 function statusText(summary: HomeSummary): string | null {
-  if (summary.kind === 'account') return summary.emailVerified ? null : TEXT.emailNotVerified
+  if (summary.kind === 'account') return summary.emailVerified ? TEXT.signedIn : TEXT.emailNotVerified
   return summary.kind === 'unavailable' ? TEXT.unavailableStatus : null
 }
 
@@ -80,15 +81,33 @@ export function PlayerIdentityView({ summary, onOpenProfile, onSignIn }: Identit
   const status = statusText(summary)
   return (
     // Phones: one compact row (smaller avatar, the status in small type under the name, a
-    // smaller Sign in); from 640px the full size.
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 sm:gap-x-4 sm:gap-y-1">
+    // smaller Sign in); from 640px the full size. Large screens: the first of Home's three
+    // pieces, under a small heading like the other two, the Sign in under the name.
+    // min-w-0: a long name is cut with an ellipsis inside its piece, never runs past it.
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 sm:gap-x-4 sm:gap-y-1 lg:flex-col lg:flex-nowrap lg:items-start lg:gap-y-1">
+      {/* Level with the other two pieces' headings (their buttons' top padding). */}
+      <span className="hidden min-h-4 items-center pt-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase lg:flex">
+        {TEXT.playingAs}
+      </span>
+      {/* The identity: avatar and name on a soft, quiet surface (the page's own card
+          colour), the account's state under the name. A guest's avatar is a person icon,
+          not an initial: there is no account (and no photo) behind it. */}
       <button
         type="button"
         aria-haspopup="dialog"
         onClick={onOpenProfile}
-        className="group -mx-1.5 flex min-h-11 max-w-[calc(100%+0.75rem)] items-center gap-2 rounded-xl sm:gap-3 px-1.5 py-1 text-left transition-colors hover:bg-card/70 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="group flex min-h-11 max-w-full items-center gap-2 rounded-full bg-card/70 py-1 pr-3 pl-1 text-left ring-1 ring-ink/10 transition-colors hover:bg-card sm:gap-2.5 sm:pr-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <ProfileAvatar name={name} className="size-8 border-2 text-sm sm:size-10 sm:text-base" />
+        {summary.kind === 'account' || summary.name ? (
+          <ProfileAvatar name={name} className="size-8 border-2 text-sm sm:size-10 sm:text-base" />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-primary/30 bg-secondary text-primary sm:size-10"
+          >
+            <UserRound className="size-4 sm:size-5" />
+          </span>
+        )}
         <span className="flex min-w-0 flex-col">
           <span className="flex items-center gap-1 text-base leading-tight font-bold sm:text-lg">
             <span className="sr-only">{TEXT.openProfile} </span>
@@ -100,9 +119,15 @@ export function PlayerIdentityView({ summary, onOpenProfile, onSignIn }: Identit
           {status && <span className="text-xs leading-tight text-muted-foreground sm:text-sm">{status}</span>}
         </span>
       </button>
+      {/* Without an account: the way into one, secondary — quiet type, a thin underline. */}
       {summary.kind !== 'account' && (
-        <button type="button" aria-haspopup="dialog" onClick={onSignIn} className={cn(LINK, 'gap-1.5 text-sm sm:gap-2 sm:text-base')}>
-          <LogIn aria-hidden="true" className="hidden size-5 sm:block" />
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={onSignIn}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-left text-sm font-semibold text-muted-foreground underline decoration-ink/25 underline-offset-4 transition-colors hover:text-primary hover:decoration-current focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <LogIn aria-hidden="true" className="size-4 shrink-0" />
           {SIGN_IN_OR_CREATE}
         </button>
       )}
@@ -116,16 +141,22 @@ export function PlayerIdentityView({ summary, onOpenProfile, onSignIn }: Identit
 const PIECE =
   'group -mx-2 flex min-w-0 flex-col gap-2 rounded-2xl px-2 py-1.5 text-left transition-colors hover:bg-card/80 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
-function PieceHeading({ children }: { children: ReactNode }) {
+// arrow: false for a piece that is informational on Home (the categories), so it does
+// not suggest the same way into the Profile as the statistics.
+function PieceHeading({ children, arrow = true }: { children: ReactNode; arrow?: boolean }) {
   return (
-    <span className="flex items-center gap-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+    <span className="flex min-h-4 items-center gap-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
       <span className="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current">
         {children}
       </span>
-      <ChevronRight aria-hidden="true" className="size-4 text-primary" />
+      {arrow && <ChevronRight aria-hidden="true" className="size-4 text-primary" />}
     </span>
   )
 }
+
+// The statistics and the categories (PlayerStatisticsView): one target — on hover and focus the soft surface
+// and a hairline outline take in both halves as one area.
+const STATISTICS_TARGET = 'hover:bg-card hover:ring-1 hover:ring-ink/10 focus-visible:bg-card'
 
 const n = (value: number | undefined) => (value === undefined ? TEXT.loading : formatCount(value))
 
@@ -136,16 +167,33 @@ function correctIn(stats: Statistics | undefined, id: string): number | undefine
   return (stats.trivia.correctByCategory?.[id] ?? 0) + (stats.quiz.correctByCategory?.[id] ?? 0)
 }
 
-// How I am playing: games per game (the Quiz has no winner), then where my answers are
-// right, by category (four across where there is room, else two: a container query, so
-// it follows the space the page gives it). Everything else is in the Profile.
+// One button, two halves (the second and third of Home's pieces on large screens, side by
+// side with a thin line between them; one under the other below): how I am playing —
+// games per game (the Quiz has no winner) — and where my answers are right, by category
+// (the category's colour and icon with the count, four in a row on phones and tablets,
+// two by two on large screens; the name stays for screen readers and as the tooltip).
+// Everything else is in the Profile. On large screens the first half is as wide as one
+// of Home's pieces (its column less the air before the button; the + 0.5rem: the button
+// is drawn 0.5rem to the left of its content, -mx-2, at its column's width), so the line
+// between the halves stays on the line between Home's columns.
 export function PlayerStatisticsView({ summary, onOpenProfile }: { summary: HomeSummary; onOpenProfile: () => void }) {
   const s = summary.statistics ?? undefined
   return (
-    <button type="button" aria-haspopup="dialog" onClick={onOpenProfile} className={cn(PIECE, 'w-full')}>
-      <PieceHeading>{STATISTICS_TITLE}</PieceHeading>
-      <span className="flex w-full flex-col gap-2 lg:gap-3">
-        {/* The games: side by side on phones and tablets, one per line on large screens. */}
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={onOpenProfile}
+      className={cn(
+        // A piece (PIECE) laid out as a grid of two halves, each with its own padding. The
+        // air beside the line between the halves, clamp(1rem,2vw,2.25rem), is the same as
+        // between Home's pieces (WelcomeView).
+        'group -mx-2 grid w-full min-w-0 gap-y-[clamp(0.75rem,2.2svh,1.75rem)] rounded-2xl px-2 text-left transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring lg:flex-1 lg:grid-cols-[minmax(0,calc(50%_-_clamp(1rem,2vw,2.25rem)/2_+_0.5rem))_minmax(0,1fr)] lg:gap-y-0',
+        STATISTICS_TARGET,
+      )}
+    >
+      <span className="flex min-w-0 flex-col gap-2 py-1.5 lg:pr-[clamp(1rem,2vw,2.25rem)]">
+        <PieceHeading>{STATISTICS_TITLE}</PieceHeading>
+        {/* Side by side on phones and tablets, one per line on large screens. */}
         <span className="flex flex-wrap gap-x-6 gap-y-2 lg:flex-col lg:flex-nowrap">
           <GameFigures
             mark={<TriviaMark size="size-9" contained />}
@@ -161,33 +209,24 @@ export function PlayerStatisticsView({ summary, onOpenProfile }: { summary: Home
             figures={[[s?.quiz.gamesPlayed, TEXT.played]]}
           />
         </span>
-        {/* Correct answers by category. Large screens: one under the other — the category's
-            colour and icon, its name, the count (aligned on the right, easy to compare).
-            Phones and tablets: one row of colour icon + count; the name stays for screen
-            readers (and as the tooltip), the icon and colour are the categories' own. */}
-        <span className="flex flex-col gap-1.5 border-t border-ink/10 pt-2 lg:pt-3">
-          <span className="text-xs text-muted-foreground">{STAT_BREAKDOWN.correctByCategory}</span>
-          <span className="grid grid-cols-4 items-center gap-x-3 gap-y-1.5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-2.5">
-            {CATEGORIES.map((category) => {
-              const Icon = CATEGORY_ICONS[category.id as CategoryId] ?? FALLBACK_CATEGORY_ICON
-              const colors = CATEGORY_COLORS[category.id as CategoryId] ?? FALLBACK_CATEGORY_COLORS
-              return (
-                <span key={category.id} title={category.name} className="flex items-center gap-1.5 lg:contents">
-                  <span
-                    className={cn('grid size-7 shrink-0 place-items-center rounded-full text-white', colors.filled)}
-                  >
-                    <Icon aria-hidden="true" className="size-4" />
-                  </span>
-                  <span className="sr-only min-w-0 text-sm leading-tight font-semibold lg:not-sr-only">
-                    {category.name}
-                  </span>
-                  <span className="text-base leading-none font-extrabold tabular-nums">
-                    {n(correctIn(s, category.id))}
-                  </span>
+      </span>
+      {/* The thin line between the halves is only drawn: the whole button is the target. */}
+      <span className="flex min-w-0 flex-col gap-2 py-1.5 lg:border-l lg:border-ink/15 lg:pl-[clamp(1rem,2vw,2.25rem)]">
+        <PieceHeading arrow={false}>{STAT_BREAKDOWN.correctByCategory}</PieceHeading>
+        <span className="grid grid-cols-[repeat(4,max-content)] items-center gap-x-4 gap-y-2 lg:grid-cols-[repeat(2,max-content)] lg:gap-x-5">
+          {CATEGORIES.map((category) => {
+            const Icon = CATEGORY_ICONS[category.id as CategoryId] ?? FALLBACK_CATEGORY_ICON
+            const colors = CATEGORY_COLORS[category.id as CategoryId] ?? FALLBACK_CATEGORY_COLORS
+            return (
+              <span key={category.id} title={category.name} className="flex items-center gap-2">
+                <span className={cn('grid size-8 shrink-0 place-items-center rounded-full text-white', colors.filled)}>
+                  <Icon aria-hidden="true" className="size-4" />
                 </span>
-              )
-            })}
-          </span>
+                <span className="sr-only">{category.name}</span>
+                <span className="text-lg leading-none font-extrabold tabular-nums">{n(correctIn(s, category.id))}</span>
+              </span>
+            )
+          })}
         </span>
       </span>
     </button>

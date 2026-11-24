@@ -55,4 +55,17 @@ describe('Trivia results with several players', () => {
     const html = render([player('p1', 'Ana', 1, 12), player('p2', 'Luis', 2, 9)], 'p2')
     expect(html.indexOf('>Luis<')).toBeLessThan(html.indexOf('>Ana<'))
   })
+
+  it('closed cards: the nickname, the Kit, who completed it first; the pieces only once opened', () => {
+    const html = render(players, 'p2')
+    expect(html).toContain('<span class="sr-only">Player 2: </span>Luis')
+    expect(html).not.toMatch(/Player \d — /)
+    expect(html).toContain('First to complete the Kit')
+    // Trivia's winner is who completed the Kit first: no "Most correct answers" here.
+    expect(html).not.toContain('Most correct answers')
+    expect(html).toContain('0 of 4 Kit pieces')
+    // Four closed players, no piece built yet.
+    expect(html.match(/aria-expanded="false"/g)).toHaveLength(4)
+    expect(html).not.toContain('data-category=')
+  })
 })

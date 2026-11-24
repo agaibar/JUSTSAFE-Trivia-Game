@@ -8,6 +8,9 @@
   width: 100%;
   aspect-ratio: 5 / 4;
   perspective: 90rem;
+  /* The die is sized from the board's own width (cqw), so it keeps its proportion
+     whatever size the page gives the world. */
+  container-type: inline-size;
 }
 
 /* The blob outline shared by the top and the earth layers. */
@@ -90,17 +93,13 @@
   left: 4%;
   top: 36%;
 }
-/* Its own sizes: an object of its own beside the board, not a small token on it (the 3D
-   die draws the cube a little inside its box, so the box is a size up from the cube). */
+/* Its own size: an object of its own beside the board, not a small token on it (the 3D
+   die draws the cube a little inside its box, so the box is a size up from the cube).
+   One share of the board's width at every size (the proportion of the large Home world),
+   within bounds that keep it legible and never a poster. */
 .home-world-die .trivia-die {
-  --die-size: 5rem;
+  --die-size: clamp(3.75rem, 22cqw, 9rem);
   margin: 0;
-}
-@media (min-width: 40rem) {
-  .home-world-die .trivia-die { --die-size: 7rem; }
-}
-@media (min-width: 80rem) {
-  .home-world-die .trivia-die { --die-size: 9rem; }
 }
 
 /* The spin (V5.2): one turn like a top, with a small hop and its shadow shrinking, then

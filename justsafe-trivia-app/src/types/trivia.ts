@@ -17,6 +17,9 @@ export interface TriviaConfig {
   partsPerPiece: number
   // Absent: no limit (as before the timer existed).
   timePerQuestion?: TimePerQuestion
+  // Who rolls first (index in players), drawn at random for each new game
+  // (drawFirstPlayer). Absent: the first player. The order and the numbers never change.
+  firstPlayerIndex?: number
 }
 
 // A category face, or a face that lets the player choose any category.

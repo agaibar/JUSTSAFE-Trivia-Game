@@ -52,6 +52,12 @@ export function rememberSpeech(question: Question): string[] {
   return [SPOKEN.remember(question.feedback.takeaway), SPOKEN.why(question.feedback.explanation)]
 }
 
+// The full explanation (the learning state's "Read more"): the key message, why, and how
+// it builds resilience (in practice, in the Quiz).
+export function explanationSpeech(question: Question, connectionHeading = SPOKEN.buildingResilience): string[] {
+  return [...rememberSpeech(question), SPOKEN.heading(connectionHeading, question.feedback.resilienceConnection)]
+}
+
 type CategoryProgressInput = { category: Category; progress: number }[]
 
 function categoriesSpeech(categories: CategoryProgressInput): string[] {

@@ -13,9 +13,6 @@ export const DIFFICULTY_LABELS: Record<QuizDifficulty, string> = {
   both: 'Basic + Challenge',
 }
 
-// The secondary action of the difficulty choice that ticks both difficulties.
-export const BOTH_DIFFICULTIES_BUTTON = 'Both'
-
 // The time per question, as the set-up summaries say it (every mode).
 export const timeLabel = (time: TimePerQuestion) => (time === null ? 'No time limit' : `${time} seconds per question`)
 
@@ -46,10 +43,13 @@ export const defaultPlayerName = (number: number) => `Player ${number}`
 export const turnLabel = (name: string) => `${name}'s turn`
 export const nextTurnLabel = (name: string) => `Next: ${turnLabel(name)}`
 
-// Short description of the selected game mode on the set-up page.
+// Create room's Game mode card (the set-ups on this device say it on the pre-game screen).
 export const QUIZ_DESCRIPTION =
-  "A climate literacy quiz: answer questions from the four categories and learn from each answer. At the end, you'll see how you did in each category."
-export const PLAYERS_HINT = 'Players take turns on this device. Each player answers their own questions.'
+  'Answer questions from the four categories and learn from each answer. At the end, see how you did in each category.'
+// The set-up's Game mode card: one sentence for the choice (the full description is on
+// the pre-game screen).
+export const QUIZ_SETUP_DESCRIPTION = 'Answer questions and learn from each answer.'
+export const PLAYERS_HINT = 'Players take turns on this device; each answers their own questions.'
 export const NO_ANSWERS_YET = 'No questions yet'
 export const progressText = ({ correct, answered }: { correct: number; answered: number }) =>
   `${correct} correct of ${answered} ${answered === 1 ? 'question' : 'questions'}`
@@ -188,7 +188,6 @@ export const SETUP_TEXT = {
   oneDevice: 'One device',
   intro: 'Set up your game.',
   introOneDevice: 'Multiplayer · Set up your game.',
-  developmentContent: 'Development version: practice questions, not the JUSTSAFE question bank.',
   players: 'Players',
   playerNames: 'Player names',
   questions: 'Questions',

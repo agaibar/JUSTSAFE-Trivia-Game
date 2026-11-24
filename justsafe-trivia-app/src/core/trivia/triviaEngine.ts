@@ -19,7 +19,11 @@ export function createTriviaSession(config: TriviaConfig, questions: Question[])
   if (!checkTriviaAvailability(questions, config).ok) {
     throw new Error('There are no questions for this Trivia configuration.')
   }
-  return { config, turnIndex: 0, playerIndex: 0, phase: 'roll', answers: [] }
+  const first = config.firstPlayerIndex ?? 0
+  if (!Number.isInteger(first) || first < 0 || first >= config.players.length) {
+    throw new Error('The first player must be one of the players.')
+  }
+  return { config, turnIndex: 0, playerIndex: first, phase: 'roll', answers: [] }
 }
 
 export function getCurrentPlayer(session: TriviaSession): Player {

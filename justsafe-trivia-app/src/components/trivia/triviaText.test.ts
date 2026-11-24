@@ -136,16 +136,16 @@ describe('Kit row and reward in the learning state', () => {
     expect(
       triviaRewardLines({ kind: 'part', piece: piece(1), pieceCompleted: false, kitCompleted: false }, area),
     ).toEqual({
-      title: 'You earned a part of your Climate Justice Kit piece!',
-      detail: '1 of 2 parts — it builds your social resilience.',
+      title: 'Climate Justice part earned!',
+      detail: '1 of 2 parts · builds your social resilience.',
       complete: false,
     })
     expect(
       triviaRewardLines({ kind: 'part', piece: piece(2), pieceCompleted: true, kitCompleted: false }, area),
     ).toMatchObject({ title: 'Climate Justice Kit piece complete!', complete: true })
     expect(
-      triviaRewardLines({ kind: 'part', piece: piece(2), pieceCompleted: true, kitCompleted: true }, area)?.detail,
-    ).toMatch(/All four pieces! Answer one final question to complete your Kit\.$/)
+      triviaRewardLines({ kind: 'part', piece: piece(2), pieceCompleted: true, kitCompleted: true }, area),
+    ).toEqual({ title: 'All four Kit pieces!', detail: 'Climate Justice complete · final question next.', complete: true })
     expect(triviaRewardLines({ kind: 'already-complete', piece: piece(2) }, area)).toMatchObject({
       detail: 'This question still helps you learn.',
       complete: false,
