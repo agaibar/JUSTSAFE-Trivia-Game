@@ -6,7 +6,7 @@ import { BACK_FROM_AWAY_TEXT, eventAnnouncement, refusalText } from '@/multiplay
 import { clockOffset, secondsLeft, triviaViewFrom } from '@/multiplayer/roomGame'
 import { applyEvent, gameInProgress, initialRoomState } from '@/multiplayer/roomState'
 import type { Question } from '@/types/question'
-import type { OpenQuestion, RoomEvent, RoomGame, RoomPlayer, RoomSnapshot } from '@/types/room'
+import type { OpenQuestion, RoomEvent, RoomGame, RoomPlayer, RoomSnapshot, RoomTriviaGame } from '@/types/room'
 
 const QUESTION: Question = {
   id: 'cs1',
@@ -47,7 +47,7 @@ function player(id: number, label: string, extra: Partial<RoomPlayer> = {}): Roo
   }
 }
 
-function game(extra: Partial<RoomGame> = {}): RoomGame {
+function game(extra: Partial<RoomTriviaGame> = {}): RoomTriviaGame {
   return {
     phase: 'question',
     turn_index: 0,
@@ -436,7 +436,7 @@ describe('after a forced disconnection', () => {
 describe("players who cannot act, and the active player's choice", () => {
   const three = (extra: Partial<RoomPlayer>[] = []) =>
     [player(1, 'Host'), player(2, 'Ana'), player(3, 'Luis')].map((p, i) => ({ ...p, ...extra[i] }))
-  const threeGame = (extra: Partial<RoomGame> = {}) =>
+  const threeGame = (extra: Partial<RoomTriviaGame> = {}) =>
     game({
       players: [
         { id: 1, name: 'Host' },
@@ -507,7 +507,7 @@ describe("players who cannot act, and the active player's choice", () => {
     expect(view?.session.answers.at(-1)?.selectedOptionId).toBe('b')
   })
 
-  const choosing = (extra: Partial<RoomGame> = {}) =>
+  const choosing = (extra: Partial<RoomTriviaGame> = {}) =>
     game({ phase: 'choose', roll: { kind: 'choose' }, category_id: null, question: null, deadline_at: null, ...extra })
 
   it('the category before Confirm is seen on every device while choosing, and only then', () => {

@@ -321,12 +321,13 @@ export const questionLabel = (number: number) => `Question ${number}`
 
 // --- Several devices (Multiplayer, phase C2): the turn of a player on another device ---
 
-// Instead of the controls, on every device but the active player's.
+// Instead of the controls, on every device but the active player's. Always the same short
+// line (2026-11-26): the screen already says what they are doing (roll, choose, answer).
 export const waitingForText = (name: string) => `Waiting for ${name}…`
-export const waitingToRollText = (name: string) => `Waiting for ${name} to roll…`
-export const waitingToChooseText = (name: string) => `Waiting for ${name} to choose a category…`
-export const waitingToAnswerText = (name: string) => `Waiting for ${name} to answer…`
-export const waitingToContinueText = (name: string) => `Waiting for ${name} to continue…`
+export const waitingToRollText = waitingForText
+export const waitingToChooseText = waitingForText
+export const waitingToAnswerText = waitingForText
+export const waitingToContinueText = waitingForText
 // The die result, seen on another device: "Ana rolled: Climate Justice".
 export const rolledByLabel = (name: string) => `${name} rolled`
 export const answerOfLabel = (name: string) => `${name}'s answer`
@@ -345,7 +346,7 @@ export const timedOutVerdict = (name: string) => `${name} ran out of time.`
 // In the review, instead of the chosen answer when the time ran out.
 export const TIMED_OUT_ANSWER = 'No answer — ran out of time.'
 
-// A complete piece on wider screens (phones show the tick only).
+// A complete piece: the tick and the gold say it (2026-11-26); the word is for screen readers.
 export const PIECE_COMPLETE_SHORT = 'Complete'
 // The heading of the Kit's review on the result screen.
 export const RESULT_REVIEW_TITLE = 'Your Resilience Kit'

@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils'
 import type { CategoryId } from '@/types/question'
 import './welcomeEntry.css'
 import { COMMON_TEXT, HOME_TEXT } from '@/app/appText'
+import FundingLineShort from '@/components/layout/FundingLineShort'
 import { EU_EMBLEM, EU_EMBLEM_ALT, FUNDING_LINE } from '@/legal/euFunding'
 
 // The same funding statement as Home (GA Art. 17: the emblem and the grant on the entry):
@@ -74,10 +75,13 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, child
       className={cn('welcome-entry isolate flex min-h-svh flex-col bg-background text-foreground', leaving && 'welcome-entry-leaving')}
     >
       <CategoryWorld scene="common" />
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-wrap items-center justify-between gap-2 px-3 py-2 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:px-8">
-          <img src={justsafeLogo} alt={HOME_TEXT.logoAlt} className="h-10 w-auto max-w-none shrink-0 sm:h-12" />
-          <nav aria-label={HOME_TEXT.informationLabel} className="ml-auto flex items-center gap-2">
+      {/* Phones and tablets (mobile review, 2026-11-25): the logo and the three buttons on one
+          line where they fit; where they do not (their labels never shrink), the logo and
+          then the buttons, each centred, with less air. */}
+      <header className="border-b border-border bg-card max-lg:@container">
+        <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-wrap items-center justify-between gap-2 px-3 py-2 max-lg:@max-[28rem]:justify-center max-lg:@max-[28rem]:gap-y-0.5 max-lg:@max-[28rem]:py-1.5 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:px-8">
+          <img src={justsafeLogo} alt={HOME_TEXT.logoAlt} className="h-10 w-auto max-w-none shrink-0 max-lg:@max-[28rem]:h-9 sm:h-12" />
+          <nav aria-label={HOME_TEXT.informationLabel} className="ml-auto flex items-center gap-2 max-lg:@max-[28rem]:mx-auto max-lg:@max-[22rem]:gap-1 max-lg:@max-[22rem]:*:px-1.5">
             <HeaderButton icon={CircleHelp} label={COMMON_TEXT.howToPlay} onClick={onOpenHowToPlay} />
             <HeaderButton icon={Info} label={COMMON_TEXT.about} onClick={onOpenAbout} />
             <HeaderButton icon={AccessibilitySymbol} label={COMMON_TEXT.accessibility} onClick={() => setPanelOpen(true)} />
@@ -90,12 +94,14 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, child
           the whole entrance, the three ways in and the funding line, fits a laptop's
           browser window without scrolling. Phones keep their spacing (and scroll when they
           must); so does a window lower than about 575px. */}
-      <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-[clamp(0.5rem,18svh_-_6rem,3rem)]">
+      {/* Phones (mobile review, 2026-11-24): less air, no decoration, the three ways in as
+          rows, so the whole entrance is seen at once. */}
+      <main className="flex flex-1 items-center justify-center px-4 py-8 max-sm:px-3 max-sm:py-2 sm:px-6 sm:py-[clamp(0.5rem,18svh_-_6rem,3rem)]">
         <section
           aria-labelledby="welcome-entry-title"
-          className="welcome-entry-card w-full max-w-5xl rounded-[2rem] border-2 border-ink bg-card px-5 py-8 text-center shadow-ink sm:px-10 sm:py-[clamp(1rem,14svh_-_4rem,3rem)] lg:px-14"
+          className="welcome-entry-card w-full max-w-5xl rounded-[2rem] border-2 border-ink bg-card px-5 py-8 text-center shadow-ink max-sm:rounded-3xl max-sm:px-3 max-sm:py-3.5 sm:px-10 sm:py-[clamp(1rem,14svh_-_4rem,3rem)] lg:px-14"
         >
-          <ul aria-hidden="true" className="mb-5 flex justify-center gap-2.5 sm:mb-[clamp(0.75rem,6svh_-_1.5rem,1.5rem)]">
+          <ul aria-hidden="true" className="mb-5 flex justify-center gap-2.5 max-sm:hidden sm:mb-[clamp(0.75rem,6svh_-_1.5rem,1.5rem)]">
             {categories.map(({ id }, i) => {
               const Icon = CATEGORY_ICONS[id as CategoryId] ?? FALLBACK_CATEGORY_ICON
               return (
@@ -112,18 +118,18 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, child
               )
             })}
           </ul>
-          <p className="eyebrow text-ochre-foreground">{HOME_TEXT.eyebrow}</p>
+          <p className="eyebrow text-ochre-foreground max-sm:sr-only">{HOME_TEXT.eyebrow}</p>
           <h1
             id="welcome-entry-title"
             ref={titleRef}
             tabIndex={-1}
-            className="display-title mt-2 text-4xl outline-none sm:text-5xl lg:text-[clamp(3rem,6svh_+_0.75rem,3.75rem)]"
+            className="display-title mt-2 text-4xl outline-none max-sm:mt-0 max-sm:text-[2rem] sm:text-5xl lg:text-[clamp(3rem,6svh_+_0.75rem,3.75rem)]"
           >
             {ENTRY_TITLE}
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground sm:text-xl">{ENTRY_INTRO}</p>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground max-sm:mt-2 max-sm:text-base sm:text-xl">{ENTRY_INTRO}</p>
 
-          <ul className="mt-8 grid gap-4 text-left sm:mt-[clamp(1.25rem,10svh_-_2.5rem,2.5rem)] md:grid-cols-3 md:gap-5">
+          <ul className="mt-8 grid gap-4 text-left max-sm:mt-4 max-sm:gap-2 sm:mt-[clamp(1.25rem,10svh_-_2.5rem,2.5rem)] md:grid-cols-3 md:gap-5">
             <EntryOption
               icon={UserRound}
               label={CONTINUE_AS_GUEST}
@@ -154,17 +160,29 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, child
       </main>
 
       {/* On its own small light surface, so the line reads clearly over the world. */}
-      <footer className="flex justify-center px-4 pb-6 sm:pb-[clamp(0.5rem,8svh_-_2.5rem,1.5rem)]">
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-2.5 shadow-sm">
-          <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white sm:h-[clamp(2.5rem,4svh_+_1rem,3rem)]" />
-          <p className="max-w-xs text-sm font-medium text-foreground">{FUNDING_LINE}</p>
+      {/* Phones and tablets (2026-11-25): Privacy on its own, centred between the card and the
+          funding block; the block clean and compact — the emblem on the left at its legible
+          height (never squeezed), the grant at its shortest centred in the space to its right. */}
+      <footer className="flex justify-center px-4 pb-6 max-lg:flex-col max-lg:items-center max-lg:gap-1 max-sm:px-3 max-sm:pb-1.5 sm:pb-[clamp(0.5rem,8svh_-_2.5rem,1.5rem)]">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={onOpenPrivacy}
+          className="inline-flex min-h-11 items-center rounded-md px-1 text-sm font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring max-lg:min-h-10 lg:hidden"
+        >
+          {HOME_TEXT.privacy}
+        </button>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-2.5 shadow-sm max-lg:grid max-lg:w-full max-lg:max-w-xs max-lg:grid-cols-[auto_minmax(0,1fr)] max-lg:items-center max-lg:gap-x-3 max-lg:px-3 max-lg:py-1.5 max-sm:gap-x-2.5 max-sm:px-2 max-sm:py-1">
+          <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white max-lg:max-w-none sm:h-[clamp(2.5rem,4svh_+_1rem,3rem)]" />
+          <p className="max-w-xs text-sm font-medium text-foreground max-lg:hidden">{FUNDING_LINE}</p>
+          <FundingLineShort className="text-center font-medium text-foreground" />
           {/* The Privacy Notice (in the app, like How to play and About), before choosing how
-              to start. */}
+              to start. From 1024px beside the funding line. */}
           <button
             type="button"
             aria-haspopup="dialog"
             onClick={onOpenPrivacy}
-            className="inline-flex min-h-11 items-center rounded-md px-1 text-sm font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center rounded-md px-1 text-sm font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring max-lg:hidden"
           >
             {HOME_TEXT.privacy}
           </button>
@@ -211,17 +229,20 @@ function EntryOption({ icon: Icon, label, hint, onClick, primary, dialog, order 
         aria-haspopup={dialog ? 'dialog' : undefined}
         onClick={onClick}
         className={cn(
-          'group flex h-full min-h-36 w-full flex-col gap-3 rounded-2xl border-2 border-ink p-5 text-left transition-[transform,box-shadow,background-color] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5 sm:p-[clamp(1rem,4svh_-_0.5rem,1.5rem)]',
+          'group flex h-full min-h-36 w-full flex-col gap-3 rounded-2xl border-2 border-ink p-5 text-left',
+          // Phones: a row — the icon, the name over its line, the arrow.
+          'max-sm:grid max-sm:min-h-0 max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-x-2.5 max-sm:gap-y-0 max-sm:p-3',
+          'transition-[transform,box-shadow,background-color] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5 sm:p-[clamp(1rem,4svh_-_0.5rem,1.5rem)]',
           primary
             ? 'bg-primary text-primary-foreground shadow-ink-sm hover:bg-primary/90'
             : 'bg-card text-foreground hover:bg-muted',
         )}
       >
-        <span className="flex items-center justify-between gap-3">
+        <span className="flex items-center justify-between gap-3 max-sm:contents">
           <span
             aria-hidden="true"
             className={cn(
-              'grid size-12 shrink-0 place-items-center rounded-full border-2',
+              'grid size-12 shrink-0 place-items-center rounded-full border-2 max-sm:row-span-2 max-sm:size-11',
               primary ? 'border-reward bg-reward text-ink' : 'border-ink bg-ochre-surface text-ink',
             )}
           >
@@ -229,13 +250,13 @@ function EntryOption({ icon: Icon, label, hint, onClick, primary, dialog, order 
           </span>
           <ArrowRight
             aria-hidden="true"
-            className="size-6 shrink-0 opacity-70 transition-transform motion-safe:group-hover:translate-x-1"
+            className="size-6 shrink-0 opacity-70 transition-transform max-sm:col-start-3 max-sm:row-span-2 max-sm:row-start-1 motion-safe:group-hover:translate-x-1"
           />
         </span>
-        <span id={`${id}-label`} className="text-xl font-bold">
+        <span id={`${id}-label`} className="text-xl font-bold max-sm:col-start-2 max-sm:row-start-1 max-sm:text-lg max-sm:leading-snug">
           {label}
         </span>
-        <span id={`${id}-hint`} className={cn('text-base', primary ? 'text-primary-foreground/85' : 'text-muted-foreground')}>
+        <span id={`${id}-hint`} className={cn('text-base max-sm:col-start-2 max-sm:text-sm max-sm:leading-snug', primary ? 'text-primary-foreground/85' : 'text-muted-foreground')}>
           {hint}
         </span>
       </button>

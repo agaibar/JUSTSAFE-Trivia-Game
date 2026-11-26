@@ -84,7 +84,7 @@ export function quizRecord(
   }
 }
 
-// A game played on several devices (Trivia), as this device records it at the end: every
+// A game played on several devices (Trivia, or the Quiz by turns), as this device records it at the end: every
 // player's questions (the server reveals them all once answered), the result of this
 // device's player. Null for a device with no seat (the facilitator does not play) or a
 // room with no game. The id comes from the room code, so a reload never records it twice.
@@ -104,15 +104,13 @@ export function roomRecord(room: RoomSnapshot, you: number, categories: Category
     ...(a.timed_out ? { timedOut: true as const } : {}),
     ...(a.final ? { final: true as const } : {}),
   }))
-  return {
-    version: GAME_RECORD_VERSION,
+  const common = {
+    version: GAME_RECORD_VERSION as typeof GAME_RECORD_VERSION,
     id: `room-${room.code}`,
     finishedAt,
-    gameType: 'trivia',
-    playMode: 'multi_device',
+    playMode: 'multi_device' as const,
     difficulty: game.difficulty,
     timePerQuestion: game.time_per_question,
-    partsPerPiece: game.parts_per_piece,
     // As the room shows them: equal names told apart ("María (A)").
     players: game.players.map(({ id, name }) => ({
       id: String(id),
@@ -121,8 +119,9 @@ export function roomRecord(room: RoomSnapshot, you: number, categories: Category
     holderId: seated ? String(you) : null,
     categories: namedCategories(game.category_ids, categories),
     questions: recordedQuestions(answers, game.asked),
-    finalRule: true,
   }
+  if (game.game_type === 'quiz') return { ...common, gameType: 'quiz' }
+  return { ...common, gameType: 'trivia', partsPerPiece: game.parts_per_piece, finalRule: true }
 }
 
 // The holder's result: answered and correct; for Trivia, Kit pieces and whether they won

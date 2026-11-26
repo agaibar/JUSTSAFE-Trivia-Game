@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNow } from '@/hooks/useNow'
 import { Info } from 'lucide-react'
 import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
 import RoomGameMenu from '@/components/multiplayer/RoomGameMenu'
@@ -10,7 +11,7 @@ import { getCategories } from '@/services/contentService'
 import type { Category, CategoryId } from '@/types/question'
 import type { RoomSnapshot } from '@/types/room'
 
-type RoomTriviaProps = {
+export type RoomGameProps = {
   room: RoomSnapshot
   you: number
   // The server's clock minus this device's (ms), for the time left to answer.
@@ -59,7 +60,7 @@ function RoomTrivia({
   commands,
   menu,
   onLeave,
-}: RoomTriviaProps) {
+}: RoomGameProps) {
   // This device pressed "See results" after the winning answer (each device on its own).
   const [resultsSeen, setResultsSeen] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -70,7 +71,9 @@ function RoomTrivia({
   // The finished game joins this device's recent games (a player's device only).
   useRoomRecording(room, you, categories)
 
-  const view = triviaViewFrom(room, you, resultsSeen)
+  // Built again only when the room changes, not on each tick of the clock below: the game
+  // keeps the same objects between two messages (smoother die and screens, 2026-11-26).
+  const view = useMemo(() => triviaViewFrom(room, you, resultsSeen), [room, you, resultsSeen])
   const now = useNow(view?.deadlineAt ?? view?.continueAt ?? null)
   if (!view || !categories) {
     return (
@@ -148,25 +151,6 @@ function RoomTrivia({
       )}
     </div>
   )
-}
-
-const TICK_MS = 250
-
-// The current time while there is a deadline (the countdown): read again at once for each
-// new deadline, then a few times a second. Without one, it is not refreshed.
-function useNow(deadline: string | null): number {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (deadline === null) return
-    const tick = () => setNow(Date.now())
-    const first = setTimeout(tick, 0)
-    const timer = setInterval(tick, TICK_MS)
-    return () => {
-      clearTimeout(first)
-      clearInterval(timer)
-    }
-  }, [deadline])
-  return now
 }
 
 export default RoomTrivia

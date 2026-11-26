@@ -156,7 +156,7 @@ const cardClass = (value: number, won?: boolean) =>
   cn(
     // Large screens (the Profile's wide dialog): a little lower, so the page fits a
     // laptop's window (2026-11-20).
-    'flex h-full w-full flex-col-reverse justify-end gap-1 rounded-2xl border-2 px-4 py-3 text-left lg:py-2',
+    'flex h-full w-full flex-col-reverse justify-end gap-1 rounded-2xl border-2 px-4 py-3 text-left max-sm:gap-0.5 max-sm:px-3 max-sm:py-2 lg:py-2',
     value > 0 ? 'border-reward-border' : 'border-border',
     won ? 'bg-reward-surface' : 'bg-card',
   )
@@ -193,14 +193,14 @@ function StatCard({ stat, openKey, open }: { stat: Stat; openKey: string; open: 
     setPlace((current) => (current.right === right && current.up === up ? current : { right, up }))
   }, [shown])
   const number = (
-    <dd className={cn('text-4xl leading-none font-extrabold lg:text-3xl tabular-nums', value > 0 && 'text-reward-foreground')}>
+    <dd className={cn('text-4xl leading-none font-extrabold max-sm:text-3xl lg:text-3xl tabular-nums', value > 0 && 'text-reward-foreground')}>
       {formatCount(value)}
     </dd>
   )
   if (!breakdown) {
     return (
       <div className={cardClass(value, won)}>
-        <dt className="flex items-center gap-1.5 text-base leading-snug font-semibold text-muted-foreground">
+        <dt className="flex items-center gap-1.5 text-base leading-snug font-semibold text-muted-foreground max-sm:text-sm">
           {won && <Trophy aria-hidden="true" className="size-4 shrink-0 text-reward-foreground" />}
           {label}
         </dt>
@@ -231,11 +231,11 @@ function StatCard({ stat, openKey, open }: { stat: Stat; openKey: string; open: 
             'cursor-default hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
           )}
         >
-          <span className="flex items-start justify-between gap-1 text-base leading-snug font-semibold text-muted-foreground">
+          <span className="flex items-start justify-between gap-1 text-base leading-snug font-semibold text-muted-foreground max-sm:text-sm">
             <span aria-hidden="true">{label}</span>
             <ChevronDown aria-hidden="true" className={cn('mt-0.5 size-4 shrink-0', shown && 'rotate-180')} />
           </span>
-          <span className={cn('text-4xl leading-none font-extrabold lg:text-3xl tabular-nums', value > 0 && 'text-reward-foreground')}>
+          <span className={cn('text-4xl leading-none font-extrabold max-sm:text-3xl lg:text-3xl tabular-nums', value > 0 && 'text-reward-foreground')}>
             {formatCount(value)}
           </span>
           {/* Its name for screen readers: the term, then the figure. */}

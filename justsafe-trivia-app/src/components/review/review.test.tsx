@@ -263,7 +263,8 @@ describe('recent games in the Profile', () => {
     const card = renderToStaticMarkup(<RecentGames games={[session]} onOpenGame={noop} onViewAll={noop} />)
     expect(card).toContain('>Facilitator</span>')
     expect(card).toContain('Multiple devices · 2 players')
-    expect(card).toContain('Session you facilitated')
+    // The tag says it: no visible "Session you facilitated" beside it (2026-11-26).
+    expect(card).not.toContain('>Session you facilitated<')
     expect(card).not.toMatch(/\d+ of \d+ correct/)
     expect(card).toContain('Questions and answers: Quiz, 6 Nov 2026, session you facilitated')
     const review = renderToStaticMarkup(
@@ -273,6 +274,16 @@ describe('recent games in the Profile', () => {
     )
     expect(review).toContain('Player 1 — Ana')
     expect(review).toContain('Player 2 — Juan')
+    // Last 10 games, large screens (2026-11-26): the tag on the line the result leaves
+    // free, one line high — beside the title it wrapped and every card grew.
+    const list = renderToStaticMarkup(<AllRecentGames games={[session]} onOpenGame={noop} />)
+    const tags = list
+      .split('Facilitator</span>')
+      .slice(0, -1)
+      .map((before) => before.slice(before.lastIndexOf('<span class="') + 13).split('"')[0])
+    expect(tags).toHaveLength(2)
+    expect(tags[0]).toContain('lg:hidden')
+    expect(tags[1]).toMatch(/hidden lg:flex lg:py-0 lg:leading-5/)
   })
 })
 

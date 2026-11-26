@@ -102,27 +102,35 @@ function GameCard({ game, onOpen, wide = false, compact = false }: { game: GameR
   return (
     // A little tighter than a text block (2026-11-23), so more games are seen at once; the
     // text keeps its size.
-    <div className={cn('flex w-full flex-wrap items-start gap-3 rounded-xl border-2 border-border bg-card px-3 py-2.5', compact && 'h-short:lg:py-1.5')}>
+    // Phones (mobile review, 2026-11-24): one row — the mark, the lines (mode and result on
+    // one line), and the arrow alone in a 44px button (its name still "See questions: …").
+    <div className={cn('flex w-full flex-wrap items-start gap-3 rounded-xl border-2 border-border bg-card px-3 py-2.5 max-sm:flex-nowrap max-sm:items-center max-sm:gap-2.5 max-sm:py-2', compact && 'h-short:lg:py-1.5')}>
       {game.gameType === 'trivia' ? <TriviaMark size="size-11" contained /> : <QuizMark size="size-11" />}
-      <div className="flex min-w-0 flex-1 basis-48 flex-col leading-snug">
+      <div className="flex min-w-0 flex-1 basis-48 flex-col leading-snug max-sm:basis-auto">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-bold">{lines.title}</span>
           <span className="text-base text-muted-foreground">{lines.date}</span>
-          {facilitated && <FacilitatorTag />}
+          {/* The list on large screens: the tag on the result's line instead (below). */}
+          {facilitated && <FacilitatorTag className={cn(compact && 'lg:hidden')} />}
         </p>
-        <div className={wide ? 'lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3' : undefined}>
+        <div className={cn('max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2', wide && 'lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3')}>
           <p className="text-base text-muted-foreground">{lines.mode}</p>
-          <p className="text-base font-semibold">{lines.result}</p>
+          {/* Facilitated (2026-11-26): the tag says it; no second line saying it again. */}
+          {!facilitated && <p className="text-base font-semibold">{lines.result}</p>}
+          {/* The list of Last 10 games, large screens (2026-11-26): beside the title and date
+              the tag wrapped to a second line, and as every card is as tall as the tallest,
+              all of them grew. On the line a facilitated game leaves free, one line high. */}
+          {facilitated && compact && <FacilitatorTag className="hidden lg:flex lg:py-0 lg:leading-5" />}
         </div>
       </div>
       {/* Wraps under the lines when there is no room beside them (large text, phones). */}
       <Button
         variant="outline"
-        className="h-auto min-h-11 self-center px-3 py-2 text-left text-base whitespace-normal"
+        className="h-auto min-h-11 self-center px-3 py-2 text-left text-base whitespace-normal max-sm:size-11 max-sm:shrink-0 max-sm:p-0"
         aria-label={`${SEE_QUESTIONS}: ${lines.title}, ${lines.date}${facilitated ? `, ${FACILITATED_SESSION.toLowerCase()}` : ''}`}
         onClick={(event) => onOpen(game, event.currentTarget)}
       >
-        {SEE_QUESTIONS}
+        <span className="max-sm:sr-only">{SEE_QUESTIONS}</span>
         <ChevronRight aria-hidden="true" />
       </Button>
     </div>
@@ -130,9 +138,9 @@ function GameCard({ game, onOpen, wide = false, compact = false }: { game: GameR
 }
 
 // A session this device facilitated: a small tag in words, with an icon (never colour alone).
-export function FacilitatorTag() {
+export function FacilitatorTag({ className }: { className?: string }) {
   return (
-    <span className="inline-flex w-fit items-center gap-1 rounded-full border-2 border-input px-2 py-0.5 text-base font-semibold">
+    <span className={cn('inline-flex w-fit items-center gap-1 rounded-full border-2 border-input px-2 py-0.5 text-base font-semibold', className)}>
       <Presentation aria-hidden="true" className="size-4 shrink-0" />
       {FACILITATOR_LABEL}
     </span>

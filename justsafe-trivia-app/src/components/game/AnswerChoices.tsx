@@ -1,9 +1,10 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Info } from 'lucide-react'
-import { questionSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerOption from '@/components/game/AnswerOption'
+import { answerChoicesSpeech } from '@/components/game/questionChunks'
+import StickyAction from '@/components/game/StickyAction'
 import { Button } from '@/components/ui/button'
 import type { Question } from '@/types/question'
 import { QUESTION_TEXT } from '@/components/game/gameText'
@@ -44,10 +45,7 @@ function AnswerChoices({
 }: AnswerChoicesProps) {
   const name = useId()
   const instructionId = `${name}-instruction`
-  const chunks = [
-    ...(intro ? [intro] : []),
-    ...questionSpeech(question, questionNumber, totalQuestions, INSTRUCTION),
-  ]
+  const chunks = answerChoicesSpeech(question, questionNumber, totalQuestions, intro)
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId)
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
@@ -65,11 +63,14 @@ function AnswerChoices({
       {/* Listen sits right before the options it reads, the time left (if any) beside it.
           The minimum width scales with the text size: with larger text they move below
           rather than squeezing the instruction into a narrow column. */}
-      <div className="flex flex-wrap items-center gap-3">
-        <p id={instructionId} className="min-w-[9em] flex-1 font-medium text-muted-foreground">
+      {/* Phones and tablets (mobile review, 2026-11-24): the instruction for screen readers
+          only — the tiles, "Selected" and Confirm say it, and Confirm without a choice
+          explains it — Listen on the question card, the time left beside Confirm. */}
+      <div className="flex flex-wrap items-center gap-3 max-lg:contents">
+        <p id={instructionId} className="min-w-[9em] flex-1 font-medium text-muted-foreground max-lg:sr-only">
           {INSTRUCTION}
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 max-lg:hidden">
           {timer}
           <ListenButton source="question" chunks={chunks} what="the question" />
         </div>
@@ -81,7 +82,7 @@ function AnswerChoices({
             edge (AnswerOption, 2026-11-23) — 16px with larger text, as the tag grows with it.
             Each row as tall as its own taller answer (2026-11-23): two answers side by side
             stay level, but one long answer no longer makes every row as tall as it is. */}
-        <div className="grid gap-3 large-text:gap-y-4 md:standard-text:grid-cols-2 h-short:lg:gap-x-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 max-sm:gap-2.5 large-text:gap-y-4 md:standard-text:grid-cols-2 h-short:lg:gap-x-2">
           {question.options.map((option, index) => (
             <AnswerOption
               key={option.id}
@@ -105,16 +106,19 @@ function AnswerChoices({
       {/* Never silently disabled: pressing it without a choice explains why, without
           growing the screen (2026-11-23): beside the button on its row; on a phone, where
           the button takes the row, as a tag on its top edge (as "Selected" on an answer).
-          The alert takes no room until it says something. */}
-      <div className="relative flex items-center gap-3">
-        <Button size="touch" className="w-full shrink-0 sm:w-auto" onClick={confirm}>
+          The alert takes no room until it says something.
+          Phones (mobile review, 2026-11-25): under the button, on its own cream strip across
+          the row, clear of the finger that pressed it (the button moves up a little). */}
+      <StickyAction>
+      <div className="relative flex items-center gap-3 max-sm:flex-wrap max-sm:gap-y-0">
+        <Button size="touch" className="w-full shrink-0 max-sm:h-12 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1 sm:w-auto" onClick={confirm}>
           {QUESTION_TEXT.confirm}
         </Button>
-        <div role="alert" className="min-w-0 sm:flex-1">
+        <div role="alert" className="min-w-0 max-sm:order-last max-sm:basis-full sm:flex-1">
           {missingAttempts > 0 && (
             <p
               key={missingAttempts}
-              className="absolute top-0 left-4 flex -translate-y-[40%] items-center gap-1.5 rounded-full border-2 border-learning-border bg-card px-2.5 leading-tight font-semibold whitespace-nowrap text-learning sm:static sm:translate-y-0 sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:whitespace-normal"
+              className="absolute top-0 left-4 flex -translate-y-[40%] items-center gap-1.5 rounded-full border-2 border-learning-border bg-card px-2.5 leading-tight font-semibold whitespace-nowrap text-learning max-sm:static max-sm:mt-2 max-sm:translate-y-0 max-sm:justify-center max-sm:rounded-xl max-sm:bg-learning-surface max-sm:py-2 max-sm:whitespace-normal sm:static sm:translate-y-0 sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:whitespace-normal"
             >
               <Info aria-hidden="true" className="size-5 shrink-0" />
               {QUESTION_TEXT.chooseFirst}
@@ -122,6 +126,7 @@ function AnswerChoices({
           )}
         </div>
       </div>
+      </StickyAction>
     </div>
   )
 }

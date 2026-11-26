@@ -39,6 +39,9 @@ type TriviaPieceReviewProps = {
   // Controlled by the list: one piece open at a time.
   open: boolean
   onToggle: () => void
+  // Large screens, in a two-column grid (Single Player result): the piece is its heading's
+  // card, and its questions a card of their own under the row, across both columns.
+  split?: boolean
 }
 
 // The piece's state on the result, in words: complete with a tick and "Complete";
@@ -49,6 +52,10 @@ const STATUS_STYLES: Record<TriviaPieceState, string> = {
   'in-progress': 'text-foreground',
   locked: 'text-muted-foreground',
 }
+
+// `split`, large screens: the li is no box of its own (display: contents), so its heading
+// and its questions are the grid's items, each drawn as the piece's card.
+const SPLIT_CARD = 'lg:rounded-xl lg:border-2 lg:border-l-8 lg:border-ink lg:bg-card lg:[border-left-color:var(--cat)]'
 
 // A Kit piece on the result, and the entry to its questions: the piece is an accordion
 // button (inside a heading, so screen readers can jump between pieces); the questions are
@@ -62,6 +69,7 @@ function TriviaPieceReview({
   headingLevel = 3,
   open,
   onToggle,
+  split = false,
 }: TriviaPieceReviewProps) {
   const Heading = headingLevel === 3 ? 'h3' : 'h4'
   const panelId = useId()
@@ -78,23 +86,30 @@ function TriviaPieceReview({
     <li
       style={{ '--i': index } as CSSProperties}
       data-category={category.id}
-      className="trivia-piece-in trivia-review-piece trivia-cat flex flex-col rounded-xl border-2 border-l-8 border-ink bg-card"
+      className={cn(
+        'trivia-piece-in trivia-review-piece trivia-cat flex flex-col rounded-xl border-2 border-l-8 border-ink bg-card',
+        split && 'trivia-review-split lg:contents',
+      )}
     >
-      <Heading>
+      <Heading className={cn(split && SPLIT_CARD)}>
         <button
           ref={buttonRef}
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={onToggle}
-          className="flex min-h-16 w-full items-center gap-3 rounded-lg p-3 text-left hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          // Phones (2026-11-25): a lower row, a smaller icon.
+          className={cn(
+            'flex min-h-16 w-full items-center gap-3 rounded-lg p-3 text-left max-sm:min-h-12 max-sm:gap-2.5 max-sm:px-2.5 max-sm:py-1.5 hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            split && 'lg:h-full',
+          )}
         >
           <span
             aria-hidden="true"
             data-state={piece.state}
-            className="trivia-kit-icon relative grid size-11 shrink-0 place-items-center rounded-full"
+            className="trivia-kit-icon relative grid size-11 shrink-0 place-items-center rounded-full max-sm:size-9"
           >
-            <Icon className="relative size-6" strokeWidth={2.25} />
+            <Icon className="relative size-6 max-sm:size-5" strokeWidth={2.25} />
             {piece.state === 'complete' && (
               <span className="absolute -right-1 -bottom-1 grid size-4.5 place-items-center rounded-full border border-reward-border bg-reward text-foreground">
                 <Check className="size-3" strokeWidth={4} />
@@ -102,9 +117,9 @@ function TriviaPieceReview({
             )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-semibold [overflow-wrap:anywhere]">{category.name}</span>
+            <span className="font-semibold [overflow-wrap:anywhere] max-sm:leading-snug">{category.name}</span>
             {/* The state is said by the tick and the words, not by the gold alone. */}
-            <span className={cn('inline-flex items-center gap-1 font-semibold', STATUS_STYLES[piece.state])}>
+            <span className={cn('inline-flex items-center gap-1 font-semibold max-sm:text-[0.9375rem] max-sm:leading-snug', STATUS_STYLES[piece.state])}>
               {piece.state === 'complete' && <CircleCheckBig aria-hidden="true" className="size-4 shrink-0" />}
               {pieceProgressText(piece)}
             </span>
@@ -116,7 +131,7 @@ function TriviaPieceReview({
         </button>
       </Heading>
       {open && (
-        <div id={panelId} className="border-t border-border p-3">
+        <div id={panelId} className={cn('border-t border-border p-3', split && `lg:col-span-2 ${SPLIT_CARD}`)}>
           <PieceQuestions stats={stats} questions={questions} />
         </div>
       )}

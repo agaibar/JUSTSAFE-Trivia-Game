@@ -116,6 +116,14 @@ export function encouragement({ correct, answered }: { correct: number; answered
   return `${CHANCE_TO_LEARN} Play again to keep growing your climate knowledge.`
 }
 
+// Phones and tablets (2026-11-25): one sentence under the result, never two.
+export function encouragementShort(score: { correct: number; answered: number }): string {
+  const { correct, answered } = score
+  if (answered > 0 && correct === answered) return 'Excellent! Every answer correct.'
+  if (correct * 2 >= answered) return 'Well done! Strong climate knowledge.'
+  return CHANCE_TO_LEARN
+}
+
 export const categoryResultText = ({ correct, total }: { correct: number; total: number }) =>
   `${correct} correct of ${total}`
 

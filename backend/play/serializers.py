@@ -11,7 +11,7 @@ from rest_framework import serializers
 from games.models import Difficulty, GameType
 from play import content, rooms
 from play.models import MAX_SEATS, MIN_SEATS, NAME_MAX_LENGTH, DeadlineKind, Room
-from play.rules import trivia_game
+from play.rules import games, quiz_game, trivia_game
 from play.rules.names import display_labels
 
 TIME_PER_QUESTION = [30, 40, 50, 60]
@@ -143,12 +143,87 @@ def _next_player_id(room: Room, state: dict) -> int | None:
     """
     if state['phase'] != 'feedback':
         return None
+    if games.is_quiz(state):
+        # The Quiz: the next turn still to be played (none after the last one).
+        after = games.after_feedback(state, rooms.active_flags(room, state))
+        return None if after['phase'] != 'question' else int(games.current_player_id(after))
     # CONTINUE after an answer needs no content and no randomness.
     after = trivia_game.transition(state, {'type': 'CONTINUE'}, [], None)
     if after['phase'] != 'roll':
         return None
     index = trivia_game.next_active_index(after['playerIndex'], rooms.active_flags(room, after))
     return int(after['config']['players'][after['playerIndex'] if index is None else index]['id'])
+
+
+def _answers(state: dict) -> list[dict]:
+    return [
+        {
+            'player_id': int(a['playerId']),
+            'question_id': a['questionId'],
+            'category_id': a['categoryId'],
+            'selected_option_id': a['selectedOptionId'],
+            'is_correct': a['isCorrect'],
+            'timed_out': bool(a.get('timedOut')),
+            'final': bool(a.get('final')),
+        }
+        for a in state['answers']
+    ]
+
+
+def _start(room: Room) -> dict:
+    """
+    When the game started and when its own time begins, after the draw of the order (the
+    same moment on every device: their countdown ends then), and that order.
+    """
+    started = room.started_at
+    return {
+        'started_at': iso(started),
+        'starts_at': iso(started + rooms.START_INTRO) if started else None,
+        'turn_order': [int(i) for i in games.turn_order(room.state)],
+    }
+
+
+def _quiz_snapshot(room: Room, state: dict) -> dict:
+    """The Quiz by turns (C5) as every device sees it; the same rules as game_snapshot."""
+    phase = state['phase']
+    config = state['config']
+    current_id = games.question_id(state) if phase in ('question', 'feedback') else None
+    current = content.question(current_id)
+    answered = dict.fromkeys(a['questionId'] for a in state['answers'])
+    if phase == 'question':
+        answered.pop(current_id, None)
+    asked = [q for q in map(content.question, answered) if q is not None]
+    # Every planned question's category (never its content): the Kit's pieces count them.
+    planned = sorted({qid for ids in state['questionIdsByPlayer'].values() for qid in ids})
+    categories = {qid: q['categoryId'] for qid in planned if (q := content.question(qid)) is not None}
+    turn = state.get('turn') or {}
+    return {
+        'game_type': 'quiz',
+        'phase': phase,
+        'turn_index': state['turnIndex'],
+        'players': [{'id': int(p['id']), 'name': p['name']} for p in config['players']],
+        'active_player_id': int(games.current_player_id(state)),
+        'first_player_index': config.get('firstPlayerIndex', 0),
+        'questions_per_player': config['questionsPerPlayer'],
+        'question_number': quiz_game.question_number(state),
+        'last_turn': quiz_game.is_last_turn(state),
+        'category_ids': config['categoryIds'],
+        'difficulty': config['difficulty'],
+        'time_per_question': room.config.get('time_per_question'),
+        'question_ids_by_player': {int(k): v for k, v in state['questionIdsByPlayer'].items()},
+        'plan_categories': categories,
+        'deadline_at': iso(room.deadline_at) if phase == 'question' else None,
+        'continue_at': iso(room.deadline_at)
+        if phase == 'feedback' and room.deadline_kind == DeadlineKind.FEEDBACK
+        else None,
+        'selected_option_id': turn.get('selectedOptionId') if phase == 'question' else None,
+        'winner_id': None,
+        'next_player_id': _next_player_id(room, state),
+        'answers': _answers(state),
+        'question': None if current is None else _open(current) if phase == 'question' else current,
+        'asked': asked,
+        **_start(room),
+    }
 
 
 def game_snapshot(room: Room) -> dict | None:
@@ -161,6 +236,8 @@ def game_snapshot(room: Room) -> dict | None:
     state = room.state
     if not state or 'config' not in state:
         return None
+    if games.is_quiz(state):
+        return _quiz_snapshot(room, state)
     turn = state.get('turn') or {}
     phase = state['phase']
     current_id = turn.get('questionId')
@@ -172,6 +249,7 @@ def game_snapshot(room: Room) -> dict | None:
         answered.pop(current_id, None)
     asked = [q for q in map(content.question, answered) if q is not None]
     return {
+        'game_type': 'trivia',
         'phase': phase,
         'turn_index': state['turnIndex'],
         'player_index': state['playerIndex'],
@@ -199,20 +277,10 @@ def game_snapshot(room: Room) -> dict | None:
         'winner_id': int(state['winnerId']) if state.get('winnerId') else None,
         # Learning state only: who plays after Continue (see _next_player_id).
         'next_player_id': _next_player_id(room, state),
-        'answers': [
-            {
-                'player_id': int(a['playerId']),
-                'question_id': a['questionId'],
-                'category_id': a['categoryId'],
-                'selected_option_id': a['selectedOptionId'],
-                'is_correct': a['isCorrect'],
-                'timed_out': bool(a.get('timedOut')),
-                'final': bool(a.get('final')),
-            }
-            for a in state['answers']
-        ],
+        'answers': _answers(state),
         'question': None if current is None else _open(current) if phase == 'question' else current,
         'asked': asked,
+        **_start(room),
     }
 
 

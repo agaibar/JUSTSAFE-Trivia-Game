@@ -37,7 +37,7 @@ function AnswerOption({ letter, children, choice, result, compact = false }: Ans
         aria-hidden="true"
         className={cn(
           // V5.2: a round ink key, filled once chosen.
-          'grid size-10 shrink-0 place-items-center rounded-full border-2 text-lg font-black transition-colors',
+          'grid size-10 shrink-0 place-items-center rounded-full border-2 text-lg font-black transition-colors max-sm:size-9',
           !result && selected && 'border-primary bg-primary text-primary-foreground',
           !result &&
             !selected &&
@@ -49,7 +49,8 @@ function AnswerOption({ letter, children, choice, result, compact = false }: Ans
       >
         {letter}
       </span>
-      <span>
+      {/* A very long word never runs out of the tile (no sideways scroll on a phone). */}
+      <span className="min-w-0 [overflow-wrap:anywhere]">
         <span className="sr-only">{letter}: </span>
         {children}
       </span>
@@ -60,7 +61,10 @@ function AnswerOption({ letter, children, choice, result, compact = false }: Ans
     // 56px on short windows, 64px where there is height (never under the 44px minimum).
     // An answer on two lines: snug lines, the same size (2026-11-20). A short desktop
     // window (under 50rem high): 48px (2026-11-20).
-    'flex h-full min-h-14 w-full items-center gap-4 rounded-xl border-2 px-4 py-2.5 text-left text-lg leading-snug font-semibold h-tall:min-h-16 h-tall:py-3 h-short:lg:min-h-12 h-short:lg:py-2'
+    'flex h-full min-h-14 w-full items-center gap-4 rounded-xl border-2 px-4 py-2.5 text-left text-lg leading-snug font-semibold h-tall:min-h-16 h-tall:py-3 h-short:lg:min-h-12 h-short:lg:py-2' +
+    // Phones (mobile review, 2026-11-24): less air around the answer, never a smaller
+    // answer — the same 18px text, a 48px target.
+    ' max-sm:min-h-12 max-sm:gap-3 max-sm:px-3 max-sm:py-1.5 max-sm:h-tall:min-h-12 max-sm:h-tall:py-1.5'
 
   // Result (the learning state's recap): "✓ Your answer" / "Correct answer" is a tag on
   // the tile's top edge, as "Selected" (2026-11-23), not a line of its own, so the answer
@@ -79,12 +83,15 @@ function AnswerOption({ letter, children, choice, result, compact = false }: Ans
       >
         <span
           className={cn(
-            'absolute top-0 right-4 inline-flex -translate-y-1/2 items-center gap-1 rounded-full border-2 bg-card px-2 text-sm leading-tight font-bold',
+            // One line: a long name ("Luis Alejandro's answer") ends in "…" inside the tile.
+            'absolute top-0 right-4 inline-flex max-w-[calc(100%-2rem)] -translate-y-1/2 items-center gap-1 rounded-full border-2 bg-card px-2 text-sm leading-tight font-bold whitespace-nowrap',
             result.tone === 'correct' ? 'border-success-border text-success' : 'border-learning-border text-learning',
           )}
         >
           {result.tone === 'correct' && <Check aria-hidden="true" className="size-4 shrink-0" />}
-          {result.label}
+          <span className="min-w-0 truncate" title={result.label}>
+            {result.label}
+          </span>
           <span className="sr-only">: </span>
         </span>
         {content}
@@ -115,6 +122,8 @@ function AnswerOption({ letter, children, choice, result, compact = false }: Ans
       />
       {content}
       {/* The radio's checked state is what assistive technology announces. */}
+      {/* Every device of a room shows the same tag on the same answer (QuestionView's
+          WatchedChoices, 2026-11-26). */}
       {selected && (
         <span
           aria-hidden="true"

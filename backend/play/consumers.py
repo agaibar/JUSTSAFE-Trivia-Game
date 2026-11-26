@@ -191,10 +191,18 @@ class RoomConsumer(AsyncJsonWebsocketConsumer):
             return
         await self.send_json({'type': 'ack', 'request_id': request_id, 'server_time': server_time()})
 
+    def identify_as_account(self, code, token, channel_name, now):
+        """rooms.identify with this socket's signed-in account (from the session cookie),
+        read in the worker thread: a token given to an account works only while signed in
+        to it (2026-11-26)."""
+        user = self.scope.get('user')
+        account = user if user is not None and user.is_authenticated else None
+        return rooms.identify(code, token, channel_name, now, user=account)
+
     async def identify(self, token):
         if self.participant_id is not None:
             return
-        found, (change, me) = await run(rooms.identify, self.code, token, self.channel_name)
+        found, (change, me) = await run(self.identify_as_account, self.code, token, self.channel_name)
         self.participant_id = me.pk
         self.token = token
         self.identify_timer.cancel()
@@ -216,7 +224,7 @@ class RoomConsumer(AsyncJsonWebsocketConsumer):
             await self.announce(change)
             return True
         try:
-            found, (change, me) = await run(rooms.identify, self.code, self.token, self.channel_name)
+            found, (change, me) = await run(self.identify_as_account, self.code, self.token, self.channel_name)
         except rooms.RoomError as error:
             self.participant_id = None
             await self.channel_layer.group_discard(group_name(self.code), self.channel_name)

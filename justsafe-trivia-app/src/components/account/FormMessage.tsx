@@ -15,7 +15,7 @@ const FormMessage = forwardRef<HTMLParagraphElement, FormMessageProps>(function 
       tabIndex={-1}
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-2 rounded-xl border-2 px-4 py-3 text-base font-semibold outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        'flex items-start gap-2 rounded-xl border-2 px-4 py-3 text-base font-semibold max-sm:px-3 max-sm:py-2 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
         tone === 'error'
           ? 'border-destructive/50 bg-destructive/5 text-destructive'
           : 'border-success-border bg-success-surface text-success',

@@ -13,6 +13,9 @@ export type SliderStep<T extends string> = {
 type StepSliderProps<T extends string> = {
   label: string
   hint?: string
+  // The hint for screen readers only on phones (the set-ups' time, mobile review
+  // 2026-11-24): the slider and its marks say it.
+  hintPhoneHidden?: boolean
   steps: SliderStep<T>[]
   value: T
   onChange: (value: T) => void
@@ -38,7 +41,7 @@ function StepSlider<T extends string>(props: StepSliderProps<T>) {
   return mode === 'buttons' ? <StepButtons {...props} /> : <Slider {...props} />
 }
 
-function Slider<T extends string>({ label, hint, steps, value, onChange, start, end }: StepSliderProps<T>) {
+function Slider<T extends string>({ label, hint, hintPhoneHidden, steps, value, onChange, start, end }: StepSliderProps<T>) {
   const id = useId()
   const hintId = `${id}-hint`
   const index = Math.max(
@@ -59,7 +62,7 @@ function Slider<T extends string>({ label, hint, steps, value, onChange, start, 
         </span>
       </div>
       {hint && (
-        <p id={hintId} className="text-base text-muted-foreground">
+        <p id={hintId} className={cn('text-base text-muted-foreground', hintPhoneHidden && 'max-sm:sr-only')}>
           {hint}
         </p>
       )}

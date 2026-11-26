@@ -46,7 +46,10 @@ function TriviaGameComplete({ open, firstName, categories, onSeeResults, onClose
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="trivia-complete-overlay fixed inset-0 z-40 bg-foreground/65 backdrop-blur-sm" />
+        {/* Phones and tablets (mobile review, 2026-11-25): no frosted veil — softening the whole
+            game (its illustrated world included) as the dialog arrives made its first frames
+            stutter on a phone; the dark veil alone sets it apart. */}
+        <Dialog.Overlay className="trivia-complete-overlay fixed inset-0 z-40 bg-foreground/65 backdrop-blur-sm max-lg:backdrop-blur-none" />
         <Dialog.Content
           onOpenAutoFocus={(event) => {
             event.preventDefault()

@@ -63,6 +63,7 @@ function ExplanationDialog({
         </>
       }
       size="reading"
+      titleBelowOnPhones
       backLabel={LEARNING_TEXT.backToQuestion}
       onBack={() => onOpenChange(false)}
       headerAction={
@@ -73,8 +74,12 @@ function ExplanationDialog({
         />
       }
       style={categoryTone(category)}
-      headerClassName="border-b-4 border-(--cat) bg-card"
-      bodyClassName="bg-(--cat-pale) bg-[radial-gradient(var(--cat-light)_1.5px,transparent_1.75px)] bg-size-[20px_20px]"
+      // Phones (mobile review, 2026-11-25): a white row for Back and Listen only; under its
+      // line in the category's colour, the category's badge on one line across the panel,
+      // already on the category's surface, where the explanation goes on.
+      headerClassName="border-b-4 border-(--cat) bg-card max-sm:border-b-0 max-sm:pb-0"
+      titleClassName="max-sm:-mx-3 max-sm:basis-[calc(100%+1.5rem)] max-sm:border-t-4 max-sm:border-(--cat) max-sm:bg-(--cat-pale) max-sm:px-3 max-sm:pt-3 max-sm:pb-1"
+      bodyClassName="bg-(--cat-pale) bg-[radial-gradient(var(--cat-light)_1.5px,transparent_1.75px)] bg-size-[20px_20px] max-sm:pt-3"
     >
       <div className="mx-auto flex max-w-[70ch] flex-col gap-3">
         {/* The key message first, as on the result; the category's icon beside it on wider

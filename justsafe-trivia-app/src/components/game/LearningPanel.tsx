@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Backpack, BookOpen, ChevronRight, ShieldCheck } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { learningSpeech } from '@/accessibility/speechText'
@@ -7,10 +8,12 @@ import { afterCue } from '@/audio/cues'
 import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { waitingToContinueText } from '@/components/trivia/triviaText'
+import NameText from '@/components/game/NameText'
 import AnswerOption, { type AnswerResult } from '@/components/game/AnswerOption'
 import AutoContinueNote from '@/components/game/AutoContinueNote'
 import type { AutoContinue } from '@/components/game/autoContinueText'
 import ContentCard from '@/components/game/ContentCard'
+import StickyAction from '@/components/game/StickyAction'
 import FeedbackCallout from '@/components/game/FeedbackCallout'
 import ExplanationDialog from '@/components/game/ExplanationDialog'
 import KitReward, { type KitRewardContent } from '@/components/game/KitReward'
@@ -39,6 +42,8 @@ type LearningPanelProps = {
   verdict?: string
   // Overrides "Your answer", e.g. "Ana's answer" (several devices).
   answerLabel?: string
+  // The player's name in `verdict` (several devices): one line, the name gives way.
+  verdictName?: string
   // Several devices, on every device but the active player's: their name, waited for
   // instead of the Next button.
   waitingFor?: string
@@ -49,6 +54,10 @@ type LearningPanelProps = {
   // false: not read automatically when it appears (the end-of-game celebration is read over
   // it); it is read when that closes ("Back to the explanation").
   readOnOpen?: boolean
+  // Phones and tablets (mobile review, 2026-11-25): a place on the question card's
+  // category row (QuestionView) where Listen goes, at the category's right, as on the
+  // question — instead of the verdict's row. Absent: on the verdict's row.
+  listenSlot?: HTMLElement | null
   onNext: () => void
 }
 
@@ -72,10 +81,12 @@ function LearningPanel({
   nextLabel = LEARNING_TEXT.nextQuestion,
   verdict: verdictText,
   answerLabel = LEARNING_TEXT.yourAnswer,
+  verdictName,
   waitingFor,
   autoContinue,
   readingDelayMs,
   readOnOpen = true,
+  listenSlot,
   onNext,
 }: LearningPanelProps) {
   const nextRef = useRef<HTMLButtonElement>(null)
@@ -155,11 +166,22 @@ function LearningPanel({
               id="verdict"
               ref={verdictRef}
               tabIndex={-1}
-              className="text-2xl font-black tracking-tight outline-none sm:text-3xl"
+              className="min-w-0 max-w-full text-2xl font-black tracking-tight outline-none max-sm:text-xl sm:text-3xl"
             >
-              {verdict}
+              {verdictName && verdict ? <NameText text={verdict} name={verdictName} /> : verdict}
             </h2>
             {progress && <p className="font-medium text-foreground">{progress}</p>}
+            {/* Phones and tablets (mobile review, 2026-11-24/25): Listen — it reads the whole
+                result and what to learn — at the category's right on the question card when
+                there is one (listenSlot); otherwise at the verdict's right, inside the card's
+                own height, so Remember's row is only its label. */}
+            {listenSlot ? (
+              createPortal(<ListenButton source="feedback" compact chunks={chunks} what="the result and what to learn" />, listenSlot)
+            ) : (
+              <div className="-my-1.5 ml-auto shrink-0 self-center lg:hidden">
+                <ListenButton source="feedback" compact chunks={chunks} what="the result and what to learn" />
+              </div>
+            )}
           </div>
         </FeedbackCallout>
       </div>
@@ -167,7 +189,7 @@ function LearningPanel({
       <ul
         ref={recapRef}
         // A little room above (pt-1.5) for the first answer's tag on its top edge.
-        className={cn('flex flex-col gap-3 pt-1.5 @3xl:col-start-1 @3xl:row-start-2', !reward && '@3xl:row-span-3')}
+        className={cn('flex flex-col gap-3 pt-1.5 max-sm:gap-2.5 @3xl:col-start-1 @3xl:row-start-2', !reward && '@3xl:row-span-3')}
       >
         {recap
           .filter((item) => item.index >= 0)
@@ -190,16 +212,19 @@ function LearningPanel({
           plainLabel
           label={
             <>
-              <h2 className="eyebrow text-muted-foreground">{LEARNING_TEXT.remember}</h2>
-              <div className="-my-2 ml-auto">
-                <ListenButton source="feedback" chunks={chunks} what="the result and what to learn" />
+              <h2 className="eyebrow text-muted-foreground max-lg:flex max-lg:min-h-9 max-lg:items-center">{LEARNING_TEXT.remember}</h2>
+              <div className="-my-2 ml-auto max-lg:hidden">
+                {/* Phones and tablets: on the verdict's row instead (see above). */}
+                <span className="contents max-lg:hidden">
+                  <ListenButton source="feedback" chunks={chunks} what="the result and what to learn" />
+                </span>
               </div>
             </>
           }
         >
           {/* In two columns, one step smaller (2026-11-20): still the largest text of the
               learning state, and the explanation beside it stays whole in the window. */}
-          <p className="text-xl leading-snug font-bold sm:text-2xl @3xl:text-xl">
+          <p className="text-xl leading-snug font-bold max-sm:text-lg sm:text-2xl @3xl:text-xl">
             {question.feedback.takeaway}
           </p>
           {/* Opens the full explanation (a dialog): a 44px target at the card's left, under
@@ -209,7 +234,10 @@ function LearningPanel({
             type="button"
             aria-haspopup="dialog"
             onClick={() => setExplanationOpen(true)}
-            className="group -my-1 inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border-2 border-ochre bg-ochre-surface px-3.5 font-semibold text-ink transition-colors hover:border-reward-border hover:bg-ochre/25 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            // Phones and tablets (mobile review, 2026-11-24): at the card's top right, on
+            // Remember's row (still after the key message for screen readers and the keyboard),
+            // so the card is only as tall as its message.
+            className="group -my-1 inline-flex min-h-11 items-center gap-1.5 self-start max-lg:absolute max-lg:top-[clamp(0.25rem,0.8svh,0.625rem)] max-lg:right-[clamp(0.5rem,1.5svh,1rem)] max-lg:my-0 rounded-full border-2 border-ochre bg-ochre-surface px-3.5 font-semibold text-ink transition-colors hover:border-reward-border hover:bg-ochre/25 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <BookOpen aria-hidden="true" className="size-5 text-ochre-foreground" />
             {LEARNING_TEXT.readMore}
@@ -241,11 +269,15 @@ function LearningPanel({
           of the explanation. When
           the game goes on by itself (switched off for the MVP), the note sits to its left.
           Staying removes the note: the focus goes to Next. */}
-      <div className="flex flex-col gap-2 sm:flex-row-reverse sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-3 @3xl:col-start-2 @3xl:row-start-4">
+      <StickyAction className="@3xl:col-start-2 @3xl:row-start-4">
+      <div className="flex flex-col gap-2 sm:flex-row-reverse sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-3">
         {waitingFor ? (
-          <p className="text-lg font-semibold text-muted-foreground">{waitingToContinueText(waitingFor)}</p>
+          // One line: a long name gives way ("…"), never the card's height (2026-11-25).
+          <p className="min-w-0 text-lg font-semibold text-muted-foreground max-sm:text-base">
+            <NameText text={waitingToContinueText(waitingFor)} name={waitingFor} />
+          </p>
         ) : (
-          <Button ref={nextRef} size="touch" className="w-full shrink-0 sm:w-auto" onClick={onNext}>
+          <Button ref={nextRef} size="touch" className="w-full shrink-0 max-sm:h-12 sm:w-auto" onClick={onNext}>
             {isLastQuestion ? LEARNING_TEXT.seeResults : nextLabel}
           </Button>
         )}
@@ -255,6 +287,7 @@ function LearningPanel({
           </div>
         )}
       </div>
+      </StickyAction>
     </section>
   )
 }

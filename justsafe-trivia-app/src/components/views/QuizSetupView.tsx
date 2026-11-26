@@ -5,12 +5,13 @@ import OptionGroup from '@/components/accessibility/OptionGroup'
 import TimeSlider from '@/components/quiz/TimeSlider'
 import GameModePicker, { type SetupGameMode } from '@/components/game/GameModePicker'
 import PreGameView from '@/components/game/PreGameView'
+import GameStartIntro from '@/components/multiplayer/GameStartIntro'
 import { preGameContent } from '@/components/game/preGameText'
 import { INLINE_HINT } from '@/components/accessibility/inlineHint'
 import CategoryChoice from '@/components/quiz/CategoryChoice'
 import DifficultyChoice from '@/components/quiz/DifficultyChoice'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
-import { initialPlayerNames, NAME_MAX_LENGTH, PLAYER_ONE_SAVED, withAccountName } from '@/components/quiz/playerNames'
+import { initialPlayerNames, NAME_MAX_LENGTH, withAccountName } from '@/components/quiz/playerNames'
 import {
   availabilityMessage,
   defaultPlayerName,
@@ -27,6 +28,7 @@ import {
   triviaAvailabilityMessage,
   triviaSummaryLines,
 } from '@/components/trivia/triviaText'
+import StickyAction from '@/components/game/StickyAction'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { estimateQuizMinutes } from '@/core/quiz/duration'
@@ -65,7 +67,6 @@ type QuizSetupViewProps = {
   // Signed in: the account's display name, suggested for Player 1 (still editable); the
   // game is saved to that account.
   accountName?: string
-  signedIn?: boolean
 }
 
 const MULTIPLAYER_COUNTS = Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => String(i + 2))
@@ -116,7 +117,6 @@ function QuizSetupView({
   onStartTrivia,
   onBack,
   accountName,
-  signedIn = false,
 }: QuizSetupViewProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const problemRef = useRef<HTMLParagraphElement>(null)
@@ -217,8 +217,13 @@ function QuizSetupView({
     if (trivia) onStartTrivia?.(triviaConfig)
     else onStart(config)
   }
+  // Several players (2026-11-26): Start game first draws the order, in a modal over the
+  // pre-game screen (the same draw as on several devices), then the game starts by itself.
+  // The order shown is the one the game plays (firstPlayerIndex, drawn on Start).
+  const [drawing, setDrawing] = useState(false)
   const backToSetup = () => {
     setReady(false)
+    setDrawing(false)
     // Focus returns to the Start that opened the pre-game screen.
     requestAnimationFrame(() => startRef.current?.focus())
   }
@@ -236,11 +241,23 @@ function QuizSetupView({
           categories: categories.filter((c) => categoryIds.includes(c.id)).map((c) => c.name),
           totalCategories: categories.length,
         })}
-        // In the order they will play (the first one drawn at the top).
-        players={turnOrder(config.players, config.firstPlayerIndex)}
+        // Who plays, in the set-up's order: the order of play is revealed by the draw.
+        players={config.players}
         summary={[summary.main, timeLabel(time)]}
-        onStart={startGame}
+        onStart={multiplayer ? () => setDrawing(true) : startGame}
         onBack={backToSetup}
+      />
+    )}
+    {ready && drawing && (
+      <GameStartIntro
+        order={turnOrder(config.players, config.firstPlayerIndex).map((p) => ({
+          id: p.id,
+          name: p.name,
+          color: p.color ?? 'blue',
+        }))}
+        startsAt={null}
+        clockOffset={0}
+        onDone={startGame}
       />
     )}
     {/* Phones: one column. Desktop: the options on the left, "Your game" with Start on the
@@ -252,26 +269,29 @@ function QuizSetupView({
       aria-labelledby="setup-title"
       // From 1280px "Your game" is a little narrower (16rem), for the options' three columns.
       className={cn(
-        'mx-auto flex w-full max-w-7xl flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8 lg:gap-y-4 xl:grid-cols-[minmax(0,1fr)_16rem]',
+        'mx-auto flex w-full max-w-7xl flex-col gap-6 max-lg:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8 lg:gap-y-4 xl:grid-cols-[minmax(0,1fr)_16rem]',
         rowGap,
       )}
     >
       {/* Large screens: Back on the title's row, over the options only: "Your game" starts
           at the top of its column (2026-11-20). */}
-      <div className="flex flex-col items-start gap-4 lg:col-start-1 lg:flex-row lg:items-center lg:gap-5">
+      {/* Phones and tablets (mobile review, 2026-11-24): Back on the title's row too; the
+          line under the title for screen readers only on phones (the choices say it). */}
+      <div className="flex flex-col items-start gap-4 max-lg:flex-row max-lg:items-center max-lg:gap-3 lg:col-start-1 lg:flex-row lg:items-center lg:gap-5">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
           {COMMON_TEXT.back}
         </Button>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-baseline lg:gap-x-3 lg:flex-wrap lg:gap-y-0.5">
-          <h1 id="setup-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
+        <div className="flex flex-col gap-4 max-lg:min-w-0 max-sm:gap-0 sm:max-lg:gap-1 lg:flex-row lg:items-baseline lg:gap-x-3 lg:flex-wrap lg:gap-y-0.5">
+          <h1 id="setup-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none max-sm:leading-tight sm:text-3xl">
             {multiplayer ? SETUP_TEXT.oneDevice : SETUP_TEXT.singlePlayer}
           </h1>
-          <p className="text-muted-foreground">{multiplayer ? SETUP_TEXT.introOneDevice : SETUP_TEXT.intro}</p>
+          <p className="text-muted-foreground max-sm:sr-only">{multiplayer ? SETUP_TEXT.introOneDevice : SETUP_TEXT.intro}</p>
         </div>
       </div>
 
-      <div className={cn('flex min-w-0 flex-col gap-6 lg:col-start-1 lg:gap-4', rowGap)}>
+      {/* Phones, the Quiz (2026-11-25): its longer list of options a little closer together. */}
+      <div className={cn('flex min-w-0 flex-col gap-6 max-lg:gap-4 lg:col-start-1 lg:gap-4', !trivia && 'max-sm:gap-3', rowGap)}>
         {/* One device: a little more air under the game mode (its selected card has a hard
             shadow), taken from above the categories, which follow the slider's marks
             (2026-11-23). */}
@@ -298,7 +318,8 @@ function QuizSetupView({
             Trivia in Single Player keeps its two columns: difficulty and time. */}
         <div
           className={cn(
-            'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-4',
+            'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-lg:gap-4 lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-4',
+            !trivia && 'max-sm:gap-3',
             rowGap,
             (multiplayer || !trivia) &&
               'xl:standard-text:grid-cols-[minmax(12rem,0.8fr)_minmax(20.5rem,1fr)_minmax(20.5rem,1fr)] xl:standard-text:gap-x-6',
@@ -330,45 +351,40 @@ function QuizSetupView({
               <legend id="player-names-legend" className={cn('text-lg font-semibold', INLINE_HINT.legend)}>
                 {SETUP_TEXT.playerNames}
               </legend>
-              <p id="player-names-hint" className={cn('text-base text-muted-foreground', INLINE_HINT.hint)}>
+              {/* Phones (mobile review, 2026-11-24): for screen readers only (the pre-game says it). */}
+              <p id="player-names-hint" className={cn('text-base text-muted-foreground max-sm:sr-only', INLINE_HINT.hint)}>
                 {PLAYERS_HINT}
               </p>
               <div
                 className={cn(
                   // Name fields of a controlled width, not stretched: up to four in a row.
-                  'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2 lg:gap-x-4 xl:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] xl:gap-x-3',
+                  'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 max-sm:gap-2 max-lg:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] lg:grid-cols-2 lg:gap-x-4 xl:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] xl:gap-x-3',
                   INLINE_HINT.content,
                 )}
               >
                 {names.slice(0, playerCount).map((name, i) => {
-                  // Signed in: Player 1 is the account holder, whose results are saved.
-                  const holderHint = i === 0 && signedIn
                   return (
                     <div key={i} className="flex flex-col gap-1">
                       {/* Large screens: the player's number beside their field (one row);
                           "Player 2 name" stays the field's name for screen readers. */}
-                      <label className="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
+                      {/* Phones and tablets too (mobile review, 2026-11-24): the number beside
+                          the field, one row per player. */}
+                      <label className="flex flex-col gap-1 max-lg:flex-row max-lg:items-center max-lg:gap-2 lg:flex-row lg:items-center lg:gap-2">
                         <span className="flex items-center gap-2 text-base">
                           <PlayerBadge number={i + 1} />
-                          <span className="lg:sr-only">{playerNameLabel(i + 1)}</span>
+                          <span className="max-lg:sr-only lg:sr-only">{playerNameLabel(i + 1)}</span>
                         </span>
                         <input
                           type="text"
                           value={name}
                           maxLength={NAME_MAX_LENGTH}
                           autoComplete="off"
-                          aria-describedby={holderHint ? 'player-1-account' : undefined}
                           onChange={(e) => setNames((prev) => prev.map((n, j) => (j === i ? e.target.value : n)))}
                           // A long name ends in an ellipsis while the field is not being
                           // typed in: never a letter cut in half (2026-11-20).
                           className="min-h-12 w-full min-w-0 rounded-xl border-2 border-input bg-card px-4 py-2 text-ellipsis outline-none lg:px-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         />
                       </label>
-                      {holderHint && (
-                        <p id="player-1-account" className="text-base text-muted-foreground">
-                          {PLAYER_ONE_SAVED}
-                        </p>
-                      )}
                     </div>
                   )
                 })}
@@ -421,15 +437,19 @@ function QuizSetupView({
 
       {/* Large screens: "Your game" starts level with the game mode (2026-11-23), beside the
           choices it sums up, not up against the title's row. */}
-      <div className="flex flex-col gap-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-2">
+      {/* Phones and tablets (mobile review, 2026-11-24): the game in one line and Start —
+          at the end of the choices, and at the window's foot while the choices are longer
+          than the window (StickyAction), so Start is always at hand. */}
+      <StickyAction className="flex flex-col gap-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-2">
         {/* A V5.2 game card: the game that will be played, and Start. */}
-        <div className="card-game flex flex-col gap-4 p-5">
-          <h2 className="eyebrow text-muted-foreground">{SETUP_TEXT.yourGame}</h2>
+        <div className="card-game flex flex-col gap-4 p-5 max-lg:flex-row max-lg:flex-wrap max-lg:items-center max-lg:gap-x-3 max-lg:gap-y-1 max-lg:p-3">
+          <h2 className="eyebrow text-muted-foreground max-lg:sr-only">{SETUP_TEXT.yourGame}</h2>
           {/* Live: screen readers hear every change of the configuration. */}
-          <div aria-live="polite" className="flex flex-col gap-1">
-            <p className="text-lg font-semibold">{summary.main}</p>
-            <p className="text-muted-foreground">{summary.detail}</p>
-            <p className="text-muted-foreground">{timeLabel(time)}</p>
+          <div aria-live="polite" className="flex flex-col gap-1 max-lg:min-w-0 max-lg:flex-1 max-lg:basis-40 max-lg:gap-0 max-sm:grow-[999]">
+            <p className="text-lg font-semibold max-lg:text-base max-lg:leading-snug">{summary.main}</p>
+            {/* Phones: the main line only (the choices are right above); all three are read. */}
+            <p className="text-muted-foreground max-lg:text-sm max-lg:leading-snug max-sm:sr-only">{summary.detail}</p>
+            <p className="text-muted-foreground max-lg:text-sm max-lg:leading-snug max-sm:sr-only">{timeLabel(time)}</p>
             {problem && (
               <p
                 ref={problemRef}
@@ -441,11 +461,13 @@ function QuizSetupView({
               </p>
             )}
           </div>
-          <Button ref={startRef} size="touch" className="w-full sm:w-auto sm:self-start" onClick={start}>
+          {/* Phones (2026-11-25): Start as wide as its words, so the game's line beside it has
+              the room to take three lines rather than four. */}
+          <Button ref={startRef} size="touch" className="w-full max-lg:h-12 max-lg:w-auto max-lg:flex-1 max-lg:basis-40 max-sm:flex-none max-sm:grow max-sm:basis-auto max-sm:px-5 sm:w-auto sm:self-start" onClick={start}>
             {trivia ? SETUP_TEXT.startTrivia : SETUP_TEXT.startQuiz}
           </Button>
         </div>
-      </div>
+      </StickyAction>
     </section>
     </>
   )

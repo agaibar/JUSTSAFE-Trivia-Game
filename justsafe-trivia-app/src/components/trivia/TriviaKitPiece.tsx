@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Check } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
-import { kitPieceLabel, PIECE_COMPLETE_SHORT, shortPieceProgress } from '@/components/trivia/triviaText'
+import { kitPieceLabel, shortPieceProgress } from '@/components/trivia/triviaText'
 import type { TriviaPiece, TriviaPieceState } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
 import type { Category } from '@/types/question'
@@ -111,10 +111,8 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight, active 
           <span className="flex items-center gap-1 text-sm leading-tight font-bold lg:gap-1.5 lg:text-base 2xl:text-lg">
             <Parts piece={piece} />
             {complete ? (
-              <>
-                <Check className="size-4 shrink-0 sm:hidden" strokeWidth={3} />
-                <span className="hidden sm:inline">{PIECE_COMPLETE_SHORT}</span>
-              </>
+              // The tick and the gold say it (2026-11-26): no word, so every name keeps one line.
+              <Check className="size-4 shrink-0" strokeWidth={3} />
             ) : (
               shortPieceProgress(piece)
             )}

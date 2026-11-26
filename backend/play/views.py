@@ -46,6 +46,7 @@ ERROR_TEXT = {
     'not_host': 'Only the host can do this.',
     'not_in_room': 'This player is no longer in the room.',
     'busy': 'Please try again.',
+    'account_in_room': 'This account is already in this game. Use another account or join as a guest.',
 }
 
 

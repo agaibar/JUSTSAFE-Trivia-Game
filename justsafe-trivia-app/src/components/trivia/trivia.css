@@ -592,12 +592,15 @@
   opacity: 0;
 }
 .trivia-die[data-result='choose'] .trivia-die-halo {
+  /* One corner each, as the four are placed everywhere (2026-11-26): top left Climate
+     Science, top right Extreme Weather, bottom right Disinformation, bottom left Climate
+     Justice (clockwise from the top left). */
   background: conic-gradient(
-    from -45deg,
+    from -90deg,
     var(--category-climate-science) 0 25%,
     var(--category-extreme-weather) 0 50%,
-    var(--category-climate-justice) 0 75%,
-    var(--category-disinformation) 0 100%
+    var(--category-disinformation) 0 75%,
+    var(--category-climate-justice) 0 100%
   );
   -webkit-mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0));
   mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0));
@@ -857,14 +860,42 @@
   }
 }
 
+/* "Choose" on phones and tablets (mobile review, 2026-11-24): the die has said "Choose";
+   while the categories are chosen it steps aside — small, at the left of the "Choose a
+   category" title (the title makes room for it) — so the four categories and Confirm get
+   the height. Still the same die, never unmounted (its result face stays). */
+@media (width < 64rem) {
+  .trivia-die-stage.trivia-die-choosing {
+    position: relative;
+  }
+  .trivia-die-stage.trivia-die-choosing .trivia-die-spot {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--m-card-pad) + 0.25rem);
+    left: calc(var(--m-card-pad) + 0.25rem);
+    padding: 0;
+  }
+  .trivia-die-choosing .trivia-die {
+    --die-size: 2.5rem;
+    margin: 0;
+  }
+  .trivia-die-choosing #choose-title {
+    padding-inline-start: 3.25rem;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+}
+
 /* --- End of the game: the celebration (TriviaGameComplete) ---
-   One short sequence (~1.4 s), then still: the panel arrives, the four complete pieces
-   gather around the Kit, the Kit lights up once, the message follows. No loops. */
+   One short sequence (~0.9 s, 2026-11-25: quicker, so it follows the winning answer at
+   once), then still: the panel arrives, the four complete pieces gather around the Kit,
+   the Kit lights up once, the message with them. No loops. */
 .trivia-complete-overlay {
-  animation: trivia-fade-in var(--motion-standard) var(--ease-out);
+  animation: trivia-fade-in 240ms var(--ease-out);
 }
 .trivia-complete {
-  animation: trivia-complete-in var(--motion-emphasis) var(--ease-out);
+  animation: trivia-complete-in var(--motion-standard) var(--ease-out);
 }
 /* Short screens: less air, so the message and both choices stay in view. */
 @media (max-height: 50rem) {
@@ -874,7 +905,8 @@
   .trivia-complete { row-gap: 0.75rem; padding-block: 1rem; }
 }
 .trivia-complete-text {
-  animation: trivia-screen-in var(--motion-emphasis) var(--ease-out) 650ms both;
+  /* With the Kit, almost at once (2026-11-25): waiting for it read as a lag. */
+  animation: trivia-screen-in var(--motion-standard) var(--ease-out) 120ms both;
 }
 
 .trivia-assembly {
@@ -912,30 +944,30 @@
   inset: -15%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(245 196 0 / 0.3), rgb(245 196 0 / 0));
-  animation: trivia-fade-in 900ms var(--ease-out) 500ms both;
+  animation: trivia-fade-in 750ms var(--ease-out) 350ms both;
 }
 /* The complete Kit (TriviaKitMap): its four pieces come together from the corners
    (Kit order: top left, top right, bottom right, bottom left), then the core lights up. */
 .trivia-assembly .trivia-kit-territory {
-  animation: trivia-piece-gather 600ms var(--ease-out) both;
+  animation: trivia-piece-gather 540ms var(--ease-out) both;
 }
-.trivia-assembly .trivia-kit-territory:nth-of-type(1) { --x: -1; --y: -1; animation-delay: 150ms; }
-.trivia-assembly .trivia-kit-territory:nth-of-type(2) { --x: 1; --y: -1; animation-delay: 240ms; }
-.trivia-assembly .trivia-kit-territory:nth-of-type(3) { --x: 1; --y: 1; animation-delay: 330ms; }
-.trivia-assembly .trivia-kit-territory:nth-of-type(4) { --x: -1; --y: 1; animation-delay: 420ms; }
+.trivia-assembly .trivia-kit-territory:nth-of-type(1) { --x: -1; --y: -1; animation-delay: 90ms; }
+.trivia-assembly .trivia-kit-territory:nth-of-type(2) { --x: 1; --y: -1; animation-delay: 170ms; }
+.trivia-assembly .trivia-kit-territory:nth-of-type(3) { --x: 1; --y: 1; animation-delay: 250ms; }
+.trivia-assembly .trivia-kit-territory:nth-of-type(4) { --x: -1; --y: 1; animation-delay: 330ms; }
 .trivia-assembly .trivia-kit-highlight {
   /* The pieces' highlights (drawn after them) light up once the pieces are together. */
-  animation: trivia-fade-in 400ms var(--ease-out) 650ms both;
+  animation: trivia-fade-in 380ms var(--ease-out) 520ms both;
 }
 .trivia-assembly .trivia-kit-core {
   transform-box: fill-box;
   transform-origin: center;
-  animation: trivia-kit-arrive 600ms var(--ease-out) 650ms both;
+  animation: trivia-kit-arrive 560ms var(--ease-out) 520ms both;
 }
 .trivia-assembly-ring {
   border: 4px solid var(--reward-border);
   opacity: 0;
-  animation: trivia-assembly-ring 900ms var(--ease-out) 750ms;
+  animation: trivia-assembly-ring 800ms var(--ease-out) 620ms;
 }
 
 @keyframes trivia-complete-in {
@@ -976,6 +1008,20 @@
    states as the players panel (.trivia-kit-icon: 0/2, 1/2, 2/2 with its medal). */
 .trivia-review-piece {
   border-left-color: var(--cat);
+}
+
+/* Single Player result, large screens (TriviaPieceReview `split`): the li draws no box, so
+   its heading card takes the entrance. */
+@media (width >= 64rem) {
+  .trivia-review-split > :is(h3, h4) {
+    animation: trivia-reward-in 450ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 120ms + 200ms);
+  }
+}
+@media (width >= 64rem) and (prefers-reduced-motion: reduce) {
+  .trivia-review-split > :is(h3, h4) {
+    animation: none;
+  }
 }
 
 /* --- Choose a category: the tiles --- */
@@ -1257,4 +1303,50 @@
 @media (prefers-reduced-motion: reduce) {
   .trivia-kit-territory,
   .trivia-kit-highlight { transition: none; }
+}
+
+/* --- Phones and tablets: the Kit on a result, finer (mobile review, 2026-11-25) ---
+   Drawn smaller than on a large screen with the same pixel-wide lines, the Kit looked heavy:
+   thin outlines, seams, medals, core and icon strokes (in the Kit's own units: about a
+   device pixel at a result's size); a complete piece says it with its own colour and its
+   filled medal, its gold only a hairline (never a band covering it). Results only (the
+   game's Kit row is unchanged); from 1024px, nothing changes. */
+@media (width < 64rem) {
+  .trivia-kitmap-fine .trivia-kit-outline {
+    stroke-width: 1px;
+  }
+  .trivia-kitmap-fine .trivia-kit-part-seam {
+    stroke-width: 0.6px;
+  }
+  .trivia-kitmap-fine .trivia-kit-territory[data-state='complete'] .trivia-kit-outline,
+  .trivia-kitmap-fine .trivia-kit-edge {
+    stroke-width: 1px;
+  }
+  /* Clipped to the piece: half of it shows, inside its edge. */
+  .trivia-kitmap-fine .trivia-kit-halo {
+    stroke-width: 2px;
+  }
+  .trivia-kitmap-fine .trivia-kit-medal circle,
+  .trivia-kitmap-fine .trivia-kit-territory[data-state='complete'] .trivia-kit-medal circle {
+    stroke-width: 1px;
+  }
+  .trivia-kitmap-fine .trivia-kit-core circle,
+  .trivia-kitmap-fine[data-complete] .trivia-kit-core circle {
+    stroke-width: 1px;
+  }
+  .trivia-kitmap-fine .trivia-kit-medal path,
+  .trivia-kitmap-fine .trivia-kit-medal circle + svg *,
+  .trivia-kitmap-fine .trivia-kit-core svg * {
+    stroke-width: 1.25px;
+  }
+  /* A piece on a result's list: finer edges; complete, its colour and a gold hairline. */
+  .trivia-review-piece .trivia-kit-icon {
+    border-width: 1.5px;
+  }
+  .trivia-review-piece .trivia-kit-icon svg {
+    stroke-width: 1.75px;
+  }
+  .trivia-review-piece .trivia-kit-icon[data-state='complete'] {
+    box-shadow: 0 0 0 1px var(--reward);
+  }
 }

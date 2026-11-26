@@ -7,6 +7,7 @@ import GameStartIntro from '@/components/multiplayer/GameStartIntro'
 import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
 import RemovePlayerDialog from '@/components/multiplayer/RemovePlayerDialog'
 import RoomQr from '@/components/multiplayer/RoomQr'
+import RoomQuiz from '@/components/multiplayer/RoomQuiz'
 import RoomTrivia from '@/components/multiplayer/RoomTrivia'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { PLAYER_NAME_ONE_LINE } from '@/components/quiz/playerNames'
@@ -21,6 +22,8 @@ import {
   facilitatorOf,
   lobbyEyebrow,
   lobbyRule,
+  lobbyRuleShort,
+  freeSeatsText,
   lobbySpeech,
   PLACE_RELEASED_TEXT,
   PLACE_RELEASED_TITLE,
@@ -29,14 +32,14 @@ import {
   playerTags,
   refusalText,
   REMOVED_TEXT,
+  startWaitText,
   REMOVED_TITLE,
   removePlayerLabel,
   ROOM_TEXT,
-  turnOrderSpoken,
   waitingText,
-  youSuffix,
 } from '@/multiplayer/lobbyText'
 import { spokenCode } from '@/multiplayer/roomCode'
+import { roomTurnOrder } from '@/multiplayer/roomGame'
 import { gameInProgress, me } from '@/multiplayer/roomState'
 import { cn } from '@/lib/utils'
 import { entryColor } from '@/types/quiz'
@@ -62,7 +65,7 @@ type RoomViewProps = {
 // starts (Trivia, phase C2), until its results. Everything shown comes from the server's
 // snapshot.
 function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }: RoomViewProps) {
-  const { state, start, leave, remove, game } = useRoom(ticket, initialRoom)
+  const { state, start, leave, remove, game: commands } = useRoom(ticket, initialRoom)
   const { room } = state
   const gameActive = gameInProgress(state)
   useEffect(() => {
@@ -71,21 +74,25 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
   useEffect(() => () => onGameActive(false), [onGameActive])
   // A finished game stays on screen for its results.
   const finishedGame = room?.status === 'finished' && room.game !== null
-  // The game starting while this device was in the waiting room (2026-11-24): a short
-  // transition shows the order of play and who starts. Not when coming back to a game
-  // already under way (a reload, a reconnection).
-  const inLobby = useRef(false)
-  const [intro, setIntro] = useState(false)
+  // The game starting while this device was in the waiting room (2026-11-25, Trivia and the
+  // Quiz): the draw of the order, a modal over the waiting room as it was, then the game.
+  // Not when coming back to a game already under way (a reload, a reconnection).
+  const lastLobby = useRef<RoomSnapshot | null>(null)
+  const [intro, setIntro] = useState<RoomSnapshot | null>(null)
   const status = room?.status
-  const firstTurn = room?.game?.turn_index === 0
+  const game = room?.game ?? null
+  // The game has moved on from its start (the first player acted): no draw to show any more.
+  const begun = game !== null && (game.turn_index > 0 || game.phase !== (game.game_type === 'quiz' ? 'question' : 'roll'))
   useEffect(() => {
-    if (status === 'lobby') inLobby.current = true
-    else if (status === 'playing' && firstTurn && inLobby.current) {
-      inLobby.current = false
-      setIntro(true)
-    } else if (status !== undefined) inLobby.current = false
-  }, [status, firstTurn])
-  const endIntro = useCallback(() => setIntro(false), [])
+    if (status === 'lobby' && room) lastLobby.current = room
+    else if (status === 'playing' && !begun && lastLobby.current) {
+      setIntro(lastLobby.current)
+      lastLobby.current = null
+    } else if (status !== undefined) lastLobby.current = null
+  }, [status, begun, room])
+  const endIntro = useCallback(() => setIntro(null), [])
+  // Shown until its countdown ends (3 → 2 → 1), or the first player acts on their device.
+  const drawing = begun ? null : intro
 
   // The room goes on; only this device's place was given up. Not "Room closed".
   if (state.ended === 'released') {
@@ -127,6 +134,17 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
     await leave()
     onExit()
   }
+  const gameProps = {
+    room,
+    you: state.you,
+    clockOffset: state.clockOffset,
+    announcement: state.announcement,
+    error: state.error,
+    backFromAway: state.backFromAway,
+    commands,
+    menu,
+    onLeave: leaveAndExit,
+  }
   return (
     // flex-1: a game takes the height left in the viewport (see TriviaGame).
     <div className="flex flex-1 flex-col gap-4">
@@ -136,32 +154,43 @@ function RoomView({ ticket, initialRoom, onExit, onRejoin, menu, onGameActive }:
           {ROOM_TEXT.reconnecting}
         </p>
       )}
-      {room.game && intro && (
-        <GameStartIntro
-          // Their colours by the order they entered (the server lists the players so).
-          players={room.game.players.map((p, i) => ({
-            id: String(p.id),
-            name: room.players.find((q) => q.id === p.id)?.label ?? p.name,
-            color: entryColor(i),
-          }))}
-          firstIndex={room.game.player_index}
-          onDone={endIntro}
-        />
-      )}
-      {room.game ? (
-        <RoomTrivia
-          room={room}
-          you={state.you}
-          clockOffset={state.clockOffset}
-          announcement={state.announcement}
-          error={state.error}
-          backFromAway={state.backFromAway}
-          commands={game}
-          menu={menu}
-          onLeave={leaveAndExit}
-        />
+      {room.game && drawing ? (
+        <>
+          {/* The waiting room as it was, behind the draw (nothing in it acts any more). */}
+          <div inert className="flex flex-1 flex-col">
+            <Lobby
+              room={drawing}
+              you={state.you}
+              isHost={self?.is_host ?? false}
+              announcement=""
+              error={null}
+              onStart={() => {}}
+              onLeave={() => {}}
+              onRemove={() => {}}
+            />
+          </div>
+          <GameStartIntro
+            order={roomTurnOrder(room).map((p) => ({
+              id: String(p.id),
+              name: p.name,
+              // Their colours by the order they entered (the server lists the seats so).
+              color: entryColor(room.game!.players.findIndex((q) => q.id === p.id)),
+            }))}
+            startsAt={room.game.starts_at ?? null}
+            clockOffset={state.clockOffset}
+            onDone={endIntro}
+          />
+        </>
+      ) : room.game ? (
+        room.game.game_type === 'quiz' ? (
+          <RoomQuiz {...gameProps} />
+        ) : (
+          <RoomTrivia {...gameProps} />
+        )
       ) : room.status === 'playing' ? (
-        <GameStarted room={room} you={state.you} onLeave={leaveAndExit} />
+        <p role="status" className="text-muted-foreground">
+          {ROOM_TEXT.loadingGame}
+        </p>
       ) : (
         <Lobby
           room={room}
@@ -201,6 +230,7 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
   const chunks = lobbySpeech(room, you)
   useAutoRead('lobby', chunks)
   const waiting = waitingText(room, isHost)
+  const startWait = startWaitText(room, isHost)
   const freeSeats = Math.max(0, room.seats - room.player_count)
   const facilitator = facilitatorOf(room)
 
@@ -214,22 +244,36 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
     <section aria-labelledby="lobby-title" className="mx-auto my-auto flex w-full max-w-3xl flex-col lg:max-w-6xl">
       <div className="card-game flex flex-col overflow-hidden">
         <div aria-hidden="true" className="h-2 border-b-2 border-ink bg-reward" />
-        <div className="flex flex-col gap-5 p-5 sm:p-6 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:gap-y-5 lg:p-7 [@media(max-height:40rem)]:lg:gap-y-3 [@media(max-height:40rem)]:lg:py-4">
+        {/* Phones (mobile review, 2026-11-25): less air, so the room, its players and the
+            ways in need far less scrolling. */}
+        <div className="flex flex-col gap-5 p-5 max-sm:gap-3.5 max-sm:p-3.5 sm:p-6 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:gap-y-5 lg:p-7 [@media(max-height:40rem)]:lg:gap-y-3 [@media(max-height:40rem)]:lg:py-4">
           {/* The game that was created: its mark, the room, the options and the rule. Listen
               on the title's rows from 640px (2026-11-20), so the options and the rule have the
               card's whole width: the rule on one line on a laptop. Read after them, as before;
               on phones, under them. */}
+          {/* Phones (2026-11-25): one compact row on top — the game's mark and name, Listen at
+              the right — then the title, the options and the rule across the card's width. */}
           <div className="flex items-start gap-x-4 lg:col-span-2">
-            {room.game_type === 'trivia' ? <TriviaMark /> : <QuizMark size="size-12 sm:size-14" />}
-            <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <p className="eyebrow text-muted-foreground">{lobbyEyebrow(room)}</p>
-              <h1 id="lobby-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:col-start-1 sm:text-3xl">
+            <span className="contents max-sm:hidden">
+              {room.game_type === 'trivia' ? <TriviaMark /> : <QuizMark size="size-12 sm:size-14" />}
+            </span>
+            <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 max-sm:gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="contents max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:gap-2">
+                <span className="contents sm:hidden">
+                  {room.game_type === 'trivia' ? <TriviaMark size="size-8" /> : <QuizMark size="size-8" />}
+                </span>
+                <p className="eyebrow text-muted-foreground">{lobbyEyebrow(room)}</p>
+                <span className="ml-auto sm:hidden">
+                  <ListenButton source="lobby" compact chunks={chunks} what="the room" />
+                </span>
+              </div>
+              <h1 id="lobby-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none max-sm:leading-tight sm:col-start-1 sm:text-3xl">
                 {isHost ? ROOM_TEXT.lobbyTitleHost : ROOM_TEXT.lobbyTitleGuest}
               </h1>
               {/* The options; with Facilitator mode (B9), who runs the session beside them:
                   shown apart from the players, never counted among them. */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-2">
-                <p className="font-semibold">{configSummary(room)}</p>
+                <p className="font-semibold max-sm:text-base">{configSummary(room)}</p>
                 {facilitator && (
                   // One line (2026-11-23): a long name ends in an ellipsis (read whole).
                   <p className="flex min-h-9 max-w-full min-w-0 items-center gap-x-2 rounded-full border-2 border-ink bg-ochre-surface px-3 py-0.5">
@@ -243,8 +287,9 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
                   </p>
                 )}
               </div>
-              <p className="text-base text-muted-foreground sm:col-span-2">{lobbyRule(room)}</p>
-              <div className="mt-2 justify-self-start sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:self-start">
+              <p className="text-base text-muted-foreground max-sm:hidden sm:col-span-2">{lobbyRule(room)}</p>
+              <p className="text-sm leading-snug text-muted-foreground sm:hidden">{lobbyRuleShort(room)}</p>
+              <div className="mt-2 justify-self-start max-sm:hidden sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:self-start">
                 <ListenButton source="lobby" chunks={chunks} what="the room" />
               </div>
             </div>
@@ -253,24 +298,40 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
           <section aria-labelledby="players-title" className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2">
             {/* How many are here, and the wait said plainly beside it: what is missing, or
                 that the game can start. */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h2 id="players-title" className="text-xl font-semibold">
+            {/* Phones and tablets (2026-11-25): one line — the count, the waiting dots as a
+                small shaded mark beside it, and the wait in words. */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-lg:gap-x-2.5">
+              <h2 id="players-title" className="text-xl font-semibold max-lg:text-lg">
                 {playersCount(room)}
               </h2>
               <p
                 ref={waitingRef}
                 id="lobby-waiting"
                 tabIndex={-1}
-                className="flex min-w-0 flex-1 basis-64 items-center gap-3 rounded-xl bg-muted px-4 py-3 text-lg font-semibold outline-none focus-visible:outline-3 focus-visible:outline-ring"
+                className={cn(
+                  'flex min-w-0 flex-1 basis-64 items-center gap-3 rounded-xl bg-muted px-4 py-3 text-lg font-semibold outline-none focus-visible:outline-3 focus-visible:outline-ring max-lg:basis-[11rem] max-lg:gap-2 max-lg:bg-transparent max-lg:p-0 max-lg:text-base max-lg:leading-snug',
+                  // Everyone is here (2026-11-25): a discreet label beside the count, not a box.
+                  room.ready && 'lg:flex-none lg:basis-auto lg:gap-2 lg:rounded-full lg:px-3 lg:py-1 lg:text-base',
+                )}
               >
-                {room.ready ? <Check aria-hidden="true" className="size-6 shrink-0 text-primary" /> : <WaitingDots />}
+                {room.ready ? <Check aria-hidden="true" className="size-6 shrink-0 text-primary max-lg:size-5 lg:size-5" /> : <WaitingDots />}
                 {waiting}
               </p>
             </div>
             {/* The seats, in the order the players entered (not the order they will play: the
                 game draws who starts); large screens: two by two. Every seat the same height
                 (2026-11-24), whatever its name, tags or Remove. */}
-            <ul className="grid auto-rows-fr grid-cols-[minmax(0,1fr)] gap-2 lg:standard-text:grid-cols-2">
+            {/* Phones and tablets (2026-11-25): two by two when each seat keeps a readable name
+                (its tags then go under the name), one to a row otherwise — the host's seats,
+                with Remove, need a wider seat for the name to stay readable. */}
+            <ul
+              className={cn(
+                'grid auto-rows-fr grid-cols-[minmax(0,1fr)] gap-2 lg:standard-text:grid-cols-2',
+                isHost
+                  ? 'max-lg:standard-text:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]'
+                  : 'max-lg:standard-text:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]',
+              )}
+            >
               {playersOf(room).map((player, i) => (
                 <PlayerRow
                   key={player.id}
@@ -280,10 +341,22 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
                   onRemove={isHost && player.id !== you && player.role === 'player' ? () => setRemoving(player) : undefined}
                 />
               ))}
+              {/* Phones and tablets (2026-11-25): the free seats as one row across the list
+                  (their empty circles, "3 free seats"), not a row each. */}
+              {freeSeats > 0 && (
+                <li className="col-span-full flex min-h-12 items-center gap-3 rounded-xl border-2 border-dashed border-input px-3 py-1 text-muted-foreground max-sm:gap-2 max-sm:px-2 lg:hidden">
+                  <span aria-hidden="true" className="flex shrink-0 -space-x-2">
+                    {Array.from({ length: freeSeats }, (_, i) => (
+                      <span key={i} className="block size-8 rounded-full border-2 border-dashed border-input bg-card" />
+                    ))}
+                  </span>
+                  {freeSeatsText(freeSeats)}
+                </li>
+              )}
               {Array.from({ length: freeSeats }, (_, i) => (
                 <li
                   key={`free-${i}`}
-                  className="flex min-h-14 items-center gap-3 rounded-xl border-2 border-dashed border-input px-3 py-1 text-muted-foreground"
+                  className="flex min-h-14 items-center gap-3 rounded-xl border-2 border-dashed border-input px-3 py-1 text-muted-foreground max-lg:hidden"
                 >
                   {/* An empty circle: the colour comes with the player. */}
                   <span aria-hidden="true" className="block size-8 shrink-0 rounded-full border-2 border-dashed border-input" />
@@ -295,10 +368,14 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
                 (or there is none yet: then it takes no room). */}
             <p
               aria-live="polite"
-              className={!announcement || announcement === waiting ? 'sr-only' : 'text-base text-muted-foreground'}
+              className={!announcement || announcement.startsWith(waiting) ? 'sr-only' : 'text-base text-muted-foreground'}
             >
               {announcement}
             </p>
+            {/* Everyone is here: on the devices waiting for the host, one short line. */}
+            {startWait && (
+              <p className="truncate text-base text-muted-foreground max-sm:text-sm">{startWait}</p>
+            )}
             {error && (
               <p role="alert" className="flex items-start gap-2 font-semibold text-learning">
                 <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
@@ -306,11 +383,12 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
               </p>
             )}
             {/* Centred under the seats (2026-11-24), as the pre-game screen's buttons. */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+            {/* Phones (2026-11-25): side by side. */}
+            <div className="flex flex-col gap-3 max-sm:grid max-sm:auto-cols-fr max-sm:grid-flow-col max-sm:gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
               {isHost && (
                 <Button
                   size="touch"
-                  className="w-full gap-2 aria-disabled:opacity-60 sm:w-auto sm:min-w-48"
+                  className="w-full gap-2 aria-disabled:opacity-60 max-sm:h-12 max-sm:px-2 max-sm:text-base sm:w-auto sm:min-w-48"
                   // Never silently disabled: pressed too early, it points to what is missing.
                   aria-disabled={!room.ready}
                   aria-describedby="lobby-waiting"
@@ -320,12 +398,12 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
                   {ROOM_TEXT.startGame}
                 </Button>
               )}
-              <Button variant="outline" size="touch" className="w-full gap-2 sm:w-auto" onClick={() => setConfirming(true)}>
+              <Button variant="outline" size="touch" className="w-full gap-2 max-sm:h-12 max-sm:px-2 max-sm:text-base sm:w-auto" onClick={() => setConfirming(true)}>
                 <LogOut aria-hidden="true" className="size-5" />
                 {isHost ? ROOM_TEXT.closeRoom : ROOM_TEXT.leaveRoom}
               </Button>
             </div>
-            {isHost && <p className="text-base text-muted-foreground sm:text-center">{ROOM_TEXT.closeRoomHint}</p>}
+            {isHost && <p className="text-base text-muted-foreground max-sm:-mt-1 max-sm:text-sm sm:text-center">{ROOM_TEXT.closeRoomHint}</p>}
           </section>
 
           <JoinPanel room={room} />
@@ -354,7 +432,8 @@ function Lobby({ room, you, isHost, announcement, error, onStart, onLeave, onRem
 // say it). Decorative.
 function WaitingDots() {
   return (
-    <span aria-hidden="true" className="flex shrink-0 items-center gap-1">
+    // Phones and tablets: a small shaded mark beside the count (the wait's own box is gone).
+    <span aria-hidden="true" className="flex shrink-0 items-center gap-1 max-lg:rounded-full max-lg:bg-muted max-lg:px-2 max-lg:py-1.5">
       {[0, 1, 2].map((i) => (
         <span
           key={i}
@@ -398,14 +477,22 @@ function PlayerRow({ number, player, you, onRemove }: PlayerRowProps) {
   return (
     <li
       className={cn(
-        'flex min-h-14 items-center gap-x-3 rounded-xl border-2 px-3 py-1',
+        // A container: a narrow seat (two to a row on a phone) puts its tags under the name.
+        '@container flex min-h-14 items-center gap-x-3 rounded-xl border-2 px-3 py-1 max-sm:min-h-12 max-sm:gap-x-2 max-sm:px-2',
         yours ? 'border-primary bg-primary/5' : 'border-input bg-card',
       )}
     >
       <PlayerBadge number={number} color={entryColor(number - 1)} />
+      {/* The name and its tags side by side; in a narrow seat (phones and tablets, 2026-11-25)
+          the tags under the name, so the name keeps the seat's width. */}
+      <span className="flex min-w-0 flex-1 items-center gap-x-3 max-lg:@max-[13rem]:flex-col max-lg:@max-[13rem]:items-start">
       <span
         title={player.label}
-        className={cn('min-w-0 flex-1 text-lg leading-snug font-semibold', PLAYER_NAME_ONE_LINE, away && 'text-muted-foreground')}
+        className={cn(
+          'min-w-0 flex-1 text-lg leading-snug font-semibold max-lg:@max-[13rem]:max-w-full max-lg:@max-[13rem]:flex-none max-lg:@max-[13rem]:text-base',
+          PLAYER_NAME_ONE_LINE,
+          away && 'text-muted-foreground',
+        )}
       >
         {player.label}
       </span>
@@ -415,7 +502,7 @@ function PlayerRow({ number, player, you, onRemove }: PlayerRowProps) {
       {tags.length > 0 && (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center gap-1 rounded-full border-2 px-2 py-0.5 text-base leading-snug font-semibold whitespace-nowrap',
+            'inline-flex shrink-0 items-center gap-1 rounded-full border-2 px-2 py-0.5 text-base leading-snug font-semibold whitespace-nowrap max-lg:@max-[13rem]:border max-lg:@max-[13rem]:px-1.5 max-lg:@max-[13rem]:py-0 max-lg:@max-[13rem]:text-sm',
             yours ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card text-muted-foreground',
           )}
         >
@@ -427,6 +514,7 @@ function PlayerRow({ number, player, you, onRemove }: PlayerRowProps) {
           </span>
         </span>
       )}
+      </span>
       {onRemove && (
         <Button
           variant="outline"
@@ -435,11 +523,11 @@ function PlayerRow({ number, player, you, onRemove }: PlayerRowProps) {
           // Two seats to a row (2026-11-24): the icon only (its name, "Remove Ana", is read
           // and shown on hover), so the player's name keeps the room; one to a row, the word too.
           title={removePlayerLabel(player.label)}
-          className="h-auto min-h-11 min-w-11 shrink-0 gap-1.5 px-3 text-base lg:standard-text:px-0"
+          className="h-auto min-h-11 min-w-11 shrink-0 gap-1.5 px-3 text-base max-lg:@max-[13rem]:px-0 lg:standard-text:px-0"
           onClick={onRemove}
         >
           <UserMinus aria-hidden="true" className="size-5" />
-          <span className="lg:standard-text:sr-only">{ROOM_TEXT.remove}</span>
+          <span className="max-lg:@max-[13rem]:sr-only lg:standard-text:sr-only">{ROOM_TEXT.remove}</span>
         </Button>
       )}
     </li>
@@ -457,23 +545,26 @@ function JoinPanel({ room }: { room: RoomSnapshot }) {
   return (
     <section
       aria-labelledby="join-panel-title"
-      className="flex min-w-0 flex-col gap-4 rounded-2xl border-2 border-input bg-card p-5 lg:col-start-1 lg:row-start-2"
+      className="flex min-w-0 flex-col gap-4 rounded-2xl border-2 border-input bg-card p-5 max-sm:gap-2.5 max-sm:p-3 lg:col-start-1 lg:row-start-2"
     >
-      <h2 id="join-panel-title" className="text-xl font-semibold">
+      <h2 id="join-panel-title" className="text-xl font-semibold max-sm:text-lg">
         {ROOM_TEXT.invitePlayers}
       </h2>
-      <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
+      {/* Phones (2026-11-25): the QR at the left, clearly visible, the way to enter the code
+          and the code beside it, the link on one line under both. */}
+      <div className="flex flex-col items-center gap-4 text-center max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-3 max-sm:gap-y-2 max-sm:text-left sm:flex-row sm:items-start sm:text-left">
         <RoomQr
           url={room.join_url}
           label={`QR code to join room ${spokenCode(room.code)}`}
-          className="max-w-56 shrink-0 sm:w-44 [@media(max-height:40rem)]:lg:w-40"
+          className="max-w-56 shrink-0 max-sm:row-span-2 max-sm:w-[clamp(7.5rem,36vw,9.5rem)] sm:w-44 [@media(max-height:40rem)]:lg:w-40"
         />
-        <div className="flex min-w-0 flex-col items-center gap-3 sm:items-start">
-          <p className="text-base">{ROOM_TEXT.scanOrEnter}</p>
+        <div className="flex min-w-0 flex-col items-center gap-3 max-sm:contents sm:items-start">
+          <p className="text-base max-sm:hidden">{ROOM_TEXT.scanOrEnter}</p>
+          <p className="self-end text-base leading-snug sm:hidden">{ROOM_TEXT.scanOrEnterShort}</p>
           {/* The code, and beside it the way to send the link. */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:justify-start">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 max-sm:gap-y-2 max-sm:self-start max-sm:justify-start sm:justify-start">
             <p>
-              <RoomCode code={room.code} className="font-mono text-4xl font-bold tracking-[0.2em]" />
+              <RoomCode code={room.code} className="font-mono text-4xl font-bold tracking-[0.2em] max-sm:text-[clamp(1.5rem,7vw,2rem)] max-sm:tracking-[0.12em]" />
             </p>
             {canCopy && (
               <Button
@@ -488,53 +579,13 @@ function JoinPanel({ room }: { room: RoomSnapshot }) {
               </Button>
             )}
           </div>
-          <p className="flex flex-col text-base text-muted-foreground">
-            {ROOM_TEXT.joinAt}
+          {/* Phones: the link alone on its line ("Join a room at" for screen readers). */}
+          <p className="flex flex-col text-base text-muted-foreground max-sm:col-span-2 max-sm:text-sm">
+            <span className="max-sm:sr-only">{ROOM_TEXT.joinAt}</span>
             <span className="font-semibold break-all text-foreground">{room.join_url}</span>
           </p>
         </div>
       </div>
-    </section>
-  )
-}
-
-// A started game this version cannot play on several devices yet (the Quiz, phase C5):
-// everyone is in the game together, with its turn order.
-function GameStarted({ room, you, onLeave }: { room: RoomSnapshot; you: number; onLeave: () => void }) {
-  const headingRef = useFocusOnMount<HTMLHeadingElement>()
-  const [confirming, setConfirming] = useState(false)
-  const seated = [...room.players].filter((p) => p.seat !== null).sort((a, b) => (a.seat ?? 0) - (b.seat ?? 0))
-  const order = seated.map((p) => (p.id === you ? youSuffix(p.label) : p.label))
-  useAutoRead('room-started', [ROOM_TEXT.gameStartedSpoken, turnOrderSpoken(order)])
-
-  return (
-    <section aria-labelledby="started-title" className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <h1 id="started-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
-        {ROOM_TEXT.gameStarted}
-      </h1>
-      <p className="text-muted-foreground">
-        {ROOM_TEXT.room} <RoomCode code={room.code} /> · {configSummary(room)}
-      </p>
-      <section aria-labelledby="order-title" className="flex flex-col gap-2">
-        <h2 id="order-title" className="text-xl font-semibold">
-          {ROOM_TEXT.turnOrder}
-        </h2>
-        <ol className="flex list-decimal flex-col gap-1 pl-6 text-lg">
-          {order.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ol>
-      </section>
-      <Button
-        variant="outline"
-        size="touch"
-        className="w-full gap-2 sm:w-auto sm:self-start"
-        onClick={() => setConfirming(true)}
-      >
-        <LogOut aria-hidden="true" className="size-5" />
-        {ROOM_TEXT.leaveGame}
-      </Button>
-      <LeaveRoomDialog kind="leave-game" open={confirming} onOpenChange={setConfirming} onConfirm={onLeave} />
     </section>
   )
 }

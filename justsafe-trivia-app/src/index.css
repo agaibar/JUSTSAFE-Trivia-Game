@@ -204,6 +204,30 @@
     --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Mobile and tablet composition (2026-11-24, mobile review): below 1024px only, so the
+   desktop layout (from 1024px, validated in 6123f32) never changes. Fluid spacing between
+   a floor and a ceiling, never per device. Phones (under 640px) may be denser still. */
+@media (width < 64rem) {
+  :root {
+    --m-gutter: clamp(0.75rem, 3.5vw, 1.5rem);
+    --m-card-pad: clamp(0.75rem, 3vw, 1.25rem);
+    --m-stack: clamp(0.375rem, 1.2svh, 0.875rem);
+  }
+  /* A closed result card with a picture (ResultPlayerCard, Trivia's Kit): the picture beside
+     who and their result, as large as stays recognisable on a phone and no larger. */
+  .result-card-compact .result-visual > * {
+    position: static;
+    translate: none;
+    width: clamp(5.25rem, 24vw, 8.5rem);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  /* Set only while a main action is pinned to the window's foot (StickyAction). */
+  html {
+    scroll-padding-bottom: var(--sticky-bottom, 0px);
+  }
+}
+
 :root[data-text-size='large'] {
     --text-scale: 1.2;
 }

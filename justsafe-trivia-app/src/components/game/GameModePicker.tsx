@@ -33,16 +33,17 @@ function GameModePicker({ value, onChange, descriptions, inlineDescriptions = fa
     // The legend on its own line, the two modes side by side under it on large screens
     // (2026-11-23), as every set-up group: the same hierarchy on all three set-ups.
     <fieldset className={cn('min-w-0', className)} aria-labelledby={legendId}>
-      <legend id={legendId} className="mb-3 text-lg font-semibold lg:mb-2 h-short:lg:mb-1.5">
+      <legend id={legendId} className="mb-3 text-lg font-semibold max-lg:mb-2 lg:mb-2 h-short:lg:mb-1.5">
         {GAME_MODE_TEXT.legend}
       </legend>
-      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
+      {/* Phones and tablets (mobile review, 2026-11-24): the two games side by side. */}
+      <div className="flex flex-col gap-3 max-lg:grid max-lg:grid-cols-2 max-lg:gap-2 lg:grid lg:grid-cols-2">
       <ModeOption
         name={name}
         value="trivia"
         checked={value === 'trivia'}
         onChange={onChange}
-        mark={<TriviaMark size="size-12 sm:size-14 lg:size-10" />}
+        mark={<TriviaMark size="size-12 max-sm:size-10 sm:size-14 lg:size-10" />}
         label={GAME_MODE_TEXT.trivia}
         description={descriptions.trivia}
         inline={inlineDescriptions}
@@ -90,6 +91,10 @@ function ModeOption({ name, value, checked, onChange, mark, label, description, 
         // A short window: 2px less above and below it (2026-11-23), room for the legend's line.
         inline && 'lg:grid-cols-[auto_auto_auto_minmax(0,1fr)] lg:py-2 h-short:lg:py-1.5',
         primary ? 'p-4 sm:gap-4 sm:p-5' : 'px-4 py-3',
+        // Phones and tablets: a tile — the radio and the mark on top, the name under them.
+        'max-lg:flex-wrap max-lg:content-start max-lg:items-center max-lg:gap-2 max-lg:p-3',
+        // Narrow phones (2026-11-25): a little tighter, so the name stays on the mark's row.
+        'max-sm:gap-x-1.5 max-sm:px-2.5',
         checked
           ? 'border-ink bg-[color-mix(in_oklab,var(--primary)_5%,var(--card))] shadow-[0_4px_0_var(--ink)]'
           : 'border-input hover:bg-muted',
@@ -101,14 +106,16 @@ function ModeOption({ name, value, checked, onChange, mark, label, description, 
         value={value}
         checked={checked}
         onChange={() => onChange(value)}
-        className={cn('mt-1 size-5 shrink-0 accent-primary focus-visible:outline-none lg:mt-0', primary && 'sm:mt-3 lg:mt-0')}
+        className={cn('mt-1 size-5 shrink-0 accent-primary focus-visible:outline-none max-lg:mt-0 lg:mt-0', primary && 'sm:mt-3 sm:max-lg:mt-0 lg:mt-0')}
       />
       {mark}
-      <span className="flex min-w-0 flex-col gap-0.5 lg:contents">
-        <span className={cn('font-bold', primary ? 'text-xl sm:text-2xl lg:text-xl' : 'text-lg lg:text-xl')}>{label}</span>
+      <span className="flex min-w-0 flex-col gap-0.5 max-lg:basis-full max-sm:flex-1 max-sm:basis-auto lg:contents">
+        <span className={cn('font-bold', primary ? 'text-xl max-sm:text-lg sm:text-2xl lg:text-xl' : 'text-lg lg:text-xl')}>{label}</span>
         <span
           className={cn(
-            'text-base text-muted-foreground',
+            // Phones (mobile review, 2026-11-24): for screen readers only — the two names and
+            // marks are enough to choose; the pre-game screen explains the game.
+            'text-base text-muted-foreground max-sm:sr-only',
             inline ? 'lg:col-start-4 lg:leading-snug' : 'lg:col-span-2 lg:col-start-2',
           )}
         >

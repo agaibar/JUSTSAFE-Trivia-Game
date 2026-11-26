@@ -48,7 +48,7 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
             (D-A11Y-03). */}
         {/* The header spans the app's full width on every screen (an application, not a
             page column). */}
-        <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-nowrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:min-h-14 lg:px-8 lg:py-1.5">
+        <div className="mx-auto flex min-h-16 w-full max-w-screen-2xl flex-nowrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 max-lg:min-h-14 max-lg:py-1 min-[360px]:px-4 sm:gap-x-3 sm:px-6 lg:min-h-14 lg:px-8 lg:py-1.5">
           {/* The logo is the way home, like a web app's. */}
           <div className="flex min-w-0 flex-1">
             <button
@@ -84,8 +84,10 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
             : // The Quiz's reading column: wide enough for its cards side by side on
               // tablets, with less air above and below (2026-11-17), less still on a short
               // screen, as the wide layout (2026-11-19); wider from 1280px (2026-11-20), so the
-              // learning state's two columns take fewer lines.
-              'max-w-3xl py-4 sm:py-6 lg:max-w-6xl xl:max-w-7xl [@media(max-height:44rem)]:sm:py-3',
+              // learning state's two columns take fewer lines. Phones (mobile review,
+              // 2026-11-25): as little air as the game's (Trivia), so what is on top (the
+              // players' row, the question card) starts right under the header.
+              'max-w-3xl py-4 max-sm:py-2 sm:py-6 lg:max-w-6xl xl:max-w-7xl [@media(max-height:44rem)]:sm:py-3',
         )}
       >
         <SceneContext.Provider value={setScene}>{children}</SceneContext.Provider>

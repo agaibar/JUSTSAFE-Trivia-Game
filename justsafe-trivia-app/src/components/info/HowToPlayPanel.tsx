@@ -52,25 +52,30 @@ function HowToPlayPanel({ open, onOpenChange }: HowToPlayPanelProps) {
       // Listen on the top bar, at the right of Back and the title (2026-11-23): the guide
       // starts right under it.
       headerAction={
-        <ListenButton
-          source="how-to-play"
-          chunks={howToPlaySpeech(categories.map((c) => c.name))}
-          what="how to play"
-        />
+        <>
+          {/* Phones and tablets: its compact size, so it stays on the title's row. */}
+          <span className="contents lg:hidden">
+            <ListenButton source="how-to-play" compact chunks={howToPlaySpeech(categories.map((c) => c.name))} what="how to play" />
+          </span>
+          <span className="contents max-lg:hidden">
+            <ListenButton source="how-to-play" chunks={howToPlaySpeech(categories.map((c) => c.name))} what="how to play" />
+          </span>
+        </>
       }
     >
       {/* One column to read, a block after another; a long guide, it scrolls (2026-11-20). */}
-      <div className="mx-auto flex max-w-[75ch] flex-col gap-8">
-        <p className="text-lg">{INTRO}</p>
+      {/* Phones (mobile review, 2026-11-24): less air between the blocks, smaller step icons. */}
+      <div className="mx-auto flex max-w-[75ch] flex-col gap-8 max-sm:gap-5">
+        <p className="text-lg max-sm:text-base">{INTRO}</p>
 
-        <ol className="flex flex-col gap-4">
+        <ol className="flex flex-col gap-4 max-sm:gap-3">
           {STEPS.map(({ title, text, icon: Icon }, index) => (
-            <li key={title} className="flex items-start gap-4">
+            <li key={title} className="flex items-start gap-4 max-sm:gap-3">
               <span
                 aria-hidden="true"
-                className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"
+                className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground max-sm:size-10 max-sm:rounded-lg"
               >
-                <Icon className="size-6" />
+                <Icon className="size-6 max-sm:size-5" />
               </span>
               <span className="flex flex-col">
                 <span className="font-bold">
@@ -89,7 +94,7 @@ function HowToPlayPanel({ open, onOpenChange }: HowToPlayPanelProps) {
               {CATEGORIES_HEADING}
             </h3>
             <p>{CATEGORIES_INTRO}</p>
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-4 max-sm:gap-3">
               {categories.map((category) => (
                 <li key={category.id} className="flex flex-col items-start gap-1">
                   <span className="flex flex-wrap items-center gap-2">

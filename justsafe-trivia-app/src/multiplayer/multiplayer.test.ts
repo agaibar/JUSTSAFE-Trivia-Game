@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { forgetTicket, rememberTicket, ticketFor } from '@/multiplayer/deviceTokens'
+import { forgetAllTickets, forgetTicket, rememberTicket, ticketFor } from '@/multiplayer/deviceTokens'
 import {
   closedText,
   configSummary,
@@ -15,6 +15,7 @@ import {
   refusalText,
   REMOVED_TEXT,
   removeConfirmation,
+  startWaitText,
   waitingText,
 } from '@/multiplayer/lobbyText'
 import {
@@ -129,6 +130,27 @@ describe('device tickets', () => {
     expect(ticketFor('K7M4RX', storage)).toBeNull()
   })
 
+  it('signing out forgets every room ticket, nothing else (2026-11-26)', () => {
+    const items = new Map<string, string>([['justsafe.profile', '{}']])
+    const storage = {
+      get length() {
+        return items.size
+      },
+      key: (i: number) => [...items.keys()][i] ?? null,
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => void items.set(key, value),
+      removeItem: (key: string) => void items.delete(key),
+      clear: () => items.clear(),
+    }
+    rememberTicket({ code: 'K7M4RX', token: 'adrian', participantId: 7 }, storage)
+    rememberTicket({ code: 'ACDEFG', token: 'other', participantId: 9 }, storage)
+    forgetAllTickets(storage)
+    expect(ticketFor('K7M4RX', storage)).toBeNull()
+    expect(ticketFor('ACDEFG', storage)).toBeNull()
+    expect(items.get('justsafe.profile')).toBe('{}')
+    expect(() => forgetAllTickets(null)).not.toThrow()
+  })
+
   it('survives broken or unavailable storage', () => {
     const broken = {
       getItem: () => '{not json',
@@ -165,8 +187,12 @@ describe('lobby texts', () => {
     expect(waitingText(three, true)).toBe('Waiting for 1 more player…')
     expect(waitingText(room([HOST]), false)).toBe('Waiting for 3 more players…')
     const full = room([HOST, player(2, 'María'), player(3, 'Pablo'), player(4, 'Leo')], { ready: true })
-    expect(waitingText(full, true)).toBe('Everyone is here. You can start the game.')
-    expect(waitingText(full, false)).toBe('Everyone is here. Waiting for Ana to start the game.')
+    // Short, beside the count (2026-11-25); who starts it is said under the seats.
+    expect(waitingText(full, true)).toBe('Everyone is here.')
+    expect(waitingText(full, false)).toBe('Everyone is here.')
+    expect(startWaitText(full, true)).toBeNull()
+    expect(startWaitText(full, false)).toBe('Waiting for the host to start.')
+    expect(lobbySpeech(full, 2).at(-1)).toBe('Waiting for Ana to start the game.')
     const away = room([HOST, player(2, 'María'), player(3, 'Pablo', { presence: 'disconnected' }), player(4, 'Leo')])
     expect(waitingText(away, true)).toBe('Waiting for Pablo to reconnect…')
   })
@@ -202,7 +228,7 @@ describe('lobby texts', () => {
     )
     // Nothing to announce to the device about its own arrival.
     expect(eventAnnouncement(event('PLAYER_JOINED', before, { participant_id: 2 }), null, 2)).toBeNull()
-    expect(eventAnnouncement(event('ROOM_READY', before), null, 1)).toBe('Everyone is here. You can start the game.')
+    expect(eventAnnouncement(event('ROOM_READY', before), null, 1)).toBe('Everyone is here.')
     expect(eventAnnouncement(event('ROOM_CLOSED', after, { reason: 'host_left' }), before, 2)).toBe(
       'The host closed the room.',
     )
@@ -229,7 +255,8 @@ describe('lobby texts', () => {
     expect(playersCount(empty)).toBe('0 / 2 players')
     expect(lobbySpeech(empty, 1)[3]).toBe('0 of 2 players.')
     const full = room([facilitator, player(2, 'Leo'), player(3, 'Eva')], { player_count: 2, seats: 2, config })
-    expect(waitingText(full, false)).toBe('Everyone is here. Waiting for the facilitator to start the game.')
+    expect(waitingText(full, false)).toBe('Everyone is here.')
+    expect(startWaitText(full, false)).toBe('Waiting for the facilitator to start.')
   })
 
   it('announces a removal and asks before removing (B9)', () => {
@@ -246,6 +273,12 @@ describe('lobby texts', () => {
     expect(ask.stay).not.toBe(ask.confirm)
     expect(ask.description).toContain('can join again with the room code')
     expect(refusalText('not_in_room')).toBe('This player is no longer in the room.')
+    // A code this copy of the app does not know: the server's own words, not "went wrong".
+    expect(refusalText('something_new', 'The server says why.')).toBe('The server says why.')
+    expect(refusalText(undefined, 'CSRF Failed')).toBe('Something went wrong. Please try again.')
+    expect(refusalText('account_in_room')).toBe(
+      'This account is already in this game. Use another account or join as a guest.',
+    )
   })
 
   it('asks before leaving or closing, and says what closing does', () => {

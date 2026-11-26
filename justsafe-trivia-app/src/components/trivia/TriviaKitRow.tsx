@@ -8,6 +8,7 @@ import {
   FINAL_PENDING_STATUS,
   KIT_COMPLETE_STATUS,
   KIT_ROW_LABEL,
+  PLAYING_NOW,
   playerKitLabel,
 } from '@/components/trivia/triviaText'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
@@ -26,7 +27,17 @@ type TriviaKitRowProps = {
   // every device but its player's, which then shows "Ana's Resilience Kit".
   // One device, `lead` (2026-11-24): from 1024px the player's name is the top of this card,
   // one block with their Kit, beside the other players' strip (TriviaPlayersPanel).
-  owner?: { name: string; number: number; color?: PlayerColor; others?: boolean; lead?: boolean }
+  // Several devices, `mobileLead` (2026-11-25): the same band below 1024px only (desktop keeps
+  // its own composition: the players across the top).
+  owner?: {
+    name: string
+    number: number
+    color?: PlayerColor
+    others?: boolean
+    lead?: boolean
+    mobileLead?: boolean
+    label?: string
+  }
   // The category being played now (after the roll): marked in the Kit.
   activeCategoryId?: CategoryId
   // The four pieces: the final question still to answer, or answered right (complete).
@@ -81,7 +92,7 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
         className,
       )}
     >
-      {owner?.lead && (
+      {(owner?.lead || owner?.mobileLead) && (
         // From 1024px: whose turn it is, the top of the Kit's card (as wide as it, joined to
         // it), as marked as in the strip: the tint, the ink line, their colour, the gold
         // play mark. A new band per player: the next player slides into this first place.
@@ -91,16 +102,21 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
           aria-hidden="true"
           data-kit-lead=""
           className={cn(
-            'trivia-lead-in hidden items-center gap-2.5 rounded-t-[calc(1rem-2px)] border-b-2 border-ink bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] lg:-mx-4 lg:-mt-4 lg:mb-3 lg:flex lg:px-4 lg:py-2.5',
+            'trivia-lead-in hidden items-center gap-2.5 rounded-t-[calc(1rem-2px)] border-b-2 border-ink bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] lg:-mx-4 lg:-mt-4 lg:mb-3 lg:px-4 lg:py-2.5',
+            owner.lead && 'lg:flex',
+            // Phones and tablets (mobile review, 2026-11-24): the same band, compact, right
+            // above the Kit — "Ana · Playing now" replaces "Your Resilience Kit".
+            'max-lg:mb-1 max-lg:flex max-lg:gap-2 max-lg:rounded-lg max-lg:border-2 max-lg:px-2 max-lg:py-0.5 sm:max-lg:mb-1.5',
             'xl:-mx-5 xl:-mt-5 xl:px-5 h-short:lg:py-2 h-short:xl:-mx-4 h-short:xl:-mt-4 h-short:xl:px-4',
           )}
         >
-          <PlayerBadge number={owner.number} color={owner.color} active />
+          <PlayerBadge number={owner.number} color={owner.color} active label={owner.label} className="max-lg:size-7" />
           {/* One line, then "…": the band keeps its height (whole in its tooltip). */}
-          <span title={owner.name} className={cn('min-w-0 flex-1 text-lg leading-tight font-bold 2xl:text-xl', PLAYER_NAME_ONE_LINE)}>
+          <span title={owner.name} className={cn('min-w-0 flex-1 text-lg leading-tight font-bold max-lg:flex-initial max-lg:text-base 2xl:text-xl', PLAYER_NAME_ONE_LINE)}>
             {owner.name}
           </span>
-          <PlayingMark />
+          <span className="shrink-0 text-sm font-semibold whitespace-nowrap text-primary lg:hidden">{PLAYING_NOW}</span>
+          <PlayingMark className="max-lg:ml-auto max-lg:size-6" />
         </div>
       )}
       {owner ? (
@@ -109,7 +125,12 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
         // number (it stays visible when the bar sticks to the top of a phone screen).
         <h2
           id="kit-row-title"
-          className="mb-1 flex items-center gap-1.5 text-xs font-semibold sm:mb-1.5 sm:text-sm lg:mb-3 lg:text-lg"
+          className={cn(
+            'mb-1 flex items-center gap-1.5 text-xs font-semibold sm:mb-1.5 sm:text-sm lg:mb-3 lg:text-lg',
+            // Lead, phones and tablets: the band above says whose Kit it is (screen readers
+            // still hear "Ana's Resilience Kit").
+            (owner.lead || owner.mobileLead) && 'max-lg:sr-only',
+          )}
         >
           <PlayerBadge
             number={owner.number}

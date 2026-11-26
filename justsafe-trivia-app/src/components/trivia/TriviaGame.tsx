@@ -3,11 +3,15 @@ import { speech } from '@/accessibility/speech'
 import { afterCue } from '@/audio/cues'
 import { useSoundCue } from '@/audio/useSoundCue'
 import type { AutoContinue } from '@/components/game/autoContinueText'
+import ListenButton from '@/components/accessibility/ListenButton'
+import { answerChoicesSpeech, watchedSpeech } from '@/components/game/questionChunks'
+import { playerInitials } from '@/components/quiz/playerNames'
 import { turnLabel } from '@/components/quiz/quizText'
 import TriviaGameComplete from '@/components/trivia/TriviaGameComplete'
 import TriviaKitRow from '@/components/trivia/TriviaKitRow'
 import TriviaPlayersPanel from '@/components/trivia/TriviaPlayersPanel'
 import TriviaQuestionHeader from '@/components/trivia/TriviaQuestionHeader'
+import HeaderTimer from '@/components/game/HeaderTimer'
 import { questionPositionText } from '@/components/game/gameText'
 import TriviaRewardFlight, { type RewardFlightEvent } from '@/components/trivia/TriviaRewardFlight'
 import { MOTION, reducedMotion } from '@/components/trivia/motion'
@@ -93,6 +97,8 @@ type TriviaGameProps = {
   onSelect?: (optionId: string) => void
   // Absent: the result offers no "Play again" (several devices).
   onPlayAgain?: () => void
+  // Absent: no "Change settings" (several devices).
+  onChangeSettings?: () => void
   onExit: () => void
 }
 
@@ -114,6 +120,7 @@ function TriviaGame({
   onAnswer,
   onSelect,
   onPlayAgain,
+  onChangeSettings,
   onExit,
 }: TriviaGameProps) {
   // The reward event whose flight has landed (see TriviaRewardFlight).
@@ -170,7 +177,10 @@ function TriviaGame({
   const landedReward = rewardEvent && !flying ? `${rewardEvent.key}:${rewardEvent.kind}` : null
   useEffect(() => {
     if (!landedReward) return
-    const cue = landedReward.endsWith(':part') ? 'reward' : landedReward.endsWith(':kit') ? 'kitPiece' : 'pieceComplete'
+    // The Kit's last piece: no sound of its own (2026-11-25) — the complete Kit's fanfare
+    // comes at once with the celebration.
+    if (landedReward.endsWith(':kit')) return
+    const cue = landedReward.endsWith(':part') ? 'reward' : 'pieceComplete'
     const timer = setTimeout(() => play(cue), reducedMotion() ? REWARD_AFTER_ANSWER_MS : 0)
     return () => clearTimeout(timer)
   }, [landedReward, play])
@@ -197,8 +207,9 @@ function TriviaGame({
   useEffect(() => {
     if (!kitFlight || flying) return
     const turnIndex = session.turnIndex
-    // Landed (reduced motion: with the answer, its sound a moment later).
-    const delay = (reducedMotion() ? REWARD_AFTER_ANSWER_MS : 0) + afterCue('kitPiece')
+    // As it lands (2026-11-25: no wait for a sound of its own; reduced motion: a moment
+    // after the answer's own sound).
+    const delay = reducedMotion() ? REWARD_AFTER_ANSWER_MS : 0
     const timer = setTimeout(() => setCelebrationDue(turnIndex), delay)
     return () => clearTimeout(timer)
   }, [kitFlight, flying, session.turnIndex])
@@ -248,6 +259,7 @@ function TriviaGame({
         // Several devices: the game may also end with nobody left to play (no Kit complete).
         firstId={hasWon(session, player.id) ? player.id : undefined}
         onPlayAgain={onPlayAgain}
+        onChangeSettings={onChangeSettings}
         onExit={onExit}
       />
     ) : (
@@ -255,6 +267,7 @@ function TriviaGame({
         pieces={resultOf(player.id)}
         questionsPlayed={questionsPlayed(session, player.id)}
         onPlayAgain={onPlayAgain}
+        onChangeSettings={onChangeSettings}
         onExit={onExit}
       />
     )
@@ -304,7 +317,15 @@ function TriviaGame({
         // engine's own rotation (turnOrder, as the pre-game's Turn order) — who from 1024px
         // is shown on their Kit, the others in the strip beside it. Several devices: setup
         // order, across the top (the server may pass over a player away).
-        <div className={lead ? 'lg:col-start-2 lg:row-start-1' : 'lg:col-span-2'}>
+        <div
+          className={cn(
+            lead ? 'lg:col-start-2 lg:row-start-1' : 'lg:col-span-2',
+            // Phones and tablets (mobile review, 2026-11-24): while a question or its result
+            // is open, the other players step aside (screen readers still have the list), so
+            // the question and its answers get the height; they return for the next roll.
+            (session.phase === 'question' || session.phase === 'feedback') && 'max-lg:sr-only',
+          )}
+        >
           <TriviaPlayersPanel
             players={(() => {
               const tracker = players.map((p, i) => ({ ...p, number: i + 1, pieces: kitOf(p.id), away: remote?.away[p.id] }))
@@ -312,6 +333,7 @@ function TriviaGame({
             })()}
             activePlayerId={player.id}
             lead={lead}
+            mobileLead={multiplayer}
           />
         </div>
       )}
@@ -323,13 +345,26 @@ function TriviaGame({
         // they are (no category raised as if still in play).
         activeCategoryId={finalTurn ? undefined : session.turn?.categoryId}
         core={kitCore}
-        owner={multiplayer ? { name: player.name, number: session.playerIndex + 1, color: player.color, others: !yours, lead } : undefined}
+        owner={
+          multiplayer
+            ? {
+                name: player.name,
+                number: session.playerIndex + 1,
+                color: player.color,
+                others: !yours,
+                lead,
+                // Several devices: the active player's band on their Kit below 1024px only.
+                mobileLead: multiplayer,
+                label: playerInitials(players.map((p) => p.name))[session.playerIndex],
+              }
+            : undefined
+        }
         // Lead: the card from the strip's top down to the game's bottom.
         className={lead ? 'lg:col-start-1 lg:row-span-2 lg:row-start-1' : undefined}
       />
       {/* Called, not rendered as <Screen />: a nested component would be a new type on
           every render and remount the screen (the die would lose its spin). */}
-      <div className="flex min-w-0 flex-1 flex-col pt-1 sm:pt-2 lg:pt-0">
+      <div className="flex min-w-0 flex-1 flex-col pt-1 max-lg:pt-0 sm:pt-2 sm:max-lg:pt-0 lg:pt-0">
         {/* As wide as a comfortable reading line allows (the learning state then sets its
             parts side by side instead of in one long column). */}
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col lg:max-w-[68rem]">{screen()}</div>
@@ -401,6 +436,8 @@ function TriviaGame({
     // answer that completes a Kit shows "See results" (isLastQuestion). Several devices:
     // the server names the next player, so a player away too long is never named.
     const next = remote ? players.find((p) => p.id === remote.nextPlayerId) : getNextPlayer(session)
+    // Said before the question: whose turn, and that it is the final question.
+    const questionTurnLabel = [turn, finalTurn ? FINAL_QUESTION_LABEL : undefined].filter(Boolean).join('. ') || undefined
     const nextLabel = nextActionLabel({
       multiplayer,
       next: next && { name: next.name, samePlayer: next.id === player.id },
@@ -418,9 +455,32 @@ function TriviaGame({
         data-reward={rewardEvent && !reducedMotion() ? 'flying' : undefined}
       >
         {category && (
-          <TriviaQuestionHeader category={category} final={finalTurn} position={questionPositionText(questionNumber)} />
+          <TriviaQuestionHeader
+            category={category}
+            final={finalTurn}
+            position={questionPositionText(questionNumber)}
+            timer={session.phase === 'question' && secondsLeft != null ? <HeaderTimer seconds={secondsLeft} /> : undefined}
+            // Phones and tablets (mobile review, 2026-11-24): Listen to the open question on
+            // its header (the same reading as the one beside the answers from 1024px).
+            listen={
+              session.phase === 'question' ? (
+                <ListenButton
+                  source="question"
+                  compact
+                  chunks={
+                    waitingFor
+                      ? watchedSpeech(question, questionNumber, waitingFor)
+                      : answerChoicesSpeech(question, questionNumber, undefined, questionTurnLabel && `${questionTurnLabel}.`)
+                  }
+                  what="the question"
+                />
+              ) : undefined
+            }
+          />
         )}
         <QuestionView
+          listenOnHeader={category !== undefined}
+          timerOnHeader={category !== undefined}
           question={question}
           // The header above shows the category and the position: the card does not repeat them.
           category={undefined}
@@ -428,7 +488,7 @@ function TriviaGame({
           showPath={false}
           questionNumber={questionNumber}
           // Said before the question: whose turn, and that it is the final question.
-          turnLabel={[turn, finalTurn ? FINAL_QUESTION_LABEL : undefined].filter(Boolean).join('. ') || undefined}
+          turnLabel={questionTurnLabel}
           confirmed={
             answer && {
               answer,
@@ -438,6 +498,7 @@ function TriviaGame({
               // Running out of time, and whose answer it was (several devices).
               verdict: answer.timedOut ? (yours ? TIMED_OUT_VERDICT : timedOutVerdict(player.name)) : undefined,
               answerLabel: yours ? undefined : answerOfLabel(player.name),
+              verdictName: yours ? undefined : player.name,
               autoContinue,
               // A reward flies to the Kit: the reading waits for its sound as it lands.
               readingDelayMs: rewardEvent

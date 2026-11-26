@@ -510,3 +510,58 @@ A technical phase, no change to validated behaviour; details and analysis in `TE
 - **Responsive, targeted**: the Quiz's reading column 3xl with less air; Multiplayer limited to 4xl, its two ways side by side from tablets; the Trivia result's review beside the result on large screens; tighter spacing in the set-ups and results. The die and Trivia game screens are unchanged.
 - **Die sound**: the rattle starts when the die starts to spin and the landing sounds when it first touches the ground (`ROLL_SPIN_START`, `ROLL_LANDING` in `motion.ts`, shared with the 3D throw); the reveal (1.6 s), the reading and the timer are unchanged. The 3D die is fetched when Home is idle, so the first roll never waits for it (also with high contrast, where Home shows no die).
 
+- **Pre-game screen (2026-11-20, pending PO review)**: Single Player and One device (Trivia and Quiz) go set-up → a short welcome → Start game → the game. The set-up is for choosing (the Game mode cards say each mode in one sentence); the welcome says what the players will do, the essential rule (One device: the turn rule, the turn order, who goes first) and the chosen game (`src/components/game/PreGameView.tsx`, texts in `preGameText.ts`). It is a step of the set-up itself: Back returns to it with every choice kept; the game, its timer and the voice start only with Start game. Not shown on Play again, nor in the rooms (Create / Join have their own lobby). The difficulty's separate "Both" control is removed: ticking Basic and Challenge plays both (the data value `both` is unchanged).
+
+# 17. Privacy, minors and usage evaluation — requirements (2026-11-19)
+
+Requirements from the product owner, recorded so that later phases do not need a redesign. **Nothing below is built yet** unless it says so: no analytics pipeline, dashboard, ranking, age check or guardian-consent flow.
+
+## Requirements
+
+- **Educational use and minors.** The game will be used in schools (Demo 4 / Chios), often led by a teacher or facilitator; students may have school email addresses. An email address, an account, reading the Privacy Notice or ticking its box prove **no age** and are **not** a parent's or legal guardian's consent. The GA sets general requirements for informed participation and consent procedures in the project's activities; a specific written guardian-consent requirement for school activities with minors could not be confirmed in the GA (PO, 2026-11-19), so the notice does not state one. The definitive workflow (age, guardian consent or authorisation, facilitated sessions) is decided in the legal/ethical review and must fit the current design (accounts optional, guest play by default, facilitator role prepared).
+- **Evaluation of real use**, mainly in aggregate: plays and sessions; games started and completed; questions answered, right and wrong; categories, difficulty levels and game modes used; Resilience Kit progression; educational/facilitated use; patterns over time. For the project's evaluation and reports. **Rankings / leaderboards are not in the MVP** (possible later, as an optional personal feature).
+- **Privacy by design**: minimisation, purpose limitation, privacy by default, appropriate security, limited retention, pseudonymisation / aggregation. No third-party analytics, advertising trackers or tracking cookies to obtain these figures.
+- **Three kinds of data, kept apart**:
+  - **A. Account data** (only if an account is used): email, password hash, optional display name, the Privacy Notice acknowledgement.
+  - **B. Usage / evaluation data**: what was played and how, not who; aggregated or pseudonymous, never linked to an account unless a stated purpose needs it.
+  - **C. Optional personal features** (profile statistics, history, achievements, rankings): only what the person chooses, linked to their account, deletable with it.
+- **Retention**: personal data never kept indefinitely; the periods per kind of data are set by the review (none invented). Aggregated figures that identify no one are not personal data and may follow a different retention.
+
+## What the application processes today (as implemented)
+
+| Where | Data | Kind |
+|---|---|---|
+| Server, account (`accounts.User`, `Profile`) | email, password hash, `email_verified`, `date_joined`, display name, Privacy Notice acknowledgement (date, version). The photo, country and birth year fields exist but are not asked (`EXTRA_PROFILE_FIELDS = false`). | A |
+| Server, saved games (`games.GameRecord`, `GameCategoryResult`) | finished games of an account holder: type, mode, player count, difficulty, Kit setting, won, date; per category answered / correct. No question texts, no individual answers, no other players' names. | C (also usable, aggregated, as B) |
+| Server, rooms (`play.Room`, `Participant`, `RoomQuestion`, `RoomAnswer`) | typed name, the account if signed in, questions asked, answers (option, right/wrong) and their times, presence. Finished rooms are **never purged yet**. | B/C, pseudonymous (a typed name) |
+| Server, transient | session and CSRF cookies; rate-limit counters (DRF throttling: the connection's address for anonymous requests, the account id otherwise, in the cache for at most an hour); email sending (verification, password reset). No IP address is stored in the database. | technical |
+| Device only (`localStorage`) | accessibility settings, nickname, statistics, the last games (question texts, answers, typed player names), room tokens, a "signed in" hint. Never sent. | — |
+| Memory only | the game in progress (`QuizSession`, `TriviaSession`): every answer and its timing until the game ends. | — |
+
+So, today: **guest games send nothing to the server**, games abandoned before the end are not recorded anywhere, and the only server-side game data are the account holders' finished games and the rooms. Aggregate evaluation of guest and school use is therefore **not possible yet**.
+
+## Future data model (concepts to support, not a schema)
+
+The existing structures already carry most concepts; the gaps are noted.
+
+| Concept | Today | Gap for evaluation |
+|---|---|---|
+| Game session, start / completion | `GameRecord.finished_at`; rooms `started_at` / `finished_at`; a client game id (UUID) per game | starts and abandoned games are not recorded |
+| Game mode | `game_type` (trivia / quiz) + `play_mode` (single / one_device; rooms = multiple devices) | — |
+| Category, difficulty, question | content ids (`category_id`, `question_id`), `difficulty` | per-question results only in rooms |
+| Answer / question response | rooms: `RoomAnswer`; finished games: per-category counts | — |
+| Resilience Kit progression | derived from category results and `parts_per_piece` | — |
+| Educational / facilitated context | rooms: `Role.FACILITATOR` (prepared) | no context marker for single / one-device play |
+| Timestamps | finished, started, answered times | coarse (e.g. day) is enough for B |
+| Identifiers | client game id; account id (A/C only); room participant (pseudonymous) | B needs no person or device identifier |
+
+Direction for B, when the review allows it: a **separate, minimal usage record per game** (mode, context, categories, difficulty, counts answered / correct, Kit progress, started / completed, a coarse date), with **no account, name, device id or IP**, aggregated on the server; never joined to A. Sending it from guest devices changes what the Privacy Notice says about guest play, so it needs that decision first. Rankings or personal history, if ever, belong to C and stay optional.
+
+## Privacy Notice (2026-11-19, version `mvp-draft-2026-11-19`)
+
+Updated to the facts above, without inventing what the review must provide: the two technical cookies; rooms (questions, answers and times; linked to the account when signed in); the room code kept on the device; evaluation **only with aggregated figures**; use in schools; minors (no age proof, no guardian consent; the conditions only in general terms, left to the legal/ethical review); what is not asked (age, school, real name); how the data are protected (hashed password and room codes, limited repeated attempts, aggregated figures); retention principles (never indefinite, account deletion, device data, aggregated figures); "About this notice" (an acknowledgement, not a consent). Still **not stated** (to be supplied by the review): legal basis, retention periods, contact details / DPO, postal address, hosting and storage location, processors (e.g. the email provider), the minors' workflow. The acknowledgement box at account creation ("I have read the Privacy Notice and understand how my account data will be used.", required, never ticked in advance) can be ticked only once the notice has been opened from "Read the Privacy Notice" (opening it, not scrolling it, is what counts; it never ticks the box): an acknowledgement, never a consent (`src/account/privacyAcknowledgementState.ts`).
+
+## Open — before a real pilot
+
+Legal basis per purpose · retention periods (and a purge of finished rooms, today never deleted) · contact / DPO · hosting, storage location and processors · the minors' workflow (age, guardian consent, facilitated sessions) · whether guest devices may send the usage record B · whether those who acknowledged an earlier notice version must see the new one.
+

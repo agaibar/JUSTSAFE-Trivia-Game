@@ -10,6 +10,11 @@ import {
   REWARD_FLIGHT_KIT_NAME,
   REWARD_FLIGHT_PART,
 } from '@/components/trivia/triviaText'
+
+// The Kit's last piece (2026-11-25): it appears and flies quicker, with no pause (ms);
+// 2026-11-26: a little slower than that again, so the Kit is seen coming together.
+const KIT_APPEAR = 380
+const KIT_FLY = 640
 import type { Category } from '@/types/question'
 
 // A reward on its way to the Kit: whose Kit (the player who answered), which piece, and
@@ -67,6 +72,8 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
             : Math.min(verdict.bottom + gap + height / 2, window.innerHeight - height / 2 - 8)
       }
       element.style.top = `${centre}px`
+      // The Kit's last piece (2026-11-25): quicker, no pause — the celebration follows at once.
+      const last = event.kind === 'kit'
       // 1. The reward appears with a small spring.
       const appear = element.animate(
         [
@@ -74,12 +81,12 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
           { opacity: 1, transform: 'translate(-50%, -50%) scale(1.14)', offset: 0.65 },
           { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' },
         ],
-        { duration: MOTION.rewardAppear, easing: EASE.out, fill: 'forwards' },
+        { duration: last ? KIT_APPEAR : MOTION.rewardAppear, easing: EASE.out, fill: 'forwards' },
       )
       animations.push(appear)
       await appear.finished
       // 2. A moment to see it.
-      await new Promise((resolve) => setTimeout(resolve, MOTION.rewardHold))
+      if (!last) await new Promise((resolve) => setTimeout(resolve, MOTION.rewardHold))
       if (cancelled) return
       const player = `[data-player-id="${CSS.escape(event.playerId)}"]`
       const owner = `${player}[data-category-id="${CSS.escape(event.category.id)}"]`
@@ -104,7 +111,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
         element.style.transformOrigin = `${from.left + from.width / 2 - box.left}px ${from.top + from.height / 2 - box.top}px`
         for (const fading of [frameRef.current, element.querySelector('[data-caption]')]) {
           fading?.animate([{ opacity: 1 }, { opacity: 0, offset: 0.35 }, { opacity: 0 }], {
-            duration: MOTION.rewardFly,
+            duration: last ? KIT_FLY : MOTION.rewardFly,
             fill: 'forwards',
           })
         }
@@ -131,7 +138,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
             },
             { opacity: own ? 1 : 0.95, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})` },
           ],
-          { duration: MOTION.rewardFly, easing: EASE.inOut, fill: 'forwards' },
+          { duration: last ? KIT_FLY : MOTION.rewardFly, easing: EASE.inOut, fill: 'forwards' },
         )
       } else {
         // Nowhere to fly (the Kit is out of view): fade where it is.

@@ -49,7 +49,7 @@ function OptionGroup<T extends string>({
 
   return (
     <fieldset
-      className={cn('flex flex-col gap-3', inlineHint && INLINE_HINT.fieldset)}
+      className={cn('flex flex-col gap-3 max-sm:gap-2', inlineHint && INLINE_HINT.fieldset)}
       aria-labelledby={legendId}
       aria-describedby={hint ? hintId : undefined}
     >
@@ -68,7 +68,7 @@ function OptionGroup<T extends string>({
             <label
               key={option.value}
               className={cn(
-                'flex min-h-14 items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                'flex min-h-14 items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 max-sm:min-h-12 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
                 // Narrow tiles in a row of 3–4: centred, tighter padding.
                 columns > 2 && 'justify-center gap-2 px-2',
                 compact && 'lg:min-h-12',

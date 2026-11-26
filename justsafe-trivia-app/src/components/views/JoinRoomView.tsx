@@ -95,7 +95,7 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
       onJoined(await joinRoom(code, name.trim(), ticketFor(code)?.token))
     } catch (error) {
       const refused = error instanceof ApiError && error.kind === 'rejected'
-      setFailure(refused ? refusalText(error.fields.code?.[0]) : SERVER_UNAVAILABLE)
+      setFailure(refused ? refusalText(error.fields.code?.[0], error.fields.detail?.[0]) : SERVER_UNAVAILABLE)
       setBusy(false)
     }
   }
@@ -108,18 +108,21 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
     // die the game is played with), so the screen is as finished as the rest of the app.
     <section
       aria-labelledby="join-title"
-      className="mx-auto flex w-full max-w-3xl flex-col gap-6 sm:gap-5 lg:max-w-6xl"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-6 max-sm:gap-3 sm:gap-5 lg:max-w-6xl"
     >
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+      {/* Phones (2026-11-25): "Join a room" on Back's row, as the main title; the intro for
+          screen readers only (the fields say what to do). The form is compact, with room left
+          under it for what may appear (the room's state, a missing name, no connection). */}
+      <div className="flex flex-col items-start gap-4 max-sm:flex-row max-sm:items-center max-sm:gap-3 sm:flex-row sm:items-center sm:gap-5">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
           {COMMON_TEXT.back}
         </Button>
-        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3 sm:gap-y-0.5">
+        <div className="flex flex-col gap-4 max-sm:min-w-0 max-sm:gap-0 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3 sm:gap-y-0.5">
           <h1 id="join-title" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
             {JOIN_TEXT.title}
           </h1>
-          <p className="text-muted-foreground">{JOIN_TEXT.intro}</p>
+          <p className="text-muted-foreground max-sm:sr-only">{JOIN_TEXT.intro}</p>
         </div>
       </div>
 
@@ -127,13 +130,13 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
       <div className="card-game flex flex-col overflow-hidden">
       <div aria-hidden="true" className="h-2 border-b-2 border-ink bg-reward" />
       <form
-        className="flex flex-col gap-6 p-5 sm:gap-5 sm:p-6 lg:p-8"
+        className="flex flex-col gap-6 p-5 max-sm:gap-4 max-sm:p-4 sm:gap-5 sm:p-6 lg:p-8"
         onSubmit={(e) => {
           e.preventDefault()
           void join()
         }}
       >
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 sm:items-start sm:gap-x-8 sm:gap-y-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-sm:gap-3 sm:grid-cols-2 sm:items-start sm:gap-x-8 sm:gap-y-5">
         <div className="flex flex-col gap-1">
           <label htmlFor={codeId} className="text-lg font-semibold">
             {JOIN_TEXT.roomCode}
@@ -153,7 +156,7 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
             onChange={(e) => setTyped(e.target.value)}
             className="min-h-14 w-full max-w-xs rounded-xl border-2 border-input bg-card px-4 py-2 font-mono text-2xl font-bold tracking-[0.3em] uppercase outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
-        <div aria-live="polite" className="mt-2 min-h-7">
+        <div aria-live="polite" className="mt-2 min-h-7 max-sm:mt-1">
           {check.status === 'checking' && <p className="text-muted-foreground">{JOIN_TEXT.looking}</p>}
           {check.status === 'ok' && (
             <p className="font-semibold">
@@ -182,8 +185,10 @@ function JoinRoomView({ initialCode, accountName, onJoined, onBack }: JoinRoomVi
             {problem}
           </p>
         )}
+        {/* Phones (2026-11-26): a little smaller and snug, so a refusal ("This account is
+            already in this game…") fits the screen above Join, without a scroll. */}
         {failure && (
-          <p role="alert" className="font-semibold text-learning">
+          <p role="alert" className="font-semibold text-learning max-sm:text-base max-sm:leading-snug">
             {failure}
           </p>
         )}

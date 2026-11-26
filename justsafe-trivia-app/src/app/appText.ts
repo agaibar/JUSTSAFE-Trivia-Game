@@ -46,6 +46,8 @@ export const HOME_TEXT = {
   titleFirst: 'JUSTSAFE',
   titleSecond: 'Trivia',
   intro: 'Answer climate questions, learn how to stay safe, and build your Resilience Kit.',
+  // Phones and tablets (mobile review, 2026-11-24): the same idea in one short line.
+  introShort: 'Answer, learn and build your Resilience Kit.',
   stepsLabel: 'How it works',
   steps: ['Answer questions', 'Learn from feedback', 'Build your Resilience Kit'],
   singlePlayer: 'Single Player',

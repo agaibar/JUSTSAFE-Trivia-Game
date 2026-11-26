@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import NameText from '@/components/game/NameText'
 import { CheckCircle2, CircleCheck, Info } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech } from '@/accessibility/speech'
@@ -123,14 +124,14 @@ function TriviaChooseView({
     // (a laptop): less air, lower tiles, so the panel stays compact beside the large die.
     <section
       aria-labelledby="choose-title"
-      className="card-game flex flex-col gap-4 p-4 sm:gap-5 sm:p-5 md:gap-6 md:p-6 h-short:md:gap-4 h-short:md:p-5"
+      className="card-game flex flex-col gap-4 p-4 max-lg:p-(--m-card-pad) max-sm:gap-3 sm:gap-5 sm:p-5 md:gap-6 md:p-6 h-short:md:gap-4 h-short:md:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 max-lg:flex-nowrap max-lg:gap-2">
         <h1
           id="choose-title"
           ref={headingRef}
           tabIndex={-1}
-          className="text-2xl font-bold outline-none sm:text-3xl md:text-4xl h-short:lg:text-3xl"
+          className="text-2xl font-bold outline-none max-sm:text-xl max-sm:leading-tight sm:text-3xl md:text-4xl h-short:lg:text-3xl"
         >
           {turnLabel && <span className="sr-only">{turnLabel}. </span>}
           {/* Screen readers: "You rolled: Choose a category" (the heading completes it). */}
@@ -144,7 +145,8 @@ function TriviaChooseView({
         {/* The group's name for screen readers; the visible heading above says the same. */}
         <legend className="sr-only">{CHOOSE_TITLE}</legend>
         {/* minmax(0, 1fr): tiles may shrink, so the page never scrolls sideways. */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 md:gap-4">
+        {/* Phones too (mobile review, 2026-11-24): two by two, each tile as tall as the others. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 max-sm:auto-rows-fr max-sm:grid-cols-2 max-sm:gap-2 sm:grid-cols-2 md:gap-4">
           {options.map(({ category, piece }, i) => {
             const checked = selectedId === category.id
             const complete = piece.state === 'complete'
@@ -160,7 +162,7 @@ function TriviaChooseView({
                 // The four tiles arrive one after another (trivia.css).
                 style={{ '--i': i } as CSSProperties}
                 className={cn(
-                  'trivia-cat trivia-choice trivia-choice-in trivia-press flex min-h-20 cursor-pointer flex-wrap items-center gap-3 rounded-2xl border-2 bg-card p-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring md:min-h-24 md:p-4 lg:gap-2 lg:p-3 h-short:md:min-h-20 h-short:md:p-3 h-short:lg:min-h-16',
+                  'trivia-cat trivia-choice trivia-choice-in trivia-press relative flex min-h-20 cursor-pointer flex-wrap items-center gap-3 rounded-2xl border-2 bg-card p-3 max-sm:min-h-0 max-sm:content-start max-sm:gap-x-2 max-sm:gap-y-1 max-sm:p-2.5 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring md:min-h-24 md:p-4 lg:gap-2 lg:p-3 h-short:md:min-h-20 h-short:md:p-3 h-short:lg:min-h-16',
                   // Selected (trivia.css): a thick frame and tint in the category's colour, its
                   // icon filled, and the radio's own dot — never colour alone.
                   !checked && 'border-input hover:border-primary/60',
@@ -181,7 +183,7 @@ function TriviaChooseView({
                 />
                 <span
                   aria-hidden="true"
-                  className="trivia-choice-icon grid size-12 shrink-0 place-items-center rounded-full border-2 md:size-14 lg:size-10"
+                  className="trivia-choice-icon grid size-12 shrink-0 place-items-center rounded-full border-2 max-sm:size-10 md:size-14 lg:size-10"
                 >
                   <Icon className="size-6 md:size-7 lg:size-6" />
                 </span>
@@ -191,14 +193,8 @@ function TriviaChooseView({
                     smaller icon and gaps, and 16px names on a short window, so every name
                     stays on one line and the four tiles have the same height. */}
                 <span className="flex min-w-0 grow basis-[7.5em] flex-col gap-0.5 h-short:lg:basis-[6.5em]">
-                  {waitingFor && checked && (
-                    <span className="inline-flex items-center gap-1 text-base font-bold text-primary">
-                      <CircleCheck aria-hidden="true" className="size-5" />
-                      {choiceOfLabel(waitingFor)}
-                      <span className="sr-only">: </span>
-                    </span>
-                  )}
-                  <span className="text-lg font-semibold [overflow-wrap:anywhere] md:text-xl lg:text-lg h-short:lg:text-base">{category.name}</span>
+                  {waitingFor && checked && <span className="sr-only">{choiceOfLabel(waitingFor)}: </span>}
+                  <span className="text-lg font-semibold [overflow-wrap:anywhere] max-sm:text-base max-sm:leading-snug md:text-xl lg:text-lg h-short:lg:text-base">{category.name}</span>
                   {/* The Kit piece: dots and words (and a tick when complete), never colour alone. */}
                   <span className="flex items-center gap-1.5 text-base text-muted-foreground">
                     <span aria-hidden="true" className="flex gap-0.5">
@@ -213,15 +209,26 @@ function TriviaChooseView({
                       ))}
                     </span>
                     {complete ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-reward px-2 py-0.5 text-sm font-bold text-ink">
+                      // The tick on gold says it (2026-11-26); the word is read, not shown.
+                      <span className="inline-flex items-center rounded-full border-2 border-ink bg-reward p-0.5 text-ink">
                         <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
-                        {pieceProgressText(piece)}
+                        <span className="sr-only">{pieceProgressText(piece)}</span>
                       </span>
                     ) : (
                       pieceProgressText(piece)
                     )}
                   </span>
                 </span>
+                {/* Chosen (2026-11-26): a round tick on the tile's top edge, on every device —
+                    never a line of its own, so the tile keeps its height. */}
+                {checked && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 right-3 grid -translate-y-1/2 place-items-center rounded-full border-2 border-[color:var(--cat)] bg-card p-px text-[color:var(--cat)]"
+                  >
+                    <CircleCheck className="size-4" />
+                  </span>
+                )}
               </label>
             )
           })}
@@ -229,7 +236,9 @@ function TriviaChooseView({
       </fieldset>
 
       {waitingFor ? (
-        <p className="text-lg font-semibold text-muted-foreground">{waitingToChooseText(waitingFor)}</p>
+        <p className="min-w-0 text-lg font-semibold text-muted-foreground max-sm:text-base">
+          <NameText text={waitingToChooseText(waitingFor)} name={waitingFor} />
+        </p>
       ) : (
         <div className="flex flex-col gap-3">
           {/* Never silently disabled: pressing it without a choice explains why. */}

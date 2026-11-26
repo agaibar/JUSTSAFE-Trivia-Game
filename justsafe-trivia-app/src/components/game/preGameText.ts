@@ -8,6 +8,7 @@ export const PRE_GAME_TEXT = {
   start: "Start game",
   backToSetup: "Back to set-up",
   turnOrder: "Turn order",
+  players: "Players",
   yourGame: "Your game",
   listenWhat: "the instructions",
 } as const;
@@ -143,7 +144,7 @@ export function preGameSpeech(
     ...content.points.map((p) => p.text),
     ...(players.length > 1
       ? [
-          `${PRE_GAME_TEXT.turnOrder}: ${players.map((p) => p.name).join(", ")}.`,
+          `${PRE_GAME_TEXT.players}: ${players.map((p) => p.name).join(", ")}.`,
         ]
       : []),
   ];

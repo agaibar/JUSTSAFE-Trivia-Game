@@ -56,13 +56,20 @@ function sector(from: number, to: number) {
   return { d, box }
 }
 
-// Category k (Kit order) holds the quarter from -180° + 90° × k, clockwise from the left;
-// its icon sits in the middle of the quarter, pushed out when the category is active.
+// The quarter each category (Kit order) holds, as the four are read everywhere else — the
+// Kit's pieces, Choose a category (2026-11-26): top left, top right, bottom left, bottom
+// right. Quarter q runs from -180° + 90° × q, clockwise from the left (0 top left, 1 top
+// right, 2 bottom right, 3 bottom left).
+const QUARTER_OF = [0, 1, 3, 2]
+
+// Category k holds its quarter; its icon sits in the middle of the quarter, pushed out
+// when the category is active.
 export const KIT_TERRITORIES = Array.from({ length: 4 }, (_, k) => {
-  const mid = ((-135 + 90 * k) * Math.PI) / 180
+  const q = QUARTER_OF[k]
+  const mid = ((-135 + 90 * q) * Math.PI) / 180
   return {
-    ...sector(2 * k, 2 * k + 2),
-    parts: [sector(2 * k, 2 * k + 1), sector(2 * k + 1, 2 * k + 2)],
+    ...sector(2 * q, 2 * q + 2),
+    parts: [sector(2 * q, 2 * q + 1), sector(2 * q + 1, 2 * q + 2)],
     icon: { x: 61 * Math.cos(mid), y: 61 * Math.sin(mid) },
     out: { x: Math.cos(mid), y: Math.sin(mid) },
   }

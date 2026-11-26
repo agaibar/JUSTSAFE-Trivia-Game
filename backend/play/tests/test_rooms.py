@@ -118,17 +118,39 @@ class IdentityTests(TestCase):
         self.assertEqual(change.events, [])
         self.assertEqual(rooms.players(room).count(), 2)
 
-    def test_an_account_is_one_participant_from_any_device(self):
+    def test_an_account_plays_once_in_a_room(self):
         account = user()
         room, _, _ = rooms.create_room(trivia_config(seats=3), 'Host', None, T0)
-        _, first, old_token = rooms.join_room(room.code, 'Ana', account, None, T0)
-        # Another device of the same account (no token): the same participant, a new token.
-        _, second, new_token = rooms.join_room(room.code, 'Ana', account, None, at(1))
-        self.assertEqual(first.pk, second.pk)
-        self.assertNotEqual(old_token, new_token)
-        self.assertIsNone(rooms.participant_for_token(room, old_token))
-        self.assertEqual(rooms.participant_for_token(room, new_token).pk, first.pk)
+        _, first, token = rooms.join_room(room.code, 'Ana', account, None, T0)
+        # Another device of the same account (no token, or not its token): refused, and
+        # the account's participant keeps its device (2026-11-26).
+        for other in (None, 'not-a-token'):
+            with self.subTest(token=other), self.assertRaises(rooms.RoomError) as refused:
+                rooms.join_room(room.code, 'Ana', account, other, at(1))
+            self.assertEqual(refused.exception.code, 'account_in_room')
+        self.assertEqual(rooms.participant_for_token(room, token).pk, first.pk)
         self.assertEqual(Participant.objects.filter(room=room, user=account).count(), 1)
+        # Its own device (its token) still resumes it.
+        _, again, same = rooms.join_room(room.code, 'Ana', account, token, at(2))
+        self.assertEqual((again.pk, same), (first.pk, token))
+
+    def test_an_accounts_token_is_not_used_once_signed_out(self):
+        account = user()
+        room, _, _ = rooms.create_room(trivia_config(seats=3), 'Host', None, T0)
+        _, mine, token = rooms.join_room(room.code, 'Adrian', account, None, T0)
+        # The same device, signed out (a guest now), joins again with the token it kept:
+        # a new guest participant, never the account's.
+        _, guest, guest_token = rooms.join_room(room.code, 'Guest', None, token, at(1))
+        self.assertNotEqual(guest.pk, mine.pk)
+        self.assertIsNone(guest.user)
+        self.assertNotEqual(guest_token, token)
+        # Its socket cannot be the account's participant either.
+        with self.assertRaises(rooms.RoomError) as refused:
+            rooms.identify(room.code, token, 'channel-x', at(2), user=None)
+        self.assertEqual(refused.exception.code, 'not_participant')
+        # Signed in to it again, the token is the account's once more.
+        _, back = rooms.identify(room.code, token, 'channel-y', at(3), user=account)
+        self.assertEqual(back.pk, mine.pk)
 
     def test_the_database_refuses_two_participants_for_one_account(self):
         account = user()

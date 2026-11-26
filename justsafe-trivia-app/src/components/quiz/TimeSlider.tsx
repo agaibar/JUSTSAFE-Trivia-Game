@@ -20,6 +20,7 @@ function TimeSlider({ value, onChange }: TimeSliderProps) {
     <StepSlider
       label={TIME_SLIDER_LABEL}
       hint={TIME_SLIDER_HINT}
+      hintPhoneHidden
       steps={STEPS}
       value={timeValue(value)}
       onChange={(step) => onChange(fromTimeValue(step))}

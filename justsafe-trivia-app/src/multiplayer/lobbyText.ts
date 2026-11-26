@@ -2,7 +2,7 @@
 // plain-language refusals. Shared by the screen, its read-aloud and the live region, so
 // they never differ. Functional wording for phase C1; the visual iteration comes later.
 import { DIFFICULTY_LABELS, QUIZ_DESCRIPTION, timeLabel } from '@/components/quiz/quizText'
-import { TRIVIA_DESCRIPTION_ONE_DEVICE } from '@/components/trivia/triviaText'
+import { TRIVIA_DESCRIPTION_ONE_DEVICE, TRIVIA_SETUP_DESCRIPTION_ONE_DEVICE } from '@/components/trivia/triviaText'
 import { spokenCode } from '@/multiplayer/roomCode'
 import type { CloseReason, RoomEvent, RoomPlayer, RoomSnapshot } from '@/types/room'
 
@@ -30,6 +30,13 @@ export const lobbyEyebrow = (room: RoomSnapshot) => `Room · ${GAME_NAMES[room.g
 export const lobbyRule = (room: RoomSnapshot) =>
   room.game_type === 'trivia' ? TRIVIA_DESCRIPTION_ONE_DEVICE : QUIZ_DESCRIPTION
 
+// Phones (mobile review, 2026-11-25): the rule in one short sentence (the full one is read).
+export const lobbyRuleShort = (room: RoomSnapshot) =>
+  room.game_type === 'trivia' ? TRIVIA_SETUP_DESCRIPTION_ONE_DEVICE : 'Answer, learn, and see how you did in each category.'
+
+// Phones and tablets (2026-11-25): the free seats as one row, e.g. "3 free seats".
+export const freeSeatsText = (count: number) => (count === 1 ? '1 free seat' : `${count} free seats`)
+
 export const hostOf = (room: RoomSnapshot) => room.players.find((p) => p.is_host)
 
 // Facilitator mode (B9): the facilitator is shown apart, never as one of the players.
@@ -46,15 +53,24 @@ export function facilitatorLine(facilitator: RoomPlayer): string {
 }
 
 // Under the list: what the room is waiting for, from this device's point of view.
-export function waitingText(room: RoomSnapshot, youAreHost: boolean): string {
+// (The same for every device since 2026-11-25: `_youAreHost` is kept for its callers.)
+export function waitingText(room: RoomSnapshot, _youAreHost: boolean): string {
   const missing = room.seats - room.player_count
   if (missing > 0) return `Waiting for ${missing} more ${missing === 1 ? 'player' : 'players'}…`
   const away = room.players.filter((p) => p.role === 'player' && p.presence !== 'connected')
   if (away.length > 0) return `Waiting for ${away.map((p) => p.label).join(', ')} to reconnect…`
-  if (youAreHost) return 'Everyone is here. You can start the game.'
-  if (facilitatorOf(room)) return 'Everyone is here. Waiting for the facilitator to start the game.'
-  const host = hostOf(room)
-  return `Everyone is here. Waiting for ${host?.label ?? 'the host'} to start the game.`
+  // 2026-11-25: short, beside the count; who starts the game is said under the seats
+  // (startWaitText), never in a long sentence with a name here.
+  return EVERYONE_HERE
+}
+
+export const EVERYONE_HERE = 'Everyone is here.'
+
+// Under the seats, once everyone is here, on every device but the one that starts the
+// game: one short line, never a name (a long one would wrap). None for the host.
+export function startWaitText(room: RoomSnapshot, youAreHost: boolean): string | null {
+  if (youAreHost || waitingText(room, youAreHost) !== EVERYONE_HERE) return null
+  return facilitatorOf(room) ? 'Waiting for the facilitator to start.' : 'Waiting for the host to start.'
 }
 
 // After the name in the list.
@@ -84,7 +100,14 @@ export function lobbySpeech(room: RoomSnapshot, you: number | null): string[] {
       ? `${playersCountSpoken(room)}: ${players.map((p) => playerLine(p, you)).join(', ')}.`
       : `${playersCountSpoken(room)}.`,
     waitingText(room, youAreHost),
+    // Heard with who it is (seen without the name, so it stays on one line).
+    ...(startWaitText(room, youAreHost) ? [spokenStartWait(room)] : []),
   ]
+}
+
+function spokenStartWait(room: RoomSnapshot): string {
+  if (facilitatorOf(room)) return 'Waiting for the facilitator to start the game.'
+  return `Waiting for ${hostOf(room)?.label ?? 'the host'} to start the game.`
 }
 
 export function closedText(reason: CloseReason | null): string {
@@ -125,7 +148,7 @@ export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null,
       if (id === you) return event.payload.was_inactive ? BACK_FROM_AWAY_TEXT : null
       return `${name} is back.`
     case 'ROOM_READY':
-      return youAreHost ? 'Everyone is here. You can start the game.' : 'Everyone is here. Waiting for the host to start.'
+      return youAreHost ? EVERYONE_HERE : `${EVERYONE_HERE} Waiting for the host to start.`
     case 'GAME_STARTED':
       return 'The game has started.'
     // The game (C2). The screens say the die, the question and the result themselves;
@@ -143,6 +166,8 @@ export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null,
     case 'PLAYER_INACTIVE':
       return id === you ? null : `${name} has been away for too long. Their turns are skipped until they come back.`
     case 'GAME_FINISHED':
+      // The Quiz (C5) has no winner: it ends when every question was played.
+      if (room.game?.game_type === 'quiz') return 'The game is over. See the results.'
       return event.payload.winner_id == null
         ? 'The game is over: nobody else is left to play.'
         : null
@@ -153,8 +178,11 @@ export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null,
   }
 }
 
-// The server's refusal codes, in plain words (join, leave, start).
-export function refusalText(code: string | undefined): string {
+// The server's refusal codes, in plain words (join, leave, start). `detail`: the server's
+// own words for its refusal — shown for a code this app does not know yet (e.g. an older
+// copy of the app still open on a phone, 2026-11-26), never "Something went wrong" when
+// the server said exactly what happened.
+export function refusalText(code: string | undefined, detail?: string): string {
   switch (code) {
     case 'not_found':
     case 'closed':
@@ -177,10 +205,12 @@ export function refusalText(code: string | undefined): string {
       return 'There are no questions for this game. Choose another difficulty.'
     case 'not_in_room':
       return 'This player is no longer in the room.'
+    case 'account_in_room':
+      return 'This account is already in this game. Use another account or join as a guest.'
     case 'unavailable':
       return SERVER_UNAVAILABLE
     default:
-      return 'Something went wrong. Please try again.'
+      return code && detail ? detail : 'Something went wrong. Please try again.'
   }
 }
 
@@ -272,11 +302,11 @@ export const ROOM_TEXT = {
   lobbyTitleGuest: "You're in the room",
   invitePlayers: 'Invite players',
   scanOrEnter: 'Scan the QR code with the phone’s camera, or enter the code:',
+  // Phones (2026-11-25): the same, short enough for the QR's side.
+  scanOrEnterShort: 'Scan the QR code or enter the code:',
   joinAt: 'Join a room at',
   copyLink: 'Copy link',
   linkCopied: 'Link copied',
-  gameStarted: 'The game has started',
-  gameStartedSpoken: 'The game has started.',
   turnOrder: 'Turn order',
   leaveGame: 'Leave the game',
   joinAgain: 'Join again',
@@ -290,6 +320,10 @@ export const youSuffix = (label: string) => `${label} (you)`
 export const turnOrderSpoken = (order: string[]) => `Turn order: ${order.join(', ')}.`
 // As the game starts on several devices (GameStartIntro).
 export const STARTS_WORD = 'starts!'
+// The start's draw of the order (2026-11-25), on every device as the game starts.
+export const DRAW_TEXT = {
+  drawing: 'Drawing the order…',
+} as const
 export const startsText = (name: string) => `${name} ${STARTS_WORD}`
 
 export const ROOM_SETUP_TEXT = {

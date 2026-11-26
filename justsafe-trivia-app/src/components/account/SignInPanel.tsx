@@ -284,7 +284,9 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
       ref={formRef}
       noValidate
       onSubmit={submit}
-      className={cn('flex flex-col gap-5', creating ? 'max-w-md h-short:sm:gap-4' : 'max-w-2xl h-short:sm:gap-2.5')}
+      // Phones (mobile review, 2026-11-24): less air between the fields, so an error under one
+      // rarely pushes Sign in out of the window.
+      className={cn('flex flex-col gap-5 max-sm:gap-3.5', creating ? 'max-w-md h-short:sm:gap-4' : 'max-w-2xl h-short:sm:gap-2.5')}
     >
       {formError && (
         <FormMessage ref={formErrorRef} tone="error">
@@ -404,7 +406,7 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
       {/* The other ways (the other form, or playing as a guest): on one row from tablets. */}
       <div
         className={cn(
-          'flex flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6',
+          'flex flex-col gap-2 border-t border-border pt-5 max-sm:gap-0 max-sm:pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6',
           creating ? 'h-short:sm:pt-4' : 'max-w-md h-short:sm:pt-2.5',
         )}
       >

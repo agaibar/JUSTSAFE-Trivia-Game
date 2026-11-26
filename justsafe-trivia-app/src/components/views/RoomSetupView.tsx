@@ -64,6 +64,9 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
   const [categoryIds, setCategoryIds] = useState<CategoryId[]>(() => categories.map((c) => c.id))
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  // Create pressed without a name: from then on, phones and tablets show it at the field.
+  const [nameTried, setNameTried] = useState(false)
+  const nameRef = useRef<HTMLInputElement>(null)
   const trivia = mode === 'trivia'
 
   // The same check as on one device: the content must have questions for this game.
@@ -82,6 +85,13 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
   const create = async () => {
     // Never silently disabled: take the player to the explanation.
     if (problem) {
+      // Phones and tablets (2026-11-25): a missing name is said in red at the field, which
+      // takes the focus — the summary's line was easy to miss, so Create seemed to do nothing.
+      if (nameMissing && window.matchMedia('(width < 64rem)').matches) {
+        setNameTried(true)
+        nameRef.current?.focus()
+        return
+      }
       problemRef.current?.focus()
       return
     }
@@ -101,7 +111,11 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
     try {
       onCreated(await createRoom(name.trim() || FACILITATOR_LABEL, config))
     } catch (error) {
-      setFailure(error instanceof ApiError && error.kind === 'rejected' ? refusalText(undefined) : SERVER_UNAVAILABLE)
+      setFailure(
+        error instanceof ApiError && error.kind === 'rejected'
+          ? refusalText(error.fields.code?.[0], error.fields.detail?.[0])
+          : SERVER_UNAVAILABLE,
+      )
       setBusy(false)
     }
   }
@@ -114,33 +128,36 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
     // so Facilitator mode, with its explanation, has the column's height (2026-11-20).
     <section
       aria-labelledby="room-setup-title"
-      className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8 lg:gap-y-4 xl:grid-cols-[minmax(0,1fr)_16rem] [@media(max-height:40rem)]:lg:gap-y-3"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-6 max-lg:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8 lg:gap-y-4 xl:grid-cols-[minmax(0,1fr)_16rem] [@media(max-height:40rem)]:lg:gap-y-3"
     >
-      <div className="flex flex-col items-start gap-4 lg:col-start-1 lg:flex-row lg:items-center lg:gap-5">
+      {/* Phones and tablets (mobile review, 2026-11-24): Back on the title's row. */}
+      <div className="flex flex-col items-start gap-4 max-lg:flex-row max-lg:items-center max-lg:gap-3 lg:col-start-1 lg:flex-row lg:items-center lg:gap-5">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
           {COMMON_TEXT.back}
         </Button>
-        <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-3 lg:gap-y-0.5">
+        <div className="flex flex-col gap-4 max-lg:min-w-0 max-sm:gap-0 sm:max-lg:gap-1 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-3 lg:gap-y-0.5">
           <h1
             id="room-setup-title"
             ref={headingRef}
             tabIndex={-1}
-            className="text-2xl font-bold outline-none sm:text-3xl"
+            className="text-2xl font-bold outline-none max-sm:leading-tight sm:text-3xl"
           >
             {ROOM_SETUP_TEXT.title}
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground max-sm:sr-only">
             {ROOM_SETUP_TEXT.intro}
           </p>
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:gap-4 [@media(max-height:40rem)]:lg:gap-2.5">
+      <div className="flex min-w-0 flex-col gap-6 max-lg:gap-4 lg:col-start-1 lg:gap-4 [@media(max-height:40rem)]:lg:gap-2.5">
         {/* Your name, and beside it (large screens) how many players: the room's people
             on one row, so the options come higher up (2026-11-20). */}
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-x-8">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-lg:gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-x-8">
           <NameField
+            ref={nameRef}
+            error={nameTried && nameMissing ? ROOM_TEXT.nameMissing : null}
             inlineHint
             value={name}
             onChange={setName}
@@ -222,12 +239,12 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
 
       {/* Large screens: "Your room" starts level with the room's first options
           (2026-11-23), as "Your game" on one device. */}
-      <div className="flex flex-col gap-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-2 [@media(max-height:40rem)]:lg:gap-3">
+      <div className="flex flex-col gap-4 max-lg:gap-3 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-2 [@media(max-height:40rem)]:lg:gap-3">
         {/* A short window (large screens): a little less air inside, so Facilitator mode
             and its explanation, when shown, fit under it (2026-11-20; 2026-11-23 less
             still: the air only, never the text). */}
-        <div className="flex flex-col gap-4 rounded-2xl border-2 border-primary/40 bg-card p-5 [@media(max-height:40rem)]:lg:gap-2 [@media(max-height:40rem)]:lg:p-3">
-          <h2 className="text-lg font-semibold">{ROOM_SETUP_TEXT.yourRoom}</h2>
+        <div className="flex flex-col gap-4 rounded-2xl border-2 border-primary/40 bg-card p-5 max-lg:gap-2 max-lg:p-3 [@media(max-height:40rem)]:lg:gap-2 [@media(max-height:40rem)]:lg:p-3">
+          <h2 className="text-lg font-semibold max-lg:sr-only">{ROOM_SETUP_TEXT.yourRoom}</h2>
           <div aria-live="polite" className="flex flex-col gap-1 [@media(max-height:40rem)]:lg:gap-0.5">
             <p className="text-lg font-semibold">
               {roomSetupSummary(trivia ? GAME_MODE_TEXT.trivia : GAME_MODE_TEXT.quiz, seats)}
@@ -240,7 +257,8 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
               <p
                 ref={problemRef}
                 tabIndex={-1}
-                className="mt-2 flex items-start gap-2 font-semibold text-learning outline-none"
+                // Said at the name field instead (phones and tablets), once Create was tried.
+                className={cn('mt-2 flex items-start gap-2 font-semibold text-learning outline-none', nameTried && nameMissing && 'max-lg:sr-only')}
               >
                 <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
                 {problem}
@@ -252,7 +270,7 @@ function RoomSetupView({ categories, bank, accountName, onCreated, onBack }: Roo
               </p>
             )}
           </div>
-          <Button size="touch" className="w-full sm:w-auto sm:self-start" onClick={create} disabled={busy}>
+          <Button size="touch" className="w-full max-lg:h-12 sm:w-auto sm:self-start" onClick={create} disabled={busy}>
             {busy ? ROOM_SETUP_TEXT.creating : ROOM_SETUP_TEXT.create}
           </Button>
         </div>

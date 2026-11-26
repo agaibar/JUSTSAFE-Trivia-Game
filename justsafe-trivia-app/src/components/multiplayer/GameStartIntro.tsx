@@ -1,118 +1,239 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Dialog } from 'radix-ui'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { PLAYER_NAME_ONE_LINE } from '@/components/quiz/playerNames'
-import { turnOrder } from '@/core/random'
 import { reducedMotion } from '@/components/trivia/motion'
 import { useReorderAnimation } from '@/hooks/useReorderAnimation'
 import { cn } from '@/lib/utils'
-import { ROOM_TEXT, STARTS_WORD, startsText, turnOrderSpoken } from '@/multiplayer/lobbyText'
+import { DRAW_TEXT, ROOM_TEXT, STARTS_WORD, startsText, turnOrderSpoken } from '@/multiplayer/lobbyText'
 import type { PlayerColor } from '@/types/quiz'
 import './gameStartIntro.css'
 
-type IntroPlayer = { id: string; name: string; color: PlayerColor }
+export type IntroPlayer = { id: string; name: string; color: PlayerColor }
 
 type GameStartIntroProps = {
-  // In the order they entered the room (their colours), as in the waiting room.
-  players: IntroPlayer[]
-  // Who starts (index in `players`), drawn by the server.
-  firstIndex: number
+  // In the order they play, as it was drawn: the first one starts. On several devices the
+  // server's draw, the same everywhere; on one device the set-up's. Nothing here draws.
+  order: IntroPlayer[]
+  // Several devices: when the game's own time begins (server clock); the countdown ends
+  // then, everywhere. Null (one device): right after this device's own countdown.
+  startsAt: string | null
+  // The server's clock minus this device's (ms).
+  clockOffset: number
   onDone: () => void
 }
 
-// The moments of the transition (ms).
-const SHOW_ORDER = 450
-const SHOW_FIRST = 1700
-const DONE = 3200
+// The shuffle: the moments (ms) the names change places, further apart each time so it
+// slows down and is easy to follow (2026-11-26: a little slower); then the real order.
+const SHUFFLES = [0, 620, 1300, 2040, 2840]
+const SETTLE = 3640
+// Each glide ends before the next change (a glide measured mid-flight would jump).
+const GLIDE = 540
+// The order, settled, before the countdown (one device; several devices wait for the
+// server's moment, START_INTRO in backend/play/rooms.py = SETTLE + REVEAL + 3 s + margin).
+const REVEAL = 1300
+const COUNTDOWN = 3
+// The whole draw on one device, and what a device arriving late still has time for.
+export const DRAW_MS = SETTLE + REVEAL + COUNTDOWN * 1000
 
-// Several devices, as the game starts (2026-11-24): a short transition over the game, on
-// every device. The players appear in the order they entered the room, then glide into the
-// order they play (numbered 1…4: the order of play, not of entry); then the one who starts
-// is named, with their colour ("Alba starts!"). About three seconds; a tap, a click or any
-// key ends it at once (the key does nothing else). Under it, the game is already in its
-// normal state. Screen readers hear the turn order and who starts once (a live region);
-// the picture is decorative. Reduced motion: the same steps, without movement.
-function GameStartIntro({ players, firstIndex, onDone }: GameStartIntroProps) {
-  const [step, setStep] = useState<'entry' | 'order' | 'first'>('entry')
-  const ordered = turnOrder(players, firstIndex)
-  const shown = step === 'entry' ? players : ordered
-  const listRef = useReorderAnimation<HTMLOListElement>(shown.map((p) => p.id).join(' '))
-  const first = ordered[0]
+// A different order of the same players (only seen: never the order of play).
+function mixed(players: IntroPlayer[], before: IntroPlayer[]): IntroPlayer[] {
+  if (players.length < 2) return players
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const next = [...players].sort(() => Math.random() - 0.5)
+    if (next.some((p, i) => p.id !== before[i]?.id)) return next
+  }
+  return [...before.slice(1), before[0]]
+}
 
-  useEffect(() => {
-    const still = reducedMotion()
-    const timers = [
-      setTimeout(() => setStep('order'), still ? 0 : SHOW_ORDER),
-      setTimeout(() => setStep('first'), SHOW_FIRST),
-      setTimeout(onDone, DONE),
-    ]
-    // Any key ends it, and only that (never a press of the game's button underneath).
-    const onKey = (event: KeyboardEvent) => {
-      event.preventDefault()
-      event.stopPropagation()
-      onDone()
-    }
-    window.addEventListener('keydown', onKey, { capture: true })
-    return () => {
-      timers.forEach(clearTimeout)
-      window.removeEventListener('keydown', onKey, { capture: true })
-    }
-  }, [onDone])
-
+// As a game with several players starts (One device and several devices, Trivia and the
+// Quiz alike; 2026-11-26): a modal over the screen it starts from. The players' names are
+// shuffled — cards gliding with some depth — then settle into the order of play (1, 2, 3…),
+// the first named ("Alba starts!"). Then a race start: 3 → 2 → 1, and the game begins by
+// itself. Nothing skips it (no button, Escape does nothing). Screen readers hear the order
+// and who starts once. Reduced motion: no shuffle, the order at once, the numbers still.
+function GameStartIntro(props: GameStartIntroProps) {
+  const contentRef = useRef<HTMLDivElement>(null)
   return (
-    <div
-      data-game-start-intro=""
-      className="game-start-intro fixed inset-0 z-40 grid place-items-center bg-background/85 p-4"
-      onPointerDown={(event) => {
-        event.preventDefault()
+    <Dialog.Root open>
+      <Dialog.Portal>
+        <Dialog.Overlay className="game-start-intro fixed inset-0 z-40 bg-foreground/55" />
+        <Dialog.Content
+          ref={contentRef}
+          aria-describedby={undefined}
+          onPointerDownOutside={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => event.preventDefault()}
+          onOpenAutoFocus={(event) => {
+            // Nothing to press: the dialog itself holds focus (its title is read).
+            event.preventDefault()
+            contentRef.current?.focus()
+          }}
+          data-game-start-intro=""
+          className="game-start-card card-game fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-1.5rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-x-clip overflow-y-auto p-6 outline-none max-sm:gap-3 max-sm:p-4 [@media(max-height:30rem)]:max-w-2xl [@media(max-height:30rem)]:gap-2 [@media(max-height:30rem)]:py-3"
+        >
+          <DrawBody {...props} />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+// What the modal shows (inside a Dialog): the shuffle, the order, then the countdown.
+export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntroProps) {
+  const still = useRef(typeof window !== 'undefined' && reducedMotion()).current
+  // When the game starts, on this device's clock (several devices: the server's moment).
+  const serverEnd = startsAt === null ? null : Date.parse(startsAt) - clockOffset
+  // Arriving late (a slow device), or with reduced motion: the order at once.
+  const late = useRef(serverEnd !== null && serverEnd - Date.now() < SETTLE + COUNTDOWN * 1000).current
+  const [step, setStep] = useState<'shuffle' | 'order'>(still || late ? 'order' : 'shuffle')
+  const [shown, setShown] = useState(order)
+  const listRef = useReorderAnimation<HTMLOListElement>(shown.map((p) => p.id).join(' '), {
+    duration: GLIDE,
+    lift: true,
+  })
+  // The seconds of the countdown left (null: not counting yet).
+  const [left, setLeft] = useState<number | null>(null)
+  const first = order[0]
+
+  // The shuffle, then the real order.
+  useEffect(() => {
+    if (step !== 'shuffle') return
+    const timers = SHUFFLES.slice(1).map((at) => setTimeout(() => setShown((before) => mixed(order, before)), at))
+    timers.push(
+      setTimeout(() => {
+        setShown(order)
+        setStep('order')
+      }, SETTLE),
+    )
+    return () => timers.forEach(clearTimeout)
+    // The order never changes while it is shown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Once the order is shown: a moment to read it, then 3 → 2 → 1 to the start (several
+  // devices: to the server's moment, the same everywhere), then the game.
+  useEffect(() => {
+    if (step !== 'order') return
+    const end = serverEnd ?? Date.now() + (still ? 0 : REVEAL) + COUNTDOWN * 1000
+    // The game starts once: the countdown stops as it ends.
+    let timer: ReturnType<typeof setInterval> | undefined
+    const tick = () => {
+      const ms = end - Date.now()
+      if (ms <= 0) {
+        clearInterval(timer)
         onDone()
-      }}
-    >
-      <p role="status" className="sr-only">
-        {`${turnOrderSpoken(ordered.map((p) => p.name))} ${startsText(first.name)}`}
-      </p>
-      <div aria-hidden="true" className="card-game flex w-full max-w-md flex-col gap-4 p-5 sm:p-6">
+      } else setLeft(ms <= COUNTDOWN * 1000 ? Math.ceil(ms / 1000) : null)
+    }
+    timer = setInterval(tick, 100)
+    tick()
+    return () => clearInterval(timer)
+    // The moment is fixed once the order is shown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, onDone])
+
+  // Each new number: the whole card gives one very small beat ("it starts…"). A transform
+  // only (Web Animations, on the dialog itself): its size and layout never change.
+  const countRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (left === null || still) return
+    const card = countRef.current?.closest<HTMLElement>('[data-game-start-intro]')
+    card?.animate?.(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.012)', offset: 0.35 }, { transform: 'scale(1)' }],
+      { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.25, 1)' },
+    )
+  }, [left, still])
+
+  const settled = step === 'order'
+  return (
+    <>
+      <div className="flex flex-col gap-0.5">
         <p className="eyebrow text-muted-foreground">{ROOM_TEXT.turnOrder}</p>
-        <ol ref={listRef} className="flex flex-col gap-2">
-          {shown.map((player, i) => {
-            const starts = step === 'first' && player.id === first.id
-            return (
-              <li
-                key={player.id}
-                data-reorder-key={player.id}
+        <Dialog.Title className="flex min-h-10 min-w-0 items-center gap-2 text-3xl leading-tight font-black max-sm:min-h-9 max-sm:text-2xl">
+          {settled ? (
+            <span className="game-start-starts flex min-w-0 items-center gap-2">
+              <PlayerBadge number={1} color={first.color} className="size-9 max-sm:size-8" />
+              {/* The name on one line ("…" if it must), "starts!" always whole. */}
+              <span title={first.name} className={cn('min-w-0', PLAYER_NAME_ONE_LINE)}>
+                {first.name}
+              </span>
+              <span className="shrink-0">{STARTS_WORD}</span>
+            </span>
+          ) : (
+            <span className="game-start-drawing">{DRAW_TEXT.drawing}</span>
+          )}
+        </Dialog.Title>
+      </div>
+      {/* Heard once, as the order settles. */}
+      <p role="status" className="sr-only">
+        {settled ? `${turnOrderSpoken(order.map((p) => p.name))} ${startsText(first.name)}` : ''}
+      </p>
+      <ol
+        ref={listRef}
+        aria-hidden="true"
+        className="grid grid-cols-[minmax(0,1fr)] gap-2.5 [perspective:50rem] max-sm:gap-2 [@media(max-height:30rem)]:grid-cols-[repeat(2,minmax(0,1fr))]"
+      >
+        {shown.map((player, i) => {
+          const starts = settled && i === 0
+          return (
+            <li
+              key={player.id}
+              data-reorder-key={player.id}
+              className={cn(
+                'flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-1.5 shadow-[0_4px_0_var(--ink)] transition-colors duration-300 motion-reduce:transition-none [transform-style:preserve-3d] max-sm:min-h-12 max-sm:px-3',
+                starts ? 'game-start-first border-ink bg-reward-surface' : 'border-ink bg-card',
+              )}
+            >
+              {/* Its place in the order of play, once it is the order of play. */}
+              <span
                 className={cn(
-                  'flex min-h-12 items-center gap-3 rounded-xl border-2 px-3 py-1 transition-colors duration-300 motion-reduce:transition-none',
-                  starts ? 'game-start-first border-ink bg-reward-surface' : 'border-input bg-card',
-                  step === 'first' && !starts && 'opacity-60',
+                  'w-6 shrink-0 text-center text-xl font-black tabular-nums transition-opacity duration-300',
+                  settled ? 'opacity-100 delay-[540ms]' : 'opacity-0',
                 )}
               >
-                {/* The position in the order of play, once it is the order of play. */}
-                <span className={cn('w-4 shrink-0 text-center text-lg font-bold tabular-nums', step === 'entry' && 'invisible')}>
-                  {i + 1}
-                </span>
-                <PlayerBadge number={i + 1} color={player.color} />
-                <span title={player.name} className={cn('min-w-0 flex-1 text-lg leading-snug font-semibold', PLAYER_NAME_ONE_LINE)}>
-                  {player.name}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-        {/* Who starts: their colour and their name, large. */}
-        <p
-          className={cn(
-            'flex min-h-14 items-center justify-center gap-3 text-center text-2xl font-bold sm:text-3xl',
-            step === 'first' ? 'game-start-starts' : 'invisible',
+                {i + 1}.
+              </span>
+              <PlayerBadge number={i + 1} color={player.color} className="size-9 max-sm:size-8" />
+              <span
+                title={player.name}
+                className={cn('min-w-0 flex-1 text-xl leading-snug font-bold max-sm:text-lg', PLAYER_NAME_ONE_LINE)}
+              >
+                {player.name}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+      {/* The race start (seen, not read every second): three lights that come on one by
+          one, and the number, big. Its room is kept from the start, so nothing moves. */}
+      <div ref={countRef} aria-hidden="true" className="flex h-20 items-center justify-center gap-5 max-sm:h-16 [@media(max-height:30rem)]:h-12">
+        <span className="flex gap-2">
+          {[3, 2, 1].map((n) => (
+            <span
+              key={n}
+              data-on={left !== null && left <= n ? '' : undefined}
+              className="game-start-light size-5 rounded-full border-2 border-ink bg-card max-sm:size-4"
+            />
+          ))}
+        </span>
+        {/* The number's own zone: a fixed width and height, 3, 2 and 1 centred in it. */}
+        <span className="grid h-full w-16 shrink-0 place-items-center">
+          {left !== null && (
+            <span key={left} className="game-start-count text-6xl leading-none font-black tabular-nums max-sm:text-5xl [@media(max-height:30rem)]:text-4xl">
+              {left}
+            </span>
           )}
-        >
-          <PlayerBadge number={1} color={first.color} className="size-10" />
-          {/* The name on one line ("…" if it must), "starts!" always whole. */}
-          <span title={first.name} className={cn('min-w-0', PLAYER_NAME_ONE_LINE)}>
-            {first.name}
-          </span>
-          <span className="shrink-0">{STARTS_WORD}</span>
-        </p>
+        </span>
+        <span className="flex gap-2">
+          {[1, 2, 3].map((n) => (
+            <span
+              key={n}
+              data-on={left !== null && left <= n ? '' : undefined}
+              className="game-start-light size-5 rounded-full border-2 border-ink bg-card max-sm:size-4"
+            />
+          ))}
+        </span>
       </div>
-    </div>
+    </>
   )
 }
 

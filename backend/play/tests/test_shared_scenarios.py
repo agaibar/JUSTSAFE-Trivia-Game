@@ -9,7 +9,7 @@ from unittest import TestCase
 
 from django.conf import settings
 
-from play.rules import trivia, trivia_game
+from play.rules import quiz_game, trivia, trivia_game
 from play.rules.trivia import Answer
 
 SCENARIOS = Path(settings.BASE_DIR).parent / 'shared' / 'rule-scenarios'
@@ -70,3 +70,63 @@ class SharedTriviaScenarioTests(TestCase):
             self.assertNotIn(forbidden, source)
         with self.assertRaises(ValueError):
             trivia.roll_die(trivia.die_faces(['a']), 1.0)
+
+
+# --- The Quiz (C5) ------------------------------------------------------------------------
+
+
+def _scripted(randoms):
+    numbers = iter(randoms)
+    return lambda: next(numbers)
+
+
+def quiz_turn_case(data):
+    state = {
+        'config': data['config'],
+        'questionIdsByPlayer': data['questionIdsByPlayer'],
+        'turnIndex': data['turnIndex'],
+        'phase': 'question',
+        'answers': [],
+    }
+    return {
+        'playerId': quiz_game.current_player_id(state),
+        'questionNumber': quiz_game.question_number(state),
+        'questionId': quiz_game.current_question_id(state),
+        'lastTurn': quiz_game.is_last_turn(state),
+        'turnOrder': quiz_game.turn_order(state),
+    }
+
+
+def quiz_game_case(data):
+    """A Quiz from its start (its questions planned with these numbers) through these actions."""
+    state = quiz_game.new_session(data['config'], data['questions'], _scripted(data['randoms']))
+    for action in data['actions']:
+        state = quiz_game.transition(state, action, data['questions'])
+    return state
+
+
+QUIZ_RULES = {
+    'shuffle': lambda data: quiz_game.shuffle(data['items'], _scripted(data['randoms'])),
+    'plan_questions': lambda data: quiz_game.plan_questions(data['questions'], data['config'], _scripted(data['randoms'])),
+    'current_turn': quiz_turn_case,
+    'game': quiz_game_case,
+}
+
+
+class SharedQuizScenarioTests(TestCase):
+    def test_finds_the_quiz_scenarios(self):
+        files = scenario_files('quiz')
+        self.assertTrue(files)
+        self.assertTrue(all(f['format'] == 1 for f in files))
+
+    def test_python_rules_answer_every_case_like_typescript(self):
+        for file in scenario_files('quiz'):
+            for case in file['cases']:
+                with self.subTest(case['name']):
+                    self.assertIn(case['rule'], QUIZ_RULES, f'unknown rule "{case["rule"]}"')
+                    self.assertEqual(QUIZ_RULES[case['rule']](case['input']), case['expected'])
+
+    def test_rules_are_pure_python(self):
+        source = (Path(quiz_game.__file__)).read_text(encoding='utf-8')
+        for forbidden in ('django', 'import random', 'datetime', 'requests', 'channels'):
+            self.assertNotIn(forbidden, source)

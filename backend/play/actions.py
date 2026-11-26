@@ -17,8 +17,18 @@ from datetime import datetime, timedelta
 
 from play import content
 from play.models import DeadlineKind, Outcome, Presence, Role, RoomAnswer, RoomQuestion, RoomStatus
-from play.rooms import Change, RoomError, _bump, _get_room, _retrying, continue_after_feedback, game_fields
-from play.rules import trivia_game
+from play.rooms import (
+    Change,
+    RoomError,
+    _bump,
+    _get_room,
+    _retrying,
+    continue_after_feedback,
+    game_fields,
+    quiz_turn_fields,
+    start_question,
+)
+from play.rules import games, quiz_game, trivia_game
 from play.serializers import iso
 
 COMMANDS = {'ROLL', 'CONTINUE', 'CHOOSE_CATEGORY', 'ANSWER', 'SELECT_CATEGORY', 'SELECT_OPTION', 'HOLD'}
@@ -32,6 +42,8 @@ PHASES = {
     'SELECT_OPTION': {'question'},
     'HOLD': {'feedback'},
 }
+# Trivia's own (the die and its categories): the Quiz (C5) refuses them.
+TRIVIA_ONLY = {'ROLL', 'CHOOSE_CATEGORY', 'SELECT_CATEGORY'}
 
 # The server's randomness (the die, the draw). A command may be given its own (tests).
 _random = system_random.SystemRandom().random
@@ -49,9 +61,11 @@ def _check(room, participant_id: int, name: str, payload: dict) -> dict:
     if (
         me.role != Role.PLAYER
         or me.presence != Presence.CONNECTED
-        or str(me.pk) != trivia_game.current_player_id(state)
+        or str(me.pk) != games.current_player_id(state)
     ):
         raise RoomError('not_your_turn')
+    if games.is_quiz(state) and name in TRIVIA_ONLY:
+        raise RoomError('unknown_command')
     if payload.get('turn') != state['turnIndex'] or payload.get('phase') != state['phase']:
         # An answer that arrives after the question timed out: the timeout stands.
         last = state['answers'][-1] if state['answers'] else None
@@ -66,22 +80,7 @@ def _check(room, participant_id: int, name: str, payload: dict) -> dict:
 
 def _start_question(room, state: dict, participant_id: int, now: datetime) -> dict:
     """The question is drawn: its history row, and its timer (none for "No limit")."""
-    seconds = room.config.get('time_per_question')
-    deadline = now + timedelta(seconds=seconds) if seconds else None
-    RoomQuestion.objects.create(
-        room=room,
-        position=room.questions.count() + 1,
-        question_id=state['turn']['questionId'],
-        category_id=state['turn']['categoryId'],
-        asked_to_id=participant_id,
-        started_at=now,
-        deadline=deadline,
-    )
-    return {
-        'state': state,
-        'deadline_kind': DeadlineKind.QUESTION if deadline else '',
-        'deadline_at': deadline,
-    }
+    return start_question(room, state, now)
 
 
 @_retrying
@@ -136,21 +135,25 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
         # Not an answer: only shown to the others. The question's timer and the rules are
         # untouched; ANSWER alone answers (with its own option), and the next turn drops it.
         option_id = payload.get('option_id')
-        question = content.question(state['turn'].get('questionId'))
+        question = content.question(games.question_id(state))
         if question is None or option_id not in [o['id'] for o in question['options']]:
             raise RoomError('invalid_option')
-        if state['turn'].get('selectedOptionId') == option_id:
+        turn = state.get('turn') or {}
+        if turn.get('selectedOptionId') == option_id:
             return Change(room, [])
-        _bump(room, state={**state, 'turn': {**state['turn'], 'selectedOptionId': option_id}})
+        _bump(room, state={**state, 'turn': {**turn, 'selectedOptionId': option_id}})
         return Change(room, [('OPTION_SELECTED', {'participant_id': participant_id})])
 
     if name == 'ANSWER':
         option_id = payload.get('option_id')
-        question = content.question(state['turn'].get('questionId'))
+        question = content.question(games.question_id(state))
         if question is None or option_id not in [o['id'] for o in question['options']]:
             raise RoomError('invalid_option')
         # Judged here, from the content: whatever else the device sent is ignored.
-        after = trivia_game.transition(state, {'type': 'ANSWER', 'optionId': option_id}, questions, random)
+        if games.is_quiz(state):
+            after = quiz_game.transition(state, {'type': 'ANSWER', 'optionId': option_id}, questions)
+        else:
+            after = trivia_game.transition(state, {'type': 'ANSWER', 'optionId': option_id}, questions, random)
         answer = after['answers'][-1]
         asked = room.questions.filter(outcome='').order_by('-position').first()
         if asked is not None:
@@ -170,7 +173,7 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
         ]
         # The final question answered right (the Kit is complete) ends the game at once, for
         # everyone. Otherwise its learning state starts the automatic continue.
-        if trivia_game.has_won(after, str(participant_id)):
+        if not games.is_quiz(after) and trivia_game.has_won(after, str(participant_id)):
             after = trivia_game.finish(after, str(participant_id))
             events.append(('GAME_FINISHED', {'winner_id': participant_id}))
         _bump(room, **game_fields(after, now, revealed=True))
@@ -198,8 +201,11 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
     # After the learning state: the turn rule, then past any seat whose player is gone (the
     # same step as the automatic continue).
     after, event = continue_after_feedback(room, state)
-    _bump(room, **game_fields(after, now))
-    return Change(room, [event])
+    events = [event]
+    # The Quiz: the next turn is its question at once.
+    fields = {**game_fields(after, now), **quiz_turn_fields(room, after, now, events)}
+    _bump(room, **fields)
+    return Change(room, events)
 
 
 def _question_payload(room, participant_id: int) -> dict:

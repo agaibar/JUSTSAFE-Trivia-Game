@@ -1,19 +1,15 @@
 import type { ReactNode } from 'react'
 import type { SetupGameMode } from '@/components/game/GameModePicker'
 import type { AutoContinue } from '@/components/game/autoContinueText'
-import PlayersOverview from '@/components/quiz/PlayersOverview'
-import { nextTurnLabel, progressText, turnLabel } from '@/components/quiz/quizText'
-import { TIMED_OUT_VERDICT } from '@/components/trivia/triviaText'
+import { QuizTurnScreen } from '@/components/quiz/QuizTurnScreen'
+import { quizResultPlayers } from '@/components/quiz/quizResults'
 import { Button } from '@/components/ui/button'
 import MultiplayerView from '@/components/views/MultiplayerView'
-import QuestionView from '@/components/views/QuestionView'
 import QuizResultView from '@/components/views/QuizResultView'
 import QuizSetupView from '@/components/views/QuizSetupView'
 import RoomSetupView from '@/components/views/RoomSetupView'
 import WelcomeView from '@/components/views/WelcomeView'
-import { getCurrentQuizQuestion, getCurrentTurn, getNextTurn, isLastTurn } from '@/core/quiz/quizEngine'
-import { kitPieces, playerScore } from '@/core/quiz/quizProgress'
-import { turnOrder, type Random } from '@/core/random'
+import type { Random } from '@/core/random'
 import type { QuizState } from '@/hooks/useQuizSession'
 import type { GameRecord } from '@/types/gameRecord'
 import type { RoomMembership } from '@/types/room'
@@ -43,7 +39,6 @@ type QuizFlowProps = {
   // Home's player summary (who is playing; statistics, categories and last game): see WelcomeView.
   player: { identity: ReactNode; statistics: ReactNode; lastGame: ReactNode }
   accountName?: string
-  signedIn: boolean
   // The finished Quiz as recorded on this device, for its questions and answers.
   review: GameRecord | null
   onStart: Parameters<typeof QuizSetupView>[0]['onStart']
@@ -76,7 +71,6 @@ export default function QuizFlow({
   onOpenPrivacy,
   player,
   accountName,
-  signedIn,
   review,
   onStart,
   onStartTrivia,
@@ -150,26 +144,15 @@ export default function QuizFlow({
           // Home already lead there.)
           onBack={setupVariant === 'single' ? onExit : onBackToMultiplayer}
           accountName={accountName}
-          signedIn={signedIn}
         />
       )
   }
 
   const { session, bank, categories } = state
-  const { players } = session.config
   if (session.phase === 'completed') {
     return (
       <QuizResultView
-        players={players.map((player) => ({
-          ...player,
-          score: playerScore(session, player.id),
-          pieces: kitPieces(
-            session,
-            bank,
-            player.id,
-            categories.map((c) => c.id),
-          ),
-        }))}
+        players={quizResultPlayers(session, bank, categories)}
         categories={categories}
         random={random}
         review={review}
@@ -179,54 +162,15 @@ export default function QuizFlow({
       />
     )
   }
-
-  const question = getCurrentQuizQuestion(session, bank)
-  if (!question) return null
-  const turn = getCurrentTurn(session)
-  const multiplayer = players.length > 1
-  const next = getNextTurn(session)
-  const answer = session.phase === 'feedback' ? session.answers.at(-1) : undefined
-  const score = playerScore(session, turn.player.id)
   return (
-    // key remounts the view so focus and reading start over for each turn.
-    // Confirming keeps the same view: the question turns into its learning state.
-    <QuestionView
-      key={`${session.turnIndex}-${question.id}`}
-      question={question}
-      category={categories.find((c) => c.id === question.categoryId)}
-      questionNumber={turn.questionNumber}
-      totalQuestions={session.config.questionsPerPlayer}
-      turnLabel={multiplayer ? turnLabel(turn.player.name) : undefined}
-      overview={
-        multiplayer && (
-          <PlayersOverview
-            // The player whose turn it is first, then the order they play in (the engine's
-            // rotation, as the pre-game's Turn order).
-            players={turnOrder(
-              players.map((p, i) => ({ ...p, number: i + 1, score: playerScore(session, p.id) })),
-              players.findIndex((p) => p.id === turn.player.id),
-            )}
-            activePlayerId={turn.player.id}
-          />
-        )
-      }
-      progress={score.answered > 0 ? progressText(score) : undefined}
-      hidePathProgress={multiplayer}
-      // The Quiz is a climate literacy quiz, not a Kit game: no Kit reward after an answer.
-      withKit={false}
-      confirmed={
-        answer && {
-          answer,
-          isLastQuestion: isLastTurn(session),
-          nextLabel: multiplayer && next ? nextTurnLabel(next.player.name) : undefined,
-          // On One device too: the active player is addressed.
-          verdict: answer.timedOut ? TIMED_OUT_VERDICT : undefined,
-          autoContinue,
-        }
-      }
+    <QuizTurnScreen
+      session={session}
+      bank={bank}
+      categories={categories}
       secondsLeft={secondsLeft}
+      autoContinue={autoContinue}
       onAnswer={onAnswer}
-      onNext={onContinue}
+      onContinue={onContinue}
     />
   )
 }

@@ -1,5 +1,5 @@
 import type { CategoryId, Question } from '@/types/question'
-import type { QuestionsPerPlayer, QuizDifficulty, TimePerQuestion } from '@/types/quiz'
+import type { QuestionsPerPlayer, QuizDifficulty, QuizPhase, TimePerQuestion } from '@/types/quiz'
 import type { DieFace, TriviaPhase } from '@/types/trivia'
 
 // Multiplayer on several devices (01_PROJECT_DECISIONS/MULTIPLAYER_TECHNICAL_DESIGN.md).
@@ -70,9 +70,22 @@ export interface RoomGameAnswer {
 // The question while it is open: never its correct option or learning content.
 export type OpenQuestion = Omit<Question, 'correctOptionId' | 'feedback' | 'source'>
 
+// What both games' snapshots carry about their start (backend/play/serializers.py _start).
+interface RoomGameStart {
+  // When the host started the game (server clock).
+  started_at?: string | null
+  // When the game's own time begins, after the draw of the order on every device (server
+  // clock): the countdown of the start's animation ends then, the same moment everywhere.
+  starts_at?: string | null
+  // The players' ids in the order they play, from the one the server drew to start: the
+  // one order every device shows. Never drawn on a device.
+  turn_order?: number[]
+}
+
 // The Trivia game the server runs (phase C2, backend/play/serializers.py game_snapshot).
 // Questions keep the content's own shape.
-export interface RoomGame {
+export interface RoomTriviaGame extends RoomGameStart {
+  game_type?: 'trivia'
   // As in the TypeScript engine; 'completed' as soon as the winning answer is given (or
   // nobody is left to play).
   phase: TriviaPhase
@@ -109,6 +122,39 @@ export interface RoomGame {
   // Every question already answered, revealed (for the Kit review).
   asked: Question[]
 }
+
+// The Quiz by turns the server runs (phase C5, backend/play/serializers.py _quiz_snapshot):
+// the same rules as the Quiz on one device (core/quiz/quizEngine.ts).
+export interface RoomQuizGame extends RoomGameStart {
+  game_type: 'quiz'
+  phase: QuizPhase
+  turn_index: number
+  // In seat order (their colours); the turns go round from first_player_index.
+  players: { id: number; name: string }[]
+  active_player_id: number
+  first_player_index: number
+  questions_per_player: number
+  // 1-based: this question among the active player's own.
+  question_number: number
+  // The last turn of the game: no next player after it.
+  last_turn: boolean
+  category_ids: CategoryId[]
+  difficulty: QuizDifficulty
+  time_per_question: TimePerQuestion
+  // Every player's questions, in asking order (ids only), and each one's category.
+  question_ids_by_player: Record<string, string[]>
+  plan_categories: Record<string, CategoryId>
+  deadline_at: string | null
+  continue_at?: string | null
+  selected_option_id?: string | null
+  winner_id: null
+  next_player_id?: number | null
+  answers: RoomGameAnswer[]
+  question: OpenQuestion | Question | null
+  asked: Question[]
+}
+
+export type RoomGame = RoomTriviaGame | RoomQuizGame
 
 export interface RoomSnapshot {
   code: string

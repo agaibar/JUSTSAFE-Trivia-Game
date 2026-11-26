@@ -24,14 +24,15 @@ function DifficultyChoice({ value, onChange, inlineHint = false }: DifficultyCho
 
   return (
     <fieldset
-      className={cn('flex min-w-0 flex-col gap-3', inlineHint && INLINE_HINT.fieldset)}
+      className={cn('flex min-w-0 flex-col gap-3 max-sm:gap-2', inlineHint && INLINE_HINT.fieldset)}
       aria-labelledby={legendId}
       aria-describedby={hintId}
     >
       <legend id={legendId} className={cn('text-lg font-semibold', inlineHint && INLINE_HINT.legend)}>
         {SETUP_TEXT.difficulty}
       </legend>
-      <p id={hintId} className={cn('text-base text-muted-foreground', inlineHint && INLINE_HINT.hint)}>
+      {/* Phones (mobile review, 2026-11-24): for screen readers only (the checkboxes say it). */}
+      <p id={hintId} className={cn('text-base text-muted-foreground max-sm:sr-only', inlineHint && INLINE_HINT.hint)}>
         {SETUP_TEXT.difficultyHint}
       </p>
       {/* Laid out by the room there is, not by device: a level's tile is never narrower
@@ -41,6 +42,9 @@ function DifficultyChoice({ value, onChange, inlineHint = false }: DifficultyCho
       <div
         className={cn(
           'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,calc(4.25rem_+_4.9em)),1fr))] gap-3',
+          // Phones (2026-11-25): lower, tighter tiles, so the two levels share a row on a 360px
+          // phone too (still one above the other with larger text).
+          'max-sm:grid-cols-[repeat(auto-fit,minmax(min(100%,calc(3rem_+_4.9em)),1fr))] max-sm:gap-2',
           inlineHint && INLINE_HINT.content,
         )}
       >
@@ -50,7 +54,7 @@ function DifficultyChoice({ value, onChange, inlineHint = false }: DifficultyCho
             <label
               key={level}
               className={cn(
-                'flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                'flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 max-sm:min-h-12 max-sm:gap-2 max-sm:px-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
                 checked ? 'border-ink font-semibold shadow-[0_3px_0_var(--ink)]' : 'border-input hover:bg-muted',
               )}
             >

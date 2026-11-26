@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 import type { Category } from '@/types/question'
 import type { PlayerColor } from '@/types/quiz'
 import './trivia.css'
-import { PLAYER_NAME_ONE_LINE } from '@/components/quiz/playerNames'
+import { PLAYER_NAME_ONE_LINE, playerInitials } from '@/components/quiz/playerNames'
 
 export type TriviaPlayerKit = {
   id: string
@@ -41,6 +41,9 @@ type TriviaPlayersPanelProps = {
   // shown on their Kit (TriviaKitRow) instead of in this strip, which then lists the others,
   // in the order they play next. When the turn passes, the players glide to their new places.
   lead?: boolean
+  // Several devices (2026-11-25): below 1024px only, the player whose turn it is is on their
+  // Kit's band, under the others (as One device); desktop unchanged.
+  mobileLead?: boolean
 }
 
 // One device: the turn tracker — the game state in one glance. Every player appears
@@ -55,12 +58,17 @@ type TriviaPlayersPanelProps = {
 // indicator also slides to them when the turn passes.
 // Several devices: a player who cannot act now is greyed out, like a control that cannot
 // be used, and says why beside the name ("Connection lost", "Away"). They stay in the list.
-function TriviaPlayersPanel({ players, activePlayerId, lead = false }: TriviaPlayersPanelProps) {
+function TriviaPlayersPanel({ players, activePlayerId, lead = false, mobileLead = false }: TriviaPlayersPanelProps) {
   const activeIndex = Math.max(
     0,
     players.findIndex((p) => p.id === activePlayerId),
   )
   const listRef = useReorderAnimation<HTMLDivElement>(players.map((p) => p.id).join(' '))
+  // Phones and tablets: each circle shows its player's initial (setup order decides "P3").
+  const initials = playerInitials(
+    [...players].sort((a, b) => (a.number ?? 0) - (b.number ?? 0)).map((p) => p.name),
+  )
+  const initialOf = (player: TriviaPlayerKit, index: number) => initials[(player.number ?? index + 1) - 1]
 
   return (
     <div
@@ -74,7 +82,9 @@ function TriviaPlayersPanel({ players, activePlayerId, lead = false }: TriviaPla
         aria-label={TURN_TRACKER_LABEL}
         // Every player's row as tall as the tallest (2026-11-24): names are one line (then
         // "…"), so no row stands out (on desktop, one strip: the same by construction).
-        className="grid auto-rows-fr gap-1 sm:gap-1.5 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border-2 lg:border-border lg:bg-card"
+        // Phones and tablets (mobile review, 2026-11-24): every player in one row of compact
+        // chips — the player whose turn it is is on their Kit just below (lead).
+        className="grid auto-rows-fr gap-1 sm:gap-1.5 max-lg:grid-flow-col max-lg:auto-cols-fr lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border-2 lg:border-border lg:bg-card"
       >
         {players.map((player, index) => {
           const active = player.id === activePlayerId
@@ -96,6 +106,9 @@ function TriviaPlayersPanel({ players, activePlayerId, lead = false }: TriviaPla
                 // A long name never moves the mini Kit nor makes the row taller: it ends in
                 // an ellipsis (2026-11-24; read whole, and whole in its tooltip).
                 'flex items-center gap-x-2 gap-y-1 rounded-lg border-2 px-2 py-0.5 sm:py-1',
+                // Phones and tablets: a chip, a container — its name only when the chip has
+                // room for it, its mini Kit two by two when narrow (2026-11-24).
+                'max-lg:@container max-lg:min-w-0 max-lg:gap-x-1.5 max-lg:px-1 max-lg:py-1 max-lg:@max-[6.5rem]:flex-col',
                 // Desktop: segments of one strip, divided by a thin line.
                 'lg:flex-col lg:items-stretch lg:gap-2 lg:rounded-none lg:border-0 lg:border-l lg:border-border lg:px-4 lg:py-3 lg:first:border-l-0',
                 // A short window (under 50rem high, 2026-11-20): each player on one row — the
@@ -108,7 +121,11 @@ function TriviaPlayersPanel({ players, activePlayerId, lead = false }: TriviaPla
                   ? // The tint is mixed opaque, so the world behind never shows through.
                     'trivia-turn-in min-h-10 border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]'
                   : 'border-transparent bg-card',
-                onKit && 'lg:sr-only',
+                // From 1024px on the Kit's band; below, on the Kit's own band too (2026-11-24).
+                onKit && 'sr-only',
+                // Several devices (2026-11-25): below 1024px only, on the Kit's band under
+                // the others (desktop keeps every player in the strip).
+                mobileLead && !lead && active && 'max-lg:sr-only',
                 // The strip then starts with the next player: no divider before them.
                 lead && index === 1 && 'lg:border-l-0',
               )}
@@ -120,9 +137,13 @@ function TriviaPlayersPanel({ players, activePlayerId, lead = false }: TriviaPla
                   number={number}
                   color={player.color}
                   active={active}
-                  className={cn('size-6 text-sm sm:size-7 lg:size-8 lg:text-base h-short:lg:size-7', dim)}
+                  label={initialOf(player, index)}
+                  className={cn('size-6 text-sm sm:size-7 max-lg:size-7 lg:size-8 lg:text-base h-short:lg:size-7', dim)}
                 />
-                <span className="flex min-w-0 flex-1 items-baseline gap-x-1.5 leading-snug lg:text-lg 2xl:text-xl">
+                {player.away && (
+                  <AwayIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground lg:hidden @min-[13rem]:hidden" />
+                )}
+                <span className="flex min-w-0 flex-1 items-baseline gap-x-1.5 leading-snug max-lg:@max-[13rem]:sr-only lg:text-lg 2xl:text-xl">
                   <span title={player.name} className={cn('min-w-0 font-semibold', PLAYER_NAME_ONE_LINE, dim)}>
                     {player.name !== defaultPlayerName(number) && (
                       <span className="sr-only">{defaultPlayerName(number)}: </span>
@@ -170,7 +191,7 @@ function TriviaPlayersPanel({ players, activePlayerId, lead = false }: TriviaPla
                 <ul
                   aria-label={playerKitLabel(player.name)}
                   className={cn(
-                    'ml-auto flex shrink-0 items-center gap-1 lg:ml-0 lg:gap-1.5 h-short:lg:ml-auto h-short:lg:gap-0.5 h-short:lg:[&_.trivia-kit-icon]:size-7',
+                    'ml-auto flex shrink-0 items-center gap-1 max-lg:@max-[10.5rem]:gap-0.5 max-lg:@max-[10.5rem]:[&_.trivia-kit-icon]:size-6 max-lg:@max-[8.5rem]:grid max-lg:@max-[8.5rem]:grid-cols-2 max-lg:@max-[6.5rem]:ml-0 lg:ml-0 lg:gap-1.5 h-short:lg:ml-auto h-short:lg:gap-0.5 h-short:lg:[&_.trivia-kit-icon]:size-7',
                     dim,
                   )}
                 >

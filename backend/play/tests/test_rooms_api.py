@@ -57,11 +57,52 @@ class RoomsApiTests(ApiTestCase):
         ana = self.signed_in('ana@example.org')
         data = self.join(code, client=ana).json()
         self.assertEqual([p['has_account'] for p in data['room']['players']], [True, True])
-        # The same account joining again (another device, no token): no duplicate.
+        # The same account joining again (another device, no token): refused, no duplicate.
         again = self.join(code, 'Other name', client=ana)
-        self.assertEqual(again.status_code, 200)
-        self.assertEqual(again.json()['participant_id'], data['participant_id'])
+        self.assertEqual(again.status_code, 409)
+        self.assertEqual(again.json()['code'], 'account_in_room')
         self.assertEqual(Participant.objects.filter(room__code=code).count(), 2)
+
+    # The same account twice in one room (2026-11-26): checked by the account, never by a
+    # name; the other ways in stay open.
+    def test_an_account_already_in_the_room_cannot_join_it_again(self):
+        laptop = self.signed_in('adrian@example.org')
+        created = self.create(config={**TRIVIA, 'seats': 4}, client=laptop, name='Adrian').json()
+        code = created['room']['code']
+        # The same account on another device (its own session, no token): refused.
+        phone = BrowserClient()
+        self.assertEqual(phone.login(email='adrian@example.org').status_code, 200)
+        refused = self.join(code, 'Someone else', client=phone)
+        self.assertEqual(refused.status_code, 409)
+        self.assertEqual(refused.json()['code'], 'account_in_room')
+        self.assertEqual(
+            refused.json()['detail'], 'This account is already in this game. Use another account or join as a guest.'
+        )
+        # Another account: in.
+        other = self.join(code, 'Bea', client=self.signed_in('bea@example.org'))
+        self.assertEqual(other.status_code, 200)
+        # A guest, even with the same name as the account's player: in.
+        guest = self.join(code, 'Adrian')
+        self.assertEqual(guest.status_code, 200)
+        players = guest.json()['room']['players']
+        self.assertEqual([p['has_account'] for p in players], [True, True, False])
+        self.assertEqual(Participant.objects.filter(room__code=code).count(), 3)
+
+    def test_signed_out_the_device_joins_as_a_guest(self):
+        host = self.create(config={**TRIVIA, 'seats': 3}).json()
+        code = host['room']['code']
+        device = self.signed_in('adrian@example.org')
+        mine = self.join(code, 'Adrian', client=device).json()
+        # Sign out on this device, then join again with the token it kept.
+        self.assertEqual(device.post('/api/auth/logout/').status_code, 204)
+        again = self.join(code, 'Guest', client=device, token=mine['token'])
+        self.assertEqual(again.status_code, 200)
+        data = again.json()
+        self.assertNotEqual(data['participant_id'], mine['participant_id'])
+        self.assertNotEqual(data['token'], mine['token'])
+        me = next(p for p in data['room']['players'] if p['id'] == data['participant_id'])
+        self.assertEqual((me['has_account'], me['name']), (False, 'Guest'))
+        self.assertIsNone(Participant.objects.get(pk=data['participant_id']).user)
 
     def test_the_config_is_validated(self):
         bad = [

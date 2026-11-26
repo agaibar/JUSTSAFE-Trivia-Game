@@ -22,8 +22,9 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
 
   return (
-    <section aria-labelledby="multiplayer-title" className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <div className="flex flex-col items-start gap-4">
+    <section aria-labelledby="multiplayer-title" className="mx-auto flex w-full max-w-4xl flex-col gap-6 max-lg:gap-4">
+      {/* Phones and tablets (mobile review, 2026-11-24): Back on the title's row. */}
+      <div className="flex flex-col items-start gap-4 max-lg:flex-row max-lg:items-center max-lg:gap-3">
         <Button variant="outline" onClick={onBack} className="h-auto min-h-12 gap-2 px-3 text-base">
           <ArrowLeft aria-hidden="true" className="size-5" />
           {COMMON_TEXT.back}
@@ -41,7 +42,7 @@ function MultiplayerView({ onOneDevice, onCreateRoom, onJoinRoom, onBack }: Mult
       {/* The two ways side by side from tablets on (never stretched across a desktop), as
           the game's cards (2026-11-24): an ink outline with its hard shadow, and above the
           words a picture of the way to play (MultiplayerArt), in the game's own drawing. */}
-      <ul className="grid gap-5 md:grid-cols-2 md:gap-6">
+      <ul className="grid gap-5 max-lg:gap-3 md:grid-cols-2 md:gap-6">
         <li className="flex">
           <button
             type="button"

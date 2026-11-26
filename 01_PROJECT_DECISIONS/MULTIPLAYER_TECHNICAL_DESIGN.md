@@ -210,7 +210,9 @@ active player (D11).
 
 - **Join** (REST): `POST /api/rooms/<code>/join/` with a display name → Participant + device
   token (returned once; kept by the device per room; stored hashed). A signed-in user is
-  also linked by account (`user`), so they can come back from another device.
+  also linked by account (`user`). An account plays once in a room (2026-11-26): another
+  device signed in to an account already in it is refused (`account_in_room`: "This
+  account is already in this game. Use another account or join as a guest.").
 - **WebSocket identity:** the session cookie (registered) or the device token in the first
   message (never in the URL). A socket that is not a participant of the room is refused.
 - Reconnection behaviour: §4.
@@ -257,6 +259,20 @@ The same model supports the future simultaneous mode without rework:
 | Next | `NEXT_QUESTION` by the controller (host / facilitator) or the countdown (`config.next_question`) |
 
 Turn events are only added on top for Trivia; the Quiz never depends on them.
+
+**Implemented (2026-11-25, not committed yet):**
+- Rules: `play/rules/quiz_game.py` mirrors `core/quiz/quizEngine.ts` and `questionPlan.ts` (same shuffle, same question plan). Parity is checked by `shared/rule-scenarios/quiz.json`, run by both suites.
+- One way in for the room services: `play/rules/games.py` serves both games.
+- Start:
+  - `start_game` makes one server draw of who plays first for both games (`draw_first_player`); no device draws anything.
+  - The snapshot carries `turn_order`, `started_at` and `starts_at` (`started_at` + `START_INTRO`, 6 s): every device shows the same draw and countdown.
+  - The Quiz's first question timer runs from `starts_at`.
+- During the game:
+  - The Quiz goes by turns: QUESTION_STARTED → ANSWER / timeout → feedback → CONTINUE (always the active player's) → next turn, then GAME_FINISHED `{winner_id: null}` after the last turn.
+  - A player away too long, or gone, has their turns skipped.
+- The learning state's automatic continue is off for the MVP in both games (`FEEDBACK_AUTO_CONTINUE = False`, as on one device). The mechanism stays, and its tests turn it on.
+- Client: `RoomQuiz` renders the One-device Quiz screens (`QuizTurnScreen`, `QuizResultView`) from the snapshot (`quizViewFrom`). The draw is a modal over the waiting room (`GameStartIntro`); the "Game started" holding screen is gone.
+- Not yet: the server's `GameRecord` for games on several devices (see BACKLOG).
 
 ## 11. Facilitator (prepared, D7; Facilitator mode built in B9, §14.6)
 
@@ -365,7 +381,7 @@ design (they replace what §3, §6, §7, §13 and §17 said where they differ):
 | C1-5 | **Lobby presence**: `Connection` rows + heartbeat (every 20 s; unseen for 60 s = stale). A participant is DISCONNECTED when its last connection closes or goes stale; after **30 s** it is removed (seat freed) — the host's absence closes the room (`host_gone`). A new participant starts DISCONNECTED until its socket identifies, so a join whose device never connects frees its seat after 30 s. During PLAYING, C1 only records DISCONNECTED / CONNECTED; the 30 s → INACTIVE rule and skipped turns are C3 (§4), not a second system. |
 | C1-6 | **Empty lobby: 10 minutes.** "Empty" = the host is the only participant. `Room.alone_since` is set at creation and whenever the last other participant leaves, cleared when someone joins; 10 min with the host alone → CLOSED (`expired`). Not 5 min: scanning, typing a name and waking phones takes time, and a lobby the host abandoned already closes after 30 s (C1-5). |
 | C1-7 | **Lobby deadlines** are derived from the rows (several 30 s holds can run at once), not from the single room deadline of §6, which arrives with the game timers (C3). `expire_lobby(room, now)` is idempotent and runs lazily on every request, identification, heartbeat and disconnection, and from a wake-up each open socket schedules for the room's next lobby deadline. |
-| C1-8 | **Identity**: create / join return a **device token** once (random, 32 bytes; stored as a SHA-256 hash); the device keeps it per room code (local storage) and identifies its socket with it in the first message (never in the URL). Signed-in: the participant is linked to the account (`user`); joining the same room again — from any device — returns the same participant with a new token (the old device's token stops working): never a duplicate. Guest: the token is the identity for the room's lifetime; the same device opening the link again resumes. No account is created; a later guest-to-account link would only set `user`. |
+| C1-8 | **Identity**: create / join return a **device token** once (random, 32 bytes; stored as a SHA-256 hash); the device keeps it per room code (local storage) and identifies its socket with it in the first message (never in the URL). Signed-in: the participant is linked to the account (`user`); its own device (its token) resumes it; another device of the same account is refused (`account_in_room`, 2026-11-26 — it used to take the participant over, leaving a seat that looked free): never a duplicate. A token given to an account works only while that device is signed in to it (join and socket): signed out, the device joins as a guest, and signing out forgets the device's room tickets. Guest: the token is the identity for the room's lifetime; the same device opening the link again resumes. No account is created; a later guest-to-account link would only set `user`. |
 | C1-9 | **Duplicate names** are allowed. The name is kept as typed (1–20 characters); the visible label is derived, never stored: equal names (ignoring case and spaces) get **(A), (B), (C)…** by join order — "María (A)", "María (B)", "María (C)"; a unique name has no suffix. In the lobby a label can change when a namesake leaves ("María (B)" → "María"); after the start no row is removed, so labels stay fixed. Accounts and statistics never see labels. |
 | C1-10 | **Transport split**: membership is REST — create, preview, join, leave (they must answer even with no live socket, and create / join return the token). The room's flow is WebSocket commands — IDENTIFY, START, HEARTBEAT (later ROLL, ANSWER…). Every event carries the full snapshot (§12). C1 events: STATE_SNAPSHOT, PLAYER_JOINED, PLAYER_LEFT (reason: left, timeout), PLAYER_CONNECTED (first socket of a participant), PLAYER_DISCONNECTED, PLAYER_RECONNECTED, ROOM_READY (all seats held and connected), GAME_STARTED, ROOM_CLOSED (reason: host_left, host_gone, expired). |
 | C1-11 | **GAME_STARTED** in C1 moves the room to PLAYING and fixes the seats; the game state itself comes with C2, so devices show a holding screen ("The game has started"). |

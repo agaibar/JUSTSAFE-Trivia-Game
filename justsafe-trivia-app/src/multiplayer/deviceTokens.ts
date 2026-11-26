@@ -11,7 +11,7 @@ type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 const PREFIX = 'justsafe.room.'
 
-function defaultStorage(): Storage | null {
+function defaultStorage(): globalThis.Storage | null {
   try {
     return window.localStorage
   } catch {
@@ -43,6 +43,22 @@ export function ticketFor(code: string, storage: Storage | null = defaultStorage
 export function forgetTicket(code: string, storage: Storage | null = defaultStorage()) {
   try {
     storage?.removeItem(PREFIX + code)
+  } catch {
+    // Nothing to forget.
+  }
+}
+
+// Signing out (or deleting the account) forgets every room ticket of this device
+// (2026-11-26): they were given to who was signed in, so a room entered again after it is
+// joined as who the device is now (a guest), never resumed as the account (the server
+// refuses that too).
+export function forgetAllTickets(storage: globalThis.Storage | null = defaultStorage()) {
+  try {
+    if (!storage) return
+    const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter(
+      (key): key is string => key !== null && key.startsWith(PREFIX),
+    )
+    for (const key of keys) storage.removeItem(key)
   } catch {
     // Nothing to forget.
   }

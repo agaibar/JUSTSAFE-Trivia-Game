@@ -5,8 +5,8 @@ import { recordSummary } from '@/history/gameRecord'
 import { MAX_RECORDED_GAMES } from '@/history/localProfile'
 import type { GameRecord } from '@/types/gameRecord'
 
-export const LOCAL_PROFILE_INTRO =
-  'You can play without an account. This profile is kept on this device only: anyone using this device can see it.'
+// Without "anyone using this device can see it" (removed everywhere, 2026-11-26).
+export const LOCAL_PROFILE_INTRO = 'You can play without an account. This profile is kept on this device only'
 export const NICKNAME_LABEL = 'Nickname'
 export const NICKNAME_HINT = "Optional. Suggested as Player 1's name."
 export const SAVE_NICKNAME = 'Save nickname'

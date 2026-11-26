@@ -13,6 +13,7 @@ import {
   type AccountState,
 } from '@/account/accountState'
 import { ACCOUNT_DELETED, SIGNED_IN, SIGNED_OUT } from '@/account/accountText'
+import { forgetAllTickets } from '@/multiplayer/deviceTokens'
 import { parseJoinLink } from '@/multiplayer/roomCode'
 import * as api from '@/services/accountApi'
 import { ApiError } from '@/services/apiClient'
@@ -112,12 +113,14 @@ function AccountProvider({ children }: { children: ReactNode }) {
           await api.signOut()
         } finally {
           // Signed out on this device even if the backend could not be told.
+          forgetAllTickets()
           setState({ status: 'guest' })
           setAnnouncement(SIGNED_OUT)
         }
       },
       deleteAccount: async (password: string) => {
         await api.deleteAccount(password)
+        forgetAllTickets()
         setState({ status: 'guest' })
         setAnnouncement(ACCOUNT_DELETED)
       },

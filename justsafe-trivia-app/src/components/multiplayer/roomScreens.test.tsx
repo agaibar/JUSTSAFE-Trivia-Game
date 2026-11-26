@@ -63,14 +63,16 @@ function option(html: string, text: string, tag = 'li') {
 }
 
 describe("the active player's choice, on the other devices", () => {
-  it('shows which option they have chosen, marked in words', () => {
+  it('shows which option they have chosen: a round tick on its edge, their name read only', () => {
     const html = question({ waitingFor: 'Ana', selectedOptionId: 'c' })
     expect(option(html, 'Volcanoes')).toContain('data-chosen="true"')
-    expect(option(html, 'Volcanoes')).toContain("Ana&#x27;s choice")
+    expect(option(html, 'Volcanoes')).toContain('lucide-circle-check')
+    // No line of words in the tile (2026-11-26): "Ana's choice" is for screen readers only.
+    expect(option(html, 'Volcanoes')).toContain('<span class="sr-only">Ana&#x27;s choice: </span>')
+    expect(html).not.toContain('title="Ana&#x27;s choice"')
     for (const other of ['Fossil fuels', 'The Sun', 'Seasons']) {
       expect(option(html, other)).not.toContain('data-chosen')
     }
-    expect(html.match(/s choice/g)).toHaveLength(1)
   })
 
   it('nothing chosen yet: no option is marked', () => {
@@ -84,7 +86,8 @@ describe("the active player's choice, on the other devices", () => {
     expect(html).not.toContain('<input')
     expect(html).not.toContain('<button type="button" data-slot="button"')
     expect(html).not.toContain('Confirm answer')
-    expect(html).toContain('Waiting for Ana to answer…')
+    // The same short line everywhere (2026-11-26).
+    expect(html).toContain('title="Waiting for Ana…"')
   })
 })
 
@@ -111,12 +114,13 @@ describe("the active player's category, before Confirm", () => {
   const choose = (props: Partial<Parameters<typeof TriviaChooseView>[0]> = {}) =>
     renderToStaticMarkup(<TriviaChooseView options={options} onConfirm={noop} {...props} />)
 
-  it('the other devices see which one, marked in words, and cannot change or confirm it', () => {
+  it('the other devices see which one, a round tick on it, and cannot change or confirm it', () => {
     const html = choose({ waitingFor: 'Ana', selectedId: 'extreme-weather' })
     expect(option(html, 'Extreme weather', 'label')).toContain('data-selected="true"')
-    expect(option(html, 'Extreme weather', 'label')).toContain("Ana&#x27;s choice")
+    expect(option(html, 'Extreme weather', 'label')).toContain('<span class="sr-only">Ana&#x27;s choice: </span>')
+    expect(option(html, 'Extreme weather', 'label')).toContain('lucide-circle-check')
     expect(option(html, 'Climate science', 'label')).not.toContain('data-selected')
-    expect(html.match(/s choice/g)).toHaveLength(1)
+    expect(html).not.toContain('title="Ana&#x27;s choice"')
     expect(html.match(/type="radio"[^>]*disabled/g)).toHaveLength(2)
     expect(html).not.toContain('Confirm category')
   })

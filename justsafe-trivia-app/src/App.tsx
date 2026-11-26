@@ -31,6 +31,7 @@ import { useQuizSession } from '@/hooks/useQuizSession'
 import { useTriviaSession } from '@/hooks/useTriviaSession'
 import { withFirstPlayerDrawn } from '@/core/random'
 import { useRoomFlow } from '@/multiplayer/useRoomFlow'
+import type { QuizConfig } from '@/types/quiz'
 import type { RoomMembership } from '@/types/room'
 import { APP_TEXT, COMMON_TEXT } from '@/app/appText'
 import UpdateNotice from '@/pwa/UpdateNotice'
@@ -64,6 +65,8 @@ function App() {
   // The game mode the set-up opens with: Trivia (the main game), or the Quiz again when
   // coming back from a Quiz's "Change settings".
   const [setupMode, setSetupMode] = useState<SetupGameMode>('trivia')
+  // The settings of the Trivia just played, for its "Change settings" (2026-11-26).
+  const [triviaSettings, setTriviaSettings] = useState<QuizConfig>()
   // The game ended (or this device left it) with the Menu open: nothing to return to.
   const room = useRoomFlow({ onGameEnded: dialogs.closeMenu })
   const { roomFlow, setRoomFlow, inRoom, inRoomGame } = room
@@ -210,6 +213,20 @@ function App() {
             // A new game: a new first player (the same players, order and numbers).
             trivia.start(withFirstPlayerDrawn(trivia.state.session.config, Math.random), trivia.state)
           }}
+          // Back to the set-up this Trivia was started from, with its settings (2026-11-26).
+          onChangeSettings={() => {
+            if (trivia.state.status !== 'playing') return
+            const { players, categoryIds, difficulty, timePerQuestion } = trivia.state.session.config
+            setTriviaSettings({
+              players,
+              categoryIds,
+              difficulty,
+              timePerQuestion,
+              questionsPerPlayer: quiz.lastConfig?.questionsPerPlayer ?? 5,
+            })
+            setSetupMode('trivia')
+            trivia.exit()
+          }}
           onExit={exitTrivia}
         />
       ) : trivia.state.status === 'error' ? (
@@ -223,7 +240,7 @@ function App() {
       ) : (
         <QuizFlow
           state={state}
-          lastConfig={quiz.lastConfig}
+          lastConfig={setupMode === 'trivia' && triviaSettings ? triviaSettings : quiz.lastConfig}
           random={quiz.random}
           homeScreen={homeScreen}
           setupVariant={setupVariant}
@@ -256,7 +273,6 @@ function App() {
             ),
           }}
           accountName={playerOneName}
-          signedIn={account.state.status === 'authenticated'}
           review={finishedRecord}
           onStart={(config) => {
             beginGame()

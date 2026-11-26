@@ -208,12 +208,15 @@ function ProfileContent({ account, onSignedOut, recent }: ProfileContentProps) {
     <div className={PROFILE_GRID}>
       <div className={`flex flex-col gap-5 lg:gap-4 ${PROFILE_AREA.identity}`}>
         {!account.emailVerified && <VerificationNotice />}
-        {EXTRA_PROFILE_FIELDS ? (
-          <ProfilePhoto name={name} />
-        ) : (
-          <ProfileAvatar name={name} className="size-20 text-3xl sm:size-24 sm:text-4xl" />
-        )}
-        <p className="text-base text-muted-foreground">{signedInAs(account.email)}</p>
+        {/* Desktop (2026-11-26): "Signed in as …" beside the avatar, not a line of its own. */}
+        <div className="contents lg:flex lg:items-center lg:gap-4">
+          {EXTRA_PROFILE_FIELDS ? (
+            <ProfilePhoto name={name} />
+          ) : (
+            <ProfileAvatar name={name} className="size-20 shrink-0 text-3xl sm:size-24 sm:text-4xl" />
+          )}
+          <p className="text-base text-muted-foreground lg:min-w-0 lg:[overflow-wrap:anywhere]">{signedInAs(account.email)}</p>
+        </div>
         <ProfileForm account={account} />
       </div>
       <div className={PROFILE_AREA.statistics}>
@@ -397,13 +400,14 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
       <h3 id="profile-account" className="text-xl font-bold">
         {ACCOUNT_SECTION_TITLE}
       </h3>
+      {/* Desktop (2026-11-26): Sign out and Delete account on one row. */}
       <div className="flex flex-wrap gap-3">
-        <Button variant="outline" size="touch" aria-haspopup="dialog" onClick={() => setConfirmingSignOut(true)}>
+        <Button variant="outline" size="touch" className="lg:px-4" aria-haspopup="dialog" onClick={() => setConfirmingSignOut(true)}>
           <LogOut aria-hidden="true" />
           {SIGN_OUT}
         </Button>
         {!confirming && (
-          <Button ref={deleteRef} variant="destructive" size="touch" onClick={() => setConfirming(true)}>
+          <Button ref={deleteRef} variant="destructive" size="touch" className="lg:px-4" onClick={() => setConfirming(true)}>
             <Trash2 aria-hidden="true" />
             {DELETE_ACCOUNT}
           </Button>

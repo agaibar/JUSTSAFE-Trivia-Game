@@ -5,6 +5,7 @@ import { loadDie3D } from '@/components/trivia/die3d/loadDie3D'
 import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { COMMON_TEXT, HOME_TEXT } from '@/app/appText'
+import FundingLineShort from '@/components/layout/FundingLineShort'
 import { EU_EMBLEM, EU_EMBLEM_ALT, FUNDING_LINE } from '@/legal/euFunding'
 
 type WelcomeViewProps = {
@@ -26,7 +27,7 @@ type WelcomeViewProps = {
 const PIECE_SEPARATOR = 'lg:border-l lg:border-ink/15 lg:pl-[clamp(1rem,2vw,2.25rem)]'
 
 const FOOTER_LINK =
-  'inline-flex min-h-11 items-center rounded-md px-1 font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  'inline-flex min-h-11 items-center rounded-md px-1 font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring max-lg:relative max-lg:min-h-0 max-lg:after:absolute max-lg:after:-inset-x-1 max-lg:after:-inset-y-2'
 
 // The start screen (V5.2; Proposal A, 2026-11-19): one composition with the JUSTSAFE
 // world (a game board with the die).
@@ -70,7 +71,7 @@ function WelcomeView({
     <section aria-labelledby="welcome-title" className="mx-auto flex w-full flex-1 flex-col gap-[clamp(0.75rem,2svh,1.5rem)]">
       {/* Large screens: the grid keeps its content's height (centred in the page), so the
           world's row ends where the left column ends. */}
-      <div className="grid flex-1 content-center items-center gap-x-[clamp(1rem,2.2vw,2.5rem)] gap-y-[clamp(0.75rem,2.2svh,1.75rem)] md:grid-cols-2 md:[grid-template-areas:'world_world'_'identity_identity'_'hero_stats'_'last_stats'] lg:my-auto lg:flex-none lg:grid-cols-[minmax(17rem,3fr)_repeat(3,minmax(0,2fr))] lg:grid-rows-[auto_1fr] lg:items-stretch lg:gap-x-0 lg:gap-y-[clamp(0.75rem,2svh,1.5rem)] lg:[grid-template-areas:'hero_identity_stats_stats'_'hero_last_world_world']">
+      <div className="grid flex-1 content-center items-center max-sm:content-start gap-x-[clamp(1rem,2.2vw,2.5rem)] gap-y-[clamp(0.75rem,2.2svh,1.75rem)] md:grid-cols-2 md:[grid-template-areas:'world_world'_'identity_identity'_'hero_stats'_'last_stats'] md:max-lg:grid-cols-1 md:max-lg:[grid-template-areas:'world'_'identity'_'hero'] lg:my-auto lg:flex-none lg:grid-cols-[minmax(17rem,3fr)_repeat(3,minmax(0,2fr))] lg:grid-rows-[auto_1fr] lg:items-stretch lg:gap-x-0 lg:gap-y-[clamp(0.75rem,2svh,1.5rem)] lg:[grid-template-areas:'hero_identity_stats_stats'_'hero_last_world_world']">
         {/* Who is playing: first in the reading order; the first of the three pieces at the
             top of the right side on large screens. */}
         {player && (
@@ -83,7 +84,7 @@ function WelcomeView({
             top (a little more air between its parts, shrinking on short screens), the ways
             to play at the bottom, level with the last game beside them. */}
         <div className="flex flex-col items-start gap-[clamp(0.75rem,1.8svh,1.25rem)] md:self-start md:[grid-area:hero] lg:self-stretch lg:pr-[clamp(2rem,4vw,5.5rem)]">
-          <p className="eyebrow hidden text-ochre-foreground sm:block lg:mb-[clamp(0.25rem,1.6svh,0.75rem)]">{HOME_TEXT.eyebrow}</p>
+          <p className="eyebrow hidden text-ochre-foreground sm:block sm:max-lg:hidden lg:mb-[clamp(0.25rem,1.6svh,0.75rem)]">{HOME_TEXT.eyebrow}</p>
           <h1
             id="welcome-title"
             ref={headingRef}
@@ -94,10 +95,13 @@ function WelcomeView({
             <span className="lg:block [@media(max-height:46rem)]:lg:inline">{HOME_TEXT.titleFirst}</span>{' '}
             <span className="lg:block [@media(max-height:46rem)]:lg:inline">{HOME_TEXT.titleSecond}</span>
           </h1>
-          <p className="max-w-[34rem] text-muted-foreground lg:mb-[clamp(0.25rem,1.8svh,1rem)] lg:text-lg">{HOME_TEXT.intro}</p>
+          {/* Phones and tablets (mobile review, 2026-11-24): one short line; the three steps
+              are in How to play. */}
+          <p className="max-w-[34rem] text-muted-foreground max-lg:hidden lg:mb-[clamp(0.25rem,1.8svh,1rem)] lg:text-lg">{HOME_TEXT.intro}</p>
+          <p className="text-muted-foreground lg:hidden">{HOME_TEXT.introShort}</p>
 
           {/* Part of the introduction (every size): the three things the game is about. */}
-          <ol aria-label={HOME_TEXT.stepsLabel} className="flex flex-col gap-1.5 lg:gap-[clamp(0.5rem,1.8svh,1rem)]">
+          <ol aria-label={HOME_TEXT.stepsLabel} className="flex flex-col gap-1.5 max-lg:hidden lg:gap-[clamp(0.5rem,1.8svh,1rem)]">
             {HOME_TEXT.steps.map((step, index) => (
               <li key={step} className="flex items-center gap-3 font-bold lg:text-lg">
                 <span
@@ -135,7 +139,8 @@ function WelcomeView({
             large screens under who is playing (the second column of the right side), its
             foot level with the ways to play, the world beside it. */}
         {player && (
-          <div className="flex min-w-0 md:self-start md:[grid-area:last] lg:self-end lg:pr-[clamp(1rem,2vw,2.25rem)]">
+          // Phones and tablets: on the Profile only (mobile review, 2026-11-24).
+          <div className="flex min-w-0 max-lg:hidden md:self-start md:[grid-area:last] lg:self-end lg:pr-[clamp(1rem,2vw,2.25rem)]">
             {player.lastGame}
           </div>
         )}
@@ -144,7 +149,7 @@ function WelcomeView({
           <>
             {/* The statistics and the correct answers by category: one target across the
                 second and third pieces (the line between them is drawn inside it). */}
-            <div className={`flex w-full max-w-md flex-col md:self-start md:[grid-area:stats] lg:max-w-none lg:min-w-0 lg:self-stretch ${PIECE_SEPARATOR}`}>
+            <div className={`flex w-full max-w-md flex-col max-lg:hidden md:self-start md:[grid-area:stats] lg:max-w-none lg:min-w-0 lg:self-stretch ${PIECE_SEPARATOR}`}>
               {player.statistics}
             </div>
           </>
@@ -156,7 +161,9 @@ function WelcomeView({
             categories, centred, as tall as the row the left column leaves it (at least a minimum, at
             most its width allows), its bottom on the left column's bottom; never cropped
             (its own 5:4 drawing sits at the bottom of that space). */}
-        <div className="order-first mx-auto w-full max-w-[min(18rem,56vw,calc(33svh*1.25))] sm:max-w-sm md:max-w-[min(32rem,calc((100svh-24rem)*1.25))] md:[grid-area:world] lg:relative lg:order-none lg:mx-0 lg:min-h-[clamp(15rem,40svh,28rem)] lg:max-w-none lg:[grid-area:world]">
+        {/* Phones (2026-11-25): larger, as the height allows (what else Home shows is about
+            27.5rem), and at the top, near the header — not centred in empty space. */}
+        <div className="order-first mx-auto w-full max-w-[min(18rem,56vw,calc(33svh*1.25))] max-sm:max-w-[min(24rem,82vw,calc((100svh-27.5rem)*1.25))] sm:max-w-sm md:max-w-[min(32rem,calc((100svh-24rem)*1.25))] md:[grid-area:world] lg:relative lg:order-none lg:mx-0 lg:min-h-[clamp(15rem,40svh,28rem)] lg:max-w-none lg:[grid-area:world]">
           <div className="lg:absolute lg:inset-0 lg:flex lg:items-end lg:justify-center">
             <div className="lg:flex lg:aspect-[5/4] lg:h-full lg:max-w-full lg:items-end">
               <HomeWorld />
@@ -165,11 +172,16 @@ function WelcomeView({
         </div>
       </div>
 
-      <footer className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      {/* Phones and tablets (mobile review, 2026-11-24/25): the emblem at its legible height
+          and the grant beside it (stacked on phones); How to play, About and Privacy are in
+          the menu, and back as a small row under them on phones tall enough (48rem: the room
+          is there, never a scroll for them). */}
+      <footer className="flex flex-wrap items-center gap-x-6 gap-y-2 max-lg:grid max-lg:grid-cols-[auto_minmax(0,1fr)] max-lg:gap-x-3 max-lg:gap-y-1">
         {/* The official emblem, unmodified (GA Art. 17.2): on white, as supplied. */}
-        <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white sm:h-12" />
-        <p className="max-w-md text-sm text-muted-foreground">{FUNDING_LINE}</p>
-        <div className="flex flex-wrap gap-x-4">
+        <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white max-lg:max-w-none sm:h-12" />
+        <p className="max-w-md text-sm text-muted-foreground max-lg:hidden">{FUNDING_LINE}</p>
+        <FundingLineShort className="min-w-0 text-muted-foreground" />
+        <div className="flex flex-wrap gap-x-4 max-lg:hidden max-lg:col-span-full max-lg:gap-x-4 max-lg:text-sm max-lg:leading-tight [@media(width<40rem)_and_(height>=48rem)]:flex">
           <button type="button" aria-haspopup="dialog" className={FOOTER_LINK} onClick={onOpenHowToPlay}>
             {COMMON_TEXT.howToPlay}
           </button>

@@ -10,11 +10,15 @@ type ListenButtonProps = {
   chunks: string[]
   // Completes the accessible name: "Listen to the question".
   what: string
+  // Built into a header or a card's top row (phones and tablets, mobile review 2026-11-24):
+  // a 44px target instead of 48px, so the row it sits in keeps its height. Same word, same
+  // icon, same name.
+  compact?: boolean
 }
 
 // One toggle: "Listen" always starts from the beginning; while this content is being
 // read (manually or automatically) it shows "Stop". Not rendered without speech support.
-function ListenButton({ source, chunks, what }: ListenButtonProps) {
+function ListenButton({ source, chunks, what, compact = false }: ListenButtonProps) {
   const { state, speak, stop, supported } = useSpeech()
   const reading = state.speaking && state.source === source
 
@@ -27,7 +31,11 @@ function ListenButton({ source, chunks, what }: ListenButtonProps) {
     <Button
       variant="outline"
       onClick={() => (reading ? stop() : speak(source, chunks))}
-      className="h-auto min-h-12 gap-2 px-3 py-1 text-base font-semibold"
+      className={
+        compact
+          ? 'h-auto min-h-11 gap-1.5 px-2.5 py-0.5 text-base font-semibold'
+          : 'h-auto min-h-12 gap-2 px-3 py-1 text-base font-semibold'
+      }
     >
       {reading ? (
         <Square aria-hidden="true" className="size-5 fill-current" />

@@ -1,0 +1,2297 @@
+{
+ "format": 1,
+ "game": "quiz",
+ "about": "Cases the TypeScript Quiz rules (Single Player, One Device) and the Python Quiz rules (server, Multiplayer by turns, C5) must answer identically. Each case: rule, input, expected.",
+ "cases": [
+  {
+   "name": "shuffle is Fisher-Yates from the end with j = floor(r × (i + 1)) ([0.1, 0.9, 0.5])",
+   "rule": "shuffle",
+   "input": {
+    "items": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "randoms": [
+     0.1,
+     0.9,
+     0.5
+    ]
+   },
+   "expected": [
+    "d",
+    "b",
+    "c",
+    "a"
+   ]
+  },
+  {
+   "name": "shuffle is Fisher-Yates from the end with j = floor(r × (i + 1)) ([0.99, 0.0, 0.42])",
+   "rule": "shuffle",
+   "input": {
+    "items": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "randoms": [
+     0.99,
+     0.0,
+     0.42
+    ]
+   },
+   "expected": [
+    "b",
+    "c",
+    "a",
+    "d"
+   ]
+  },
+  {
+   "name": "5 questions each over 2 categories: 2 + 2, one extra drawn once for every player",
+   "rule": "plan_questions",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      }
+     ],
+     "questionsPerPlayer": 5,
+     "categoryIds": [
+      "climate-science",
+      "extreme-weather"
+     ],
+     "difficulty": "basic"
+    },
+    "questions": [
+     {
+      "id": "cs1",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs2",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs3",
+      "categoryId": "climate-science",
+      "difficulty": "challenge",
+      "prompt": "Prompt cs3?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew1",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew2",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "b"
+     },
+     {
+      "id": "cj1",
+      "categoryId": "climate-justice",
+      "difficulty": "basic",
+      "prompt": "Prompt cj1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     }
+    ],
+    "randoms": [
+     0.597056,
+     0.299265,
+     0.331675,
+     0.691973,
+     0.992785,
+     0.102707,
+     0.97762,
+     0.970182,
+     0.243686,
+     0.33304,
+     0.342198,
+     0.77402,
+     0.904261,
+     0.789624,
+     0.022876,
+     0.009856,
+     0.432906,
+     0.721887,
+     0.584429,
+     0.227667,
+     0.007702,
+     0.563575,
+     0.155009,
+     0.905092,
+     0.551202,
+     0.446301,
+     0.965574,
+     0.55767,
+     0.807941,
+     0.461146,
+     0.426428,
+     0.393984,
+     0.818435,
+     0.137047,
+     0.834614,
+     0.734486,
+     0.633419,
+     0.104741,
+     0.305925,
+     0.912745,
+     0.612058,
+     0.415,
+     0.025269,
+     0.877861,
+     0.147905,
+     0.479919,
+     0.409143,
+     0.216804,
+     0.166335,
+     0.105994,
+     0.273971,
+     0.815428,
+     0.237214,
+     0.587747,
+     0.604044,
+     0.876898,
+     0.64656,
+     0.330659,
+     0.012829,
+     0.5163,
+     0.270925,
+     0.972135,
+     0.491378,
+     0.650163,
+     0.598277,
+     0.469273,
+     0.537601,
+     0.399662,
+     0.739101,
+     0.122183,
+     0.260151,
+     0.726232,
+     0.771498,
+     0.001597,
+     0.550661,
+     0.518367,
+     0.264007,
+     0.749528,
+     0.918097,
+     0.848326,
+     0.31992,
+     0.221727,
+     0.078966,
+     0.617528,
+     0.986828,
+     0.940684,
+     0.89714,
+     0.309349,
+     0.375147,
+     0.82793,
+     0.76703,
+     0.068113,
+     0.32939,
+     0.184385,
+     0.033873,
+     0.822982,
+     0.995907,
+     0.387495,
+     0.544886,
+     0.675538,
+     0.130876,
+     0.273932,
+     0.925015,
+     0.269774,
+     0.492268,
+     0.676571,
+     0.67106,
+     0.363262,
+     0.159548,
+     0.084534,
+     0.65789,
+     0.31824,
+     0.124863,
+     0.895014,
+     0.150539,
+     0.731378,
+     0.999463,
+     0.225656,
+     0.915889,
+     0.920953
+    ]
+   },
+   "expected": {
+    "1": [
+     "ew1",
+     "cs1",
+     "cs2",
+     "cs2",
+     "ew2"
+    ],
+    "2": [
+     "cs1",
+     "cs2",
+     "cs2",
+     "ew1",
+     "ew2"
+    ]
+   }
+  },
+  {
+   "name": "more questions than the category has: repeated only after all were used",
+   "rule": "plan_questions",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      }
+     ],
+     "questionsPerPlayer": 10,
+     "categoryIds": [
+      "climate-science",
+      "extreme-weather",
+      "climate-justice"
+     ],
+     "difficulty": "both"
+    },
+    "questions": [
+     {
+      "id": "cs1",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs2",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs3",
+      "categoryId": "climate-science",
+      "difficulty": "challenge",
+      "prompt": "Prompt cs3?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew1",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew2",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "b"
+     },
+     {
+      "id": "cj1",
+      "categoryId": "climate-justice",
+      "difficulty": "basic",
+      "prompt": "Prompt cj1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     }
+    ],
+    "randoms": [
+     0.652513,
+     0.381614,
+     0.347023,
+     0.130266,
+     0.356222,
+     0.723355,
+     0.827879,
+     0.466016,
+     0.74296,
+     0.805253,
+     0.181065,
+     0.030269,
+     0.322285,
+     0.070659,
+     0.382503,
+     0.992829,
+     0.544388,
+     0.105496,
+     0.795956,
+     0.19262,
+     0.797536,
+     0.171336,
+     0.841364,
+     0.298697,
+     0.020736,
+     0.799032,
+     0.262784,
+     0.328681,
+     0.275396,
+     0.911642,
+     0.089698,
+     0.743359,
+     0.119709,
+     0.445398,
+     0.885423,
+     0.836214,
+     0.129533,
+     0.937478,
+     0.376387,
+     0.636624,
+     0.409495,
+     0.049319,
+     0.056006,
+     0.045477,
+     0.438084,
+     0.494232,
+     0.85693,
+     0.42197,
+     0.090482,
+     0.338056,
+     0.48539,
+     0.340316,
+     0.182872,
+     0.141622,
+     0.51141,
+     0.735135,
+     0.381983,
+     0.913749,
+     0.808627,
+     0.15426,
+     0.823625,
+     0.343544,
+     0.437465,
+     0.337713,
+     0.283947,
+     0.280756,
+     0.56543,
+     0.841613,
+     0.247195,
+     0.93291,
+     0.518254,
+     0.925745,
+     0.713684,
+     0.748004,
+     0.555648,
+     0.423553,
+     0.091777,
+     0.451493,
+     0.465427,
+     0.813313,
+     0.017579,
+     0.206327,
+     0.569728,
+     0.209217,
+     0.446128,
+     0.364776,
+     0.237096,
+     0.491136,
+     0.857814,
+     0.780813,
+     0.494185,
+     0.291803,
+     0.923785,
+     0.151788,
+     0.830801,
+     0.060163,
+     0.474086,
+     0.358147,
+     0.792074,
+     0.919658,
+     0.112283,
+     0.269954,
+     0.451477,
+     0.540166,
+     0.320324,
+     0.988953,
+     0.358458,
+     0.742377,
+     0.397377,
+     0.994935,
+     0.054429,
+     0.053333,
+     0.07641,
+     0.165141,
+     0.750872,
+     0.931891,
+     0.162255,
+     0.135473,
+     0.263295,
+     0.882862
+    ]
+   },
+   "expected": {
+    "1": [
+     "ew2",
+     "cs2",
+     "cj1",
+     "cj1",
+     "cs3",
+     "cs1",
+     "cj1",
+     "ew1",
+     "ew1",
+     "cj1"
+    ],
+    "2": [
+     "cj1",
+     "cs3",
+     "ew1",
+     "ew2",
+     "cs1",
+     "cj1",
+     "ew1",
+     "cj1",
+     "cj1",
+     "cs2"
+    ]
+   }
+  },
+  {
+   "name": "4 players, one category, Challenge only",
+   "rule": "plan_questions",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 5,
+     "categoryIds": [
+      "climate-science"
+     ],
+     "difficulty": "challenge"
+    },
+    "questions": [
+     {
+      "id": "cs1",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs2",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs3",
+      "categoryId": "climate-science",
+      "difficulty": "challenge",
+      "prompt": "Prompt cs3?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew1",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew2",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "b"
+     },
+     {
+      "id": "cj1",
+      "categoryId": "climate-justice",
+      "difficulty": "basic",
+      "prompt": "Prompt cj1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     }
+    ],
+    "randoms": [
+     0.541599,
+     0.216916,
+     0.316326,
+     0.25368,
+     0.629347,
+     0.48206,
+     0.127361,
+     0.474348,
+     0.744411,
+     0.860827,
+     0.503332,
+     0.517771,
+     0.486238,
+     0.508588,
+     0.66325,
+     0.026884,
+     0.321423,
+     0.338278,
+     0.372902,
+     0.262713,
+     0.217868,
+     0.955813,
+     0.468654,
+     0.511487,
+     0.081668,
+     0.09357,
+     0.668365,
+     0.78666,
+     0.340486,
+     0.01065,
+     0.763158,
+     0.044609,
+     0.517162,
+     0.828696,
+     0.783804,
+     0.632758,
+     0.137305,
+     0.272003,
+     0.235463,
+     0.188866,
+     0.814622,
+     0.780681,
+     0.994532,
+     0.710245,
+     0.857726,
+     0.465607,
+     0.961356,
+     0.011639,
+     0.242187,
+     0.873931,
+     0.062552,
+     0.29054,
+     0.291556,
+     0.033872,
+     0.696678,
+     0.018661,
+     0.911136,
+     0.74757,
+     0.217032,
+     0.87834,
+     0.718226,
+     0.600725,
+     0.545291,
+     0.962613,
+     0.912606,
+     0.65779,
+     0.509772,
+     0.95771,
+     0.231008,
+     0.311456,
+     0.002049,
+     0.52672,
+     0.829311,
+     0.255191,
+     0.545674,
+     0.61318,
+     0.436237,
+     0.047563,
+     0.370766,
+     0.88334,
+     0.622261,
+     0.237127,
+     0.588205,
+     0.025838,
+     0.527527,
+     0.516592,
+     0.557185,
+     0.127563,
+     0.892481,
+     0.875048,
+     0.039875,
+     0.844423,
+     0.734994,
+     0.216982,
+     0.236945,
+     0.585801,
+     0.517728,
+     0.416844,
+     0.297697,
+     0.431418,
+     0.149469,
+     0.27791,
+     0.398554,
+     0.999383,
+     0.664212,
+     0.36419,
+     0.983662,
+     0.984147,
+     0.92172,
+     0.174134,
+     0.261352,
+     0.583148,
+     0.173316,
+     0.624888,
+     0.550205,
+     0.530864,
+     0.83667,
+     0.315838,
+     0.568484,
+     0.959043
+    ]
+   },
+   "expected": {
+    "1": [
+     "cs3",
+     "cs3",
+     "cs3",
+     "cs3",
+     "cs3"
+    ],
+    "2": [
+     "cs3",
+     "cs3",
+     "cs3",
+     "cs3",
+     "cs3"
+    ],
+    "3": [
+     "cs3",
+     "cs3",
+     "cs3",
+     "cs3",
+     "cs3"
+    ],
+    "4": [
+     "cs3",
+     "cs3",
+     "cs3",
+     "cs3",
+     "cs3"
+    ]
+   }
+  },
+  {
+   "name": "turns go round the table from the first player (first 0, turn 0)",
+   "rule": "current_turn",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 0
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "1-q1",
+      "1-q2"
+     ],
+     "2": [
+      "2-q1",
+      "2-q2"
+     ],
+     "3": [
+      "3-q1",
+      "3-q2"
+     ],
+     "4": [
+      "4-q1",
+      "4-q2"
+     ]
+    },
+    "turnIndex": 0
+   },
+   "expected": {
+    "playerId": "1",
+    "questionNumber": 1,
+    "questionId": "1-q1",
+    "lastTurn": false,
+    "turnOrder": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   }
+  },
+  {
+   "name": "turns go round the table from the first player (first 2, turn 0)",
+   "rule": "current_turn",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 2
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "1-q1",
+      "1-q2"
+     ],
+     "2": [
+      "2-q1",
+      "2-q2"
+     ],
+     "3": [
+      "3-q1",
+      "3-q2"
+     ],
+     "4": [
+      "4-q1",
+      "4-q2"
+     ]
+    },
+    "turnIndex": 0
+   },
+   "expected": {
+    "playerId": "3",
+    "questionNumber": 1,
+    "questionId": "3-q1",
+    "lastTurn": false,
+    "turnOrder": [
+     "3",
+     "4",
+     "1",
+     "2"
+    ]
+   }
+  },
+  {
+   "name": "turns go round the table from the first player (first 2, turn 1)",
+   "rule": "current_turn",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 2
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "1-q1",
+      "1-q2"
+     ],
+     "2": [
+      "2-q1",
+      "2-q2"
+     ],
+     "3": [
+      "3-q1",
+      "3-q2"
+     ],
+     "4": [
+      "4-q1",
+      "4-q2"
+     ]
+    },
+    "turnIndex": 1
+   },
+   "expected": {
+    "playerId": "4",
+    "questionNumber": 1,
+    "questionId": "4-q1",
+    "lastTurn": false,
+    "turnOrder": [
+     "3",
+     "4",
+     "1",
+     "2"
+    ]
+   }
+  },
+  {
+   "name": "turns go round the table from the first player (first 2, turn 2)",
+   "rule": "current_turn",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 2
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "1-q1",
+      "1-q2"
+     ],
+     "2": [
+      "2-q1",
+      "2-q2"
+     ],
+     "3": [
+      "3-q1",
+      "3-q2"
+     ],
+     "4": [
+      "4-q1",
+      "4-q2"
+     ]
+    },
+    "turnIndex": 2
+   },
+   "expected": {
+    "playerId": "1",
+    "questionNumber": 1,
+    "questionId": "1-q1",
+    "lastTurn": false,
+    "turnOrder": [
+     "3",
+     "4",
+     "1",
+     "2"
+    ]
+   }
+  },
+  {
+   "name": "turns go round the table from the first player (first 3, turn 5)",
+   "rule": "current_turn",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 3
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "1-q1",
+      "1-q2"
+     ],
+     "2": [
+      "2-q1",
+      "2-q2"
+     ],
+     "3": [
+      "3-q1",
+      "3-q2"
+     ],
+     "4": [
+      "4-q1",
+      "4-q2"
+     ]
+    },
+    "turnIndex": 5
+   },
+   "expected": {
+    "playerId": "1",
+    "questionNumber": 2,
+    "questionId": "1-q2",
+    "lastTurn": false,
+    "turnOrder": [
+     "4",
+     "1",
+     "2",
+     "3"
+    ]
+   }
+  },
+  {
+   "name": "turns go round the table from the first player (first 1, turn 7)",
+   "rule": "current_turn",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 1
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "1-q1",
+      "1-q2"
+     ],
+     "2": [
+      "2-q1",
+      "2-q2"
+     ],
+     "3": [
+      "3-q1",
+      "3-q2"
+     ],
+     "4": [
+      "4-q1",
+      "4-q2"
+     ]
+    },
+    "turnIndex": 7
+   },
+   "expected": {
+    "playerId": "1",
+    "questionNumber": 2,
+    "questionId": "1-q2",
+    "lastTurn": true,
+    "turnOrder": [
+     "2",
+     "3",
+     "4",
+     "1"
+    ]
+   }
+  },
+  {
+   "name": "2 players, 2 questions each: answers, a timeout, to the end",
+   "rule": "game",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science",
+      "extreme-weather"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 1
+    },
+    "questions": [
+     {
+      "id": "cs1",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs2",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs3",
+      "categoryId": "climate-science",
+      "difficulty": "challenge",
+      "prompt": "Prompt cs3?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew1",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew2",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "b"
+     },
+     {
+      "id": "cj1",
+      "categoryId": "climate-justice",
+      "difficulty": "basic",
+      "prompt": "Prompt cj1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     }
+    ],
+    "randoms": [
+     0.569327,
+     0.25809,
+     0.324,
+     0.972827,
+     0.311066,
+     0.792384,
+     0.55249,
+     0.722265,
+     0.994048,
+     0.596933,
+     0.922765,
+     0.645896,
+     0.695249,
+     0.649106,
+     0.343063,
+     0.51837,
+     0.877164,
+     0.030082,
+     0.978666,
+     0.74519,
+     0.612785,
+     0.759694,
+     0.311832,
+     0.70829,
+     0.816435,
+     0.269936,
+     0.816969,
+     0.172165,
+     0.074213,
+     0.235898,
+     0.594793,
+     0.219296,
+     0.167798,
+     0.982871,
+     0.809209,
+     0.683622,
+     0.885362,
+     0.188372,
+     0.270694,
+     0.550806,
+     0.21334,
+     0.097841,
+     0.0099,
+     0.294053,
+     0.502816,
+     0.972763,
+     0.18525,
+     0.614222,
+     0.704261,
+     0.989962,
+     0.168261,
+     0.552984,
+     0.264385,
+     0.31081,
+     0.150361,
+     0.447779,
+     0.778848,
+     0.539114,
+     0.114931,
+     0.69732,
+     0.994576,
+     0.28643,
+     0.518334,
+     0.806388,
+     0.255442,
+     0.063531,
+     0.523687,
+     0.678686,
+     0.985054,
+     0.21682,
+     0.1311,
+     0.626476,
+     0.300404,
+     0.128394,
+     0.048167,
+     0.065773,
+     0.350122,
+     0.398546,
+     0.644431,
+     0.365833,
+     0.471091,
+     0.229427,
+     0.833586,
+     0.821683,
+     0.757178,
+     0.728638,
+     0.227162,
+     0.218456,
+     0.133814,
+     0.351489,
+     0.403452,
+     0.956268,
+     0.532192,
+     0.200683,
+     0.635409,
+     0.204391,
+     0.256817,
+     0.402169,
+     0.921291,
+     0.053478,
+     0.140173,
+     0.275921,
+     0.661785,
+     0.134578,
+     0.57824,
+     0.52038,
+     0.827361,
+     0.673704,
+     0.040634,
+     0.129334,
+     0.959621,
+     0.450694,
+     0.14909,
+     0.259951,
+     0.850372,
+     0.631121,
+     0.918066,
+     0.770747,
+     0.242187,
+     0.939998
+    ],
+    "actions": [
+     {
+      "type": "ANSWER",
+      "optionId": "a"
+     },
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "ANSWER",
+      "optionId": "b"
+     },
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "TIMEOUT"
+     },
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "ANSWER",
+      "optionId": "a"
+     },
+     {
+      "type": "CONTINUE"
+     }
+    ]
+   },
+   "expected": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science",
+      "extreme-weather"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 1
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "cs2",
+      "ew2"
+     ],
+     "2": [
+      "cs2",
+      "ew1"
+     ]
+    },
+    "turnIndex": 3,
+    "phase": "completed",
+    "answers": [
+     {
+      "playerId": "2",
+      "questionId": "cs2",
+      "categoryId": "climate-science",
+      "selectedOptionId": "a",
+      "isCorrect": true
+     },
+     {
+      "playerId": "1",
+      "questionId": "cs2",
+      "categoryId": "climate-science",
+      "selectedOptionId": "b",
+      "isCorrect": false
+     },
+     {
+      "playerId": "2",
+      "questionId": "ew1",
+      "categoryId": "extreme-weather",
+      "selectedOptionId": null,
+      "isCorrect": false,
+      "timedOut": true
+     },
+     {
+      "playerId": "1",
+      "questionId": "ew2",
+      "categoryId": "extreme-weather",
+      "selectedOptionId": "a",
+      "isCorrect": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "actions that do not apply are ignored (continue before answering, a double answer)",
+   "rule": "game",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science",
+      "extreme-weather"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 0
+    },
+    "questions": [
+     {
+      "id": "cs1",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs2",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs3",
+      "categoryId": "climate-science",
+      "difficulty": "challenge",
+      "prompt": "Prompt cs3?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew1",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew2",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "b"
+     },
+     {
+      "id": "cj1",
+      "categoryId": "climate-justice",
+      "difficulty": "basic",
+      "prompt": "Prompt cj1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     }
+    ],
+    "randoms": [
+     0.624785,
+     0.340439,
+     0.339349,
+     0.41112,
+     0.674503,
+     0.413031,
+     0.40275,
+     0.218099,
+     0.493323,
+     0.069146,
+     0.761632,
+     0.902144,
+     0.113273,
+     0.930142,
+     0.702689,
+     0.501342,
+     0.988647,
+     0.413691,
+     0.190193,
+     0.710143,
+     0.402619,
+     0.367455,
+     0.998186,
+     0.101895,
+     0.285969,
+     0.622667,
+     0.114179,
+     0.943175,
+     0.541668,
+     0.686394,
+     0.258063,
+     0.568671,
+     0.469072,
+     0.291222,
+     0.860019,
+     0.78535,
+     0.381476,
+     0.021109,
+     0.341156,
+     0.274684,
+     0.010776,
+     0.73216,
+     0.040638,
+     0.461669,
+     0.792995,
+     0.987076,
+     0.633037,
+     0.819387,
+     0.628408,
+     0.222025,
+     0.37968,
+     0.077872,
+     0.210043,
+     0.864685,
+     0.057727,
+     0.306017,
+     0.514271,
+     0.122204,
+     0.910728,
+     0.33528,
+     0.547275,
+     0.657839,
+     0.464421,
+     0.493938,
+     0.941112,
+     0.875014,
+     0.551516,
+     0.120638,
+     0.493148,
+     0.027546,
+     0.389202,
+     0.825988,
+     0.242591,
+     0.8748,
+     0.053155,
+     0.97096,
+     0.177892,
+     0.100511,
+     0.191762,
+     0.33082,
+     0.16875,
+     0.214027,
+     0.324347,
+     0.413372,
+     0.216478,
+     0.15273,
+     0.567118,
+     0.400243,
+     0.616481,
+     0.304372,
+     0.130607,
+     0.179958,
+     0.126587,
+     0.168086,
+     0.432337,
+     0.441573,
+     0.734996,
+     0.372821,
+     0.16848,
+     0.297598,
+     0.12158,
+     0.271943,
+     0.188246,
+     0.40497,
+     0.406296,
+     0.832762,
+     0.514759,
+     0.052819,
+     0.278462,
+     0.039735,
+     0.35616,
+     0.185786,
+     0.100637,
+     0.530078,
+     0.450705,
+     0.831634,
+     0.080859,
+     0.680565,
+     0.589592,
+     0.901907
+    ],
+    "actions": [
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "ANSWER",
+      "optionId": "a"
+     },
+     {
+      "type": "ANSWER",
+      "optionId": "a"
+     },
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "ANSWER",
+      "optionId": "zz"
+     }
+    ]
+   },
+   "expected": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science",
+      "extreme-weather"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 0
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "ew2",
+      "cs2"
+     ],
+     "2": [
+      "ew2",
+      "cs1"
+     ]
+    },
+    "turnIndex": 1,
+    "phase": "question",
+    "answers": [
+     {
+      "playerId": "1",
+      "questionId": "ew2",
+      "categoryId": "extreme-weather",
+      "selectedOptionId": "a",
+      "isCorrect": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "4 players: the round goes round the table from the third",
+   "rule": "game",
+   "input": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science",
+      "extreme-weather"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 2
+    },
+    "questions": [
+     {
+      "id": "cs1",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs2",
+      "categoryId": "climate-science",
+      "difficulty": "basic",
+      "prompt": "Prompt cs2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "cs3",
+      "categoryId": "climate-science",
+      "difficulty": "challenge",
+      "prompt": "Prompt cs3?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew1",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     },
+     {
+      "id": "ew2",
+      "categoryId": "extreme-weather",
+      "difficulty": "basic",
+      "prompt": "Prompt ew2?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "b"
+     },
+     {
+      "id": "cj1",
+      "categoryId": "climate-justice",
+      "difficulty": "basic",
+      "prompt": "Prompt cj1?",
+      "options": [
+       {
+        "id": "a",
+        "text": "A"
+       },
+       {
+        "id": "b",
+        "text": "B"
+       }
+      ],
+      "correctOptionId": "a"
+     }
+    ],
+    "randoms": [
+     0.680242,
+     0.422788,
+     0.354698,
+     0.849413,
+     0.037941,
+     0.033679,
+     0.253009,
+     0.713932,
+     0.992598,
+     0.541359,
+     0.600498,
+     0.158393,
+     0.531296,
+     0.211177,
+     0.062316,
+     0.484315,
+     0.100129,
+     0.797301,
+     0.401719,
+     0.675096,
+     0.192453,
+     0.975217,
+     0.684541,
+     0.4955,
+     0.755503,
+     0.975398,
+     0.411389,
+     0.714186,
+     0.009123,
+     0.13689,
+     0.921333,
+     0.918046,
+     0.770346,
+     0.599573,
+     0.910828,
+     0.887078,
+     0.87759,
+     0.853846,
+     0.411618,
+     0.998563,
+     0.808213,
+     0.366478,
+     0.071375,
+     0.629285,
+     0.083174,
+     0.001388,
+     0.080824,
+     0.024552,
+     0.552556,
+     0.454088,
+     0.5911,
+     0.60276,
+     0.155701,
+     0.41856,
+     0.965093,
+     0.164254,
+     0.249695,
+     0.705293,
+     0.706525,
+     0.97324,
+     0.099974,
+     0.029249,
+     0.410509,
+     0.181488,
+     0.626783,
+     0.686497,
+     0.579345,
+     0.562589,
+     0.001241,
+     0.838273,
+     0.647305,
+     0.025501,
+     0.184777,
+     0.621207,
+     0.058142,
+     0.876146,
+     0.005662,
+     0.802476,
+     0.739093,
+     0.295806,
+     0.866408,
+     0.198627,
+     0.815108,
+     0.005062,
+     0.675778,
+     0.576822,
+     0.907074,
+     0.58203,
+     0.099147,
+     0.257254,
+     0.857762,
+     0.403647,
+     0.720982,
+     0.135489,
+     0.229265,
+     0.678754,
+     0.213175,
+     0.343473,
+     0.415669,
+     0.541718,
+     0.102987,
+     0.267965,
+     0.714708,
+     0.675362,
+     0.234352,
+     0.145144,
+     0.202157,
+     0.431934,
+     0.516291,
+     0.950135,
+     0.752699,
+     0.920879,
+     0.052184,
+     0.800204,
+     0.051039,
+     0.032148,
+     0.243652,
+     0.590382,
+     0.936997,
+     0.863817
+    ],
+    "actions": [
+     {
+      "type": "ANSWER",
+      "optionId": "a"
+     },
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "ANSWER",
+      "optionId": "b"
+     },
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "ANSWER",
+      "optionId": "a"
+     },
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "TIMEOUT"
+     },
+     {
+      "type": "CONTINUE"
+     },
+     {
+      "type": "ANSWER",
+      "optionId": "a"
+     }
+    ]
+   },
+   "expected": {
+    "config": {
+     "players": [
+      {
+       "id": "1",
+       "name": "Ana"
+      },
+      {
+       "id": "2",
+       "name": "Luis"
+      },
+      {
+       "id": "3",
+       "name": "Alba"
+      },
+      {
+       "id": "4",
+       "name": "Inés"
+      }
+     ],
+     "questionsPerPlayer": 2,
+     "categoryIds": [
+      "climate-science",
+      "extreme-weather"
+     ],
+     "difficulty": "basic",
+     "firstPlayerIndex": 2
+    },
+    "questionIdsByPlayer": {
+     "1": [
+      "cs2",
+      "ew2"
+     ],
+     "2": [
+      "ew2",
+      "cs2"
+     ],
+     "3": [
+      "cs1",
+      "ew1"
+     ],
+     "4": [
+      "cs1",
+      "ew2"
+     ]
+    },
+    "turnIndex": 4,
+    "phase": "feedback",
+    "answers": [
+     {
+      "playerId": "3",
+      "questionId": "cs1",
+      "categoryId": "climate-science",
+      "selectedOptionId": "a",
+      "isCorrect": true
+     },
+     {
+      "playerId": "4",
+      "questionId": "cs1",
+      "categoryId": "climate-science",
+      "selectedOptionId": "b",
+      "isCorrect": false
+     },
+     {
+      "playerId": "1",
+      "questionId": "cs2",
+      "categoryId": "climate-science",
+      "selectedOptionId": "a",
+      "isCorrect": true
+     },
+     {
+      "playerId": "2",
+      "questionId": "ew2",
+      "categoryId": "extreme-weather",
+      "selectedOptionId": null,
+      "isCorrect": false,
+      "timedOut": true
+     },
+     {
+      "playerId": "3",
+      "questionId": "ew1",
+      "categoryId": "extreme-weather",
+      "selectedOptionId": "a",
+      "isCorrect": true
+     }
+    ]
+   }
+  }
+ ]
+}

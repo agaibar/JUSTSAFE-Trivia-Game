@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import PreGameView from '@/components/game/PreGameView'
 import { PRE_GAME_TEXT, preGameContent, preGameSpeech } from '@/components/game/preGameText'
-import { turnOrder } from '@/core/random'
 
 // Listen without a speech engine (as in the info panels' tests).
 vi.mock('@/accessibility/useSpeech', () => ({
@@ -44,19 +43,16 @@ describe('pre-game screen', () => {
     expect(two.points[0].text).toBe('Each player answers their own 10 questions, from Climate Science and Extreme Weather.')
   })
 
-  it('reads the welcome and the turn order aloud, from the first player', () => {
+  it('reads the welcome and who plays aloud (the order is drawn by Start game)', () => {
     const content = preGameContent({ ...base, mode: 'quiz', players: three })
-    const speech = preGameSpeech(content, turnOrder(three, 2))
+    const speech = preGameSpeech(content, three)
     expect(speech[0]).toBe(content.title)
-    expect(speech.at(-1)).toBe('Turn order: Caro, Ana, Ben.')
+    expect(speech.at(-1)).toBe('Players: Ana, Ben, Caro.')
     expect(speech.join(' ')).not.toContain('goes first')
   })
 
-  it('shows the turn order, the game and Start game with the way back to the set-up', () => {
-    const colored = turnOrder(
-      three.map((p, i) => ({ ...p, color: (['green', 'pink', 'blue'] as const)[i] })),
-      1,
-    )
+  it('shows who plays (no order yet), the game and Start game with the way back to the set-up', () => {
+    const colored = three.map((p, i) => ({ ...p, color: (['green', 'pink', 'blue'] as const)[i] }))
     const html = renderToStaticMarkup(
       <PreGameView
         mode="trivia"
@@ -68,15 +64,17 @@ describe('pre-game screen', () => {
       />,
     )
     expect(html).toContain('<h1')
-    expect(html).toContain(PRE_GAME_TEXT.turnOrder)
+    expect(html).toContain(PRE_GAME_TEXT.players)
+    expect(html).not.toContain(PRE_GAME_TEXT.turnOrder)
     expect(html.match(/<li/g)?.length).toBe(3 + 3) // three points, three players
     expect(html).toContain('No time limit')
     expect(html).toContain(PRE_GAME_TEXT.start)
     expect(html).toContain(PRE_GAME_TEXT.backToSetup)
-    // The order of the turns: the number is the position, the circle the player's colour.
+    // The set-up's order, each with their colour, and no position number (2026-11-26).
+    expect(html.indexOf('Ana')).toBeLessThan(html.indexOf('Ben'))
     expect(html.indexOf('Ben')).toBeLessThan(html.indexOf('Caro'))
-    expect(html.indexOf('Caro')).toBeLessThan(html.indexOf('Ana'))
-    expect([...html.matchAll(/data-player-color="(\w+)"/g)].map((m) => m[1])).toEqual(['pink', 'blue', 'green'])
+    expect([...html.matchAll(/data-player-color="(\w+)"/g)].map((m) => m[1])).toEqual(['green', 'pink', 'blue'])
+    expect(html).not.toMatch(/tabular-nums">\d</)
     expect(html).not.toContain('goes first')
   })
 
@@ -91,6 +89,6 @@ describe('pre-game screen', () => {
         onBack={() => {}}
       />,
     )
-    expect(html).not.toContain(PRE_GAME_TEXT.turnOrder)
+    expect(html).not.toContain(PRE_GAME_TEXT.players)
   })
 })

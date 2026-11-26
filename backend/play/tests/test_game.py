@@ -6,6 +6,7 @@ with a fixed clock, scripted randomness and the small test content (tests/conten
 import json
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 
@@ -266,9 +267,9 @@ class TimerTests(TestCase):
         room.refresh_from_db()
         self.assertEqual(room.state['phase'], 'feedback')
         self.assertTrue(room.state['answers'][-1]['timedOut'])
-        # The question's timer is done; the learning state's automatic continue starts.
-        self.assertEqual(room.deadline_kind, DeadlineKind.FEEDBACK)
-        self.assertEqual(room.deadline_at, at(45))
+        # The question's timer is done; the learning state waits for Next (no automatic continue).
+        self.assertEqual(room.deadline_kind, '')
+        self.assertIsNone(room.deadline_at)
         # Idempotent: from another process, or again later, nothing more happens.
         self.assertEqual(rooms.expire(room, at(31)).events, [])
         self.assertEqual(RoomAnswer.objects.filter(selected_option_id=None).count(), 1)
@@ -300,9 +301,9 @@ class TimerTests(TestCase):
         room, ids, _ = game_room(time_per_question=30)
         to_question(room, ids['Host'])
         send(room, ids['Host'], 'ANSWER', at(10), option_id='a')
-        # No time out any more: only the learning state's automatic continue is left.
-        self.assertEqual(room.deadline_kind, DeadlineKind.FEEDBACK)
-        self.assertEqual(room.deadline_at, at(25))
+        # No time out any more, and no automatic continue: Next is the player's.
+        self.assertEqual(room.deadline_kind, '')
+        self.assertIsNone(room.deadline_at)
         self.assertNotIn('QUESTION_TIMED_OUT', names(rooms.expire(room, at(40))))
 
 
@@ -709,8 +710,12 @@ class SelectionTests(TestCase):
 
 
 @override_settings(PLAY_CONTENT_DIR=str(CONTENT))
+@patch('play.rooms.FEEDBACK_AUTO_CONTINUE', True)
 class AutoContinueTests(TestCase):
-    """After an answer's learning state the game goes on by itself, decided by the server."""
+    """
+    After an answer's learning state the game goes on by itself, decided by the server. Off
+    for the MVP (rooms.FEEDBACK_AUTO_CONTINUE): these tests keep the mechanism working.
+    """
 
     def answered(self, names=('Host', 'Ana'), option='b', now=at(1), **config):
         room, ids, tokens = game_room(names=names, **config)
@@ -835,8 +840,8 @@ class FinalQuestionTests(TestCase):
         change = send(room, ids['Host'], 'ANSWER', option_id='b' if correct_option(room) != 'b' else 'c')
         self.assertNotIn('GAME_FINISHED', names(change))
         self.assertTrue(room_snapshot(room)['game']['answers'][-1]['final'])
-        # Its learning state goes on as any other (the automatic continue included).
-        self.assertEqual(room.deadline_kind, DeadlineKind.FEEDBACK)
+        # Its learning state goes on as any other (Next is the player's).
+        self.assertEqual(room.deadline_kind, '')
         self.assertEqual(names(send(room, ids['Host'], 'CONTINUE')), ['TURN_CHANGED'])
         # Ana plays a normal turn; when the turn comes back, Host rolls the final die again.
         send(room, ids['Ana'], 'ROLL', random=fixed(0.6))
@@ -858,3 +863,31 @@ class FinalQuestionTests(TestCase):
         last = room.state['answers'][-1]
         self.assertEqual((last['timedOut'], last['final'], last['isCorrect']), (True, True, False))
         self.assertEqual(room.status, RoomStatus.PLAYING)
+
+
+@override_settings(PLAY_CONTENT_DIR=str(CONTENT))
+class ManualContinueTests(TestCase):
+    """The MVP (2026-11-25): after an answer the active player goes on with Next, never the game by itself."""
+
+    def test_the_learning_state_waits_for_next(self):
+        room, ids, _ = game_room()
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', at(1), option_id='b')
+        self.assertEqual(room.deadline_kind, '')
+        self.assertIsNone(room_snapshot(room)['game']['continue_at'])
+        # Long after the old 15 s (the sockets still alive: under their 60 s).
+        rooms.expire(room, at(50))
+        room.refresh_from_db()
+        self.assertEqual(room.state['phase'], 'feedback')
+        send(room, ids['Host'], 'CONTINUE', at(51))
+        self.assertEqual(room.state['phase'], 'roll')
+
+    def test_a_time_out_reveals_the_answer_and_still_waits_for_next(self):
+        room, ids, _ = game_room(time_per_question=30)
+        to_question(room, ids['Host'])
+        rooms.expire(room, at(31))
+        room.refresh_from_db()
+        self.assertEqual(room.state['phase'], 'feedback')
+        rooms.expire(room, at(600))
+        room.refresh_from_db()
+        self.assertEqual(room.state['phase'], 'feedback')

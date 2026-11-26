@@ -30,9 +30,10 @@ from play.models import (
     Role,
     Room,
     RoomAnswer,
+    RoomQuestion,
     RoomStatus,
 )
-from play.rules import trivia_game
+from play.rules import games, quiz_game, trivia_game
 from play.rules.names import display_labels
 
 # Uppercase letters and digits without look-alikes: B/8, I/1, O/0, S/5, Z/2 (C1-2).
@@ -53,6 +54,16 @@ CONNECTION_STALE_AFTER = timedelta(seconds=60)
 # the active player had pressed Continue (they may go on sooner, or HOLD it). The same
 # starting value as one device (FEEDBACK_AUTO_ADVANCE_SECONDS in the frontend).
 FEEDBACK_SECONDS = timedelta(seconds=15)
+# That automatic continue is off for the MVP (2026-11-25), as on one device
+# (FEEDBACK_AUTO_ADVANCE_ENABLED in the frontend): after an answer the active player always
+# goes on with Next. A game never stalls on it: a player away past the 30 s is skipped.
+FEEDBACK_AUTO_CONTINUE = False
+# The draw of the order of play, shown on every device as the game starts (its countdown
+# included): the game's own time begins after it, at the same moment for everyone
+# (`starts_at` in the snapshot). The Quiz's first question timer starts then. The client's
+# draw (GameStartIntro: shuffle 3.64 s, the order 1.3 s, then 3 → 2 → 1) is about 7.9 s;
+# the rest is room for the snapshot to reach every device (2026-11-26).
+START_INTRO = timedelta(seconds=8.5)
 
 RETRIES = 3
 
@@ -136,6 +147,21 @@ def participant_for_token(room: Room, token: str | None) -> Participant | None:
     if not token or not isinstance(token, str):
         return None
     return room.participants.filter(token_hash=hash_token(token)).first()
+
+
+# `identify` without an account to check (the service's own callers and tests).
+NOT_CHECKED = object()
+
+
+def token_fits(participant: Participant, user) -> bool:
+    """
+    A device token works only for the identity it was given to (2026-11-26): a participant
+    of an account is never resumed by a device that is no longer signed in to it (signed
+    out, or another account). A guest's token keeps working as before.
+    """
+    if participant.user_id is None:
+        return True
+    return user is not None and user.pk == participant.user_id
 
 
 def next_deadline(room: Room) -> datetime | None:
@@ -230,7 +256,10 @@ def game_fields(state: dict, now: datetime, revealed: bool = False) -> dict:
     """
     fields = {'state': state}
     if state['phase'] == 'feedback' and revealed:
-        fields.update(deadline_kind=DeadlineKind.FEEDBACK, deadline_at=now + FEEDBACK_SECONDS)
+        if FEEDBACK_AUTO_CONTINUE:
+            fields.update(deadline_kind=DeadlineKind.FEEDBACK, deadline_at=now + FEEDBACK_SECONDS)
+        else:
+            fields.update(deadline_kind='', deadline_at=None)
     elif state['phase'] not in ('question', 'feedback'):
         fields.update(deadline_kind='', deadline_at=None)
     if state['phase'] == 'completed':
@@ -242,16 +271,54 @@ def continue_after_feedback(room: Room, state: dict) -> tuple[dict, tuple[str, d
     """
     The step after an answer's learning state, the same for Continue and for the automatic
     continue: the turn rule, then past any seat whose player is gone. Returns the new state
-    and its TURN_CHANGED event.
+    and its TURN_CHANGED event (GAME_FINISHED once the Quiz's last turn is over).
     """
     last = state['answers'][-1]
-    # CONTINUE after an answer needs no content and no randomness.
-    after = trivia_game.transition(state, {'type': 'CONTINUE'}, [], None)
-    index = trivia_game.next_active_index(after['playerIndex'], active_flags(room, after))
-    if index is not None:
-        after = {**after, 'playerIndex': index}
+    after = games.after_feedback(state, active_flags(room, state))
+    if after['phase'] == 'completed':
+        return after, ('GAME_FINISHED', {'winner_id': None})
     reason = 'timeout' if last.get('timedOut') else 'answer'
-    return after, ('TURN_CHANGED', {'participant_id': int(trivia_game.current_player_id(after)), 'reason': reason})
+    return after, ('TURN_CHANGED', {'participant_id': int(games.current_player_id(after)), 'reason': reason})
+
+
+def start_question(room: Room, state: dict, now: datetime, start: datetime | None = None) -> dict:
+    """
+    The turn's question is asked: its history row, and its timer (none for "No limit"),
+    running from `start` (the game's first question: after the draw of the order). Returns
+    the room fields to write.
+    """
+    seconds = room.config.get('time_per_question')
+    deadline = (start or now) + timedelta(seconds=seconds) if seconds else None
+    question_id = games.question_id(state)
+    category_id = (state.get('turn') or {}).get('categoryId')
+    if category_id is None:
+        question = content.question(question_id)
+        category_id = question['categoryId'] if question else ''
+    RoomQuestion.objects.create(
+        room=room,
+        position=room.questions.count() + 1,
+        question_id=question_id,
+        category_id=category_id,
+        asked_to_id=int(games.current_player_id(state)),
+        started_at=now,
+        deadline=deadline,
+    )
+    return {'state': state, 'deadline_kind': DeadlineKind.QUESTION if deadline else '', 'deadline_at': deadline}
+
+
+def quiz_turn_fields(room: Room, state: dict, now: datetime, events: list) -> dict:
+    """
+    The Quiz has no die: a new turn is its question at once. Asks it (once) and says so
+    (QUESTION_STARTED); nothing for Trivia or any other phase.
+    """
+    if not games.is_quiz(state) or state['phase'] != 'question' or open_question(room) is not None:
+        return {}
+    from play.serializers import iso
+
+    fields = start_question(room, state, now)
+    payload = {'participant_id': int(games.current_player_id(state)), 'deadline_at': iso(fields['deadline_at'])}
+    events.append(('QUESTION_STARTED', payload))
+    return fields
 
 
 def _continue_if_due(room: Room, state: dict, now: datetime, events: list) -> dict:
@@ -277,8 +344,8 @@ def _time_out(room: Room, state: dict, now: datetime, events: list) -> dict:
         or room.deadline_at > now
     ):
         return state
-    state = trivia_game.timeout(state)
-    player_id = int(trivia_game.current_player_id(state))
+    state = games.timeout(state, content.questions())
+    player_id = int(games.current_player_id(state))
     question = open_question(room)
     if question is not None:
         question.outcome = Outcome.TIMED_OUT
@@ -300,7 +367,7 @@ def _skip_if_gone(room: Room, state: dict, now: datetime, events: list) -> dict:
     if state.get('phase') == 'completed':
         return state
     active = active_flags(room, state)
-    if active[state['playerIndex']]:
+    if active[games.current_index(state)]:
         return state
     question = open_question(room)
     if question is not None:
@@ -309,9 +376,13 @@ def _skip_if_gone(room: Room, state: dict, now: datetime, events: list) -> dict:
         question.save(update_fields=['outcome', 'completed_at'])
     if not any(active):
         events.append(('GAME_FINISHED', {'winner_id': None}))
-        return trivia_game.finish(state, None)
-    state = trivia_game.skip(state, active)
-    events.append(('TURN_CHANGED', {'participant_id': int(trivia_game.current_player_id(state)), 'reason': 'inactive'}))
+        return games.finish(state, None)
+    state = games.skip(state, active)
+    if state['phase'] == 'completed':
+        # The Quiz: that was the last turn left.
+        events.append(('GAME_FINISHED', {'winner_id': None}))
+        return state
+    events.append(('TURN_CHANGED', {'participant_id': int(games.current_player_id(state)), 'reason': 'inactive'}))
     return state
 
 
@@ -330,7 +401,12 @@ def settle_game(room: Room, now: datetime) -> tuple[dict, list]:
     state = _skip_if_gone(room, _time_out(room, state, now, events), now, events)
     # The time out has just revealed the answer: its learning state starts its own timer.
     revealed = before == 'question' and state['phase'] == 'feedback'
-    return (game_fields(state, now, revealed) if events else {}), events
+    if not events:
+        return {}, events
+    fields = game_fields(state, now, revealed)
+    # The Quiz: a turn passed on (or continued by itself) asks its question.
+    fields.update(quiz_turn_fields(room, state, now, events))
+    return fields, events
 
 
 # --- Changes -----------------------------------------------------------------------------
@@ -373,27 +449,32 @@ def create_room(config: dict, display_name: str, user, now: datetime) -> tuple[R
 @_retrying
 def join_room(code: str, display_name: str, user, token: str | None, now: datetime):
     """
-    Join a room, or resume this device's / account's participant (never a duplicate).
-    Returns (Change, participant, token). Refused: not_found, closed, started, full.
+    Join a room, or resume this device's participant (never a duplicate).
+    Returns (Change, participant, token). Refused: not_found, closed, started, full,
+    left, account_in_room.
     """
     room = _get_room(code)
 
-    # The same device (its token) or the same account: the same participant.
+    # The same device (its token): the same participant — if it is still who it was: a
+    # token given to an account, on a device now signed out or in another account, is
+    # not used (that device joins as who it is now).
     mine = participant_for_token(room, token)
-    by_account = mine is None and user is not None
-    if by_account:
-        mine = room.participants.filter(user=user).first()
+    if mine is not None and not token_fits(mine, user):
+        mine = None
     if mine is not None:
         if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
             raise RoomError('closed')
         if mine.presence == Presence.LEFT:
             raise RoomError('left')
-        if by_account:
-            # A new device for the account: a new token; the old device's stops working.
-            token = new_token()
-            mine.token_hash = hash_token(token)
-            mine.save(update_fields=['token_hash'])
         return Change(room), mine, token
+
+    # An account plays once in a room (2026-11-26): another device signed in to an
+    # account already in it is refused — it may join with another account or as a guest.
+    # (It used to take that participant over, leaving a seat that looked free.)
+    if user is not None and room.participants.filter(user=user).exists():
+        if room.status == RoomStatus.CLOSED or room.status == RoomStatus.FINISHED:
+            raise RoomError('closed')
+        raise RoomError('account_in_room')
 
     if room.status == RoomStatus.PLAYING:
         raise RoomError('started')
@@ -471,17 +552,18 @@ def remove_player(code: str, token: str | None, participant_id: int, now: dateti
 
 
 @_retrying
-def identify(code: str, token: str | None, channel_name: str, now: datetime):
+def identify(code: str, token: str | None, channel_name: str, now: datetime, user=NOT_CHECKED):
     """
     A socket says which participant it is (its device token). Returns (Change,
     participant). Refused: not_found, closed, not_participant, left. A FINISHED game is
     still identified (a reload shows the results), with no presence change.
+    `user`: the socket's signed-in account (None: a guest); its token must fit it.
     """
     room = _get_room(code)
     if room.status == RoomStatus.CLOSED:
         raise RoomError('closed')
     me = participant_for_token(room, token)
-    if me is None:
+    if me is None or (user is not NOT_CHECKED and not token_fits(me, user)):
         raise RoomError('not_participant')
     if me.presence == Presence.LEFT:
         raise RoomError('left')
@@ -556,26 +638,45 @@ def start_game(code: str, participant_id: int, now: datetime, random=None) -> Ch
         raise RoomError('closed')
     if not is_ready(room):
         raise RoomError('not_ready')
-    state = {}
     seated = list(players(room).order_by('-is_host', 'joined_at', 'id'))
+    random = random or _random
+    # The labels everyone sees (equal names get (A), (B)…), as in the snapshot.
+    people = list(room.participants.order_by('joined_at', 'id'))
+    labels = dict(zip((p.pk for p in people), display_labels([p.display_name for p in people])))
+    seats = [{'id': str(p.pk), 'name': labels[p.pk]} for p in seated]
+    # The one draw of who plays first, for every device (the start's animation only shows
+    # it): Trivia and the Quiz alike. The seats stay as they are; the turns go round the
+    # table from that player.
+    first = trivia_game.draw_first_player(len(seated), random)
     if room.game_type == 'trivia':
         category_ids = content.playable_category_ids(room.config['difficulty'])
         if not category_ids:
             raise RoomError('no_questions')
-        # The labels everyone sees (equal names get (A), (B)…), as in the snapshot.
-        people = list(room.participants.order_by('joined_at', 'id'))
-        labels = dict(zip((p.pk for p in people), display_labels([p.display_name for p in people])))
         state = trivia_game.new_session(
-            [{'id': str(p.pk), 'name': labels[p.pk]} for p in seated],
-            category_ids,
-            room.config['difficulty'],
-            room.config.get('parts_per_piece', 2),
-            trivia_game.draw_first_player(len(seated), random or _random),
+            seats, category_ids, room.config['difficulty'], room.config.get('parts_per_piece', 2), first
         )
+        # Server-only: the seat drawn to start, for the order of play (games.turn_order).
+        state['firstPlayerIndex'] = first
+    else:
+        questions = content.questions()
+        config = {
+            'players': seats,
+            'questionsPerPlayer': room.config['questions_per_player'],
+            'categoryIds': room.config['category_ids'],
+            'difficulty': room.config['difficulty'],
+            'timePerQuestion': room.config.get('time_per_question'),
+            'firstPlayerIndex': first,
+        }
+        if not quiz_game.available(questions, config['categoryIds'], config['difficulty']):
+            raise RoomError('no_questions')
+        state = quiz_game.new_session(config, questions, random)
     for seat, player in enumerate(seated, start=1):
         player.seat = seat
         player.save(update_fields=['seat'])
     _bump(room, status=RoomStatus.PLAYING, started_at=now, alone_since=None, state=state)
+    if games.is_quiz(state):
+        # The first question at once; its time runs from the end of the draw (START_INTRO).
+        _bump(room, **start_question(room, state, now, start=now + START_INTRO))
     return Change(room, [('GAME_STARTED', {})])
 
 

@@ -40,6 +40,12 @@ type ScreenDialogProps = {
   // notice, part-way down: 2026-11-23). Each step opens at its top; coming back to a
   // step, the focus returned to its opener brings that into view.
   scrollKey?: string
+  // Phones (2026-11-25): Back and the action on the first row, the title across the whole
+  // row under them (the explanation's category badge, never squeezed between the two).
+  titleBelowOnPhones?: boolean
+  // Extra classes for the title (the explanation: on phones, its category band under the
+  // white row of Back and Listen, 2026-11-25).
+  titleClassName?: string
   children: ReactNode
 }
 
@@ -62,6 +68,8 @@ function ScreenDialog({
   bodyClassName,
   style,
   scrollKey,
+  titleBelowOnPhones = false,
+  titleClassName,
   children,
 }: ScreenDialogProps) {
   const large = size !== 'default'
@@ -99,6 +107,10 @@ function ScreenDialog({
             className={cn(
               'flex min-h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 sm:px-6',
               headerAction && 'flex-wrap py-1.5',
+              // Phones (mobile review, 2026-11-24): the action stays on the title's row (the
+              // title may take two lines) — never a row of its own.
+              headerAction && 'max-sm:flex-nowrap max-sm:gap-2 max-sm:px-3',
+              titleBelowOnPhones && 'max-sm:flex-wrap max-sm:gap-y-1.5 max-sm:pt-2 max-sm:pb-2.5',
               headerClassName,
             )}
           >
@@ -115,7 +127,15 @@ function ScreenDialog({
                 </Button>
               </Dialog.Close>
             )}
-            <Dialog.Title className="min-w-0 text-[1.25rem] leading-tight font-bold">
+            <Dialog.Title
+              className={cn(
+                'min-w-0 text-[1.25rem] leading-tight font-bold max-sm:[overflow-wrap:anywhere]',
+                // Under Back and the action (not focusable: the keyboard order is unchanged).
+                titleBelowOnPhones &&
+                  'max-sm:order-last max-sm:flex max-sm:basis-full max-sm:[&>:last-child]:w-full max-sm:[&>:last-child]:justify-center max-sm:[&>:last-child]:whitespace-nowrap',
+                titleClassName,
+              )}
+            >
               {title}
             </Dialog.Title>
             {headerAction && <div className="ml-auto shrink-0">{headerAction}</div>}
@@ -125,6 +145,8 @@ function ScreenDialog({
             className={cn(
               'flex-1 overflow-y-auto px-4 sm:px-6',
               large ? 'py-5 lg:px-8' : 'py-6',
+              // Phones: a little less air above and below.
+              'max-sm:py-4',
               // The Profile: a little less air above and below, so it fits a laptop's window.
               size === 'wide' && 'lg:py-4',
               bodyClassName,

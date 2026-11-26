@@ -31,7 +31,9 @@ function LocalProfileContent({ recent }: { recent: ReactNode }) {
     // Large screens: the same areas as with an account (profileLayout).
     <div className={PROFILE_GRID}>
       <div className={`flex flex-col gap-5 lg:gap-4 ${PROFILE_AREA.identity}`}>
-        <p className="text-base text-muted-foreground">{LOCAL_PROFILE_INTRO}</p>
+        <p className="text-base text-muted-foreground">
+          {LOCAL_PROFILE_INTRO}.
+        </p>
         <NicknameForm />
       </div>
       <section aria-labelledby="profile-device-statistics" className={`flex flex-col gap-4 lg:gap-3 ${PROFILE_AREA.statistics}`}>

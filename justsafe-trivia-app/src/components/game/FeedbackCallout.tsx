@@ -27,8 +27,8 @@ type FeedbackCalloutProps = {
 function FeedbackCallout({ variant, compact = false, children }: FeedbackCalloutProps) {
   const { icon: Icon, className } = VARIANTS[variant]
   return (
-    <div className={cn('flex items-start gap-3 rounded-2xl border-2 border-l-8 p-4', compact && '@3xl:py-3 h-short:@3xl:py-2', className)}>
-      <Icon aria-hidden="true" className="mt-0.5 size-8 shrink-0" />
+    <div className={cn('flex items-start gap-3 rounded-2xl border-2 border-l-8 p-4 max-sm:items-center max-sm:gap-2.5 max-sm:px-3 max-sm:py-2', compact && '@3xl:py-3 h-short:@3xl:py-2', className)}>
+      <Icon aria-hidden="true" className="mt-0.5 size-8 shrink-0 max-sm:mt-0 max-sm:size-7" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">{children}</div>
     </div>
   )
