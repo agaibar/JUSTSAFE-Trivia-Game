@@ -137,8 +137,10 @@ describe('the Privacy Notice within Create account', () => {
     expect(html).not.toMatch(/last updated/i)
     // Nothing of its drafting shows.
     expect(html).not.toMatch(/draft|mvp|to be confirmed|pending|version:/i)
-    // No invented contact details.
-    expect(html).not.toMatch(/@|mailto:|tel:/)
+    // Contact: only the address Fundación Ibercivis gave (2026-11-27), nothing invented.
+    expect(html).toContain('contact Fundación Ibercivis, the organisation responsible for JUSTSAFE Trivia, at info@ibercivis.es.')
+    expect(html.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g)).toEqual(['info@ibercivis.es'])
+    expect(html).not.toMatch(/mailto:|tel:|\+\d/)
     // No "Changes to this notice" section (removed for the MVP).
     expect(html).not.toMatch(/changes to this notice|may update this notice/i)
     // Nothing the data protection review has not provided: no periods, legal bases,

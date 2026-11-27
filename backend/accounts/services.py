@@ -22,7 +22,7 @@ RESET_EMAIL_COOLDOWN_SECONDS = 10 * 60
 
 # The Privacy Notice shown at account creation. 'draft': a placeholder until the data
 # protection review provides the definitive text (then a new version string).
-PRIVACY_NOTICE_VERSION = 'mvp-draft-2026-11-19'
+PRIVACY_NOTICE_VERSION = 'mvp-draft-2026-11-27'
 
 
 @transaction.atomic

@@ -4,11 +4,12 @@
 //
 // It states only what the app really does and what Fundación Ibercivis has confirmed. It
 // deliberately does NOT state a legal basis, retention periods, a DPO, a postal address,
-// contact details, a hosting or storage location, processors or a parental-consent
-// mechanism: those come from the project's data protection review (BACKLOG: GDPR;
-// MVP_DECISIONS §17). The sections that review will complete are marked `toComplete`
-// (internal only: nothing is shown for it): the retention periods per kind of data go in
-// `retention`, the contact details in `contact`, the conditions for minors in `minors`.
+// a hosting or storage location, processors or a parental-consent mechanism: those come
+// from the project's data protection review (BACKLOG: GDPR; MVP_DECISIONS §17). The
+// sections that review will complete are marked `toComplete` (internal only: nothing is
+// shown for it): the retention periods per kind of data go in `retention`, the conditions
+// for minors in `minors`. The contact address (`contact`): info@ibercivis.es, given by
+// Fundación Ibercivis (2026-11-27).
 //
 // When the text changes, also change PRIVACY_NOTICE_VERSION in account/accountText.ts and
 // in backend/accounts/services.py (the version each account acknowledged is stored).
@@ -132,9 +133,8 @@ export const PRIVACY_NOTICE_SECTIONS: readonly PrivacyNoticeSection[] = [
     id: 'contact',
     heading: 'Contact',
     paragraphs: [
-      'To ask a question about your data or to exercise your rights, contact Fundación Ibercivis, the organisation responsible for JUSTSAFE Trivia.',
+      'To ask a question about your data or to exercise your rights, contact Fundación Ibercivis, the organisation responsible for JUSTSAFE Trivia, at info@ibercivis.es.',
     ],
-    toComplete: true,
   },
   {
     id: 'acknowledgement',
