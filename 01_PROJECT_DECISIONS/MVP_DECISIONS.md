@@ -565,3 +565,11 @@ Updated to the facts above, without inventing what the review must provide: the 
 
 Legal basis per purpose · retention periods (and a purge of finished rooms, today never deleted) · contact / DPO · hosting, storage location and processors · the minors' workflow (age, guardian consent, facilitated sessions) · whether guest devices may send the usage record B · whether those who acknowledged an earlier notice version must see the new one.
 
+
+# 18. Questions with two, three or four answers (2026-11-26, PO-approved plan)
+
+- **Model**: a question has 2, 3 or 4 options (`AnswerOptions` in `src/types/question.ts`: a pair, a triple or four; `MIN_OPTIONS = 2`, `MAX_OPTIONS = 4`). True / False, Yes / No and the like are two-option questions with no special logic. The options keep their order (never shuffled) and their letters follow it (`OPTION_LETTERS`: A, B, C, D), on screen and read aloud ("Option B: False").
+- **Validation**: the frontend (`src/services/contentValidation.ts`) and the server (`backend/play/content.py`) accept 2–4 options and refuse 0, 1 or more than 4, malformed options (not an object, no id or text), duplicate ids and a correct option that is not among them; the frontend also refuses duplicate texts, as before. Every other check is unchanged.
+- **Layout** (`src/components/game/answerLayout.ts`, shared by the active player's answers and the other devices' view): four answers keep the validated 2 × 2 (unchanged); two or three answers are always one under the other, no wider than 48rem from 768px. No fixed heights: a long answer grows its tile.
+- **Unchanged**: select → Confirm answer → learning state → Next / Continue (no automatic advance), the server's authority and the sync of rooms, saved games (`GameRecord` already copies the options as played), the API.
+- The definitive bank (~700 questions) is not imported yet: analysing it is the next phase.

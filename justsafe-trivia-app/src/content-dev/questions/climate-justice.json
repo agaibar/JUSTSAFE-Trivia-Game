@@ -3,30 +3,16 @@
     "id": "mock-cj-b1",
     "categoryId": "climate-justice",
     "difficulty": "basic",
-    "prompt": "Why does climate change affect some people more than others?",
+    "prompt": "Can climate change affect people's health?",
     "options": [
-      {
-        "id": "a",
-        "text": "Some people live in places or conditions that are more exposed"
-      },
-      {
-        "id": "b",
-        "text": "Climate change only affects rich countries"
-      },
-      {
-        "id": "c",
-        "text": "Everyone is affected in exactly the same way"
-      },
-      {
-        "id": "d",
-        "text": "It only affects people who travel"
-      }
+      { "id": "a", "text": "Yes" },
+      { "id": "b", "text": "No" }
     ],
     "correctOptionId": "a",
     "feedback": {
-      "explanation": "Where people live, their health, income and housing all influence how much climate impacts affect them.",
-      "takeaway": "Climate impacts are not equal: exposure and resources make a difference.",
-      "resilienceConnection": "Recognising unequal risks helps direct support to those who need it most."
+      "explanation": "Heatwaves, floods, poor air quality and the spread of some diseases all affect health, and they hit some groups harder than others.",
+      "takeaway": "Climate change is also a health issue.",
+      "resilienceConnection": "Health services and neighbours play a key role in protecting people at risk."
     },
     "validationStatus": "mock"
   },
@@ -34,30 +20,16 @@
     "id": "mock-cj-b2",
     "categoryId": "climate-justice",
     "difficulty": "basic",
-    "prompt": "Which households often find it harder to cope with extreme heat?",
+    "prompt": "Two neighbourhoods in the same city go through the same heatwave. One has many trees and parks; the other has mostly concrete, few green spaces and older buildings with poor insulation. Which statement is most accurate?",
     "options": [
-      {
-        "id": "a",
-        "text": "Households with air conditioning and gardens"
-      },
-      {
-        "id": "b",
-        "text": "Low-income households in poorly insulated homes"
-      },
-      {
-        "id": "c",
-        "text": "Households on holiday"
-      },
-      {
-        "id": "d",
-        "text": "Households with many trees around"
-      }
+      { "id": "a", "text": "Both neighbourhoods will feel exactly the same heat, because the temperature forecast is given for the whole city." },
+      { "id": "b", "text": "The neighbourhood with more concrete and fewer trees is likely to be hotter, so its residents face greater health risks." }
     ],
     "correctOptionId": "b",
     "feedback": {
-      "explanation": "Poor insulation and limited money for cooling make heat harder to cope with, especially for older or ill people.",
-      "takeaway": "Housing and income shape how people experience heat.",
-      "resilienceConnection": "Better housing and targeted support reduce inequality in climate risks."
+      "explanation": "Concrete and asphalt store heat, while trees give shade and cool the air. This 'urban heat island' effect can make some streets several degrees hotter than others.",
+      "takeaway": "Where you live changes how much heat you are exposed to.",
+      "resilienceConnection": "Green spaces in every neighbourhood make a city fairer and safer in heatwaves."
     },
     "validationStatus": "mock"
   },
@@ -65,30 +37,17 @@
     "id": "mock-cj-b3",
     "categoryId": "climate-justice",
     "difficulty": "basic",
-    "prompt": "What does a fair climate response consider?",
+    "prompt": "Who should be included in local climate planning?",
     "options": [
-      {
-        "id": "a",
-        "text": "Only the cost of measures"
-      },
-      {
-        "id": "b",
-        "text": "Only the opinion of experts"
-      },
-      {
-        "id": "c",
-        "text": "The needs of the people most affected"
-      },
-      {
-        "id": "d",
-        "text": "Only what is easiest to do"
-      }
+      { "id": "a", "text": "Only experts" },
+      { "id": "b", "text": "Only adults" },
+      { "id": "c", "text": "Everyone affected" }
     ],
     "correctOptionId": "c",
     "feedback": {
-      "explanation": "Fair responses include the people most exposed in decisions and make sure measures do not leave them behind.",
-      "takeaway": "Fair climate action includes those most affected.",
-      "resilienceConnection": "Inclusive decisions build trust and stronger communities."
+      "explanation": "People affected by climate risks know their own needs. Including young people, older people and minorities leads to better and fairer plans.",
+      "takeaway": "Good climate plans include everyone they affect.",
+      "resilienceConnection": "Inclusive planning builds trust and makes communities stronger together."
     },
     "validationStatus": "mock"
   },
@@ -96,30 +55,17 @@
     "id": "mock-cj-b4",
     "categoryId": "climate-justice",
     "difficulty": "basic",
-    "prompt": "Why is it important to include young people in climate decisions?",
+    "prompt": "Why might an older person living alone be at higher risk during a heatwave?",
     "options": [
-      {
-        "id": "a",
-        "text": "They will not be affected"
-      },
-      {
-        "id": "b",
-        "text": "They make all decisions alone"
-      },
-      {
-        "id": "c",
-        "text": "Climate decisions only affect older people"
-      },
-      {
-        "id": "d",
-        "text": "They will live longest with the consequences"
-      }
+      { "id": "a", "text": "They may not notice dehydration, and there may be nobody checking on them." },
+      { "id": "b", "text": "Age has nothing to do with it" },
+      { "id": "c", "text": "They go outside more" }
     ],
-    "correctOptionId": "d",
+    "correctOptionId": "a",
     "feedback": {
-      "explanation": "Decisions made today shape the climate young people will live with for decades.",
-      "takeaway": "Young people have a stake in today's climate decisions.",
-      "resilienceConnection": "Listening to young people strengthens long-term planning."
+      "explanation": "Older bodies regulate heat less well, and people living alone may not get help in time if they start to feel unwell.",
+      "takeaway": "Older people living alone need extra attention in a heatwave.",
+      "resilienceConnection": "Checking on neighbours is a simple act of community resilience."
     },
     "validationStatus": "mock"
   },
@@ -127,30 +73,18 @@
     "id": "mock-cj-b5",
     "categoryId": "climate-justice",
     "difficulty": "basic",
-    "prompt": "How can neighbours support each other during extreme weather?",
+    "prompt": "Which group has contributed least to global emissions but is often hit hardest by climate change?",
     "options": [
-      {
-        "id": "a",
-        "text": "By checking on people who may need help"
-      },
-      {
-        "id": "b",
-        "text": "By staying away from each other"
-      },
-      {
-        "id": "c",
-        "text": "By ignoring official warnings"
-      },
-      {
-        "id": "d",
-        "text": "By keeping information to themselves"
-      }
+      { "id": "a", "text": "Large industries" },
+      { "id": "b", "text": "Frequent flyers" },
+      { "id": "c", "text": "People living in low-income countries" },
+      { "id": "d", "text": "The wealthiest households" }
     ],
-    "correctOptionId": "a",
+    "correctOptionId": "c",
     "feedback": {
-      "explanation": "Simple contact, sharing information and offering help can protect people who are isolated or vulnerable.",
-      "takeaway": "Looking out for each other saves lives during emergencies.",
-      "resilienceConnection": "Strong social ties are a key part of community resilience."
+      "explanation": "People in low-income countries have produced a small share of emissions, yet many live in places exposed to droughts, floods and storms, with fewer resources to recover.",
+      "takeaway": "Those who contributed least are often affected most.",
+      "resilienceConnection": "Fair climate action supports the people with the fewest resources to adapt."
     },
     "validationStatus": "mock"
   },
@@ -158,30 +92,16 @@
     "id": "mock-cj-c1",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
-    "prompt": "What is meant by climate vulnerability?",
+    "prompt": "What does climate justice focus on?",
     "options": [
-      {
-        "id": "a",
-        "text": "The temperature of a region"
-      },
-      {
-        "id": "b",
-        "text": "How likely people are to be harmed and how able they are to cope"
-      },
-      {
-        "id": "c",
-        "text": "The amount of rain in a year"
-      },
-      {
-        "id": "d",
-        "text": "The number of climate laws"
-      }
+      { "id": "a", "text": "Faster weather forecasts" },
+      { "id": "b", "text": "Fairness in impacts and solutions" }
     ],
     "correctOptionId": "b",
     "feedback": {
-      "explanation": "Vulnerability combines exposure to hazards with sensitivity and the ability to adapt and recover.",
-      "takeaway": "Vulnerability depends on exposure and the capacity to cope.",
-      "resilienceConnection": "Reducing vulnerability is as important as reducing hazards."
+      "explanation": "Climate justice looks at who causes climate change, who suffers its effects and who benefits from the solutions, and asks that the burdens be shared fairly.",
+      "takeaway": "Climate justice is about fairness.",
+      "resilienceConnection": "Fair solutions make sure no group is left behind when communities adapt."
     },
     "validationStatus": "mock"
   },
@@ -189,30 +109,16 @@
     "id": "mock-cj-c2",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
-    "prompt": "Why can some adaptation measures increase inequality?",
+    "prompt": "Because everyone on the planet breathes the same atmosphere, all countries and social groups have contributed roughly equally to the greenhouse gases that are causing climate change today.",
     "options": [
-      {
-        "id": "a",
-        "text": "Adaptation is always free"
-      },
-      {
-        "id": "b",
-        "text": "Everyone benefits equally from every measure"
-      },
-      {
-        "id": "c",
-        "text": "Benefits may go to some areas while costs fall on others"
-      },
-      {
-        "id": "d",
-        "text": "Adaptation stops climate change"
-      }
+      { "id": "a", "text": "True" },
+      { "id": "b", "text": "False" }
     ],
-    "correctOptionId": "c",
+    "correctOptionId": "b",
     "feedback": {
-      "explanation": "Protecting one area from floods can push water elsewhere, and new green areas can raise rents and displace residents.",
-      "takeaway": "Adaptation should be checked for who benefits and who pays.",
-      "resilienceConnection": "Fair adaptation looks at side effects on different groups."
+      "explanation": "Historical emissions come mostly from industrialised countries, and today the wealthiest people emit far more per person than the poorest.",
+      "takeaway": "Responsibility for emissions is very unequal.",
+      "resilienceConnection": "Recognising unequal responsibility is the basis for fair climate policies."
     },
     "validationStatus": "mock"
   },
@@ -220,30 +126,17 @@
     "id": "mock-cj-c3",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
-    "prompt": "Which statement about historical emissions is correct?",
+    "prompt": "A city plans to build a new flood barrier. It holds public meetings only on weekday mornings, in a single language, in a building without step-free access. What is the main problem with this approach?",
     "options": [
-      {
-        "id": "a",
-        "text": "All countries have emitted the same amount"
-      },
-      {
-        "id": "b",
-        "text": "Emissions do not matter after one year"
-      },
-      {
-        "id": "c",
-        "text": "Only recent emissions matter"
-      },
-      {
-        "id": "d",
-        "text": "Some countries have emitted much more over time than others"
-      }
+      { "id": "a", "text": "Many residents, such as people who work in the mornings, people who speak other languages and people with disabilities, are effectively excluded from the decision." },
+      { "id": "b", "text": "Nothing, as long as the barrier is built" },
+      { "id": "c", "text": "The meetings are too frequent, which wastes the time of engineers who already know the best solution." }
     ],
-    "correctOptionId": "d",
+    "correctOptionId": "a",
     "feedback": {
-      "explanation": "Industrialised countries have released a large share of past emissions, which is why responsibility and support are discussed internationally.",
-      "takeaway": "Responsibility for climate change is not equally shared.",
-      "resilienceConnection": "Fairness between countries affects how support and action are organised."
+      "explanation": "When meeting times, languages or buildings exclude people, their knowledge and needs are missing from the plan, and the solution may not protect them.",
+      "takeaway": "Accessible participation is part of good climate planning.",
+      "resilienceConnection": "Everyone protected by a measure should have a real chance to shape it."
     },
     "validationStatus": "mock"
   },
@@ -253,28 +146,15 @@
     "difficulty": "challenge",
     "prompt": "What is a just transition?",
     "options": [
-      {
-        "id": "a",
-        "text": "Moving to a low-carbon economy while protecting workers and communities"
-      },
-      {
-        "id": "b",
-        "text": "Stopping all industry immediately"
-      },
-      {
-        "id": "c",
-        "text": "Changing jobs without any support"
-      },
-      {
-        "id": "d",
-        "text": "Moving people away from cities"
-      }
+      { "id": "a", "text": "Moving all factories abroad" },
+      { "id": "b", "text": "Raising energy prices for everyone equally" },
+      { "id": "c", "text": "Moving to a low-carbon economy while protecting workers and communities" }
     ],
-    "correctOptionId": "a",
+    "correctOptionId": "c",
     "feedback": {
-      "explanation": "A just transition plans the change to cleaner energy so that affected workers and regions get training, support and new opportunities.",
-      "takeaway": "Climate action should not leave workers and regions behind.",
-      "resilienceConnection": "Support during change makes climate action more widely accepted."
+      "explanation": "A just transition means that workers and regions that depend on polluting industries get training, new jobs and support as the economy changes.",
+      "takeaway": "Climate action should not leave workers and communities behind.",
+      "resilienceConnection": "Support during change keeps communities stable and willing to act."
     },
     "validationStatus": "mock"
   },
@@ -282,30 +162,18 @@
     "id": "mock-cj-c5",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
-    "prompt": "Why are people with disabilities often at higher risk during climate emergencies?",
+    "prompt": "Which measure best protects outdoor workers during extreme heat?",
     "options": [
-      {
-        "id": "a",
-        "text": "They are never exposed to hazards"
-      },
-      {
-        "id": "b",
-        "text": "Warnings and evacuations are not always designed for their needs"
-      },
-      {
-        "id": "c",
-        "text": "They live only in safe areas"
-      },
-      {
-        "id": "d",
-        "text": "Emergencies do not affect daily routines"
-      }
+      { "id": "a", "text": "Working faster to finish before noon" },
+      { "id": "b", "text": "Extra breaks, shade, drinking water and adjusted working hours on the hottest days" },
+      { "id": "c", "text": "Wearing dark clothing" },
+      { "id": "d", "text": "Ignoring heat warnings to meet deadlines" }
     ],
     "correctOptionId": "b",
     "feedback": {
-      "explanation": "Inaccessible alerts, transport or shelters can make it harder to act quickly and safely.",
-      "takeaway": "Emergency plans must be accessible to everyone.",
-      "resilienceConnection": "Accessible information and services make the whole community safer."
+      "explanation": "Construction, farm and delivery workers are among the most exposed to heat. Breaks, shade, water and adjusted hours greatly reduce the risk of heat illness.",
+      "takeaway": "Outdoor workers need specific protection during heatwaves.",
+      "resilienceConnection": "Protecting workers is part of a fair response to rising temperatures."
     },
     "validationStatus": "mock"
   }

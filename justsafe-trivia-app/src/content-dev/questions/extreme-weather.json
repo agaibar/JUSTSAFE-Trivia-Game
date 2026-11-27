@@ -3,30 +3,16 @@
     "id": "mock-ew-b1",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
-    "prompt": "What is the safest thing to do when a heat warning is issued?",
+    "prompt": "Should you walk through flood water if it looks shallow?",
     "options": [
-      {
-        "id": "a",
-        "text": "Stay in cool places and drink water regularly"
-      },
-      {
-        "id": "b",
-        "text": "Do intense exercise at midday"
-      },
-      {
-        "id": "c",
-        "text": "Close all windows during the night"
-      },
-      {
-        "id": "d",
-        "text": "Wait until you feel thirsty to drink"
-      }
+      { "id": "a", "text": "Yes" },
+      { "id": "b", "text": "No" }
     ],
-    "correctOptionId": "a",
+    "correctOptionId": "b",
     "feedback": {
-      "explanation": "During heatwaves the body can overheat quickly. Staying cool, avoiding effort in the hottest hours and drinking regularly reduce the risk.",
-      "takeaway": "Stay cool, rest in the hottest hours and drink water regularly.",
-      "resilienceConnection": "Following heat warnings protects you and people at risk around you."
+      "explanation": "Flood water can hide strong currents, open drains and debris, and it may be contaminated. Even shallow water can be dangerous.",
+      "takeaway": "Never walk or drive through flood water.",
+      "resilienceConnection": "Avoiding flood water is one of the simplest ways to stay safe during a flood."
     },
     "validationStatus": "mock"
   },
@@ -34,30 +20,16 @@
     "id": "mock-ew-b2",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
-    "prompt": "Which group is especially at risk during a heatwave?",
+    "prompt": "Where is it safer to rest during a heatwave?",
     "options": [
-      {
-        "id": "a",
-        "text": "Young adults who exercise"
-      },
-      {
-        "id": "b",
-        "text": "Older people living alone"
-      },
-      {
-        "id": "c",
-        "text": "People in air-conditioned offices"
-      },
-      {
-        "id": "d",
-        "text": "Tourists in the mountains"
-      }
+      { "id": "a", "text": "A cool, shaded room" },
+      { "id": "b", "text": "A car parked in the sun" }
     ],
-    "correctOptionId": "b",
+    "correctOptionId": "a",
     "feedback": {
-      "explanation": "Older people may feel thirst and heat less strongly and may be isolated, so heat can affect them before they notice.",
-      "takeaway": "Check on older neighbours and relatives during heatwaves.",
-      "resilienceConnection": "Community care makes everyone safer in extreme heat."
+      "explanation": "A parked car heats up very quickly and can become deadly within minutes. A cool, shaded room protects the body from overheating.",
+      "takeaway": "Rest somewhere cool and shaded; never stay in a parked car.",
+      "resilienceConnection": "Knowing where to find cool spaces protects you and the people around you."
     },
     "validationStatus": "mock"
   },
@@ -65,30 +37,17 @@
     "id": "mock-ew-b3",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
-    "prompt": "What should you do if your area receives a flood warning?",
+    "prompt": "What should go in a home emergency kit?",
     "options": [
-      {
-        "id": "a",
-        "text": "Go to the basement"
-      },
-      {
-        "id": "b",
-        "text": "Drive through flooded streets to leave quickly"
-      },
-      {
-        "id": "c",
-        "text": "Move to higher ground and follow official instructions"
-      },
-      {
-        "id": "d",
-        "text": "Wait to see if the water arrives"
-      }
+      { "id": "a", "text": "Snacks" },
+      { "id": "b", "text": "Water, a torch, a first-aid kit, spare batteries, copies of important documents and any medicines you need." },
+      { "id": "c", "text": "Only a phone, because the internet will tell you everything" }
     ],
-    "correctOptionId": "c",
+    "correctOptionId": "b",
     "feedback": {
-      "explanation": "Flood water can rise quickly. Higher ground and official guidance keep you safe; basements and flooded roads are dangerous.",
-      "takeaway": "Move to higher ground and follow official advice.",
-      "resilienceConnection": "Knowing evacuation routes in advance saves time when it matters."
+      "explanation": "During an emergency, power, water and mobile networks can fail. A kit with basic supplies helps you manage for at least three days.",
+      "takeaway": "Prepare a kit with water, light, first aid, documents and medicines.",
+      "resilienceConnection": "A ready kit means you can act quickly instead of searching in a crisis."
     },
     "validationStatus": "mock"
   },
@@ -96,30 +55,17 @@
     "id": "mock-ew-b4",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
-    "prompt": "What is useful to keep in an emergency bag?",
+    "prompt": "Your town has issued an official heat warning for the next three days, with temperatures above 40 °C expected every afternoon. When is the safest time to go outside for errands?",
     "options": [
-      {
-        "id": "a",
-        "text": "Only a phone charger"
-      },
-      {
-        "id": "b",
-        "text": "Decorations and souvenirs"
-      },
-      {
-        "id": "c",
-        "text": "Nothing, shops will be open"
-      },
-      {
-        "id": "d",
-        "text": "Water, medicines, documents and a torch"
-      }
+      { "id": "a", "text": "Midday" },
+      { "id": "b", "text": "Mid-afternoon" },
+      { "id": "c", "text": "Early morning" }
     ],
-    "correctOptionId": "d",
+    "correctOptionId": "c",
     "feedback": {
-      "explanation": "In an emergency, shops and services may close. A ready bag lets you leave quickly with essentials.",
-      "takeaway": "Prepare an emergency bag before you need it.",
-      "resilienceConnection": "Household preparation speeds up recovery after extreme events."
+      "explanation": "Temperatures are lowest in the early morning. The hours around midday and the afternoon are the hottest and most dangerous.",
+      "takeaway": "In a heatwave, plan outdoor tasks for the cooler early morning.",
+      "resilienceConnection": "Adjusting daily routines reduces the risk of heat illness."
     },
     "validationStatus": "mock"
   },
@@ -127,30 +73,18 @@
     "id": "mock-ew-b5",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
-    "prompt": "How can you keep a home cooler during a heatwave?",
+    "prompt": "Which of these is a sign of heat exhaustion?",
     "options": [
-      {
-        "id": "a",
-        "text": "Close blinds during the day and ventilate at night"
-      },
-      {
-        "id": "b",
-        "text": "Open windows during the hottest hours"
-      },
-      {
-        "id": "c",
-        "text": "Turn on the oven to dry the air"
-      },
-      {
-        "id": "d",
-        "text": "Leave lights on all day"
-      }
+      { "id": "a", "text": "Feeling hungry" },
+      { "id": "b", "text": "Sneezing" },
+      { "id": "c", "text": "Heavy sweating and dizziness" },
+      { "id": "d", "text": "Itchy eyes" }
     ],
-    "correctOptionId": "a",
+    "correctOptionId": "c",
     "feedback": {
-      "explanation": "Blocking sunlight during the day and letting cooler air in at night keeps indoor temperatures lower.",
-      "takeaway": "Shade in the day, ventilate at night.",
-      "resilienceConnection": "Simple changes at home reduce heat risks for everyone living there."
+      "explanation": "Heavy sweating, dizziness, headache and nausea are warning signs. Move to a cool place, drink water and rest; get help if symptoms do not improve.",
+      "takeaway": "Dizziness and heavy sweating in the heat are warning signs.",
+      "resilienceConnection": "Recognising the signs early can prevent heatstroke."
     },
     "validationStatus": "mock"
   },
@@ -158,30 +92,16 @@
     "id": "mock-ew-c1",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
-    "prompt": "Why are cities often hotter than the surrounding countryside?",
+    "prompt": "During a thunderstorm, sheltering under a tall, isolated tree in the middle of an open field is a safe way to avoid being struck by lightning, because the tree is much taller than you are.",
     "options": [
-      {
-        "id": "a",
-        "text": "Cities are closer to the Sun"
-      },
-      {
-        "id": "b",
-        "text": "Asphalt and buildings absorb heat and release it at night"
-      },
-      {
-        "id": "c",
-        "text": "Cities have more rain"
-      },
-      {
-        "id": "d",
-        "text": "There is more wind in cities"
-      }
+      { "id": "a", "text": "True" },
+      { "id": "b", "text": "False" }
     ],
     "correctOptionId": "b",
     "feedback": {
-      "explanation": "Hard surfaces store heat and there is less vegetation to cool the air. This is called the urban heat island effect.",
-      "takeaway": "Hard surfaces and few trees make cities hotter.",
-      "resilienceConnection": "More trees and green spaces make neighbourhoods more resilient to heat."
+      "explanation": "Lightning often strikes tall, isolated objects, and the current can jump from the tree to a person nearby. A building or a car with a metal roof is much safer.",
+      "takeaway": "Never shelter under an isolated tree during a thunderstorm.",
+      "resilienceConnection": "Knowing where to shelter turns a frightening storm into a manageable one."
     },
     "validationStatus": "mock"
   },
@@ -189,30 +109,16 @@
     "id": "mock-ew-c2",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
-    "prompt": "What makes flash floods particularly dangerous?",
+    "prompt": "Why are flash floods so dangerous?",
     "options": [
-      {
-        "id": "a",
-        "text": "They only happen in winter"
-      },
-      {
-        "id": "b",
-        "text": "They always give several days of warning"
-      },
-      {
-        "id": "c",
-        "text": "They can happen within minutes of intense rain"
-      },
-      {
-        "id": "d",
-        "text": "They only affect rivers far from towns"
-      }
+      { "id": "a", "text": "They build up slowly over several weeks, so people usually ignore them until it is too late to leave." },
+      { "id": "b", "text": "They can arrive within minutes, with little warning, and fast-moving water can sweep away people and cars." }
     ],
-    "correctOptionId": "c",
+    "correctOptionId": "b",
     "feedback": {
-      "explanation": "Very intense rainfall can overwhelm drains and small streams in minutes, leaving little time to react.",
-      "takeaway": "Flash floods can arrive with almost no warning.",
-      "resilienceConnection": "Warning systems and knowing safe routes reduce risks from sudden floods."
+      "explanation": "Flash floods follow intense rain and can rise within minutes, especially in narrow valleys and cities with sealed surfaces.",
+      "takeaway": "Flash floods are fast: act on warnings immediately.",
+      "resilienceConnection": "Following alerts and knowing higher ground nearby can save lives."
     },
     "validationStatus": "mock"
   },
@@ -220,30 +126,17 @@
     "id": "mock-ew-c3",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
-    "prompt": "Which measure helps reduce the impact of drought on a community?",
+    "prompt": "How deep must fast-moving water be to knock an adult over?",
     "options": [
-      {
-        "id": "a",
-        "text": "Using more water during dry periods"
-      },
-      {
-        "id": "b",
-        "text": "Building more car parks"
-      },
-      {
-        "id": "c",
-        "text": "Removing trees from parks"
-      },
-      {
-        "id": "d",
-        "text": "Storing water and reducing waste in advance"
-      }
+      { "id": "a", "text": "About 15 cm" },
+      { "id": "b", "text": "About 1 metre" },
+      { "id": "c", "text": "About 2 metres" }
     ],
-    "correctOptionId": "d",
+    "correctOptionId": "a",
     "feedback": {
-      "explanation": "Planning water storage and reducing waste before a drought makes supplies last longer when rain is scarce.",
-      "takeaway": "Saving and storing water before droughts makes communities more resilient.",
-      "resilienceConnection": "Water planning protects health, farming and nature during dry periods."
+      "explanation": "Just 15 cm of fast-moving water can knock an adult off their feet, and around 60 cm can carry away a car.",
+      "takeaway": "Even ankle-deep moving water is dangerous.",
+      "resilienceConnection": "Respecting the power of water is key to flood safety."
     },
     "validationStatus": "mock"
   },
@@ -251,30 +144,17 @@
     "id": "mock-ew-c4",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
-    "prompt": "Why do heatwaves increase the risk of wildfires?",
+    "prompt": "A wildfire is burning several kilometres away and the authorities have not yet ordered an evacuation, but the wind is changing direction towards your neighbourhood. What is the most sensible thing to do?",
     "options": [
-      {
-        "id": "a",
-        "text": "Heat dries out vegetation, which then burns more easily"
-      },
-      {
-        "id": "b",
-        "text": "Heat makes trees grow faster"
-      },
-      {
-        "id": "c",
-        "text": "Heat increases rainfall"
-      },
-      {
-        "id": "d",
-        "text": "Heat stops the wind completely"
-      }
+      { "id": "a", "text": "Wait until the flames are visible from your street, because leaving earlier would only cause traffic jams for everyone else." },
+      { "id": "b", "text": "Hose down the roof" },
+      { "id": "c", "text": "Prepare to leave now: pack your essentials, follow official updates and go early if advised or if you feel unsafe." }
     ],
-    "correctOptionId": "a",
+    "correctOptionId": "c",
     "feedback": {
-      "explanation": "High temperatures and low humidity dry out plants, so a small spark can start a fire that spreads quickly.",
-      "takeaway": "Hot, dry conditions turn vegetation into fuel.",
-      "resilienceConnection": "Fire prevention and clear warnings protect people living near forests."
+      "explanation": "Wildfires can spread very fast when the wind changes. Leaving early, before roads are blocked by smoke or traffic, is much safer than waiting.",
+      "takeaway": "In a wildfire, prepare early and leave early.",
+      "resilienceConnection": "A household plan makes an early departure calm instead of rushed."
     },
     "validationStatus": "mock"
   },
@@ -282,30 +162,18 @@
     "id": "mock-ew-c5",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
-    "prompt": "What is an early warning system?",
+    "prompt": "What does a red weather warning usually mean?",
     "options": [
-      {
-        "id": "a",
-        "text": "A system that stops extreme weather"
-      },
-      {
-        "id": "b",
-        "text": "A way to detect hazards and alert people in time to act"
-      },
-      {
-        "id": "c",
-        "text": "An insurance policy"
-      },
-      {
-        "id": "d",
-        "text": "A weather app that only shows today's temperature"
-      }
+      { "id": "a", "text": "The weather will be hot and sunny" },
+      { "id": "b", "text": "The previous warning has been cancelled" },
+      { "id": "c", "text": "Only farmers and fishers are affected" },
+      { "id": "d", "text": "Dangerous weather is expected: take action now to stay safe" }
     ],
-    "correctOptionId": "b",
+    "correctOptionId": "d",
     "feedback": {
-      "explanation": "Early warning systems combine forecasts, monitoring and communication so people can act before a hazard arrives.",
-      "takeaway": "Early warnings only work if people receive and act on them.",
-      "resilienceConnection": "Knowing how alerts reach you is part of being prepared."
+      "explanation": "Red is the highest warning level in most European systems. It means a dangerous event is likely and people should follow official advice.",
+      "takeaway": "A red warning means act now and follow official advice.",
+      "resilienceConnection": "Understanding warning colours helps people respond in time."
     },
     "validationStatus": "mock"
   }

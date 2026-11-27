@@ -14,7 +14,7 @@ export type Step = { title: string; text: string; icon: LucideIcon }
 export const STEPS: Step[] = [
   {
     title: 'Answer',
-    text: 'Read the question, choose one of the four answers, then press Confirm answer. You can change your choice until you confirm.',
+    text: 'Read the question, choose one of the answers, then press Confirm answer. You can change your choice until you confirm.',
     icon: MessageCircleQuestion,
   },
   {

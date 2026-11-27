@@ -25,6 +25,19 @@ export interface AnswerOption {
   text: string
 }
 
+// A question has two, three or four answers (True/False, Yes/No and the like are two).
+export const MIN_OPTIONS = 2
+export const MAX_OPTIONS = 4
+
+// Each option's letter follows display order, independent of the option ids in content:
+// one per option, up to MAX_OPTIONS. Two options are A and B (also True / False).
+export const OPTION_LETTERS: readonly string[] = ['A', 'B', 'C', 'D']
+
+export type AnswerOptions =
+  | [AnswerOption, AnswerOption]
+  | [AnswerOption, AnswerOption, AnswerOption]
+  | [AnswerOption, AnswerOption, AnswerOption, AnswerOption]
+
 // Educational content shown after every answer, correct or not.
 // The verdict wording ("Correct!" / "Not quite.") belongs to the interface.
 export interface Feedback {
@@ -43,7 +56,7 @@ export interface Question {
   categoryId: CategoryId
   difficulty: Difficulty
   prompt: string
-  options: [AnswerOption, AnswerOption, AnswerOption, AnswerOption]
+  options: AnswerOptions
   correctOptionId: string
   feedback: Feedback
   source?: SourceReference

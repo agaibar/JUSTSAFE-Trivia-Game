@@ -2,11 +2,8 @@
 // fields in the content model. Kept independent from game modes and the Kit.
 // Only educational content is narrated; controls are left to semantics and screen readers.
 import type { AnswerRecord } from '@/types/game'
-import type { Category, Question } from '@/types/question'
+import { OPTION_LETTERS, type Category, type Question } from '@/types/question'
 import type { ResilienceElement } from '@/types/resilienceKit'
-
-// Letters follow display order, as on the question screen.
-const LETTERS = ['A', 'B', 'C', 'D']
 
 // The spoken wording (interface text: see src/i18n/); the content itself comes from the
 // question bank.
@@ -37,14 +34,14 @@ export function questionSpeech(
   return [
     SPOKEN.question(number, total),
     question.prompt,
-    ...question.options.map((option, index) => SPOKEN.option(LETTERS[index], option.text)),
+    ...question.options.map((option, index) => SPOKEN.option(OPTION_LETTERS[index], option.text)),
     ...(number === 1 && instruction ? [instruction] : []),
   ]
 }
 
 function optionSpeech(question: Question, optionId: string): string {
   const index = question.options.findIndex((o) => o.id === optionId)
-  return index < 0 ? '' : SPOKEN.option(LETTERS[index], question.options[index].text)
+  return index < 0 ? '' : SPOKEN.option(OPTION_LETTERS[index], question.options[index].text)
 }
 
 // The learning content of the feedback: the key message, then the explanation.

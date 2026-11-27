@@ -5,6 +5,7 @@ import { QUESTION_TEXT } from '@/components/game/gameText'
 import { answerChoicesSpeech, watchedSpeech } from '@/components/game/questionChunks'
 import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerChoices from '@/components/game/AnswerChoices'
+import { answerGridClass, threeAnswerSpacing } from '@/components/game/answerLayout'
 import CategoryBadge from '@/components/game/CategoryBadge'
 import type { AutoContinue } from '@/components/game/autoContinueText'
 import type { KitRewardContent } from '@/components/game/KitReward'
@@ -19,7 +20,7 @@ import { choiceOfLabel, waitingToAnswerText } from '@/components/trivia/triviaTe
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
 import type { AnswerRecord } from '@/types/game'
-import type { Category, Question } from '@/types/question'
+import { OPTION_LETTERS, type Category, type Question } from '@/types/question'
 
 // Present once the answer is confirmed: the screen turns into its learning state.
 export type ConfirmedAnswer = {
@@ -323,8 +324,6 @@ function TimeLeft({ seconds }: { seconds: number | null }) {
   )
 }
 
-const LETTERS = ['A', 'B', 'C', 'D']
-
 type WatchedChoicesProps = {
   question: Question
   questionNumber: number
@@ -340,6 +339,7 @@ type WatchedChoicesProps = {
 function WatchedChoices({ question, questionNumber, waitingFor, selectedId, timer }: WatchedChoicesProps) {
   const waiting = waitingToAnswerText(waitingFor)
   const chunks = watchedSpeech(question, questionNumber, waitingFor)
+  const spacing = threeAnswerSpacing(question.options.length)
   useAutoRead('question', chunks)
   return (
     // Phones and tablets (2026-11-25): the wait on one line close to the answers, which keep
@@ -358,8 +358,9 @@ function WatchedChoices({ question, questionNumber, waitingFor, selectedId, time
           </span>
         </div>
       </div>
-      {/* Each row as tall as its own taller answer (as AnswerChoices). */}
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 max-sm:gap-2.5 large-text:gap-y-4 md:standard-text:grid-cols-2">
+      {/* Each row as tall as its own taller answer; two or three answers one under the
+          other: the same layout as AnswerChoices (answerLayout, 2026-11-26). */}
+      <ul className={cn(answerGridClass(question.options.length), spacing.grid)}>
         {question.options.map((option, index) => {
           const chosen = option.id === selectedId
           return (
@@ -371,6 +372,7 @@ function WatchedChoices({ question, questionNumber, waitingFor, selectedId, time
                 'relative flex min-h-14 items-center gap-4 rounded-xl border-2 bg-card px-4 py-2.5 text-lg leading-snug font-semibold shadow-[0_3px_0_var(--ink)] h-tall:min-h-16 h-tall:py-3',
                 // Phones: as the answers on the active player's device (AnswerOption).
                 'max-sm:min-h-12 max-sm:gap-3 max-sm:px-3 max-sm:py-1.5 max-sm:h-tall:min-h-12 max-sm:h-tall:py-1.5',
+                spacing.tile,
                 chosen ? 'border-primary bg-primary/10 ring-2 ring-primary' : 'border-ink',
               )}
             >
@@ -381,11 +383,11 @@ function WatchedChoices({ question, questionNumber, waitingFor, selectedId, time
                   chosen ? 'border-primary bg-primary text-primary-foreground' : 'border-ink bg-card',
                 )}
               >
-                {LETTERS[index]}
+                {OPTION_LETTERS[index]}
               </span>
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 {chosen && <span className="sr-only">{choiceOfLabel(waitingFor)}: </span>}
-                <span className="sr-only">{LETTERS[index]}: </span>
+                <span className="sr-only">{OPTION_LETTERS[index]}: </span>
                 {option.text}
               </span>
               {/* Their choice (2026-11-26): "✓ Selected" on the tile's top edge, exactly as

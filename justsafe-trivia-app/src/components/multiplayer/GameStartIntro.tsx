@@ -29,6 +29,11 @@ const SHUFFLES = [0, 620, 1300, 2040, 2840]
 const SETTLE = 3640
 // Each glide ends before the next change (a glide measured mid-flight would jump).
 const GLIDE = 540
+// The names glide into the real order and stop; a short pause, still; then the order
+// appears all at once — the four numbers, who starts (2026-11-27). Inside REVEAL: the
+// countdown keeps its moment.
+const STILL = 200
+const SHOW_ORDER = SETTLE + GLIDE + STILL
 // The order, settled, before the countdown (one device; several devices wait for the
 // server's moment, START_INTRO in backend/play/rooms.py = SETTLE + REVEAL + 3 s + margin).
 const REVEAL = 1300
@@ -84,8 +89,10 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
   // When the game starts, on this device's clock (several devices: the server's moment).
   const serverEnd = startsAt === null ? null : Date.parse(startsAt) - clockOffset
   // Arriving late (a slow device), or with reduced motion: the order at once.
-  const late = useRef(serverEnd !== null && serverEnd - Date.now() < SETTLE + COUNTDOWN * 1000).current
-  const [step, setStep] = useState<'shuffle' | 'order'>(still || late ? 'order' : 'shuffle')
+  // (Not enough time to show the order before the countdown.)
+  const late = useRef(serverEnd !== null && serverEnd - Date.now() < SHOW_ORDER + COUNTDOWN * 1000).current
+  // shuffle → settling (the last glide into the real order, no numbers yet) → order.
+  const [step, setStep] = useState<'shuffle' | 'settling' | 'order'>(still || late ? 'order' : 'shuffle')
   const [shown, setShown] = useState(order)
   const listRef = useReorderAnimation<HTMLOListElement>(shown.map((p) => p.id).join(' '), {
     duration: GLIDE,
@@ -95,25 +102,28 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
   const [left, setLeft] = useState<number | null>(null)
   const first = order[0]
 
-  // The shuffle, then the real order.
+  // The shuffle, the glide into the real order, then the order shown.
   useEffect(() => {
     if (step !== 'shuffle') return
     const timers = SHUFFLES.slice(1).map((at) => setTimeout(() => setShown((before) => mixed(order, before)), at))
     timers.push(
       setTimeout(() => {
         setShown(order)
-        setStep('order')
+        setStep('settling')
       }, SETTLE),
+      setTimeout(() => setStep('order'), SHOW_ORDER),
     )
     return () => timers.forEach(clearTimeout)
     // The order never changes while it is shown.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Once the order is shown: a moment to read it, then 3 → 2 → 1 to the start (several
-  // devices: to the server's moment, the same everywhere), then the game.
+  // From the glide into the real order: a moment to read it, then 3 → 2 → 1 to the start
+  // (several devices: to the server's moment, the same everywhere), then the game. The
+  // moment is fixed once, as the names settle (the order shown on the way does not move it).
+  const counting = step !== 'shuffle'
   useEffect(() => {
-    if (step !== 'order') return
+    if (!counting) return
     const end = serverEnd ?? Date.now() + (still ? 0 : REVEAL) + COUNTDOWN * 1000
     // The game starts once: the countdown stops as it ends.
     let timer: ReturnType<typeof setInterval> | undefined
@@ -127,9 +137,9 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
     timer = setInterval(tick, 100)
     tick()
     return () => clearInterval(timer)
-    // The moment is fixed once the order is shown.
+    // The moment is fixed once the names settle.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, onDone])
+  }, [counting, onDone])
 
   // Each new number: the whole card gives one very small beat ("it starts…"). A transform
   // only (Web Animations, on the dialog itself): its size and layout never change.
@@ -187,7 +197,8 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
               <span
                 className={cn(
                   'w-6 shrink-0 text-center text-xl font-black tabular-nums transition-opacity duration-300',
-                  settled ? 'opacity-100 delay-[540ms]' : 'opacity-0',
+                  // All four at once, once the names have stopped (2026-11-27).
+                  settled ? 'opacity-100' : 'opacity-0',
                 )}
               >
                 {i + 1}.

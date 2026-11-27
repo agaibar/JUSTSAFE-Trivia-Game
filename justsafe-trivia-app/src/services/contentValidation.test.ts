@@ -71,11 +71,46 @@ describe('validateQuestion', () => {
     expect(validateQuestion(rawQuestion({ validationStatus: 'approved' }), 'q')).toHaveLength(1)
   })
 
-  it('rejects fewer or more than 4 options', () => {
-    const three = rawQuestion().options.slice(0, 3)
+  // Since 2026-11-26 a question has two, three or four options (was: exactly four).
+  it('rejects fewer than 2 or more than 4 options', () => {
+    const one = rawQuestion().options.slice(0, 1)
     const five = [...rawQuestion().options, { id: 'e', text: 'E' }]
-    expect(validateQuestion(rawQuestion({ options: three }), 'q')).toContain('q: must have exactly 4 options')
-    expect(validateQuestion(rawQuestion({ options: five }), 'q')).toContain('q: must have exactly 4 options')
+    const message = 'q: must have between 2 and 4 options'
+    expect(validateQuestion(rawQuestion({ options: one }), 'q')).toContain(message)
+    expect(validateQuestion(rawQuestion({ options: five }), 'q')).toContain(message)
+    expect(validateQuestion(rawQuestion({ options: [] }), 'q')).toContain(message)
+    expect(validateQuestion(rawQuestion({ options: 'a, b' }), 'q')).toContain(message)
+  })
+
+  it('accepts 2, 3 or 4 options', () => {
+    for (const count of [2, 3, 4]) {
+      expect(validateQuestion(rawQuestion({ options: rawQuestion().options.slice(0, count) }), 'q')).toEqual([])
+    }
+  })
+
+  it('accepts a True / False question', () => {
+    const options = [
+      { id: 'true', text: 'True' },
+      { id: 'false', text: 'False' },
+    ]
+    expect(validateQuestion(rawQuestion({ options, correctOptionId: 'false' }), 'q')).toEqual([])
+  })
+
+  it('checks every option of a 2 or 3 option question as of a 4 option one', () => {
+    const [a, b] = rawQuestion().options
+    expect(validateQuestion(rawQuestion({ options: [a, 'b'] }), 'q')).toContain('q: option 2 must be an object')
+    expect(validateQuestion(rawQuestion({ options: [a, { id: 'b', text: ' ' }] }), 'q')).toContain(
+      'q option 2: "text" must be a non-empty string',
+    )
+    expect(validateQuestion(rawQuestion({ options: [a, { id: 'a', text: 'B' }] }), 'q')).toContain(
+      'q: option ids must be unique',
+    )
+    expect(validateQuestion(rawQuestion({ options: [a, b, { id: 'c', text: 'b' }] }), 'q')).toContain(
+      'q: option texts must be unique',
+    )
+    expect(validateQuestion(rawQuestion({ options: [a, b], correctOptionId: 'c' }), 'q')).toContain(
+      'q: "correctOptionId" does not match any option',
+    )
   })
 
   it('rejects duplicate option ids or texts', () => {

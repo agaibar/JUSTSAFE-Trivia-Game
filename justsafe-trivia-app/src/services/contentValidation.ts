@@ -1,6 +1,6 @@
 // Pure validators for raw (untyped) content. Each returns a list of readable
 // error messages; an empty list means the content is valid.
-import type { CategoryId, Difficulty, ValidationStatus } from '@/types/question'
+import { MAX_OPTIONS, MIN_OPTIONS, type CategoryId, type Difficulty, type ValidationStatus } from '@/types/question'
 
 // Records keyed by the union types, so the compiler keeps these lists in sync with the types.
 const CATEGORY_IDS: Record<CategoryId, true> = {
@@ -11,8 +11,6 @@ const CATEGORY_IDS: Record<CategoryId, true> = {
 }
 const DIFFICULTIES: Record<Difficulty, true> = { basic: true, challenge: true }
 const VALIDATION_STATUSES: Record<ValidationStatus, true> = { draft: true, validated: true, mock: true }
-
-const OPTION_COUNT = 4
 
 type Validator = (value: unknown, where: string) => string[]
 
@@ -62,8 +60,8 @@ export function validateQuestion(value: unknown, where: string): string[] {
   ]
 
   const options = value.options
-  if (!Array.isArray(options) || options.length !== OPTION_COUNT) {
-    errors.push(`${where}: must have exactly ${OPTION_COUNT} options`)
+  if (!Array.isArray(options) || options.length < MIN_OPTIONS || options.length > MAX_OPTIONS) {
+    errors.push(`${where}: must have between ${MIN_OPTIONS} and ${MAX_OPTIONS} options`)
   } else {
     options.forEach((option, i) => {
       if (!isRecord(option)) errors.push(`${where}: option ${i + 1} must be an object`)

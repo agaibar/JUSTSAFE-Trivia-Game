@@ -20,7 +20,7 @@ import KitReward, { type KitRewardContent } from '@/components/game/KitReward'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { AnswerRecord } from '@/types/game'
-import type { Category, Question } from '@/types/question'
+import { OPTION_LETTERS, type Category, type Question } from '@/types/question'
 import { LEARNING_TEXT } from '@/components/game/gameText'
 
 type LearningPanelProps = {
@@ -61,9 +61,6 @@ type LearningPanelProps = {
   onNext: () => void
 }
 
-
-// Letters follow display order, as on the question screen.
-const LETTERS = ['A', 'B', 'C', 'D']
 
 type RecapItem = { index: number; result: AnswerResult }
 
@@ -195,7 +192,7 @@ function LearningPanel({
           .filter((item) => item.index >= 0)
           .map(({ index, result }) => (
             <li key={index}>
-              <AnswerOption letter={LETTERS[index]} result={result} compact>
+              <AnswerOption letter={OPTION_LETTERS[index]} result={result} compact>
                 {question.options[index].text}
               </AnswerOption>
             </li>

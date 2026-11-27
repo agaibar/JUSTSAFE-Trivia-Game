@@ -14,7 +14,9 @@ from pathlib import Path
 
 from django.conf import settings
 
-OPTION_COUNT = 4
+# Two, three or four answers, as the frontend (src/types/question.ts).
+MIN_OPTIONS = 2
+MAX_OPTIONS = 4
 FEEDBACK_KEYS = ('explanation', 'takeaway', 'resilienceConnection')
 
 
@@ -41,10 +43,20 @@ def _question_errors(q) -> list[str]:
         if not isinstance(q.get(key), str):
             errors.append(f'{q["id"]}: {key} missing')
     options = q.get('options')
-    if not isinstance(options, list) or len(options) != OPTION_COUNT:
-        errors.append(f'{q["id"]}: needs {OPTION_COUNT} options')
-    elif q.get('correctOptionId') not in [o.get('id') for o in options if isinstance(o, dict)]:
-        errors.append(f'{q["id"]}: the correct option is not among the options')
+    if not isinstance(options, list) or not MIN_OPTIONS <= len(options) <= MAX_OPTIONS:
+        errors.append(f'{q["id"]}: needs between {MIN_OPTIONS} and {MAX_OPTIONS} options')
+    else:
+        well_formed = all(
+            isinstance(o, dict) and all(isinstance(o.get(k), str) and o[k].strip() for k in ('id', 'text'))
+            for o in options
+        )
+        ids = [o.get('id') for o in options if isinstance(o, dict)]
+        if not well_formed:
+            errors.append(f'{q["id"]}: every option needs an id and a text')
+        elif len(set(ids)) != len(ids):
+            errors.append(f'{q["id"]}: option ids must be unique')
+        elif q.get('correctOptionId') not in ids:
+            errors.append(f'{q["id"]}: the correct option is not among the options')
     feedback = q.get('feedback')
     if not isinstance(feedback, dict) or any(not isinstance(feedback.get(k), str) for k in FEEDBACK_KEYS):
         errors.append(f'{q["id"]}: feedback incomplete')

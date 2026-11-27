@@ -25,11 +25,14 @@ type AnswerOptionProps = {
   // The recap in the learning state's two columns (its container from 48rem): a tighter
   // tile and key, so the result, the answers and Next fit the window (2026-11-20).
   compact?: boolean
+  // Choice mode: the tile's spacing for the number of answers (answerLayout's
+  // threeAnswerSpacing).
+  spacing?: string
 }
 
 // One answer tile. The letter helps group play ("I think B") and read-aloud
 // ("Option A: …"); screen readers hear it as part of the name.
-function AnswerOption({ letter, children, choice, result, compact = false }: AnswerOptionProps) {
+function AnswerOption({ letter, children, choice, result, compact = false, spacing }: AnswerOptionProps) {
   const selected = choice?.checked ?? false
   const content = (
     <>
@@ -110,6 +113,7 @@ function AnswerOption({ letter, children, choice, result, compact = false }: Ans
         base,
         'group relative cursor-pointer text-card-foreground transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
         'shadow-[0_3px_0_var(--ink)]',
+        spacing,
         selected ? 'border-primary bg-primary/10 ring-2 ring-primary' : 'border-ink bg-card hover:bg-primary/5',
       )}
     >

@@ -3,10 +3,12 @@ import { Info } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerOption from '@/components/game/AnswerOption'
+import { answerGridClass, threeAnswerSpacing } from '@/components/game/answerLayout'
 import { answerChoicesSpeech } from '@/components/game/questionChunks'
 import StickyAction from '@/components/game/StickyAction'
 import { Button } from '@/components/ui/button'
-import type { Question } from '@/types/question'
+import { cn } from '@/lib/utils'
+import { OPTION_LETTERS, type Question } from '@/types/question'
 import { QUESTION_TEXT } from '@/components/game/gameText'
 
 type AnswerChoicesProps = {
@@ -24,9 +26,6 @@ type AnswerChoicesProps = {
   // The time left (a timed game), beside Listen on the instruction's row (2026-11-23).
   timer?: ReactNode
 }
-
-// Letters follow display order, independent of the option ids in content.
-const LETTERS = ['A', 'B', 'C', 'D']
 
 // Says that choosing is not answering: only Confirm answers.
 const INSTRUCTION = QUESTION_TEXT.instruction
@@ -49,6 +48,8 @@ function AnswerChoices({
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId)
   // Counts confirm attempts without a selection, so the hint is announced each time.
   const [missingAttempts, setMissingAttempts] = useState(0)
+  // Three answers on a short desktop window: a little less air (answerLayout, 2026-11-27).
+  const spacing = threeAnswerSpacing(question.options.length)
   // Mounted only while the answer is open: confirming stops the question's reading
   // (automatic or Listen) and the learning state starts its own.
   useAutoRead('question', chunks)
@@ -59,7 +60,7 @@ function AnswerChoices({
   }
 
   return (
-    <div className="flex flex-col gap-(--space-choices)">
+    <div className={cn('flex flex-col gap-(--space-choices)', spacing.stack)}>
       {/* Listen sits right before the options it reads, the time left (if any) beside it.
           The minimum width scales with the text size: with larger text they move below
           rather than squeezing the instruction into a narrow column. */}
@@ -81,12 +82,14 @@ function AnswerChoices({
             little closer; the rows keep 12px, room for the "Selected" tag on a tile's top
             edge (AnswerOption, 2026-11-23) — 16px with larger text, as the tag grows with it.
             Each row as tall as its own taller answer (2026-11-23): two answers side by side
-            stay level, but one long answer no longer makes every row as tall as it is. */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 max-sm:gap-2.5 large-text:gap-y-4 md:standard-text:grid-cols-2 h-short:lg:gap-x-2">
+            stay level, but one long answer no longer makes every row as tall as it is.
+            Two or three answers: one under the other (answerLayout, 2026-11-26). */}
+        <div className={cn(answerGridClass(question.options.length), 'h-short:lg:gap-x-2', spacing.grid)}>
           {question.options.map((option, index) => (
             <AnswerOption
               key={option.id}
-              letter={LETTERS[index]}
+              letter={OPTION_LETTERS[index]}
+              spacing={spacing.tile}
               choice={{
                 name,
                 checked: selectedId === option.id,
