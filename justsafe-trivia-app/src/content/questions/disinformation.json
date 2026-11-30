@@ -1,0 +1,2536 @@
+[
+  {
+    "id": "JS-0189",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is climate literacy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Understanding weather forecasts"
+      },
+      {
+        "id": "b",
+        "text": "Knowledge of your influence on climate and climate's influence on you and society"
+      },
+      {
+        "id": "c",
+        "text": "Denial of climate change science"
+      },
+      {
+        "id": "d",
+        "text": "Ability to read scientific journals"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Climate literacy is an understanding of how the climate system works, how human activities influence it and how climate in turn affects people and society. A climate-literate person can judge scientifically credible information and make informed decisions. It is much broader than reading forecasts or scientific papers, and it is the opposite of denial.",
+      "takeaway": "Climate literacy is an understanding of how the climate system works, how human activities influence it and how climate in turn affects people and society."
+    },
+    "source": {
+      "label": "climate.gov",
+      "url": "https://www.climate.gov/teaching/what-is-climate-science-literacy"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0203",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Why is effective communication important in society?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To spread personal opinion"
+      },
+      {
+        "id": "b",
+        "text": "To build relationships and solve problems together"
+      },
+      {
+        "id": "c",
+        "text": "To focus only on individual achievements"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Communication is how people share knowledge, coordinate and build trust, so it is the basis for working together on shared problems such as climate change. Spreading personal opinions or focusing only on individual achievements does not create the common understanding that collective action needs.",
+      "takeaway": "Communication is how people share knowledge, coordinate and build trust, so it is the basis for working together on shared problems such as climate change."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-communication/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0205",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a critical factor for effective visual communication?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ensuring authenticity and context"
+      },
+      {
+        "id": "b",
+        "text": "Using as many images as possible"
+      },
+      {
+        "id": "c",
+        "text": "Avoiding infographics"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Images are powerful because they are processed quickly and remembered, but they can easily mislead if they are manipulated, taken out of context or misattributed. Effective visual communication therefore depends on using authentic images and giving them clear context, not simply on using as many pictures as possible.",
+      "takeaway": "Images are powerful because they are processed quickly and remembered, but they can easily mislead if they are manipulated, taken out of context or misattributed."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-communication/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0206",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What should communication about climate change always be based on?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Scientific evidence"
+      },
+      {
+        "id": "b",
+        "text": "Emotional appeals"
+      },
+      {
+        "id": "c",
+        "text": "Personal opinions"
+      },
+      {
+        "id": "d",
+        "text": "Popular social media trends"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Climate communication is credible only when it rests on scientific evidence, such as the assessments of the IPCC and the measurements of agencies like NASA and the WMO. Emotions, stories and social media can help deliver the message, but they should support the evidence rather than replace it.",
+      "takeaway": "Climate communication is credible only when it rests on scientific evidence, such as the assessments of the IPCC and the measurements of agencies like NASA and the WMO."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-communication/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0209",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What should be prioritized when using AI-generated images in communication?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ethical considerations and transparency"
+      },
+      {
+        "id": "b",
+        "text": "Creating ambiguity"
+      },
+      {
+        "id": "c",
+        "text": "Quantity over quality"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "AI-generated images can look real, so audiences may mistake them for photographs of actual events. Being transparent about their synthetic origin and weighing the ethical implications protects trust and avoids unintentionally spreading misinformation.",
+      "takeaway": "AI-generated images can look real, so audiences may mistake them for photographs of actual events."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-communication/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0210",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Peer-reviewed articles are a trustworthy source for climate communication.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Peer-reviewed articles have been examined by independent experts before publication, which filters out many errors and unsupported claims. This makes them among the most reliable sources for climate information, although no single study should be treated as the final word.",
+      "takeaway": "Peer-reviewed articles have been examined by independent experts before publication, which filters out many errors and unsupported claims."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-communication/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0211",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is the primary goal of effective climate communication?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To promote scientific evidence"
+      },
+      {
+        "id": "b",
+        "text": "To spread misinformation"
+      },
+      {
+        "id": "c",
+        "text": "To focus on entertainment"
+      },
+      {
+        "id": "d",
+        "text": "To manipulate opinions"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Effective climate communication aims to make the scientific evidence understandable and relevant so that people can make informed decisions. Entertainment or manipulation may attract attention, but they do not build the accurate understanding that good communication is meant to achieve.",
+      "takeaway": "Effective climate communication aims to make the scientific evidence understandable and relevant so that people can make informed decisions."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-communication/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0217",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a common tactic used to mislead people about climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Using all available data"
+      },
+      {
+        "id": "b",
+        "text": "Promoting renewable energy"
+      },
+      {
+        "id": "c",
+        "text": "Cherry-picking information"
+      },
+      {
+        "id": "d",
+        "text": "All of the above"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Cherry-picking means highlighting only the data that support a claim while ignoring the evidence that contradicts it, for example pointing to a single cold year to deny long-term warming. Using all available data and promoting renewable energy are not misleading tactics.",
+      "takeaway": "Cherry-picking means highlighting only the data that support a claim while ignoring the evidence that contradicts it, for example pointing to a single cold year to deny long-term warming."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-disinformation-tactics/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0226",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of the following is an emotional appeal used to mislead people about climate action?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Highlighting long-term economic benefits"
+      },
+      {
+        "id": "b",
+        "text": "Stoking fear of job losses or higher energy costs"
+      },
+      {
+        "id": "c",
+        "text": "Promoting the importance of scientific evidence"
+      },
+      {
+        "id": "d",
+        "text": "All of the above"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Stoking fear of job losses or higher energy bills is an emotional appeal designed to turn people against climate policies without engaging with the evidence. Pointing to long-term economic benefits or to scientific evidence are legitimate, fact-based arguments rather than manipulation.",
+      "takeaway": "Stoking fear of job losses or higher energy bills is an emotional appeal designed to turn people against climate policies without engaging with the evidence."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-disinformation-tactics/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0227",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of these is an example of a logical fallacy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "False dichotomy"
+      },
+      {
+        "id": "b",
+        "text": "Peer-reviewed study"
+      },
+      {
+        "id": "c",
+        "text": "A well-supported argument"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "A false dichotomy is a logical fallacy that presents only two options, such as 'either the economy or the climate', when other alternatives exist. A peer-reviewed study or a well-supported argument is evidence, not a reasoning error.",
+      "takeaway": "A false dichotomy is a logical fallacy that presents only two options, such as 'either the economy or the climate', when other alternatives exist."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/critical-thinking-skills-fallacies/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0229",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is an example of misquoting in climate disinformation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Selectively presenting a scientist’s words out of context"
+      },
+      {
+        "id": "b",
+        "text": "Accurately summarizing scientific findings"
+      },
+      {
+        "id": "c",
+        "text": "Clarifying scientific uncertainties"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Misquoting happens when a scientist's words are taken out of context, shortened or rearranged so that they seem to support a claim the scientist never made. Accurately summarising findings or clarifying uncertainties are honest ways of communicating science.",
+      "takeaway": "Misquoting happens when a scientist's words are taken out of context, shortened or rearranged so that they seem to support a claim the scientist never made."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-disinformation-tactics/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0234",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What tactic frames renewable energy as an economic threat?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cherry-picking"
+      },
+      {
+        "id": "b",
+        "text": "Fear-mongering"
+      },
+      {
+        "id": "c",
+        "text": "Logical fallacy"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Fear-mongering is the tactic of exaggerating threats, such as claiming that renewable energy will destroy jobs or make electricity unaffordable, to turn people against climate action. Cherry-picking selects data and logical fallacies are reasoning errors, but neither specifically relies on stirring up fear.",
+      "takeaway": "Fear-mongering is the tactic of exaggerating threats, such as claiming that renewable energy will destroy jobs or make electricity unaffordable, to turn people against climate action."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-disinformation-tactics/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0236",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What does the “false dichotomy” fallacy present?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Many solutions"
+      },
+      {
+        "id": "b",
+        "text": "Misleading data"
+      },
+      {
+        "id": "c",
+        "text": "Only two options"
+      },
+      {
+        "id": "d",
+        "text": "All of the above"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "A false dichotomy presents a situation as having only two possible options, for example 'either we protect jobs or we protect the climate', when in reality there are many more possibilities. Recognising this fallacy helps people spot when a debate is being artificially narrowed.",
+      "takeaway": "A false dichotomy presents a situation as having only two possible options, for example 'either we protect jobs or we protect the climate', when in reality there are many more possibilities."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/critical-thinking-skills-fallacies/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0241",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Nostalgia tactics idealize past traditions.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The appeal to nostalgia presents past traditions and ways of life as ideal, suggesting that things were better before climate policies or new technologies. This emotional framing makes change feel like a loss and encourages people to resist it, regardless of the evidence.",
+      "takeaway": "The appeal to nostalgia presents past traditions and ways of life as ideal, suggesting that things were better before climate policies or new technologies."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-disinformation-tactics/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0244",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Websites with unusual domain names or slight variations from reputable sources should be approached with caution.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Disinformation sites often imitate trusted outlets by using look-alike addresses, such as adding a word or changing a letter in a well-known domain. Checking the exact web address is a quick way to avoid mistaking a fake site for a reputable source.",
+      "takeaway": "Disinformation sites often imitate trusted outlets by using look-alike addresses, such as adding a word or changing a letter in a well-known domain."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-disinformation-tactics/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0265",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a common narrative of climate disinformation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Humans are the main cause of global warming"
+      },
+      {
+        "id": "b",
+        "text": "Climate change is a natural cycle"
+      },
+      {
+        "id": "c",
+        "text": "Renewable energy reduces emissions"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Claiming that current warming is just a natural cycle is one of the most widespread disinformation narratives. Natural factors like the sun and volcanoes cannot explain the rapid warming since the mid-20th century; only the rise in greenhouse gases from human activity does. The other two options are statements supported by scientific evidence, not disinformation.",
+      "takeaway": "Claiming that current warming is just a natural cycle is one of the most widespread disinformation narratives."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-narratives/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0266",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is one potential source of climate disinformation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Climate scientists"
+      },
+      {
+        "id": "b",
+        "text": "Industry lobbyists"
+      },
+      {
+        "id": "c",
+        "text": "Environmental organizations"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Industry lobbyists, especially those linked to fossil fuels, have a financial interest in delaying climate action and have historically funded campaigns to cast doubt on climate science. Climate scientists and environmental organisations generally work to communicate the evidence, not to distort it. Knowing who benefits from a message is a key step in spotting disinformation.",
+      "takeaway": "Industry lobbyists, especially those linked to fossil fuels, have a financial interest in delaying climate action and have historically funded campaigns to cast doubt on climate science."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-disinformation-tactics/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0267",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is pseudoscience in the context of climate disinformation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claims supported by scientific evidence"
+      },
+      {
+        "id": "b",
+        "text": "Misleading claims masked as scientific evidence"
+      },
+      {
+        "id": "c",
+        "text": "Peer-reviewed climate studies"
+      },
+      {
+        "id": "d",
+        "text": "None of the above"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Pseudoscience refers to claims that borrow the language, charts or credentials of science without following its methods or surviving peer review. In climate disinformation, it is used to make false or misleading arguments look credible. Genuine peer-reviewed studies and evidence-based claims are the opposite of pseudoscience.",
+      "takeaway": "Pseudoscience refers to claims that borrow the language, charts or credentials of science without following its methods or surviving peer review."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-narratives/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0278",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a primary goal of climate misinformation campaigns?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Promote renewable energy solutions"
+      },
+      {
+        "id": "b",
+        "text": "Create doubt and controversy about climate science"
+      },
+      {
+        "id": "c",
+        "text": "Educate the public on climate action"
+      },
+      {
+        "id": "d",
+        "text": "Support international climate agreements"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Misinformation campaigns rarely try to prove that climate change is false; instead they aim to create the impression of doubt and controversy so that the public and policymakers hesitate to act. Manufactured doubt has been a deliberate strategy since the 1990s. The other options describe climate action, which is what these campaigns seek to delay.",
+      "takeaway": "Misinformation campaigns rarely try to prove that climate change is false; instead they aim to create the impression of doubt and controversy so that the public and policymakers hesitate to act."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/disinformation-campaigns-case-studies/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0282",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is the effect of \"doomism\" in climate misinformation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It motivates immediate action on climate change"
+      },
+      {
+        "id": "b",
+        "text": "It paralyzes the public with hopelessness and inaction"
+      },
+      {
+        "id": "c",
+        "text": "It promotes bipartisan solutions"
+      },
+      {
+        "id": "d",
+        "text": "It focuses on climate science accuracy"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Doomism is the message that climate catastrophe is inevitable and that nothing can be done. Even though it sounds like the opposite of denial, it has the same effect: people feel hopeless and disengage rather than pushing for solutions. Effective climate communication acknowledges the seriousness of the problem while showing that action still matters.",
+      "takeaway": "Doomism is the message that climate catastrophe is inevitable and that nothing can be done."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/disinformation-campaigns-case-studies/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0288",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a common disinformation narrative about renewable energy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Renewable energy is more cost-effective than fossil fuels."
+      },
+      {
+        "id": "b",
+        "text": "Renewable energy cannot meet global energy demands."
+      },
+      {
+        "id": "c",
+        "text": "Solar and wind energy require less land than fossil fuels."
+      },
+      {
+        "id": "d",
+        "text": "Renewable energy reduces greenhouse gas emissions."
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The claim that renewables cannot meet global demand is a common narrative used to discredit the energy transition. In reality, wind and solar are now the cheapest sources of new electricity in most of the world, and studies show that grids with high renewable shares can be reliable with storage and interconnection. The other options are accurate statements about renewables' benefits.",
+      "takeaway": "The claim that renewables cannot meet global demand is a common narrative used to discredit the energy transition."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-narratives/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0327",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "How does the concept of years to save the world fit into climate change narratives?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It provides a sense of urgency"
+      },
+      {
+        "id": "b",
+        "text": "It creates a sense of hopelessness"
+      },
+      {
+        "id": "c",
+        "text": "It has no impact on the audience"
+      },
+      {
+        "id": "d",
+        "text": "It leads to disengagement"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The 'years to save the world' narrative sets a deadline, which is meant to create urgency and push people and governments to act now rather than later. Its intended effect is mobilisation, although communicators note that deadlines must be handled carefully so they do not become discouraging once they pass.",
+      "takeaway": "The 'years to save the world' narrative sets a deadline, which is meant to create urgency and push people and governments to act now rather than later."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1016/j.erss.2020.101580"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0341",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is the main danger of poorly constructed climate narratives?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They can inspire collective action"
+      },
+      {
+        "id": "b",
+        "text": "They may lead to public disengagement"
+      },
+      {
+        "id": "c",
+        "text": "They often create government policies"
+      },
+      {
+        "id": "d",
+        "text": "They improve understanding of the science"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Poorly constructed climate narratives, for example ones that are confusing, purely alarmist or disconnected from people's values, can make audiences switch off or feel that nothing can be done. Disengagement is the main risk, because a message that loses its audience cannot inspire action or support policy.",
+      "takeaway": "Poorly constructed climate narratives, for example ones that are confusing, purely alarmist or disconnected from people's values, can make audiences switch off or feel that nothing can be done."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1016/j.erss.2020.101580"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0351",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is the role of story structure in climate change communication?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It reduces the impact of the message"
+      },
+      {
+        "id": "b",
+        "text": "It makes scientific data more complex"
+      },
+      {
+        "id": "c",
+        "text": "It creates emotional connections and enhances understanding"
+      },
+      {
+        "id": "d",
+        "text": "It focuses solely on data presentation"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "A story with a clear structure (characters, a problem, a resolution) draws people in and links abstract climate data to human experience. Research on climate communication shows that narratives create emotional connections that help audiences understand and remember the message, whereas bare data presentation on its own tends to be less engaging.",
+      "takeaway": "A story with a clear structure (characters, a problem, a resolution) draws people in and links abstract climate data to human experience."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1007/s10584-019-02425-6"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0398",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "How can art and social marketing strategies address the climate crisis?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By reducing climate change."
+      },
+      {
+        "id": "b",
+        "text": "By replacing science."
+      },
+      {
+        "id": "c",
+        "text": "By envision future scenarios and inspire hope for a sustainable future."
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Art and social marketing cannot replace science, but they can make climate change tangible and emotionally engaging. By helping people imagine possible futures and see that a sustainable path is achievable, they create hope and motivate action.",
+      "takeaway": "Art and social marketing cannot replace science, but they can make climate change tangible and emotionally engaging."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/Communicating%20climate%20change_Insights%20from%20CDKNs%20experience.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0401",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of these is an example of a trustworthy information source?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Random social media posts"
+      },
+      {
+        "id": "b",
+        "text": "Personal blogs without citations"
+      },
+      {
+        "id": "c",
+        "text": "AI-generated fictional stories"
+      },
+      {
+        "id": "d",
+        "text": "Peer-reviewed articles"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Peer-reviewed articles are checked by independent experts in the field before publication, which filters out many errors and unsupported claims. Random posts, uncited blogs and fictional AI stories have no such quality control, so they cannot be trusted on their own.",
+      "takeaway": "Peer-reviewed articles are checked by independent experts in the field before publication, which filters out many errors and unsupported claims."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0403",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of these visual techniques can mislead audiences?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Digitally altered photographs"
+      },
+      {
+        "id": "b",
+        "text": "Out-of-context images"
+      },
+      {
+        "id": "c",
+        "text": "Propaganda visuals"
+      },
+      {
+        "id": "d",
+        "text": "All of the above"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Images can mislead in several ways: they can be digitally altered, taken from a different time or place and presented out of context, or designed as propaganda to provoke an emotional reaction. Because all three techniques are common, checking where and when an image really comes from is a key verification habit.",
+      "takeaway": "Images can mislead in several ways: they can be digitally altered, taken from a different time or place and presented out of context, or designed as propaganda to provoke an emotional reaction."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/introduction-to-media-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0406",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What does a reverse image search do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Verifies the author of an article"
+      },
+      {
+        "id": "b",
+        "text": "Analyzes text for authenticity"
+      },
+      {
+        "id": "c",
+        "text": "Finds the origin of an image"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "A reverse image search (with tools like Google Lens or TinEye) takes an image as the query and finds where else it has appeared online. This helps reveal the original source, date and context of a picture, exposing images that are reused or presented out of context.",
+      "takeaway": "A reverse image search (with tools like Google Lens or TinEye) takes an image as the query and finds where else it has appeared online."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/fact-checking-and-verification/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0412",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of these is NOT a reverse image search tool?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Google Lens"
+      },
+      {
+        "id": "b",
+        "text": "TinEye"
+      },
+      {
+        "id": "c",
+        "text": "YouTube"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Google Lens and TinEye both let you upload or paste an image to find where it appears online and where it came from. YouTube is a video-sharing platform and has no reverse image search function.",
+      "takeaway": "Google Lens and TinEye both let you upload or paste an image to find where it appears online and where it came from."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/fact-checking-and-verification/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0413",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a key characteristic of pseudoscience?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Based on credible evidence"
+      },
+      {
+        "id": "b",
+        "text": "Misleading or unsupported by science"
+      },
+      {
+        "id": "c",
+        "text": "Promoted by verified organizations"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Pseudoscience presents claims as scientific while lacking the evidence, testing and peer review that real science requires. Recognising it matters because pseudoscientific arguments are often used to cast doubt on well-established findings such as human-caused climate change.",
+      "takeaway": "Pseudoscience presents claims as scientific while lacking the evidence, testing and peer review that real science requires."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/introduction-to-media-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0415",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is propaganda?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Verified scientific data"
+      },
+      {
+        "id": "b",
+        "text": "A balanced presentation of facts"
+      },
+      {
+        "id": "c",
+        "text": "Biased messages to influence public opinion"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Propaganda is information that is deliberately biased or misleading and designed to shape public opinion in favour of a particular cause or viewpoint. Unlike a balanced presentation of facts, it selects, exaggerates or distorts information to persuade rather than to inform.",
+      "takeaway": "Propaganda is information that is deliberately biased or misleading and designed to shape public opinion in favour of a particular cause or viewpoint."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/introduction-to-media-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0418",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which Boolean search operator retrieves exact phrases?",
+    "options": [
+      {
+        "id": "a",
+        "text": "quotation marks (\"\")"
+      },
+      {
+        "id": "b",
+        "text": "AND"
+      },
+      {
+        "id": "c",
+        "text": "intitle:"
+      },
+      {
+        "id": "d",
+        "text": "NOT"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Putting words in quotation marks tells the search engine to look for that exact phrase in that exact order. AND and NOT combine or exclude terms, and 'intitle:' limits results to pages with the word in the title.",
+      "takeaway": "Putting words in quotation marks tells the search engine to look for that exact phrase in that exact order."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/fact-checking-and-verification/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0423",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of the following is a key factor in assessing the credibility of a source?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Number of pages"
+      },
+      {
+        "id": "b",
+        "text": "The author's qualifications"
+      },
+      {
+        "id": "c",
+        "text": "The color of the website design"
+      },
+      {
+        "id": "d",
+        "text": "The length of sentences"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The author's qualifications show whether the person has the expertise to speak reliably on the topic, which is central to credibility. Page count, website colours and sentence length say nothing about whether the content is accurate.",
+      "takeaway": "The author's qualifications show whether the person has the expertise to speak reliably on the topic, which is central to credibility."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0424",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What does it mean if a source is peer-reviewed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It has been checked by multiple editors for grammar"
+      },
+      {
+        "id": "b",
+        "text": "It has been evaluated by experts in the same field"
+      },
+      {
+        "id": "c",
+        "text": "It is free to access online"
+      },
+      {
+        "id": "d",
+        "text": "It is written by two or more authors"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Peer review means that independent experts in the same field examined the work before publication and judged its methods and conclusions to be sound. It is not about grammar, open access or the number of authors; it is a quality-control step that makes scientific sources more reliable.",
+      "takeaway": "Peer review means that independent experts in the same field examined the work before publication and judged its methods and conclusions to be sound."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0425",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "When evaluating a website, what does “.edu” in the URL usually indicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It’s a commercial site"
+      },
+      {
+        "id": "b",
+        "text": "It’s a government site"
+      },
+      {
+        "id": "c",
+        "text": "It’s affiliated with an educational institution"
+      },
+      {
+        "id": "d",
+        "text": "It’s a personal blog"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The '.edu' domain is reserved mainly for accredited educational institutions such as universities and colleges. Commercial sites usually use '.com' and government sites '.gov', so the domain gives a first hint about who is behind a website, though it never replaces checking the content itself.",
+      "takeaway": "The '.edu' domain is reserved mainly for accredited educational institutions such as universities and colleges."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/digital-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0427",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of the following is NOT a reliable way to verify information?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consulting other trusted sources"
+      },
+      {
+        "id": "b",
+        "text": "Using fact-checking websites"
+      },
+      {
+        "id": "c",
+        "text": "Searching social media hashtags"
+      },
+      {
+        "id": "d",
+        "text": "Checking the source’s references"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Consulting trusted sources, fact-checking websites and a source's references all help confirm whether information is accurate. Social media hashtags simply gather posts that use the same tag, with no guarantee of accuracy, so they are not a reliable verification method.",
+      "takeaway": "Consulting trusted sources, fact-checking websites and a source's references all help confirm whether information is accurate."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0428",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Information from a source with a recent publication date is always reliable.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "A recent publication date tells you the information is current, but not that it is accurate or written by someone qualified. Reliability depends on the author, the evidence and the source's purpose, so currency is only one of several things to check.",
+      "takeaway": "A recent publication date tells you the information is current, but not that it is accurate or written by someone qualified."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0430",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of the following indicates bias in a source?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The use of citations"
+      },
+      {
+        "id": "b",
+        "text": "Overly emotional language or one-sided arguments"
+      },
+      {
+        "id": "c",
+        "text": "A clear thesis and structured argument"
+      },
+      {
+        "id": "d",
+        "text": "A balanced tone"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Overly emotional language and one-sided arguments suggest the source is trying to persuade rather than inform, which is a sign of bias. Citations, a clear structured argument and a balanced tone are features of more objective sources.",
+      "takeaway": "Overly emotional language and one-sided arguments suggest the source is trying to persuade rather than inform, which is a sign of bias."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0432",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "It is unnecessary to evaluate the accuracy of information found in a well-designed website.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "A professional design shows only that someone invested in the website's appearance, not that its content is accurate. Misinformation sites can look very polished, so accuracy must always be checked through the author, evidence and other sources.",
+      "takeaway": "A professional design shows only that someone invested in the website's appearance, not that its content is accurate."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0437",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of the following is an example of misinformation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A satirical article"
+      },
+      {
+        "id": "b",
+        "text": "An outdated study presented as current"
+      },
+      {
+        "id": "c",
+        "text": "A factual news report"
+      },
+      {
+        "id": "d",
+        "text": "A fictional story marked as fiction"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Presenting an outdated study as if it were current gives a false picture of the state of knowledge, which is misinformation even if no one meant to deceive. Satire and clearly labelled fiction are not misinformation because the audience knows they are not factual claims.",
+      "takeaway": "Presenting an outdated study as if it were current gives a false picture of the state of knowledge, which is misinformation even if no one meant to deceive."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/introduction-to-media-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0442",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Fact-checking involves cross-referencing information with multiple reliable sources.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Fact-checking works by comparing a claim against several independent, reliable sources rather than trusting a single one. If multiple trustworthy sources agree, the claim is far more likely to be accurate.",
+      "takeaway": "Fact-checking works by comparing a claim against several independent, reliable sources rather than trusting a single one."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/fact-checking-and-verification/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0445",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Using social media effectively is a part of digital literacy.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Social media is one of the main channels through which people access and share information today, so using it effectively and critically is part of digital literacy. This includes knowing how to check sources, manage privacy and avoid amplifying misinformation.",
+      "takeaway": "Social media is one of the main channels through which people access and share information today, so using it effectively and critically is part of digital literacy."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/digital-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0447",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "Which of the following is an example of digital literacy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Posting without checking the source of the information"
+      },
+      {
+        "id": "b",
+        "text": "Understanding how to identify online scams"
+      },
+      {
+        "id": "c",
+        "text": "Using a computer without knowing the risks of sharing private information"
+      },
+      {
+        "id": "d",
+        "text": "Ignoring privacy settings on social media platforms"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Knowing how to recognise online scams shows the critical awareness that digital literacy is about. The other options describe careless behaviour, such as posting without checking sources or ignoring privacy risks, which digital literacy helps to avoid.",
+      "takeaway": "Knowing how to recognise online scams shows the critical awareness that digital literacy is about."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/digital-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0449",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a significant challenge in promoting digital literacy globally?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lack of social media platforms"
+      },
+      {
+        "id": "b",
+        "text": "Unequal access to technology"
+      },
+      {
+        "id": "c",
+        "text": "Overuse of digital devices"
+      },
+      {
+        "id": "d",
+        "text": "Declining interest in reading books"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Many people still lack affordable devices, connectivity or training, so they cannot develop digital skills in the first place. This digital divide, both between and within countries, is a major obstacle to promoting digital literacy worldwide.",
+      "takeaway": "Many people still lack affordable devices, connectivity or training, so they cannot develop digital skills in the first place."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/digital-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0450",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What is a core aspect of digital literacy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reading physical books"
+      },
+      {
+        "id": "b",
+        "text": "Creating and sharing online content responsibly"
+      },
+      {
+        "id": "c",
+        "text": "Avoiding all forms of digital communication"
+      },
+      {
+        "id": "d",
+        "text": "Memorizing computer codes"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Digital literacy includes being able to create and share content online in a responsible way, aware of accuracy, privacy and the impact on others. It is not about avoiding digital tools or memorising code, but about using them thoughtfully.",
+      "takeaway": "Digital literacy includes being able to create and share content online in a responsible way, aware of accuracy, privacy and the impact on others."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/digital-literacy/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0476",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "What does “metadata” in an online source refer to?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hidden text in the article"
+      },
+      {
+        "id": "b",
+        "text": "Data about the source, such as author, title, and publication date"
+      },
+      {
+        "id": "c",
+        "text": "The main content of the article"
+      },
+      {
+        "id": "d",
+        "text": "The visual elements on the page"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Metadata is 'data about data': the details that describe a source, such as who wrote it, its title and when it was published. This information is essential for judging a source's credibility and timeliness, even though it is separate from the article's actual content.",
+      "takeaway": "Metadata is 'data about data': the details that describe a source, such as who wrote it, its title and when it was published."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0478",
+    "categoryId": "disinformation",
+    "difficulty": "basic",
+    "prompt": "The absence of opposing viewpoints in a source might indicate bias.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Balanced sources normally acknowledge that other perspectives or counter-arguments exist, even when they defend one position. When a source presents only one side and ignores or omits opposing views, that is a common sign of bias and a reason to look for additional sources.",
+      "takeaway": "Balanced sources normally acknowledge that other perspectives or counter-arguments exist, even when they defend one position."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/evaluating-information-sources/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0202",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What are the key components of the 7 Cs strategy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clear, concise, concrete, correct, coherent, complete, and courteous"
+      },
+      {
+        "id": "b",
+        "text": "Clear, comprehensive, charismatic, coherent, complete, and careful"
+      },
+      {
+        "id": "c",
+        "text": "Concise, critical, correct, charismatic, concise, and collaborative"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The classic 7 Cs of effective communication are clear, concise, concrete, correct, coherent, complete and courteous. Together they act as a checklist for messages that are easy to understand, accurate and respectful of the audience. The other options mix in words such as 'charismatic' or 'careful' that are not part of the framework.",
+      "takeaway": "The classic 7 Cs of effective communication are clear, concise, concrete, correct, coherent, complete and courteous."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/climate-change-communication/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0350",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "How does narrative transportation influence pro-environmental behavior?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It decreases attention to the narrative"
+      },
+      {
+        "id": "b",
+        "text": "It reduces emotional engagement"
+      },
+      {
+        "id": "c",
+        "text": "It enhances empathy and leads to pro-environmental behavior"
+      },
+      {
+        "id": "d",
+        "text": "It has no influence on behavior"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Narrative transportation is the experience of being absorbed into a story, imagining its events and identifying with its characters. Research on climate stories shows that people who are transported in this way feel more empathy and are more willing to adopt pro-environmental behaviours, which is why storytelling is a powerful communication tool.",
+      "takeaway": "Narrative transportation is the experience of being absorbed into a story, imagining its events and identifying with its characters."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1007/s10584-019-02425-6"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0387",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "How can we avoid manipulating people response to climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is not possible."
+      },
+      {
+        "id": "b",
+        "text": "Paying attention to the intensity of the message."
+      },
+      {
+        "id": "c",
+        "text": "Avoiding recalling emotional experiences."
+      },
+      {
+        "id": "d",
+        "text": "Balancing information that trigger an emotional response with more analytic information."
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Emotions grab attention, but relying only on emotional triggers can shade into manipulation and can also exhaust audiences. The CRED guide recommends balancing emotional content with analytic information so that people are moved and also understand the facts, allowing them to make informed choices.",
+      "takeaway": "Emotions grab attention, but relying only on emotional triggers can shade into manipulation and can also exhaust audiences."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.7916/d8-byzb-0s23"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0409",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Which of the following tools allows for a Boolean search?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Web Archive"
+      },
+      {
+        "id": "b",
+        "text": "InVID"
+      },
+      {
+        "id": "c",
+        "text": "Google Search"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Google Search supports Boolean-style operators such as AND, OR, the minus sign and quotation marks to refine queries. Web Archive is a tool for retrieving old versions of web pages and InVID is a video verification tool; neither is designed for Boolean keyword searching.",
+      "takeaway": "Google Search supports Boolean-style operators such as AND, OR, the minus sign and quotation marks to refine queries."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/fact-checking-and-verification/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0411",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What does Media Bias/Fact Check evaluate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The accuracy of tweets"
+      },
+      {
+        "id": "b",
+        "text": "Bias and reliability of websites"
+      },
+      {
+        "id": "c",
+        "text": "Meteorological data"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Media Bias/Fact Check is a website that rates news outlets and other sites on their political bias and their record of factual reporting. It is a useful first check when you are unsure whether a source is reliable, although it should be combined with your own evaluation.",
+      "takeaway": "Media Bias/Fact Check is a website that rates news outlets and other sites on their political bias and their record of factual reporting."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/fact-checking-and-verification/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0416",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Which Boolean operator is used to exclude a word?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AND"
+      },
+      {
+        "id": "b",
+        "text": "OR"
+      },
+      {
+        "id": "c",
+        "text": "minus sign (-)"
+      },
+      {
+        "id": "d",
+        "text": "quotation marks (\"\")"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "In common search engines like Google, placing a minus sign directly before a word excludes pages containing that word, working like the Boolean NOT. AND and OR combine terms, and quotation marks search for an exact phrase.",
+      "takeaway": "In common search engines like Google, placing a minus sign directly before a word excludes pages containing that word, working like the Boolean NOT."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/fact-checking-and-verification/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0421",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What term describes the phenomenon of people consuming information that aligns with their existing beliefs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Attitudinal inoculation"
+      },
+      {
+        "id": "b",
+        "text": "Framing"
+      },
+      {
+        "id": "c",
+        "text": "Social identity theory"
+      },
+      {
+        "id": "d",
+        "text": "Confirmation bias"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Confirmation bias is the tendency to seek out, believe and remember information that agrees with what we already think, while dismissing information that contradicts it. Framing refers to how a message is presented, and inoculation is a technique for building resistance to misinformation.",
+      "takeaway": "Confirmation bias is the tendency to seek out, believe and remember information that agrees with what we already think, while dismissing information that contradicts it."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/psychology-of-belief-and-disinformation/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0479",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What is the primary psychological factor that makes misinformation appealing to individuals?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lack of education"
+      },
+      {
+        "id": "b",
+        "text": "Emotional resonance"
+      },
+      {
+        "id": "c",
+        "text": "Peer pressure"
+      },
+      {
+        "id": "d",
+        "text": "Curiosity"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Misinformation spreads largely because it triggers strong feelings such as fear, outrage or hope, and emotionally charged content is remembered, believed and shared more readily than neutral facts. This is why education alone does not make people immune: even well-informed people respond to emotional resonance.",
+      "takeaway": "Misinformation spreads largely because it triggers strong feelings such as fear, outrage or hope, and emotionally charged content is remembered, believed and shared more readily than neutral facts."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/psychology-of-belief-and-disinformation/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0483",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What is the \"illusory truth effect\"?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A belief in truths that are proven by science"
+      },
+      {
+        "id": "b",
+        "text": "A tendency to believe false information after repeated exposure"
+      },
+      {
+        "id": "c",
+        "text": "An effect where truth is overshadowed by lies"
+      },
+      {
+        "id": "d",
+        "text": "A cognitive bias where facts appear exaggerated"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The illusory truth effect is the tendency to rate a statement as more true simply because you have encountered it before. Repeated statements are processed more fluently, and the brain uses that ease of processing as a shortcut for truth, even when the statement is false.",
+      "takeaway": "The illusory truth effect is the tendency to rate a statement as more true simply because you have encountered it before."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/psychology-of-belief-and-disinformation/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0488",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Repetition of a false statement can make it seem more credible, even if the individual knows it is false.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Research on the illusory truth effect shows that repetition increases the perceived credibility of a statement even when people have prior knowledge that it is false. Familiarity makes a claim easier to process, and that feeling of ease influences our judgement independently of what we know.",
+      "takeaway": "Research on the illusory truth effect shows that repetition increases the perceived credibility of a statement even when people have prior knowledge that it is false."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/psychology-of-belief-and-disinformation/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0669",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "In Cook et al.'s 2013 review of 11,944 climate abstracts, what share of those taking a position endorsed human-caused global warming?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 67%"
+      },
+      {
+        "id": "b",
+        "text": "97.1%"
+      },
+      {
+        "id": "c",
+        "text": "About 82%"
+      },
+      {
+        "id": "d",
+        "text": "About 91%"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Among abstracts that expressed a position, 97.1% endorsed the consensus that humans are causing global warming. The figure is a measured result, not an estimate of opinion.",
+      "takeaway": "Among abstracts that expressed a position, 97.1% endorsed the consensus that humans are causing global warming."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1088/1748-9326/8/2/024024"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0670",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "A 2021 study of 88,125 climate papers estimated agreement that humans drive climate change at what level?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 90%"
+      },
+      {
+        "id": "b",
+        "text": "About 75%"
+      },
+      {
+        "id": "c",
+        "text": "About 97% exactly, unchanged since 2013"
+      },
+      {
+        "id": "d",
+        "text": "More than 99%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Lynas and colleagues sampled recent literature and found fewer than 1 in 100 papers rejecting human-caused warming. Agreement was even higher than in earlier 2013 estimates.",
+      "takeaway": "Lynas and colleagues sampled recent literature and found fewer than 1 in 100 papers rejecting human-caused warming."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1088/1748-9326/ac2966"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0672",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Saying 'Why should we act when other countries emit more?' is which type of climate delay discourse, per Lamb et al. 2020?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Surrender"
+      },
+      {
+        "id": "b",
+        "text": "Pushing non-transformative solutions"
+      },
+      {
+        "id": "c",
+        "text": "Redirecting responsibility (whataboutism)"
+      },
+      {
+        "id": "d",
+        "text": "Emphasising the downsides"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Whataboutism shifts the duty to act onto others, so it belongs to the 'redirect responsibility' family. It does not deny warming; it delays action.",
+      "takeaway": "Whataboutism shifts the duty to act onto others, so it belongs to the 'redirect responsibility' family."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1017/sus.2020.13"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0674",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "In Lamb et al.'s taxonomy, which delay discourse argues that catastrophe is inevitable so mitigation is pointless?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Redirect responsibility"
+      },
+      {
+        "id": "b",
+        "text": "Policy perfectionism"
+      },
+      {
+        "id": "c",
+        "text": "Individualism"
+      },
+      {
+        "id": "d",
+        "text": "Surrender (doomism)"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Doomism sits in the 'surrender' category, which suggests change is impossible or too late. It can demobilise people as effectively as denial.",
+      "takeaway": "Doomism sits in the 'surrender' category, which suggests change is impossible or too late."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1017/sus.2020.13"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0675",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Global warming stopped in 1998' is a classic example of which manipulation technique?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fake experts"
+      },
+      {
+        "id": "b",
+        "text": "Cherry-picking a record-warm start year"
+      },
+      {
+        "id": "c",
+        "text": "Impossible expectations"
+      },
+      {
+        "id": "d",
+        "text": "Conspiracy theory"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "1998 was exceptionally warm because of a very strong El Nino. Starting a trend there raises the odds of finding a flat or cooling trend.",
+      "takeaway": "1998 was exceptionally warm because of a very strong El Nino."
+    },
+    "source": {
+      "label": "climate.gov",
+      "url": "https://www.climate.gov/news-features/climate-qa/did-global-warming-stop-1998"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0676",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Which factor helped slow surface warming between 1998 and 2012, according to NOAA's Climate.gov?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A pause in greenhouse gas emissions"
+      },
+      {
+        "id": "b",
+        "text": "A drop in ocean heat content"
+      },
+      {
+        "id": "c",
+        "text": "La Nina-dominated Pacific cycles"
+      },
+      {
+        "id": "d",
+        "text": "A long-term decline in the greenhouse effect"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "La Nina conditions, weak solar cycles and moderate volcanic eruptions had a temporary cooling effect. Greenhouse gases and ocean heat content kept rising.",
+      "takeaway": "La Nina conditions, weak solar cycles and moderate volcanic eruptions had a temporary cooling effect."
+    },
+    "source": {
+      "label": "climate.gov",
+      "url": "https://www.climate.gov/news-features/climate-qa/did-global-warming-stop-1998"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0677",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Myth or Fact? Global warming stopped in 1998, so the long-term warming trend is over.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Records were broken again in 2014, 2015 and 2016. The slowdown was short, began from an El Nino peak and did not change the long-term trend.",
+      "takeaway": "Records were broken again in 2014, 2015 and 2016."
+    },
+    "source": {
+      "label": "climate.gov",
+      "url": "https://www.climate.gov/news-features/climate-qa/did-global-warming-stop-1998"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0680",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What does NASA conclude about the Sun as the cause of the past half-century of warming?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is the main driver"
+      },
+      {
+        "id": "b",
+        "text": "It explains about half of the warming"
+      },
+      {
+        "id": "c",
+        "text": "It cannot yet be ruled out"
+      },
+      {
+        "id": "d",
+        "text": "It is extremely unlikely to be the cause"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Solar output has stayed constant or fallen slightly while temperatures rose. NASA therefore calls the Sun an extremely unlikely cause of recent warming.",
+      "takeaway": "Solar output has stayed constant or fallen slightly while temperatures rose."
+    },
+    "source": {
+      "label": "science.nasa.gov",
+      "url": "https://science.nasa.gov/climate-change/causes/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0681",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "According to NASA, by roughly how much have industrial activities raised atmospheric CO2 since 1750?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 10%"
+      },
+      {
+        "id": "b",
+        "text": "About 25%"
+      },
+      {
+        "id": "c",
+        "text": "Nearly 50%"
+      },
+      {
+        "id": "d",
+        "text": "More than 100%"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "NASA states CO2 has risen by nearly 50% since 1750 from burning coal, oil and gas. That rise is the main driver of recent warming, not natural solar changes.",
+      "takeaway": "NASA states CO2 has risen by nearly 50% since 1750 from burning coal, oil and gas."
+    },
+    "source": {
+      "label": "science.nasa.gov",
+      "url": "https://science.nasa.gov/climate-change/causes/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0682",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Copernicus found 2024 was the first calendar year above 1.5 C of pre-industrial warming. By how much did it exceed it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1.60 C"
+      },
+      {
+        "id": "b",
+        "text": "1.51 C"
+      },
+      {
+        "id": "c",
+        "text": "1.85 C"
+      },
+      {
+        "id": "d",
+        "text": "2.10 C"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Copernicus put 2024 at 1.60 C above the pre-industrial level. It was also the warmest year on record.",
+      "takeaway": "Copernicus put 2024 at 1.60 C above the pre-industrial level."
+    },
+    "source": {
+      "label": "climate.copernicus.eu",
+      "url": "https://climate.copernicus.eu/copernicus-2024-first-year-exceed-15degc-above-pre-industrial-level"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0683",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Why does one year above 1.5 C not mean the Paris Agreement limit has been breached?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Paris counts only ocean temperatures"
+      },
+      {
+        "id": "b",
+        "text": "Paris refers to long-term averages over about 20 years"
+      },
+      {
+        "id": "c",
+        "text": "Paris sets 2.0 C as a hard yearly cap"
+      },
+      {
+        "id": "d",
+        "text": "Annual data are never reliable"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Copernicus explains that the Paris target refers to temperature averaged over at least 20 years. Single years can exceed it, but repeated exceedance signals the limit is approaching.",
+      "takeaway": "Copernicus explains that the Paris target refers to temperature averaged over at least 20 years."
+    },
+    "source": {
+      "label": "climate.copernicus.eu",
+      "url": "https://climate.copernicus.eu/copernicus-2024-first-year-exceed-15degc-above-pre-industrial-level"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0684",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Myth or Fact? Because 2024 exceeded 1.5 C, the Paris Agreement goal has already been permanently lost.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The Paris goal is judged on multi-decade averages, not single years. The warning is serious, but the claim that the goal is already lost turns a nuance into doomism.",
+      "takeaway": "The Paris goal is judged on multi-decade averages, not single years."
+    },
+    "source": {
+      "label": "climate.copernicus.eu",
+      "url": "https://climate.copernicus.eu/copernicus-2024-first-year-exceed-15degc-above-pre-industrial-level"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0685",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What do NASA GRACE satellite data show about Antarctica's ice mass since 2002?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Net gain of about 135 billion tons per year"
+      },
+      {
+        "id": "b",
+        "text": "No measurable change"
+      },
+      {
+        "id": "c",
+        "text": "Net loss of about 135 billion tons per year"
+      },
+      {
+        "id": "d",
+        "text": "Gain in the west, no change elsewhere"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Gravity measurements show net loss from both Antarctica and Greenland, about 135 and 266 billion tons per year. Claims of an overall growing Antarctica ignore this.",
+      "takeaway": "Gravity measurements show net loss from both Antarctica and Greenland, about 135 and 266 billion tons per year."
+    },
+    "source": {
+      "label": "science.nasa.gov",
+      "url": "https://science.nasa.gov/earth/explore/earth-indicators/ice-sheets/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0686",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What does IPCC AR6 say about organised misinformation on climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Vested interests have organised and financed it"
+      },
+      {
+        "id": "b",
+        "text": "It has no measurable effect on public opinion"
+      },
+      {
+        "id": "c",
+        "text": "It is mostly spread by climate scientists"
+      },
+      {
+        "id": "d",
+        "text": "It started with social media"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The IPCC states that rhetoric and misinformation have contributed to misperceptions of consensus, disregard of risk and urgency, and dissent. It adds that vested interests have organised and financed misinformation.",
+      "takeaway": "The IPCC states that rhetoric and misinformation have contributed to misperceptions of consensus, disregard of risk and urgency, and dissent."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/chapter-14/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0688",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "In the European Commission's 2020 sweep of green claims online, what share were judged exaggerated, false or deceptive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "12%"
+      },
+      {
+        "id": "b",
+        "text": "42%"
+      },
+      {
+        "id": "c",
+        "text": "27%"
+      },
+      {
+        "id": "d",
+        "text": "88%"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Consumer authorities had reason to believe that 42% of claims could be unfair commercial practices. In 59% of cases the trader gave no easily accessible evidence.",
+      "takeaway": "Consumer authorities had reason to believe that 42% of claims could be unfair commercial practices."
+    },
+    "source": {
+      "label": "ec.europa.eu",
+      "url": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_21_269/IP_21_269_EN.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0690",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Under Directive (EU) 2024/825, what is treated as misleading about offsetting?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Buying any carbon credit"
+      },
+      {
+        "id": "b",
+        "text": "Reporting emissions in annual accounts"
+      },
+      {
+        "id": "c",
+        "text": "Claiming a product has a neutral, reduced or positive emissions impact based on offsets"
+      },
+      {
+        "id": "d",
+        "text": "Publishing a transition plan"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The directive lists offset-based claims of climate neutrality as misleading. It targets product claims, not the existence of offsets.",
+      "takeaway": "The directive lists offset-based claims of climate neutrality as misleading."
+    },
+    "source": {
+      "label": "circular-cities-and-regions.ec.europa.eu",
+      "url": "https://circular-cities-and-regions.ec.europa.eu/support-materials/eu-regulations-legislation/directive-eu-2024825-empowering-consumers-green"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0691",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "What does Directive (EU) 2024/825 say about generic claims such as 'eco-friendly'?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are always allowed"
+      },
+      {
+        "id": "b",
+        "text": "They must be written in green"
+      },
+      {
+        "id": "c",
+        "text": "They are allowed if the firm is large"
+      },
+      {
+        "id": "d",
+        "text": "They are banned unless substantiated"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Generic environmental claims are prohibited unless the trader can demonstrate recognised excellent environmental performance. The aim is to end vague marketing.",
+      "takeaway": "Generic environmental claims are prohibited unless the trader can demonstrate recognised excellent environmental performance."
+    },
+    "source": {
+      "label": "circular-cities-and-regions.ec.europa.eu",
+      "url": "https://circular-cities-and-regions.ec.europa.eu/support-materials/eu-regulations-legislation/directive-eu-2024825-empowering-consumers-green"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0692",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Under Directive (EU) 2024/825, sustainability labels must be based on what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Company self-assessment"
+      },
+      {
+        "id": "b",
+        "text": "Certification schemes or public authority standards"
+      },
+      {
+        "id": "c",
+        "text": "Social media polls"
+      },
+      {
+        "id": "d",
+        "text": "Consumer popularity"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Self-created sustainability labels are restricted. Labels must rest on a certification scheme or be set by public authorities.",
+      "takeaway": "Self-created sustainability labels are restricted."
+    },
+    "source": {
+      "label": "circular-cities-and-regions.ec.europa.eu",
+      "url": "https://circular-cities-and-regions.ec.europa.eu/support-materials/eu-regulations-legislation/directive-eu-2024825-empowering-consumers-green"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0694",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Which commitment does the UN expert group's net-zero guidance require alongside a pledge?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Specific targets to end use or support of fossil fuels"
+      },
+      {
+        "id": "b",
+        "text": "A ban on all renewable energy"
+      },
+      {
+        "id": "c",
+        "text": "Only a 2050 target"
+      },
+      {
+        "id": "d",
+        "text": "Offsetting all emissions"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The group requires targets for ending fossil fuel use or support, with a funded move to renewables. Pledges lacking such targets risk being greenwashing.",
+      "takeaway": "The group requires targets for ending fossil fuel use or support, with a funded move to renewables."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/climatechange/high-level-expert-group"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0695",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Under the UN expert group's guidance, what must organisations' lobbying do regarding climate targets?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stay secret"
+      },
+      {
+        "id": "b",
+        "text": "Focus only on delay"
+      },
+      {
+        "id": "c",
+        "text": "Align with their emission reduction targets"
+      },
+      {
+        "id": "d",
+        "text": "Be paid for by offsets"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Public pledges conflict with credibility if lobbying opposes climate policy. The group says external policy engagement must match stated targets.",
+      "takeaway": "Public pledges conflict with credibility if lobbying opposes climate policy."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/climatechange/high-level-expert-group"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0700",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Under AI Act Article 50, who must disclose deepfakes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Viewers"
+      },
+      {
+        "id": "b",
+        "text": "Only search engines"
+      },
+      {
+        "id": "c",
+        "text": "Deployers"
+      },
+      {
+        "id": "d",
+        "text": "Only governments"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Deployers must disclose that content has been artificially generated or manipulated. For artistic or satirical works, the disclosure is lighter.",
+      "takeaway": "Deployers must disclose that content has been artificially generated or manipulated."
+    },
+    "source": {
+      "label": "ai-act-service-desk.ec.europa.eu",
+      "url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0703",
+    "categoryId": "disinformation",
+    "difficulty": "challenge",
+    "prompt": "Which is one of the five commitments of the IFCN Code of Principles?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Anonymous funding"
+      },
+      {
+        "id": "b",
+        "text": "Open and honest corrections policy"
+      },
+      {
+        "id": "c",
+        "text": "Partisan selection of claims"
+      },
+      {
+        "id": "d",
+        "text": "Secret methodology"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Signatories must publish and follow a corrections policy. The others are nonpartisanship, source transparency, funding transparency and methodology transparency.",
+      "takeaway": "Signatories must publish and follow a corrections policy."
+    },
+    "source": {
+      "label": "ifcncodeofprinciples.poynter.org",
+      "url": "https://ifcncodeofprinciples.poynter.org/know-more/the-commitments-of-the-code-of-principles"
+    },
+    "validationStatus": "draft"
+  }
+]

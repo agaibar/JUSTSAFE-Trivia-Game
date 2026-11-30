@@ -24,6 +24,9 @@ export const LEARNING_TEXT = {
   readMore: 'Read more',
   // The explanation panel's name for screen readers (its top bar shows the category).
   explanationTitle: 'Explanation',
+  // Where the explanation comes from (Read more, 2026-11-30).
+  source: 'Source',
+  opensInNewTab: '(opens in a new tab)',
   backToQuestion: 'Back to question',
   nextQuestion: 'Next question',
   seeResults: 'See results',

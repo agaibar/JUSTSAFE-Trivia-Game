@@ -7,6 +7,7 @@ import {
   cueLength,
   currentVariants,
   DEFAULT_VARIANTS,
+  DRAW_STEPS,
   landingCue,
   LANDING_GAP,
   VARIANT_GROUPS,
@@ -114,6 +115,29 @@ describe('game sounds', () => {
       expect(accentStart - landEnd, cue).toBeCloseTo(LANDING_GAP)
       expect(LANDING_GAP).toBeGreaterThanOrEqual(0.2)
     }
+  })
+
+  it("give the start's draw rising steps that fit between the names' moves, and a close", () => {
+    const steps = DRAW_STEPS.map((step) => `drawStep${step}` as const)
+    expect(steps).toHaveLength(5)
+    // Each step ends before the next move of the names (the moves are 620–800 ms apart).
+    for (const cue of steps) expect(cueLength(cue), cue).toBeLessThanOrEqual(0.5)
+    // The pitch climbs at every step: it builds.
+    const pitch = (cue: SoundCue) => Math.min(...cueLayers(cue).filter((l) => !('noise' in l)).map((l) => l.frequency))
+    const pitches = steps.map(pitch)
+    expect(pitches).toEqual([...pitches].sort((a, b) => a - b))
+    expect(new Set(pitches).size).toBe(steps.length)
+    // The order shown closes it: a chord (several notes at once), short.
+    expect(cueLayers('drawSettle').filter((l) => l.at === 0).length).toBeGreaterThanOrEqual(3)
+    expect(cueLength('drawSettle')).toBeLessThanOrEqual(0.62)
+  })
+
+  it("give the race start short pips, the last one higher, never like the question's time-up", () => {
+    for (const cue of ['countdown', 'countdownLast'] as const) {
+      expect(cueLength(cue), cue).toBeLessThanOrEqual(0.2)
+      expect(cueLayers(cue)).not.toEqual(cueLayers('timeout'))
+    }
+    expect(cueLayers('countdownLast')[0].frequency).toBeGreaterThan(cueLayers('countdown')[0].frequency)
   })
 
   it('mark the whole Kit with its own, fuller and longer sound than a piece', () => {

@@ -156,9 +156,9 @@ PASSWORD_RESET_TIMEOUT = int(os.environ.get('DJANGO_LINK_TIMEOUT_SECONDS', str(2
 # Emails are sent off the request (see accounts/emails.py); tests send them inline.
 ACCOUNT_EMAILS_IN_BACKGROUND = True
 
-# Multiplayer question content (play/content.py): by default the frontend's own JSON
-# (practice questions with DEBUG, the real ones without). A directory with
-# categories.json and questions/*.json replaces both.
+# Multiplayer question content (play/content.py): by default the frontend's own JSON, the
+# real bank (src/content), with or without DEBUG (2026-11-30: no practice questions any
+# more). A directory with categories.json and questions/*.json replaces it.
 PLAY_CONTENT_DIR = os.environ.get('DJANGO_PLAY_CONTENT_DIR') or None
 
 

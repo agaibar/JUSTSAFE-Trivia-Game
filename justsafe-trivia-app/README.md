@@ -23,8 +23,9 @@ and `/connection-check` (local-network test).
 
 ## Structure
 
-- `src/content/` — the question bank and categories (game content, as JSON). Development
-  builds use the practice questions in `src/content-dev/` instead.
+- `src/content/` — the question bank and categories (game content, as JSON): real
+  questions only, also on the development server (the initial bank:
+  `src/content/questions/README.md`).
 - `src/core/` — the game rules (pure TypeScript, no React).
 - `src/hooks/`, `src/app/` — state and the app's own wiring (dialogs, rooms, local time,
   finished games, tab titles); `App.tsx` decides which screen is shown.

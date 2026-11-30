@@ -1,0 +1,2112 @@
+[
+  {
+    "id": "JS-0167",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is the significance of the per capita carbon footprint?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It measures a country's total emissions"
+      },
+      {
+        "id": "b",
+        "text": "It has no relevance to climate policies"
+      },
+      {
+        "id": "c",
+        "text": "It reflects the average individual's contribution to greenhouse gas emissions"
+      },
+      {
+        "id": "d",
+        "text": "It is used to compare emissions between industries"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "A per capita carbon footprint divides a population's emissions by the number of people, giving the average contribution of one individual. This allows fair comparison between countries of very different sizes: a large country may have big total emissions but low emissions per person. It is therefore a key measure in debates about who bears responsibility for climate action.",
+      "takeaway": "A per capita carbon footprint divides a population's emissions by the number of people, giving the average contribution of one individual."
+    },
+    "source": {
+      "label": "scied.ucar.edu",
+      "url": "https://scied.ucar.edu/learning-zone/climate-solutions/carbon-footprint#:~:text=A%20carbon%20footprint%20is%20the,due%20to%20your%20individual%20activities"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0185",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is green finance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Funding supporting sustainable environmental outcomes"
+      },
+      {
+        "id": "b",
+        "text": "Investments prioritizing fossil fuels"
+      },
+      {
+        "id": "c",
+        "text": "Printing money on recycled paper"
+      },
+      {
+        "id": "d",
+        "text": "Tax imposed on eco-friendly products"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Green finance refers to loans, bonds, investments and other funding directed at projects with environmental benefits, such as renewable energy, clean transport or climate adaptation. Its purpose is to shift money away from polluting activities towards a sustainable economy. Investments that prioritise fossil fuels are the opposite of green finance.",
+      "takeaway": "Green finance refers to loans, bonds, investments and other funding directed at projects with environmental benefits, such as renewable energy, clean transport or climate adaptation."
+    },
+    "source": {
+      "label": "Shi, Y., Zhu, Q., & Khan, M. A. (2024). The efficacy of green finance for environmental sustainability: Does control of corruption makes a difference?. Borsa Istanbul Review",
+      "url": "https://doi.org/10.1016/j.bir.2024.07.002"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0506",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Which country has emitted the most CO2 in total since the industrial revolution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "India"
+      },
+      {
+        "id": "b",
+        "text": "Australia"
+      },
+      {
+        "id": "c",
+        "text": "Brazil"
+      },
+      {
+        "id": "d",
+        "text": "The United States"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Our World in Data shows the United States has emitted more CO2 than any other country, around a quarter of all historical emissions since 1751, with the EU-28 second at about a fifth. China's cumulative total is roughly half that of the US, despite being the largest annual emitter today.",
+      "takeaway": "Our World in Data shows the United States has emitted more CO2 than any other country, around a quarter of all historical emissions since 1751, with the EU-28 second at about a fifth."
+    },
+    "source": {
+      "label": "ourworldindata.org",
+      "url": "https://ourworldindata.org/contributed-most-global-co2"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0508",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Past emissions no longer matter because CO2 disappears from the atmosphere within a few years.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "This is a myth. Carbon dioxide can stay in the atmosphere for centuries, so emissions released decades ago by early industrialisers still contribute to warming today. That is why historical contributions are central to debates about fair responsibility.",
+      "takeaway": "Carbon dioxide can stay in the atmosphere for centuries, so emissions released decades ago by early industrialisers still contribute to warming today."
+    },
+    "source": {
+      "label": "ourworldindata.org",
+      "url": "https://ourworldindata.org/co2-emissions-metrics"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0511",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Why are emissions per person often seen as a fairer way to compare countries than total national emissions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They take population size into account"
+      },
+      {
+        "id": "b",
+        "text": "They ignore fossil fuels"
+      },
+      {
+        "id": "c",
+        "text": "They only count emissions from cars"
+      },
+      {
+        "id": "d",
+        "text": "They are easier to hide"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Total national emissions do not account for population size: a country with more people would be expected to emit more. Per capita emissions divide emissions by population, showing the average contribution of each person, which is why they are widely used in fairness debates.",
+      "takeaway": "Total national emissions do not account for population size: a country with more people would be expected to emit more."
+    },
+    "source": {
+      "label": "ourworldindata.org",
+      "url": "https://ourworldindata.org/co2-emissions-metrics"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0517",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "In households without water on the premises, who is usually responsible for collecting water?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Boys under 15"
+      },
+      {
+        "id": "b",
+        "text": "Adult men"
+      },
+      {
+        "id": "c",
+        "text": "Women and girls"
+      },
+      {
+        "id": "d",
+        "text": "Paid workers"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "A UNICEF-WHO report found that women and girls are primarily responsible for water collection in 7 out of 10 households without water supplies on the premises. As droughts and water stress worsen, this burden grows, costing time for education, work and rest.",
+      "takeaway": "A UNICEF-WHO report found that women and girls are primarily responsible for water collection in 7 out of 10 households without water supplies on the premises."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news/item/06-07-2023-women-and-girls-bear-brunt-of-water-and-sanitation-crisis---new-unicef-who-report"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0519",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "UNICEF describes the climate crisis as, above all, what kind of crisis?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A child rights crisis"
+      },
+      {
+        "id": "b",
+        "text": "A crisis for tourism"
+      },
+      {
+        "id": "c",
+        "text": "A purely economic crisis"
+      },
+      {
+        "id": "d",
+        "text": "A crisis only for wealthy countries"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "UNICEF's Children's Climate Risk Index report is titled 'The climate crisis is a child rights crisis' and finds that around one billion children are at extremely high risk from climate impacts. Children are more vulnerable and will live longest with the consequences.",
+      "takeaway": "UNICEF's Children's Climate Risk Index report is titled 'The climate crisis is a child rights crisis' and finds that around one billion children are at extremely high risk from climate impacts."
+    },
+    "source": {
+      "label": "unicef.org",
+      "url": "https://www.unicef.org/reports/climate-crisis-child-rights-crisis"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0520",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Why are young children especially vulnerable during heatwaves?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They have thicker skin"
+      },
+      {
+        "id": "b",
+        "text": "Their bodies are less able to regulate temperature"
+      },
+      {
+        "id": "c",
+        "text": "They never go outdoors"
+      },
+      {
+        "id": "d",
+        "text": "They drink too much water"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "UNICEF explains that infants and young children cannot regulate their body temperature as well as adults, sweat less per kilogram and heat up faster. They are also less likely to rehydrate while playing, which increases the danger in extreme heat.",
+      "takeaway": "UNICEF explains that infants and young children cannot regulate their body temperature as well as adults, sweat less per kilogram and heat up faster."
+    },
+    "source": {
+      "label": "unicef.org",
+      "url": "https://www.unicef.org/stories/heat-waves-impact-children"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0521",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Children are affected by air pollution in the same way as adults.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "This is a myth. UNICEF reports that children are more likely to suffer from air pollution than adults because they breathe faster, take in more air relative to their body weight and their bodies are still developing. Climate change and air pollution share many causes, such as burning fossil fuels.",
+      "takeaway": "UNICEF reports that children are more likely to suffer from air pollution than adults because they breathe faster, take in more air relative to their body weight and their bodies are still developing."
+    },
+    "source": {
+      "label": "unicef.org",
+      "url": "https://www.unicef.org/reports/climate-changed-child"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0522",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Which of these groups does WHO advise checking on regularly during a heatwave?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Teenagers at school"
+      },
+      {
+        "id": "b",
+        "text": "Tourists at the beach"
+      },
+      {
+        "id": "c",
+        "text": "Office workers with air conditioning"
+      },
+      {
+        "id": "d",
+        "text": "People over 65 living alone"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "WHO advises regularly checking on people over 65, especially those with heart, lung or kidney conditions, a disability, or who live alone. Heat-related deaths among people over 65 increased by around 85% between 2000-2004 and 2017-2021.",
+      "takeaway": "WHO advises regularly checking on people over 65, especially those with heart, lung or kidney conditions, a disability, or who live alone."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0530",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "The UN climate convention says the climate system should be protected for the benefit of whom?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Present and future generations of humankind"
+      },
+      {
+        "id": "b",
+        "text": "Only current voters"
+      },
+      {
+        "id": "c",
+        "text": "Only industrialised countries"
+      },
+      {
+        "id": "d",
+        "text": "Only coastal cities"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Article 3 of the UNFCCC states that Parties should protect the climate system for the benefit of present and future generations of humankind, on the basis of equity. This is the legal root of intergenerational equity in climate policy.",
+      "takeaway": "Article 3 of the UNFCCC states that Parties should protect the climate system for the benefit of present and future generations of humankind, on the basis of equity."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/resource/docs/convkp/conveng.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0532",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Young people are only victims of climate change and have no role in climate action.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "This is a myth. The UN stresses that young people are not only victims of climate change but also valuable contributors, agents of change, entrepreneurs and innovators. Youth mobilisation worldwide has helped hold decision-makers accountable.",
+      "takeaway": "The UN stresses that young people are not only victims of climate change but also valuable contributors, agents of change, entrepreneurs and innovators."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/climatechange/youth-in-action"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0535",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "When floods, storms or droughts force people to leave their homes, where do most of them go?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To another continent"
+      },
+      {
+        "id": "b",
+        "text": "To a refugee camp abroad"
+      },
+      {
+        "id": "c",
+        "text": "To the nearest wealthy country"
+      },
+      {
+        "id": "d",
+        "text": "Somewhere else within their own country"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Most climate-related displacement happens inside national borders, not across them. People usually stay as close to home as they can, and those hit hardest often lack the means to travel far.",
+      "takeaway": "Most climate-related displacement happens inside national borders, not across them."
+    },
+    "source": {
+      "label": "europarl.europa.eu",
+      "url": "https://www.europarl.europa.eu/thinktank/en/document/EPRS_BRI(2021)698753"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0536",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? People who cross a border because of climate impacts automatically qualify as refugees under international refugee law.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The 1951 Refugee Convention protects people persecuted for reasons such as race, religion or political opinion; climate change is not one of these grounds. So 'climate refugee' is a common expression, but it has no legal status.",
+      "takeaway": "The 1951 Refugee Convention protects people persecuted for reasons such as race, religion or political opinion; climate change is not one of these grounds."
+    },
+    "source": {
+      "label": "europarl.europa.eu",
+      "url": "https://www.europarl.europa.eu/thinktank/en/document/EPRS_BRI(2021)698753"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0538",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What does a 'just transition' mean in climate policy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Moving to a climate-neutral economy in a fair way, supporting the workers and regions most affected"
+      },
+      {
+        "id": "b",
+        "text": "Switching to clean energy as fast as possible, whatever the social cost"
+      },
+      {
+        "id": "c",
+        "text": "Letting courts rather than governments decide climate policy"
+      },
+      {
+        "id": "d",
+        "text": "Delaying climate action until every job is guaranteed"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "A just transition means that the shift away from fossil fuels leaves no one behind. It focuses support on workers, communities and regions that depend on carbon-intensive industries, for example through reskilling and new jobs.",
+      "takeaway": "A just transition means that the shift away from fossil fuels leaves no one behind."
+    },
+    "source": {
+      "label": "commission.europa.eu",
+      "url": "https://commission.europa.eu/strategy-and-policy/priorities-2019-2024/european-green-deal/finance-and-green-deal/just-transition-mechanism_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0539",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "The EU Just Transition Fund mainly supports which territories?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Capital cities with the most tourists"
+      },
+      {
+        "id": "b",
+        "text": "Regions with the highest renewable energy output"
+      },
+      {
+        "id": "c",
+        "text": "Regions most affected by the shift away from fossil fuels"
+      },
+      {
+        "id": "d",
+        "text": "Countries outside the European Union"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The Just Transition Fund targets the territories most affected by the transition towards climate neutrality, such as coal-mining regions. Its aim is to prevent regional inequalities from growing as the economy changes.",
+      "takeaway": "The Just Transition Fund targets the territories most affected by the transition towards climate neutrality, such as coal-mining regions."
+    },
+    "source": {
+      "label": "ec.europa.eu",
+      "url": "https://ec.europa.eu/regional_policy/funding/just-transition-fund_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0545",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Which of these is an example of a 'non-economic loss' caused by climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A road washed away by a flood"
+      },
+      {
+        "id": "b",
+        "text": "Lost income from a failed harvest"
+      },
+      {
+        "id": "c",
+        "text": "Loss of cultural heritage or ancestral territory"
+      },
+      {
+        "id": "d",
+        "text": "A warehouse damaged by a storm"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Non-economic losses are harms that cannot easily be given a price, such as loss of territory, cultural heritage, Indigenous knowledge or a community's identity. They are addressed under the UN Warsaw International Mechanism for Loss and Damage.",
+      "takeaway": "Non-economic losses are harms that cannot easily be given a price, such as loss of territory, cultural heritage, Indigenous knowledge or a community's identity."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/WIM_TEASER_1.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0546",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Which group of countries has long demanded international funding for climate loss and damage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Arctic nations"
+      },
+      {
+        "id": "b",
+        "text": "Small island developing states"
+      },
+      {
+        "id": "c",
+        "text": "Major oil-exporting countries"
+      },
+      {
+        "id": "d",
+        "text": "Landlocked European countries"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Small island developing states are among the most exposed to storms and sea-level rise and have repeatedly called for a financing facility for loss and damage. Their disasters also push up debt, weakening their capacity to recover from the next one.",
+      "takeaway": "Small island developing states are among the most exposed to storms and sea-level rise and have repeatedly called for a financing facility for loss and damage."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/ohrlls/news/loss-and-damage-major-demand-island-nations-cop26"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0548",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is meant by 'locally led adaptation'?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Communities themselves shape and drive the responses to climate risks"
+      },
+      {
+        "id": "b",
+        "text": "Adaptation designed entirely by foreign consultants"
+      },
+      {
+        "id": "c",
+        "text": "Adaptation carried out only in big cities"
+      },
+      {
+        "id": "d",
+        "text": "Adaptation funded exclusively by local taxes"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Locally led adaptation puts communities in charge of deciding and implementing solutions, drawing on their lived experience and local knowledge. Such solutions tend to be better fitted to local needs and more lasting.",
+      "takeaway": "Locally led adaptation puts communities in charge of deciding and implementing solutions, drawing on their lived experience and local knowledge."
+    },
+    "source": {
+      "label": "climatepromise.undp.org",
+      "url": "https://climatepromise.undp.org/news-and-stories/how-locally-led-adaptation-shaping-climate-resilient-future"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0552",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "How is Arctic warming harming the reindeer herds of the Sámi people?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reindeer are migrating into cities"
+      },
+      {
+        "id": "b",
+        "text": "Lichen has become poisonous"
+      },
+      {
+        "id": "c",
+        "text": "Reindeer overheat and stop eating in summer"
+      },
+      {
+        "id": "d",
+        "text": "Ice layers forming on the snow stop reindeer from digging for food"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Rapid freeze-thaw cycles create hard ice layers over the ground, so reindeer cannot reach the lichen beneath. Sámi herders, whose language has hundreds of words for snow, hold detailed knowledge that helps track these changes.",
+      "takeaway": "Rapid freeze-thaw cycles create hard ice layers over the ground, so reindeer cannot reach the lichen beneath."
+    },
+    "source": {
+      "label": "courier.unesco.org",
+      "url": "https://courier.unesco.org/en/articles/sami-people-indispensable-guardians-climate-change"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0555",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "How are the members of a climate citizens' assembly usually chosen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Elected by political parties"
+      },
+      {
+        "id": "b",
+        "text": "Nominated by climate scientists"
+      },
+      {
+        "id": "c",
+        "text": "Randomly selected so that they reflect the diversity of society"
+      },
+      {
+        "id": "d",
+        "text": "Recruited only from environmental NGOs"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Citizens' assemblies and panels use random selection with representativeness criteria such as age, gender, region and background. This lets ordinary people, not only experts or politicians, deliberate on climate policy.",
+      "takeaway": "Citizens' assemblies and panels use random selection with representativeness criteria such as age, gender, region and background."
+    },
+    "source": {
+      "label": "cop-demos.jrc.ec.europa.eu",
+      "url": "https://cop-demos.jrc.ec.europa.eu/blog/new-generation-citizens-panels"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0556",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is the European Climate Pact?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An EU initiative inviting people and organisations to take climate action in their communities"
+      },
+      {
+        "id": "b",
+        "text": "A trade treaty between the EU and China"
+      },
+      {
+        "id": "c",
+        "text": "A tax on carbon-intensive imports"
+      },
+      {
+        "id": "d",
+        "text": "A European weather satellite programme"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Launched under the European Green Deal, the Climate Pact is a movement of people taking action for a cleaner, more resilient Europe. Anyone can join, from beginners to those already driving change in their community or organisation.",
+      "takeaway": "Launched under the European Green Deal, the Climate Pact is a movement of people taking action for a cleaner, more resilient Europe."
+    },
+    "source": {
+      "label": "climate-pact.europa.eu",
+      "url": "https://climate-pact.europa.eu/index_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0562",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the UN, roughly how many people worldwide live in slums or informal settlements without basic services?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 1 million"
+      },
+      {
+        "id": "b",
+        "text": "About 10 million"
+      },
+      {
+        "id": "c",
+        "text": "About 100 million"
+      },
+      {
+        "id": "d",
+        "text": "More than 1 billion"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The UN estimates that over a billion people live in slums or informal settlements lacking basic services. These neighbourhoods are often the most exposed to floods and heat, while their residents contribute least to emissions.",
+      "takeaway": "The UN estimates that over a billion people live in slums or informal settlements lacking basic services."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/sustainabledevelopment/cities/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0565",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "In 2010 the UN General Assembly declared that access to clean drinking water and sanitation is a...",
+    "options": [
+      {
+        "id": "a",
+        "text": "privilege reserved for wealthy countries"
+      },
+      {
+        "id": "b",
+        "text": "human right"
+      },
+      {
+        "id": "c",
+        "text": "commercial product like any other"
+      },
+      {
+        "id": "d",
+        "text": "matter for military planning"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The General Assembly recognised safe drinking water and sanitation as a human right essential to life and to all other rights. This matters for climate justice because droughts and floods hit water access hardest in poorer communities.",
+      "takeaway": "The General Assembly recognised safe drinking water and sanitation as a human right essential to life and to all other rights."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2010/07/346122-general-assembly-declares-access-clean-water-and-sanitation-human-right"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0566",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Why do food price rises after climate shocks hit poor households hardest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Because they eat far more than other households"
+      },
+      {
+        "id": "b",
+        "text": "Because they live closer to farms"
+      },
+      {
+        "id": "c",
+        "text": "Because they spend a large share of their income on food"
+      },
+      {
+        "id": "d",
+        "text": "Because they pay higher food taxes"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Poor households spend a large part of their total consumption on food, so even a small price increase can push them into deeper poverty. Many also work in agriculture, so a bad harvest cuts their income at the same time.",
+      "takeaway": "Poor households spend a large part of their total consumption on food, so even a small price increase can push them into deeper poverty."
+    },
+    "source": {
+      "label": "blogs.worldbank.org",
+      "url": "https://blogs.worldbank.org/en/latinamerica/climate-change-and-poverty-perfect-storm"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0014",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "About 7 million people a year die from:",
+    "options": [
+      {
+        "id": "a",
+        "text": "Outdoor pollution (e.g. machines, factories, etc.)"
+      },
+      {
+        "id": "b",
+        "text": "Outdoor pollution and indoor pollution"
+      },
+      {
+        "id": "c",
+        "text": "Indoor pollution (e.g. household air pollution"
+      },
+      {
+        "id": "d",
+        "text": "Floods"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The World Health Organization estimates that the combined effects of outdoor (ambient) air pollution and indoor (household) air pollution cause about 7 million premature deaths every year. Neither source alone reaches that figure: outdoor pollution from traffic and industry and indoor smoke from cooking with solid fuels each account for millions of deaths. Burning fossil fuels drives both air pollution and climate change, so cleaner energy protects health and the climate at the same time.",
+      "takeaway": "The World Health Organization estimates that the combined effects of outdoor (ambient) air pollution and indoor (household) air pollution cause about 7 million premature deaths every year."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/health-topics/air-pollution#:~:text=The%20combined%20effects%20of%20ambient,7%20million%20premature%20deaths%20annually"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0569",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "At the 2009 Copenhagen summit, developed countries pledged to jointly mobilise how much climate finance per year for developing countries by 2020?",
+    "options": [
+      {
+        "id": "a",
+        "text": "USD 10 billion"
+      },
+      {
+        "id": "b",
+        "text": "USD 100 billion"
+      },
+      {
+        "id": "c",
+        "text": "USD 50 billion"
+      },
+      {
+        "id": "d",
+        "text": "USD 500 billion"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The USD 100 billion a year goal was made in Copenhagen in 2009 and formalised in Cancun in 2010. It was meant to come from many sources: public and private, bilateral and multilateral.",
+      "takeaway": "The USD 100 billion a year goal was made in Copenhagen in 2009 and formalised in Cancun in 2010."
+    },
+    "source": {
+      "label": "unstats.un.org",
+      "url": "https://unstats.un.org/sdgs/tierIII-indicators/files/13.a.1_Background.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0570",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "At COP29 in Baku (2024), what annual climate finance goal for developing countries by 2035 did developed countries agree to lead on?",
+    "options": [
+      {
+        "id": "a",
+        "text": "USD 100 billion"
+      },
+      {
+        "id": "b",
+        "text": "USD 600 billion"
+      },
+      {
+        "id": "c",
+        "text": "At least USD 300 billion"
+      },
+      {
+        "id": "d",
+        "text": "USD 1.3 trillion"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The new collective quantified goal triples the old USD 100 billion target. USD 1.3 trillion is a wider ambition, not the developed-country goal itself.",
+      "takeaway": "The new collective quantified goal triples the old USD 100 billion target."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2024/11/1157416"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0571",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "COP29 also set an ambition of USD 1.3 trillion a year in climate finance by 2035. Where should this money come from?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Developed-country governments only"
+      },
+      {
+        "id": "b",
+        "text": "Multilateral development banks only"
+      },
+      {
+        "id": "c",
+        "text": "Developing-country budgets only"
+      },
+      {
+        "id": "d",
+        "text": "All public and private sources"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The USD 1.3 trillion figure is a broad ambition covering finance from all actors, public and private. The narrower USD 300 billion goal is the one developed countries lead on.",
+      "takeaway": "The USD 1.3 trillion figure is a broad ambition covering finance from all actors, public and private."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2024/11/1157416"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0572",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The 2021 Glasgow Climate Pact urged developed countries to do what with adaptation finance by 2025, compared with 2019 levels?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At least double it"
+      },
+      {
+        "id": "b",
+        "text": "Raise it by 10 per cent"
+      },
+      {
+        "id": "c",
+        "text": "Increase it tenfold"
+      },
+      {
+        "id": "d",
+        "text": "Keep it unchanged"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Parties called for at least doubling adaptation finance to developing countries by 2025 from 2019 levels. Adaptation has historically received far less funding than mitigation.",
+      "takeaway": "Parties called for at least doubling adaptation finance to developing countries by 2025 from 2019 levels."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/Doubling%20Adaptation%20Finance_Efforts%20to%20Respond%20to%20the%20Call%20of%20the%20Glasgow%20Climate%20Pact.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0574",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Under the Paris Agreement's Article 6.4 carbon market mechanism, what share of issued credits is transferred to the Adaptation Fund?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2 per cent"
+      },
+      {
+        "id": "b",
+        "text": "10 per cent"
+      },
+      {
+        "id": "c",
+        "text": "5 per cent"
+      },
+      {
+        "id": "d",
+        "text": "15 per cent"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Rules agreed at COP26 require a first transfer of 5 per cent of issued credits to the Adaptation Fund. This is more than double the 2 per cent levy under the older Clean Development Mechanism.",
+      "takeaway": "Rules agreed at COP26 require a first transfer of 5 per cent of issued credits to the Adaptation Fund."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/process-and-meetings/the-paris-agreement/the-glasgow-climate-pact/cop26-outcomes-finance-for-climate-adaptation"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0575",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The 2001 UN climate work programme created National Adaptation Programmes of Action (NAPAs) for which group of countries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Small island developing states"
+      },
+      {
+        "id": "b",
+        "text": "All OECD countries"
+      },
+      {
+        "id": "c",
+        "text": "Landlocked developing countries"
+      },
+      {
+        "id": "d",
+        "text": "Least developed countries"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "NAPAs let least developed countries identify urgent adaptation needs. They can then seek funding from the Least Developed Countries Fund, managed by the Global Environment Facility.",
+      "takeaway": "NAPAs let least developed countries identify urgent adaptation needs."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/topics/resilience/workstreams/national-adaptation-programmes-of-action/background-information"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0576",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In the 1992 UN climate convention, the Annex II Parties expected to provide financial resources to developing countries are which countries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "OECD members among the industrialised countries"
+      },
+      {
+        "id": "b",
+        "text": "All countries with above-average emissions"
+      },
+      {
+        "id": "c",
+        "text": "All members of the G20"
+      },
+      {
+        "id": "d",
+        "text": "Only the European Union members"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Annex II consists of the OECD members of Annex I, excluding economies in transition. They must provide new and additional finance and help vulnerable developing countries meet adaptation costs.",
+      "takeaway": "Annex II consists of the OECD members of Annex I, excluding economies in transition."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/convention_text_with_annexes_english_for_posting.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0579",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "As of 2024, emerging and developing economies outside China hold two-thirds of world population but attract about what share of clean energy investment?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 40 per cent"
+      },
+      {
+        "id": "b",
+        "text": "About 30 per cent"
+      },
+      {
+        "id": "c",
+        "text": "About 5 per cent"
+      },
+      {
+        "id": "d",
+        "text": "About 15 per cent"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The IEA finds this share stuck at around 15 per cent, partly because high capital costs hold back projects. It shows the unequal geography of the energy transition.",
+      "takeaway": "The IEA finds this share stuck at around 15 per cent, partly because high capital costs hold back projects."
+    },
+    "source": {
+      "label": "iea.org",
+      "url": "https://www.iea.org/reports/world-energy-investment-2024/overview-and-key-findings"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0580",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In which year was the Warsaw International Mechanism for Loss and Damage established at COP19?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2013"
+      },
+      {
+        "id": "b",
+        "text": "2009"
+      },
+      {
+        "id": "c",
+        "text": "2015"
+      },
+      {
+        "id": "d",
+        "text": "2022"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The Warsaw International Mechanism was created in 2013 as the main UN climate process vehicle for loss and damage. The funding arrangements came much later, in 2022-2023.",
+      "takeaway": "The Warsaw International Mechanism was created in 2013 as the main UN climate process vehicle for loss and damage."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/WIM_Explainer_final.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0581",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Which institution was chosen to host the Fund for responding to Loss and Damage on an interim basis?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Green Climate Fund board"
+      },
+      {
+        "id": "b",
+        "text": "The World Bank, as a financial intermediary fund"
+      },
+      {
+        "id": "c",
+        "text": "The UN Development Programme"
+      },
+      {
+        "id": "d",
+        "text": "The Global Environment Facility"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The World Bank hosts the fund, its secretariat and trustee services for an interim period of four years. The fund is meant to help particularly vulnerable developing countries.",
+      "takeaway": "The World Bank hosts the fund, its secretariat and trustee services for an interim period of four years."
+    },
+    "source": {
+      "label": "worldbank.org",
+      "url": "https://www.worldbank.org/en/programs/funding-for-loss-and-damage/about"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0583",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "According to the IPCC, roughly how much net CO2 did humans emit between 1850 and 2019?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 2,400 GtCO2"
+      },
+      {
+        "id": "b",
+        "text": "About 800 GtCO2"
+      },
+      {
+        "id": "c",
+        "text": "About 1,200 GtCO2"
+      },
+      {
+        "id": "d",
+        "text": "About 4,800 GtCO2"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The IPCC estimates 2,400 gigatonnes of CO2 (plus or minus 240) were emitted over this period. This cumulative total drives debates about responsibility for warming.",
+      "takeaway": "The IPCC estimates 2,400 gigatonnes of CO2 (plus or minus 240) were emitted over this period."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SPM.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0584",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "According to the IPCC, what share of all net CO2 emitted from 1850 to 2019 occurred between 1990 and 2019?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 10 per cent"
+      },
+      {
+        "id": "b",
+        "text": "About 42 per cent"
+      },
+      {
+        "id": "c",
+        "text": "About 25 per cent"
+      },
+      {
+        "id": "d",
+        "text": "About 70 per cent"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "More than half (58 per cent) was emitted between 1850 and 1989, and about 42 per cent since 1990. A large share therefore came after climate change was well known.",
+      "takeaway": "More than half (58 per cent) was emitted between 1850 and 1989, and about 42 per cent since 1990."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SPM.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0585",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Which principle, found in Principle 16 of the 1992 Rio Declaration, underpins arguments that major emitters should bear more climate costs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The precautionary approach"
+      },
+      {
+        "id": "b",
+        "text": "The subsidiarity principle"
+      },
+      {
+        "id": "c",
+        "text": "The polluter pays principle"
+      },
+      {
+        "id": "d",
+        "text": "The proportionality principle"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Principle 16 says the polluter should, in principle, bear the cost of pollution. The precautionary approach is a different principle (Principle 15), about acting despite scientific uncertainty.",
+      "takeaway": "Principle 16 says the polluter should, in principle, bear the cost of pollution."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/esa/documents/ga/conf151/aconf15126-1annex1.htm"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0586",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The Paris Agreement's preamble notes the importance 'for some' of which concept when taking action on climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Climate justice"
+      },
+      {
+        "id": "b",
+        "text": "Carbon neutrality"
+      },
+      {
+        "id": "c",
+        "text": "Energy sovereignty"
+      },
+      {
+        "id": "d",
+        "text": "Planetary boundaries"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The preamble includes the phrase 'the importance for some of the concept of climate justice'. It is one of the few places where the concept appears in a UN climate treaty text.",
+      "takeaway": "The preamble includes the phrase 'the importance for some of the concept of climate justice'."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/files/home/application/pdf/paris_agreement.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0587",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In IPCC reports, which dimension of climate justice concerns how burdens and benefits are shared among individuals, nations and generations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Procedural justice"
+      },
+      {
+        "id": "b",
+        "text": "Distributive justice"
+      },
+      {
+        "id": "c",
+        "text": "Recognitional justice"
+      },
+      {
+        "id": "d",
+        "text": "Restorative justice"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Distributive justice concerns allocation of burdens and benefits. Procedural justice concerns who decides and participates, and recognitional justice concerns respect for diverse cultures and perspectives.",
+      "takeaway": "Distributive justice concerns allocation of burdens and benefits."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/chapter-1/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0588",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In 2019, IPCC found least developed countries emitted about 1.7 tCO2-eq per person. What was the global average per person?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 3.4 tCO2-eq"
+      },
+      {
+        "id": "b",
+        "text": "About 10.5 tCO2-eq"
+      },
+      {
+        "id": "c",
+        "text": "About 6.9 tCO2-eq"
+      },
+      {
+        "id": "d",
+        "text": "About 14.2 tCO2-eq"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The global average of roughly 6.9 tCO2-eq per person was about four times the least developed countries' average. Per person figures show how unequal contributions are.",
+      "takeaway": "The global average of roughly 6.9 tCO2-eq per person was about four times the least developed countries' average."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SPM.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0590",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What does consumption-based CO2 accounting do that territorial accounting does not?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Assigns emissions embedded in traded goods to the country consuming them"
+      },
+      {
+        "id": "b",
+        "text": "Counts only emissions from land use"
+      },
+      {
+        "id": "c",
+        "text": "Measures emissions per unit of GDP"
+      },
+      {
+        "id": "d",
+        "text": "Counts only household emissions"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Territorial accounting counts CO2 where it is emitted. Consumption-based accounting adds emissions embedded in imports and subtracts those in exports, shifting responsibility to consuming countries.",
+      "takeaway": "Territorial accounting counts CO2 where it is emitted."
+    },
+    "source": {
+      "label": "ourworldindata.org",
+      "url": "https://ourworldindata.org/consumption-based-co2"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0593",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Why did the European Court of Human Rights declare the Duarte Agostinho youth climate case inadmissible in 2024?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Climate change does not affect Convention rights"
+      },
+      {
+        "id": "b",
+        "text": "The applicants were too young to sue"
+      },
+      {
+        "id": "c",
+        "text": "Courts cannot hear cases about climate policy"
+      },
+      {
+        "id": "d",
+        "text": "No jurisdiction over 32 other States, and Portuguese remedies were not exhausted"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The Court found no extraterritorial jurisdiction over the other respondent States. The applicants also had not used Portuguese courts first.",
+      "takeaway": "The Court found no extraterritorial jurisdiction over the other respondent States."
+    },
+    "source": {
+      "label": "echr.coe.int",
+      "url": "https://www.echr.coe.int/w/grand-chamber-rulings-in-the-climate-change-cases"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0595",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In July 2022 the UN General Assembly recognised a right to a clean, healthy and sustainable environment. How many states voted against?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Eight"
+      },
+      {
+        "id": "b",
+        "text": "None"
+      },
+      {
+        "id": "c",
+        "text": "Twenty-three"
+      },
+      {
+        "id": "d",
+        "text": "Forty"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The vote was 161 in favour, none against and 8 abstentions. The resolution links the right to existing international law.",
+      "takeaway": "The vote was 161 in favour, none against and 8 abstentions."
+    },
+    "source": {
+      "label": "press.un.org",
+      "url": "https://press.un.org/en/2022/ga12437.doc.htm"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0601",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "At COP28 in 2023, which new UNFCCC process was created to discuss just transition pathways, including workforce aspects?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The UAE just transition work programme"
+      },
+      {
+        "id": "b",
+        "text": "The Glasgow Dialogue"
+      },
+      {
+        "id": "c",
+        "text": "The Katowice Committee of Experts"
+      },
+      {
+        "id": "d",
+        "text": "The Santiago network"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The work programme covers pathways, workforce, decent work, and international cooperation. It informs the global stocktake and includes an annual high-level round table.",
+      "takeaway": "The work programme covers pathways, workforce, decent work, and international cooperation."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/topics/just-transition/united-arab-emirates-just-transition-work-programme"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0602",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Besides the Just Transition Fund and the InvestEU scheme, what is the third pillar of the EU Just Transition Mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Social Climate Fund"
+      },
+      {
+        "id": "b",
+        "text": "The Public Sector Loan Facility with the EIB"
+      },
+      {
+        "id": "c",
+        "text": "The Modernisation Fund"
+      },
+      {
+        "id": "d",
+        "text": "The Innovation Fund"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The facility combines EIB loans of up to EUR 10 billion with EU budget grants. It supports regions most affected by the shift away from fossil fuels.",
+      "takeaway": "The facility combines EIB loans of up to EUR 10 billion with EU budget grants."
+    },
+    "source": {
+      "label": "eib.org",
+      "url": "https://www.eib.org/en/press/all/2022-346-just-transition-eib-to-provide-up-to-eur10-billion-in-support-of-regions-most-affected-by-the-shift-away-from-fossil-fuels"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0610",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "A World Bank-led study found that about what share of people exposed to 1-in-100-year floods live in low- and middle-income countries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 54%"
+      },
+      {
+        "id": "b",
+        "text": "About 67%"
+      },
+      {
+        "id": "c",
+        "text": "About 76%"
+      },
+      {
+        "id": "d",
+        "text": "About 89%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The study found 1.81 billion people, around 23% of the world's population, directly exposed to such floods. 1.61 billion of them (89%) live in low- and middle-income countries.",
+      "takeaway": "The study found 1.81 billion people, around 23% of the world's population, directly exposed to such floods."
+    },
+    "source": {
+      "label": "blogs.worldbank.org",
+      "url": "https://blogs.worldbank.org/en/climatechange/flood-risk-already-affects-181-billion-people-climate-change-and-unplanned"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0614",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The UNFCCC Gender Action Plan falls under which work programme, first launched at COP20 in 2014?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Nairobi Work Programme"
+      },
+      {
+        "id": "b",
+        "text": "The Warsaw International Mechanism"
+      },
+      {
+        "id": "c",
+        "text": "The Katowice Committee of Experts"
+      },
+      {
+        "id": "d",
+        "text": "The Lima Work Programme on Gender"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The Lima Work Programme on Gender promotes gender balance and gender-responsive climate policy, and its Gender Action Plan guides the work. The Nairobi Work Programme, a tempting distractor, deals with adaptation knowledge.",
+      "takeaway": "The Lima Work Programme on Gender promotes gender balance and gender-responsive climate policy, and its Gender Action Plan guides the work."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/topics/gender/workstreams/the-enhanced-lima-work-programme-on-gender"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0618",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "According to WHO, heat-related deaths among people over 65 rose by about how much between 2000-2004 and 2017-2021?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 15%"
+      },
+      {
+        "id": "b",
+        "text": "About 40%"
+      },
+      {
+        "id": "c",
+        "text": "About 150%"
+      },
+      {
+        "id": "d",
+        "text": "About 85%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Older people are especially vulnerable to heat, and ageing populations plus warming temperatures raise the toll. Heat-health action plans and checks on isolated people can help protect them.",
+      "takeaway": "Older people are especially vulnerable to heat, and ageing populations plus warming temperatures raise the toll."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0621",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "WHO estimates direct damage costs to health from climate change at what level per year by 2030?",
+    "options": [
+      {
+        "id": "a",
+        "text": "US$2-4 billion"
+      },
+      {
+        "id": "b",
+        "text": "US$200-400 million"
+      },
+      {
+        "id": "c",
+        "text": "US$20-40 billion"
+      },
+      {
+        "id": "d",
+        "text": "US$200-400 billion"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "WHO's estimate of US$2-4 billion a year excludes costs in sectors such as agriculture, water and sanitation. Areas with weak health infrastructure will be least able to cope without help.",
+      "takeaway": "WHO's estimate of US$2-4 billion a year excludes costs in sectors such as agriculture, water and sanitation."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0622",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "According to WHO, roughly how many people already live in areas highly susceptible to climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "360 million"
+      },
+      {
+        "id": "b",
+        "text": "1.2 billion"
+      },
+      {
+        "id": "c",
+        "text": "6.2 billion"
+      },
+      {
+        "id": "d",
+        "text": "3.6 billion"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "WHO says about 3.6 billion people live in highly susceptible areas. Between 2030 and 2050, climate change is expected to cause substantial additional deaths even under favourable scenarios.",
+      "takeaway": "WHO says about 3.6 billion people live in highly susceptible areas."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0623",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Of about 489,000 heat-related deaths per year in 2000-2019, which region accounted for the largest share, according to WHO?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Europe"
+      },
+      {
+        "id": "b",
+        "text": "Asia"
+      },
+      {
+        "id": "c",
+        "text": "Africa"
+      },
+      {
+        "id": "d",
+        "text": "The Americas"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "WHO attributes about 45% to Asia and 36% to Europe. Heat deaths are not just a tropical problem, and Europe is a major share.",
+      "takeaway": "WHO attributes about 45% to Asia and 36% to Europe."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0624",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "WHO estimates how many heat-related excess deaths occurred in Europe during summer 2022?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 6,200"
+      },
+      {
+        "id": "b",
+        "text": "About 16,500"
+      },
+      {
+        "id": "c",
+        "text": "About 61,700"
+      },
+      {
+        "id": "d",
+        "text": "About 161,000"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "An estimated 61,672 heat-related excess deaths occurred in Europe in summer 2022. Most heat deaths are preventable with early warning, heat-health action plans and support for vulnerable people.",
+      "takeaway": "An estimated 61,672 heat-related excess deaths occurred in Europe in summer 2022."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0625",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "A 2021 survey of 10,000 young people in ten countries found what share felt 'very' or 'extremely' worried about climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "59%"
+      },
+      {
+        "id": "b",
+        "text": "19%"
+      },
+      {
+        "id": "c",
+        "text": "39%"
+      },
+      {
+        "id": "d",
+        "text": "79%"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "More than 45% also said their feelings about climate change affected their daily life. Climate anxiety was linked to feeling let down by government responses.",
+      "takeaway": "More than 45% also said their feelings about climate change affected their daily life."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1016/S2542-5196(21)00278-3"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0626",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "WHO estimates household air pollution from polluting cooking fuels caused about how many deaths in 2021?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 290,000"
+      },
+      {
+        "id": "b",
+        "text": "About 1.2 million"
+      },
+      {
+        "id": "c",
+        "text": "About 7 million"
+      },
+      {
+        "id": "d",
+        "text": "About 2.9 million"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Women and children are most exposed to smoke from cooking with wood, charcoal or kerosene. About 2.1 billion people still lack access to clean cooking.",
+      "takeaway": "Women and children are most exposed to smoke from cooking with wood, charcoal or kerosene."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0629",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "According to the UN, roughly how many Indigenous people live in the world, across about 90 countries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 476 million"
+      },
+      {
+        "id": "b",
+        "text": "About 47 million"
+      },
+      {
+        "id": "c",
+        "text": "About 190 million"
+      },
+      {
+        "id": "d",
+        "text": "About 1.2 billion"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Indigenous peoples make up less than 6% of the world's population. They are often highly exposed to climate impacts because of close ties to land and resources.",
+      "takeaway": "Indigenous peoples make up less than 6% of the world's population."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/fight-racism/vulnerable-groups/indigenous-peoples"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0633",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In July 2022, the UN General Assembly recognised which new universal human right, by 161 votes to none?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The right to a clean, healthy and sustainable environment"
+      },
+      {
+        "id": "b",
+        "text": "The right to a stable climate system"
+      },
+      {
+        "id": "c",
+        "text": "The right to migrate for climate reasons"
+      },
+      {
+        "id": "d",
+        "text": "The right to free renewable energy"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Eight countries abstained and none voted against. The resolution is not legally binding but it strengthens arguments in climate cases and policy.",
+      "takeaway": "Eight countries abstained and none voted against."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2022/07/1123482"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0634",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Africa's Great Green Wall initiative aims by 2030 to restore how many hectares of degraded land?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10 million"
+      },
+      {
+        "id": "b",
+        "text": "50 million"
+      },
+      {
+        "id": "c",
+        "text": "500 million"
+      },
+      {
+        "id": "d",
+        "text": "100 million"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The initiative also aims to capture 250 million tonnes of carbon and create 10 million green jobs by 2030. It is led by African countries, with a strong focus on local communities in the Sahel.",
+      "takeaway": "The initiative also aims to capture 250 million tonnes of carbon and create 10 million green jobs by 2030."
+    },
+    "source": {
+      "label": "unccd.int",
+      "url": "https://www.unccd.int/our-work/ggwi"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0635",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The Global Goal on Adaptation in Article 7.1 of the Paris Agreement consists of which three elements?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cutting emissions, removing carbon and protecting forests"
+      },
+      {
+        "id": "b",
+        "text": "Enhancing adaptive capacity, strengthening resilience and reducing vulnerability"
+      },
+      {
+        "id": "c",
+        "text": "Funding losses, relocating people and insuring crops"
+      },
+      {
+        "id": "d",
+        "text": "Monitoring temperature, forecasting storms and building dykes"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Article 7.1 links the goal to sustainable development and the temperature goal. It is distinct from the mitigation goals set elsewhere in the agreement.",
+      "takeaway": "Article 7.1 links the goal to sustainable development and the temperature goal."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/parisagreement_publication.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0638",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "As of 2024, about what share of the EU population could not keep their home adequately warm, according to Eurostat?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 3%"
+      },
+      {
+        "id": "b",
+        "text": "About 19%"
+      },
+      {
+        "id": "c",
+        "text": "About 29%"
+      },
+      {
+        "id": "d",
+        "text": "About 9%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Eurostat reported 9.2% in 2024, down from 10.6% in 2023. Shares are much higher in some countries, such as Bulgaria and Greece at 19%.",
+      "takeaway": "Eurostat reported 9.2% in 2024, down from 10.6% in 2023."
+    },
+    "source": {
+      "label": "ec.europa.eu",
+      "url": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260202-2"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0639",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "According to the 2025 Tracking SDG7 report, roughly what share of people without electricity live in Sub-Saharan Africa?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 45%"
+      },
+      {
+        "id": "b",
+        "text": "About 85%"
+      },
+      {
+        "id": "c",
+        "text": "About 60%"
+      },
+      {
+        "id": "d",
+        "text": "About 70%"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Around 666 million people still lack electricity worldwide. Without access, households depend on costly or polluting alternatives and have fewer options to cope with heat or storms.",
+      "takeaway": "Around 666 million people still lack electricity worldwide."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/energy/page/tracking-sdg7-report-finds-energy-access"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0640",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What is the main role of the EU's Energy Poverty Advisory Hub (EPAH)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Paying household energy bills directly"
+      },
+      {
+        "id": "b",
+        "text": "Setting EU-wide energy price caps"
+      },
+      {
+        "id": "c",
+        "text": "Giving technical assistance and expertise to local actors tackling energy poverty"
+      },
+      {
+        "id": "d",
+        "text": "Certifying renewable energy suppliers"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "EPAH supports local and regional authorities and communities, building on the earlier EU Energy Poverty Observatory. It helps plan and carry out measures in line with a just transition.",
+      "takeaway": "EPAH supports local and regional authorities and communities, building on the earlier EU Energy Poverty Observatory."
+    },
+    "source": {
+      "label": "energy-poverty.ec.europa.eu",
+      "url": "https://energy-poverty.ec.europa.eu/about"
+    },
+    "validationStatus": "draft"
+  }
+]

@@ -41,6 +41,25 @@ def cut(question: dict, count: int) -> dict:
     return {**question, 'options': [o for o in question['options'] if o['id'] in kept]}
 
 
+@override_settings(PLAY_CONTENT_DIR=None)
+class ContentSourceTests(TestCase):
+    """The frontend's own files: real questions only, in development and in production."""
+
+    def test_the_real_bank_with_or_without_debug(self):
+        for debug in (True, False):
+            with override_settings(DEBUG=debug):
+                questions = content.questions()
+            self.assertTrue(questions, debug)
+            self.assertFalse(any(q['validationStatus'] == 'mock' for q in questions), debug)
+            self.assertEqual(
+                {q['categoryId'] for q in questions},
+                {'climate-science', 'extreme-weather', 'climate-justice', 'disinformation'},
+            )
+            self.assertEqual({q['difficulty'] for q in questions}, {'basic', 'challenge'})
+            for difficulty in ('basic', 'challenge', 'both'):
+                self.assertEqual(len(content.playable_category_ids(difficulty)), 4, difficulty)
+
+
 class ContentCheckTests(PlainTestCase):
     def test_two_three_or_four_options_are_valid(self):
         for ids in ('ab', 'abc', 'abcd'):
@@ -70,6 +89,20 @@ class ContentCheckTests(PlainTestCase):
     def test_duplicate_option_ids_are_refused(self):
         options = [{'id': 'a', 'text': 'A'}, {'id': 'a', 'text': 'B'}]
         self.assertEqual(content._question_errors(raw_question(options)), ['q1: option ids must be unique'])
+
+    def test_the_resilience_connection_is_optional_but_never_empty(self):
+        # The question bank brings an explanation only (2026-11-30).
+        question = raw_question(opts('abcd'))
+        question['feedback'] = {'explanation': 'E', 'takeaway': 'T'}
+        self.assertEqual(content._question_errors(question), [])
+        question['feedback']['resilienceConnection'] = ' '
+        self.assertEqual(content._question_errors(question), ['q1: feedback incomplete'])
+
+    def test_the_explanation_and_the_key_message_are_required(self):
+        for feedback in ({'takeaway': 'T'}, {'explanation': 'E'}, {'explanation': 'E', 'takeaway': ''}):
+            question = raw_question(opts('ab'))
+            question['feedback'] = feedback
+            self.assertEqual(content._question_errors(question), ['q1: feedback incomplete'], feedback)
 
     def test_the_correct_option_must_be_one_of_two(self):
         self.assertEqual(

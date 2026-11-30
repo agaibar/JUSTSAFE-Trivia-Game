@@ -82,7 +82,11 @@ export function validateQuestion(value: unknown, where: string): string[] {
     errors.push(`${where}: "feedback" must be an object`)
   } else {
     errors.push(
-      ...requireStrings(value.feedback, ['explanation', 'takeaway', 'resilienceConnection'], `${where} feedback`),
+      ...requireStrings(value.feedback, ['explanation', 'takeaway'], `${where} feedback`),
+      // Optional, but never empty when given.
+      ...(value.feedback.resilienceConnection === undefined
+        ? []
+        : requireStrings(value.feedback, ['resilienceConnection'], `${where} feedback`)),
     )
   }
 
@@ -157,7 +161,8 @@ export interface RawDataset {
 }
 
 // Whole-dataset checks: every file valid, categories defined, ids unique across files,
-// and questions and kit elements present in pairs per category.
+// and no kit elements without questions. Questions need no kit elements (2026-11-30):
+// Trivia and the Quiz derive the Resilience Kit from the answers.
 export function validateDataset(dataset: RawDataset): string[] {
   const errors = [
     ...validateCategories(dataset.categories),
@@ -170,7 +175,6 @@ export function validateDataset(dataset: RawDataset): string[] {
   for (const id of contentIds) {
     if (!definedIds.includes(id)) errors.push(`Category "${id}" has content but is not in categories.json`)
     if (!(id in dataset.questions)) errors.push(`Category "${id}" has kit elements but no questions`)
-    if (!(id in dataset.elements)) errors.push(`Category "${id}" has questions but no kit elements`)
   }
 
   for (const [kind, files] of [

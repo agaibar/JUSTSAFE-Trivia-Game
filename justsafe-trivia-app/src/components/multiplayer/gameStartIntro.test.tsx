@@ -3,8 +3,11 @@
 // on a device.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Dialog } from 'radix-ui'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DrawBody } from '@/components/multiplayer/GameStartIntro'
+
+// Game sounds need the Accessibility settings (their own tests: audio/sounds.test.ts).
+vi.mock('@/audio/useSoundCue', () => ({ useSoundCue: () => () => {} }))
 import { roomTurnOrder } from '@/multiplayer/roomGame'
 import { entryColor, PLAYER_COLORS } from '@/types/quiz'
 import type { RoomSnapshot } from '@/types/room'

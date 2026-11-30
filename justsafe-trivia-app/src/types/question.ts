@@ -17,7 +17,7 @@ export interface Category {
 export type Difficulty = 'basic' | 'challenge'
 
 // Seed content stays 'draft' until partner validation (UAEGEAN / UNIZA).
-// 'mock' marks artificial development content (src/content-dev), never shipped.
+// 'mock' marks artificial test content (test fixtures only): the question bank refuses it.
 export type ValidationStatus = 'draft' | 'validated' | 'mock'
 
 export interface AnswerOption {
@@ -40,10 +40,13 @@ export type AnswerOptions =
 
 // Educational content shown after every answer, correct or not.
 // The verdict wording ("Correct!" / "Not quite.") belongs to the interface.
+// `takeaway` is the key message ("Remember", on the result); `explanation` the full text
+// ("Why", in Read more). The resilience connection is optional (2026-11-30): the question
+// bank brings an explanation only, and without one its section is simply not shown.
 export interface Feedback {
   explanation: string
   takeaway: string
-  resilienceConnection: string
+  resilienceConnection?: string
 }
 
 export interface SourceReference {

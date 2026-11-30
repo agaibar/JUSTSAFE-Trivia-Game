@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Dialog } from 'radix-ui'
+import { DRAW_STEPS, type SoundCue } from '@/audio/cues'
+import { useSoundCue } from '@/audio/useSoundCue'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import { PLAYER_NAME_ONE_LINE } from '@/components/quiz/playerNames'
 import { reducedMotion } from '@/components/trivia/motion'
@@ -40,6 +42,18 @@ const REVEAL = 1300
 const COUNTDOWN = 3
 // The whole draw on one device, and what a device arriving late still has time for.
 export const DRAW_MS = SETTLE + REVEAL + COUNTDOWN * 1000
+
+// The draw's sounds (2026-11-30) are heard once per game start, also if the intro is
+// shown again for the same game (several devices: a reconnection remounts it, with the
+// server's same start moment). Game sounds and the browser's autoplay rule as everywhere
+// (useSoundCue): silent when off or not yet allowed, and nothing waits for a sound.
+const heard = new Set<string>()
+function playOnce(play: (cue: SoundCue) => void, game: string, moment: string, cue: SoundCue) {
+  const key = `${game} ${moment}`
+  if (heard.has(key)) return
+  heard.add(key)
+  play(cue)
+}
 
 // A different order of the same players (only seen: never the order of play).
 function mixed(players: IntroPlayer[], before: IntroPlayer[]): IntroPlayer[] {
@@ -101,15 +115,26 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
   // The seconds of the countdown left (null: not counting yet).
   const [left, setLeft] = useState<number | null>(null)
   const first = order[0]
+  const play = useSoundCue()
+  // This game start: the server's moment (several devices), or this intro (one device).
+  const game = useRef(startsAt ?? `local ${Math.random()}`).current
 
-  // The shuffle, the glide into the real order, then the order shown.
+  // The shuffle, the glide into the real order, then the order shown. Each move of the
+  // names has its sound step, on the same timer as the move.
   useEffect(() => {
     if (step !== 'shuffle') return
-    const timers = SHUFFLES.slice(1).map((at) => setTimeout(() => setShown((before) => mixed(order, before)), at))
+    // Four shuffles (steps 1–4), then the glide into the real order (step 5).
+    const timers = SHUFFLES.slice(1).map((at, i) =>
+      setTimeout(() => {
+        setShown((before) => mixed(order, before))
+        play(`drawStep${DRAW_STEPS[i]}`)
+      }, at),
+    )
     timers.push(
       setTimeout(() => {
         setShown(order)
         setStep('settling')
+        play(`drawStep${DRAW_STEPS[DRAW_STEPS.length - 1]}`)
       }, SETTLE),
       setTimeout(() => setStep('order'), SHOW_ORDER),
     )
@@ -140,6 +165,16 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
     // The moment is fixed once the names settle.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [counting, onDone])
+
+  // The order shown: the draw's close (not for a device arriving too late to see the draw).
+  useEffect(() => {
+    if (step === 'order' && !late) playOnce(play, game, 'order', 'drawSettle')
+  }, [step, late, play, game])
+
+  // Each number of the countdown, as it appears: a pip (1: the higher one).
+  useEffect(() => {
+    if (left !== null) playOnce(play, game, `count ${left}`, left === 1 ? 'countdownLast' : 'countdown')
+  }, [left, play, game])
 
   // Each new number: the whole card gives one very small beat ("it starts…"). A transform
   // only (Web Animations, on the dialog itself): its size and layout never change.

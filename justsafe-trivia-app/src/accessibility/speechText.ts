@@ -1,6 +1,7 @@
 // Spoken text is generated from the existing question content: no audio or extra
 // fields in the content model. Kept independent from game modes and the Kit.
 // Only educational content is narrated; controls are left to semantics and screen readers.
+import { whyText } from '@/services/feedbackText'
 import type { AnswerRecord } from '@/types/game'
 import { OPTION_LETTERS, type Category, type Question } from '@/types/question'
 import type { ResilienceElement } from '@/types/resilienceKit'
@@ -44,15 +45,24 @@ function optionSpeech(question: Question, optionId: string): string {
   return index < 0 ? '' : SPOKEN.option(OPTION_LETTERS[index], question.options[index].text)
 }
 
-// The learning content of the feedback: the key message, then the explanation.
+// The learning content of the feedback: the key message, then why — as in Read more, the
+// explanation without the key message's own sentence, so nothing is read twice; no "Why"
+// when the explanation is only that sentence.
 export function rememberSpeech(question: Question): string[] {
-  return [SPOKEN.remember(question.feedback.takeaway), SPOKEN.why(question.feedback.explanation)]
+  const why = whyText(question.feedback)
+  return why ? [SPOKEN.remember(question.feedback.takeaway), SPOKEN.why(why)] : [SPOKEN.remember(question.feedback.takeaway)]
+}
+
+// How it builds resilience (in practice, in the Quiz): only when the question has it.
+function connectionSpeech(question: Question, connectionHeading: string): string[] {
+  const connection = question.feedback.resilienceConnection
+  return connection ? [SPOKEN.heading(connectionHeading, connection)] : []
 }
 
 // The full explanation (the learning state's "Read more"): the key message, why, and how
 // it builds resilience (in practice, in the Quiz).
 export function explanationSpeech(question: Question, connectionHeading = SPOKEN.buildingResilience): string[] {
-  return [...rememberSpeech(question), SPOKEN.heading(connectionHeading, question.feedback.resilienceConnection)]
+  return [...rememberSpeech(question), ...connectionSpeech(question, connectionHeading)]
 }
 
 type CategoryProgressInput = { category: Category; progress: number }[]
@@ -102,7 +112,7 @@ export function feedbackSpeech(
     // After a correct answer the player has just chosen it: no need to repeat it.
     ...(answer.isCorrect ? [] : [SPOKEN.correctAnswer(correct)]),
     ...rememberSpeech(question),
-    SPOKEN.heading(connectionHeading, question.feedback.resilienceConnection),
+    ...connectionSpeech(question, connectionHeading),
   ]
 }
 

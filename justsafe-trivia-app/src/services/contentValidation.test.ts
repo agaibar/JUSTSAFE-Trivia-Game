@@ -200,10 +200,8 @@ describe('validateDataset', () => {
     expect(validateDataset(dataset)).toContain('Category "extreme-weather" has content but is not in categories.json')
   })
 
-  it('rejects questions without kit elements, and kit elements without questions', () => {
-    expect(validateDataset({ ...valid, elements: {} })).toContain(
-      'Category "extreme-weather" has questions but no kit elements',
-    )
+  it('accepts questions without kit elements (the Kit comes from the answers), never kit elements without questions', () => {
+    expect(validateDataset({ ...valid, elements: {} })).toEqual([])
     expect(validateDataset({ ...valid, questions: {} })).toContain(
       'Category "extreme-weather" has kit elements but no questions',
     )

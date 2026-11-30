@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  explanationSpeech,
   feedbackSpeech,
   learningSpeech,
   questionSpeech,
@@ -35,6 +36,19 @@ describe('spoken text', () => {
     const question = makeQuestion('q1')
     question.feedback = { takeaway: 'Plan ahead.', explanation: 'Because.', resilienceConnection: 'x' }
     expect(rememberSpeech(question)).toEqual(['Remember: Plan ahead.', 'Why: Because.'])
+  })
+
+  it('a key message taken from the explanation is not read twice; no connection, no heading', () => {
+    const question = makeQuestion('q1')
+    question.feedback = {
+      takeaway: 'Floods can rise fast.',
+      explanation: 'Floods can rise fast. Move to higher ground early.',
+    }
+    expect(rememberSpeech(question)).toEqual(['Remember: Floods can rise fast.', 'Why: Move to higher ground early.'])
+    expect(explanationSpeech(question)).toEqual(rememberSpeech(question))
+    // An explanation of one sentence: the key message only.
+    question.feedback = { takeaway: 'Floods can rise fast.', explanation: 'Floods can rise fast.' }
+    expect(rememberSpeech(question)).toEqual(['Remember: Floods can rise fast.'])
   })
 
   it('feedback: the correct answer only after a wrong answer, never the player\'s choice', () => {

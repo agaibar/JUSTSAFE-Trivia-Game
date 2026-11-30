@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react'
-import { CircleHelp, Lightbulb, type LucideIcon } from 'lucide-react'
+import { BookMarked, CircleHelp, ExternalLink, Lightbulb, type LucideIcon } from 'lucide-react'
 import { explanationSpeech } from '@/accessibility/speechText'
 import ListenButton from '@/components/accessibility/ListenButton'
 import CategoryBadge from '@/components/game/CategoryBadge'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import ScreenDialog from '@/components/layout/ScreenDialog'
+import { whyText } from '@/services/feedbackText'
 import { LEARNING_TEXT } from '@/components/game/gameText'
-import type { Category, CategoryId, Question } from '@/types/question'
+import type { Category, CategoryId, Question, SourceReference } from '@/types/question'
 
 type ExplanationDialogProps = {
   open: boolean
@@ -51,6 +52,7 @@ function ExplanationDialog({
   ConnectionIcon,
 }: ExplanationDialogProps) {
   const CategoryIcon = (category && CATEGORY_ICONS[category.id]) ?? FALLBACK_CATEGORY_ICON
+  const why = whyText(question.feedback)
   return (
     <ScreenDialog
       open={open}
@@ -98,8 +100,14 @@ function ExplanationDialog({
           </span>
         </section>
 
-        <ExplanationSection Icon={CircleHelp} heading={LEARNING_TEXT.why} text={question.feedback.explanation} />
-        <ExplanationSection Icon={ConnectionIcon} heading={connectionHeading} text={question.feedback.resilienceConnection} />
+        {/* Why: the explanation without Remember's own sentence (never said twice); not
+            shown when the explanation is that sentence alone. */}
+        {why && <ExplanationSection Icon={CircleHelp} heading={LEARNING_TEXT.why} text={why} />}
+        {/* Only when the question has one (the question bank brings an explanation only). */}
+        {question.feedback.resilienceConnection && (
+          <ExplanationSection Icon={ConnectionIcon} heading={connectionHeading} text={question.feedback.resilienceConnection} />
+        )}
+        {question.source && <SourceNote source={question.source} />}
       </div>
     </ScreenDialog>
   )
@@ -117,6 +125,36 @@ function ExplanationSection({ Icon, heading, text }: { Icon: LucideIcon; heading
         {heading}
       </h3>
       <p className="mt-2 text-lg">{text}</p>
+    </section>
+  )
+}
+
+// Where the explanation comes from (2026-11-30): last, quieter than the explanation — its
+// name as a link that opens in a new tab (the game stays where it is). A long name or
+// address wraps inside the card, never widening the panel.
+function SourceNote({ source }: { source: SourceReference }) {
+  return (
+    <section aria-labelledby="explanation-source" className="rounded-2xl bg-card px-4 py-3 sm:px-5">
+      <h3 id="explanation-source" className="eyebrow flex items-center gap-2 text-(--cat)">
+        <BookMarked aria-hidden="true" className="size-4" />
+        {LEARNING_TEXT.source}
+      </h3>
+      <p className="mt-1 [overflow-wrap:anywhere]">
+        {source.url ? (
+          <a
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-ink underline decoration-(--cat) decoration-2 underline-offset-3 hover:decoration-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {source.label}
+            <ExternalLink aria-hidden="true" className="ml-1 inline size-4 align-[-2px]" />
+            <span className="sr-only"> {LEARNING_TEXT.opensInNewTab}</span>
+          </a>
+        ) : (
+          source.label
+        )}
+      </p>
     </section>
   )
 }

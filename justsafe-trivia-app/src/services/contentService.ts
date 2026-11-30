@@ -12,13 +12,10 @@ import type { ResilienceElement } from '@/types/resilienceKit'
 
 type Loader = () => Promise<unknown>
 
-// Development server: artificial practice questions (src/content-dev) for building and
-// testing the game modes. The condition is fixed at build time, so a production
-// build contains no mock content. Replacing either set never touches game logic.
-export const isDevelopmentContent = import.meta.env.DEV
-const bankLoaders = isDevelopmentContent
-  ? import.meta.glob('../content-dev/questions/*.json', { import: 'default' })
-  : import.meta.glob('../content/questions/*.json', { import: 'default' })
+// The question bank: real questions only (src/content/questions), on the development
+// server and in a build alike (2026-11-30: the artificial practice questions were removed).
+// Replacing the bank never touches game logic.
+const bankLoaders = import.meta.glob('../content/questions/*.json', { import: 'default' })
 
 // One JSON file per category, loaded only when a session needs it.
 const questionLoaders = byCategory(
@@ -48,16 +45,18 @@ export async function getCategories(): Promise<Category[]> {
   return categoriesData as Category[]
 }
 
-// Categories that have both questions and Resilience Kit elements.
+// Categories with questions in the bank in use (How to play's "Available now"). Both games
+// derive the Resilience Kit from the answers, so no Kit content is needed (2026-11-30).
 export async function getAvailableCategories(): Promise<Category[]> {
   const categories = await getCategories()
-  return categories.filter((c) => c.id in questionLoaders && c.id in elementLoaders)
+  const inBank = new Set(Object.keys(bankLoaders).map(categoryIdFromPath))
+  return categories.filter((c) => inBank.has(c.id))
 }
 
 type ContentItem = { id: string; validationStatus: string }
 
-// Loads, validates and flattens every file of the active source. Mock and real
-// content never mix.
+// Loads, validates and flattens every file of the bank. Artificial ('mock') questions are
+// refused: they belong to tests only.
 async function loadAll<T extends ContentItem>(
   loaders: Record<string, Loader>,
   validate: (data: unknown, categoryId: string) => string[],
@@ -67,9 +66,9 @@ async function loadAll<T extends ContentItem>(
       const data = await load()
       assertValid(validate(data, categoryIdFromPath(path)))
       const items = data as T[]
-      const misplaced = items.filter((i) => (i.validationStatus === 'mock') !== isDevelopmentContent)
+      const misplaced = items.filter((i) => i.validationStatus === 'mock')
       if (misplaced.length > 0) {
-        throw new Error(`Mock and real content mixed: ${misplaced.map((i) => i.id).join(', ')}`)
+        throw new Error(`Mock content in the question bank: ${misplaced.map((i) => i.id).join(', ')}`)
       }
       return items
     }),

@@ -4,7 +4,6 @@
 // once imported. Estimates only (src/core/readingTime.ts: provisional constants).
 //
 //   npm run reading-report                 the bank in src/content/questions
-//   npm run reading-report -- --dev        the development questions (src/content-dev)
 //   npm run reading-report -- --dir <path> any folder of question JSON files
 //
 // What is measured is what the game reads (speechText.ts), in three cases:
@@ -19,10 +18,7 @@ import { createServer } from 'vite'
 const appRoot = fileURLToPath(new URL('..', import.meta.url))
 const args = process.argv.slice(2)
 const dirArg = args.indexOf('--dir')
-const bankDir =
-  dirArg >= 0
-    ? resolve(args[dirArg + 1])
-    : join(appRoot, 'src', args.includes('--dev') ? 'content-dev' : 'content', 'questions')
+const bankDir = dirArg >= 0 ? resolve(args[dirArg + 1]) : join(appRoot, 'src', 'content', 'questions')
 
 // Vite loads the app's own TypeScript modules (with the "@/" paths), as the game uses them.
 const vite = await createServer({

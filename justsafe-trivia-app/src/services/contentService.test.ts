@@ -4,12 +4,13 @@ import {
   categoryIdFromPath,
   getAvailableCategories,
   getCategories,
-  isDevelopmentContent,
   loadQuestionBank,
   loadSessionContent,
 } from '@/services/contentService'
-import { validateDataset, validateQuestionFile } from '@/services/contentValidation'
+import { validateDataset } from '@/services/contentValidation'
 import type { GameAction, SessionConfig } from '@/types/game'
+import { filterQuizPool } from '@/core/quiz/questionPlan'
+import type { CategoryId, Question } from '@/types/question'
 
 function byCategory(files: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(files).map(([path, data]) => [categoryIdFromPath(path), data]))
@@ -35,14 +36,14 @@ describe('contentService', () => {
     expect(ids).toEqual(['climate-science', 'extreme-weather', 'climate-justice', 'disinformation'])
   })
 
-  it('offers only categories with content (Extreme Weather in the MVP)', async () => {
+  it('offers every category with questions in the bank (the initial bank: all four)', async () => {
     const ids = (await getAvailableCategories()).map((c) => c.id)
-    expect(ids).toEqual(['extreme-weather'])
+    expect(ids).toEqual(['climate-science', 'extreme-weather', 'climate-justice', 'disinformation'])
   })
 
-  it('loads the MVP slice: 5 questions and 3 kit elements, all draft', async () => {
+  it('loads a category with its questions and its kit elements, all draft (the single-category flow)', async () => {
     const content = await loadSessionContent(['extreme-weather'])
-    expect(content.questions).toHaveLength(5)
+    expect(content.questions.length).toBeGreaterThan(0)
     expect(content.elements).toHaveLength(3)
     expect([...content.questions, ...content.elements].every((c) => c.validationStatus === 'draft')).toBe(true)
   })
@@ -75,28 +76,71 @@ describe('full loop on real content', () => {
   })
 })
 
-// Development / mock content (src/content-dev): valid, complete and never mixed with real content.
-describe('development mock content', () => {
-  it('passes the same validation as real questions', () => {
-    const files = byCategory(import.meta.glob('../content-dev/questions/*.json', { eager: true, import: 'default' }))
-    expect(Object.entries(files).flatMap(([id, file]) => validateQuestionFile(file, id))).toEqual([])
-  })
+// The initial bank (2026-11-30): real questions selected from the Excel bank by
+// scripts/build_initial_bank.py, unedited. Provisional; replaced by the definitive bank.
+describe('the initial question bank', () => {
+  const bank = (
+    Object.values(import.meta.glob('../content/questions/*.json', { eager: true, import: 'default' })) as Question[][]
+  ).flat()
+  const groups = ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation'].flatMap((categoryId) =>
+    (['basic', 'challenge'] as const).map((difficulty) => ({ categoryId, difficulty })),
+  )
 
-  it('is the question bank in development: 40 mock questions, 5 per category and difficulty', async () => {
-    expect(isDevelopmentContent).toBe(true)
-    const bank = await loadQuestionBank()
-    expect(bank).toHaveLength(40)
-    expect(bank.every((q) => q.validationStatus === 'mock')).toBe(true)
-    for (const categoryId of ['climate-science', 'extreme-weather', 'climate-justice', 'disinformation']) {
-      for (const difficulty of ['basic', 'challenge']) {
-        expect(bank.filter((q) => q.categoryId === categoryId && q.difficulty === difficulty)).toHaveLength(5)
-      }
+  it('has every category and level, at most 47 each, every question draft and unique', () => {
+    for (const { categoryId, difficulty } of groups) {
+      const group = bank.filter((q) => q.categoryId === categoryId && q.difficulty === difficulty)
+      expect(group.length, `${categoryId} ${difficulty}`).toBeGreaterThan(0)
+      expect(group.length, `${categoryId} ${difficulty}`).toBeLessThanOrEqual(47)
     }
-    expect(new Set(bank.map((q) => q.correctOptionId))).toEqual(new Set(['a', 'b', 'c', 'd']))
+    expect(new Set(bank.map((q) => q.id)).size).toBe(bank.length)
+    expect(bank.every((q) => q.validationStatus === 'draft' && /^JS-\d{4}$/.test(q.id))).toBe(true)
   })
 
-  it('never appears in the real content', () => {
-    const real = Object.values(import.meta.glob('../content/questions/*.json', { eager: true, import: 'default' }))
-    expect((real as { validationStatus: string }[][]).flat().some((q) => q.validationStatus === 'mock')).toBe(false)
+  it('filters by category and level without exposing another category or level', () => {
+    for (const { categoryId, difficulty } of groups) {
+      const config = { categoryIds: [categoryId as CategoryId], difficulty }
+      const pool = filterQuizPool(bank, config)
+      expect(pool.length, `${categoryId} ${difficulty}`).toBeGreaterThan(0)
+      expect(pool.every((q) => q.categoryId === categoryId && q.difficulty === difficulty)).toBe(true)
+      const both = filterQuizPool(bank, { ...config, difficulty: 'both' })
+      expect(both.every((q) => q.categoryId === categoryId)).toBe(true)
+      expect(both.length).toBe(bank.filter((q) => q.categoryId === categoryId).length)
+    }
+  })
+
+  it('keeps questions with two, three and four answers, one of them correct', () => {
+    expect(new Set(bank.map((q) => q.options.length))).toEqual(new Set([2, 3, 4]))
+    for (const q of bank) {
+      expect(q.options.filter((o) => o.id === q.correctOptionId), q.id).toHaveLength(1)
+    }
+  })
+
+  it('takes Remember from the explanation itself, shows the full explanation and a named source', () => {
+    for (const q of bank) {
+      expect(q.feedback.explanation.includes(q.feedback.takeaway), q.id).toBe(true)
+      expect(q.feedback.takeaway.length, q.id).toBeLessThanOrEqual(200)
+      expect(q.feedback.resilienceConnection, q.id).toBeUndefined()
+      expect(q.source?.label, q.id).toBeTruthy()
+      expect(URL.canParse(q.source?.url ?? ''), q.id).toBe(true)
+    }
+  })
+
+  it('keeps the length limits of the validated layout', () => {
+    for (const q of bank) {
+      expect(q.prompt.length, q.id).toBeLessThanOrEqual(160)
+      const limit = q.options.length === 4 ? 100 : 150
+      expect(Math.max(...q.options.map((o) => o.text.length)), q.id).toBeLessThanOrEqual(limit)
+    }
+  })
+})
+
+// Only real questions are played (2026-11-30: the artificial practice questions were
+// removed); 'mock' questions exist in tests only.
+describe('the question bank played', () => {
+  it('holds real questions only, on the development server too', async () => {
+    const bank = await loadQuestionBank()
+    expect(bank.length).toBeGreaterThan(0)
+    expect(bank.some((q) => q.validationStatus === 'mock')).toBe(false)
+    expect(import.meta.glob('../content-dev/**/*.json')).toEqual({})
   })
 })

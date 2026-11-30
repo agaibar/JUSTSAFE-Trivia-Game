@@ -1,0 +1,1638 @@
+[
+  {
+    "id": "JS-0029",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is a green economy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A low carbon, resource efficient and socially inclusive economy"
+      },
+      {
+        "id": "b",
+        "text": "An economy that has green money"
+      },
+      {
+        "id": "c",
+        "text": "A sustainable economy"
+      },
+      {
+        "id": "d",
+        "text": "An economy that has high profits"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "UNEP defines a green economy as one that is low carbon, resource efficient and socially inclusive: it improves human well-being and equity while reducing environmental risks. 'Sustainable economy' is related but vaguer, and the other options confuse the term with money or profits. The definition matters because it links climate action with fair social outcomes, not just environmental targets.",
+      "takeaway": "UNEP defines a green economy as one that is low carbon, resource efficient and socially inclusive: it improves human well-being and equity while reducing environmental risks."
+    },
+    "source": {
+      "label": "unep.org",
+      "url": "https://www.unep.org/regions/asia-and-pacific/regional-initiatives/supporting-resource-efficiency/green-economy"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0050",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "How does climate change impact agriculture?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increased crop yields due to warmer temperatures"
+      },
+      {
+        "id": "b",
+        "text": "Reduced agricultural productivity and crop losses"
+      },
+      {
+        "id": "c",
+        "text": "Expansion of arable land"
+      },
+      {
+        "id": "d",
+        "text": "Decreased reliance on irrigation methods"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Climate change generally reduces agricultural productivity through heat stress on crops, more frequent droughts and floods, and new pests and diseases, leading to crop losses in many regions. A few cooler areas may see local gains, but globally the negative effects outweigh them. Farmers are also likely to need more irrigation, not less, as rainfall becomes less reliable.",
+      "takeaway": "Climate change generally reduces agricultural productivity through heat stress on crops, more frequent droughts and floods, and new pests and diseases, leading to crop losses in many regions."
+    },
+    "source": {
+      "label": "umweltbundesamt.de",
+      "url": "https://www.umweltbundesamt.de/en/topics/climate-energy/climate-change-adaptation/impacts-of-climate-change/climate-impacts-germany/climate-impacts-field-of-action-agriculture#abiotic-stress-in-cultivated-plants"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0058",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which of the following is an example of climate change mitigation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Constructing dams to control floods"
+      },
+      {
+        "id": "b",
+        "text": "Planting trees in deforested areas"
+      },
+      {
+        "id": "c",
+        "text": "Building stronger levees to withstand storms"
+      },
+      {
+        "id": "d",
+        "text": "Developing early warning systems for natural disasters"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Mitigation means reducing the amount of greenhouse gases in the atmosphere, either by cutting emissions or by removing carbon. Planting trees absorbs carbon dioxide, so it is mitigation. Dams, levees and early warning systems do not reduce emissions; they help people cope with climate impacts, which is called adaptation.",
+      "takeaway": "Mitigation means reducing the amount of greenhouse gases in the atmosphere, either by cutting emissions or by removing carbon."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/topics/in-depth/climate-change-mitigation-reducing-emissions#:~:text=Mitigating%20climate%20change%20means%20reducing,important%20part%20of%20the%20solution"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0061",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "How does climate change impact ocean currents and weather patterns?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stabilizes ocean currents and weather patterns"
+      },
+      {
+        "id": "b",
+        "text": "Reduces ocean currents but amplifies weather patterns"
+      },
+      {
+        "id": "c",
+        "text": "Accelerates ocean currents but minimally affects weather patterns"
+      },
+      {
+        "id": "d",
+        "text": "Disrupts ocean currents and influences weather patterns"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Ocean currents move heat around the planet and shape regional weather. Warming and the influx of fresh water from melting ice change the temperature and saltiness of the sea, which can slow or shift major currents such as the Atlantic circulation. Because these currents drive rainfall and temperature patterns, disrupting them alters weather far away, rather than stabilizing it.",
+      "takeaway": "Ocean currents move heat around the planet and shape regional weather."
+    },
+    "source": {
+      "label": "oceanexplorer.noaa.gov",
+      "url": "https://oceanexplorer.noaa.gov/facts/climate.html"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0073",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Climate change affects only the atmosphere and has no impact on the oceans.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The ocean has absorbed about 90 percent of the extra heat and a large share of the CO2 produced by human activities. As a result it is warming, becoming more acidic, losing oxygen and rising, which harms marine life, fisheries and coastal communities. The atmosphere and the ocean are tightly connected, so climate change affects both.",
+      "takeaway": "The ocean has absorbed about 90 percent of the extra heat and a large share of the CO2 produced by human activities."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/climatechange/science/climate-issues/ocean-impacts"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0085",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which of the following is a fossil fuel?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Coal"
+      },
+      {
+        "id": "b",
+        "text": "Petroleum (Oil)"
+      },
+      {
+        "id": "c",
+        "text": "Natural Gas"
+      },
+      {
+        "id": "d",
+        "text": "All of the above are correct"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Coal, petroleum and natural gas are all fossil fuels: carbon-rich fuels formed from ancient organic matter buried underground. Together they supply most of the world's energy and account for the large majority of human greenhouse gas emissions, so all three are the focus of climate mitigation efforts.",
+      "takeaway": "Coal, petroleum and natural gas are all fossil fuels: carbon-rich fuels formed from ancient organic matter buried underground."
+    },
+    "source": {
+      "label": "Climate Change, Fossil-Fuel Pollution, and Children's Health",
+      "url": "https://doi.org/10.1056/NEJMra2117706"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0087",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "TRUE or FALSE: Fossil fuels are an unlimited resource.",
+    "options": [
+      {
+        "id": "a",
+        "text": "True"
+      },
+      {
+        "id": "b",
+        "text": "False"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Fossil fuels took millions of years to form and are being used up far faster than nature can replace them, so they are a finite, non-renewable resource. This is one reason, along with their climate impact, why the world is shifting to renewable sources such as solar and wind that are not depleted by use.",
+      "takeaway": "Fossil fuels took millions of years to form and are being used up far faster than nature can replace them, so they are a finite, non-renewable resource."
+    },
+    "source": {
+      "label": "gsi.ie",
+      "url": "https://www.gsi.ie/en-ie/education/earth-resources/Pages/Fossil-fuels.aspx"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0100",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is the primary purpose of a carbon tax?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To subsidize fossil fuel industries"
+      },
+      {
+        "id": "b",
+        "text": "To penalize companies for water usage"
+      },
+      {
+        "id": "c",
+        "text": "To reduce carbon dioxide emissions by making fossil fuels more expensive"
+      },
+      {
+        "id": "d",
+        "text": "To fund renewable energy research"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "A carbon tax puts a price on each tonne of CO2 released, which makes coal, oil and gas more expensive to use. This gives businesses and consumers a financial reason to save energy and switch to cleaner alternatives, cutting emissions. Governments may spend the revenue on renewables or return it to citizens, but that is a secondary use, not the tax's main purpose.",
+      "takeaway": "A carbon tax puts a price on each tonne of CO2 released, which makes coal, oil and gas more expensive to use."
+    },
+    "source": {
+      "label": "Timilsina, G. R., Csordás, S., & Mevel, S. (2011). When does a carbon tax on fossil fuels stimulate biofuels?. Ecological Economics, 70(12), 2400-2415",
+      "url": "https://doi.org/10.1016/j.ecolecon.2011.07.022"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0101",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which of the following is a renewable energy source?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Coal"
+      },
+      {
+        "id": "b",
+        "text": "Natural gas"
+      },
+      {
+        "id": "c",
+        "text": "Solar power"
+      },
+      {
+        "id": "d",
+        "text": "Nuclear energy"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Solar power is renewable because sunlight is naturally replenished and will not run out on human timescales, unlike coal and natural gas, which are finite fossil fuels. Nuclear energy is low-carbon, but it depends on mined uranium, a finite resource, so it is not classed as renewable.",
+      "takeaway": "Solar power is renewable because sunlight is naturally replenished and will not run out on human timescales, unlike coal and natural gas, which are finite fossil fuels."
+    },
+    "source": {
+      "label": "Khan, J., & Arsalan, M. H. (2016). Solar power technologies for sustainable electricity generation–A review. Renewable and Sustainable Energy Reviews, 55, 414-425",
+      "url": "https://doi.org/10.1016/j.rser.2015.10.135"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0107",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "How do oceans help regulate the Earth's climate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By reflecting sunlight back into space"
+      },
+      {
+        "id": "b",
+        "text": "By producing oxygen through marine life"
+      },
+      {
+        "id": "c",
+        "text": "By preventing the formation of clouds"
+      },
+      {
+        "id": "d",
+        "text": "By absorbing and storing large amounts of CO2 and heat"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The oceans absorb most of the extra heat trapped by greenhouse gases and take up a large share of the CO2 humans emit, which slows warming of the atmosphere. Marine life does produce oxygen, but it is the storage of heat and carbon that regulates the climate.",
+      "takeaway": "The oceans absorb most of the extra heat trapped by greenhouse gases and take up a large share of the CO2 humans emit, which slows warming of the atmosphere."
+    },
+    "source": {
+      "label": "Feely, R. A., Sabine, C. L., Takahashi, T., & Wanninkhof, R. (2001). Uptake and storage of carbon dioxide in the ocean: The global co~ 2 survey. OCEANOGRAPHY-WASHINGTON DC-OCEANOGRAPHY SOCIETY-, 14(4), 18-32",
+      "url": "https://doi.org/10.5670/oceanog.2001.03"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0108",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What role do forests play in the carbon cycle?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They release carbon dioxide during photosynthesis"
+      },
+      {
+        "id": "b",
+        "text": "They store nitrogen from the atmosphere"
+      },
+      {
+        "id": "c",
+        "text": "They absorb carbon dioxide and store carbon"
+      },
+      {
+        "id": "d",
+        "text": "They prevent carbon from entering the soil"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Through photosynthesis, trees take CO2 out of the air and lock the carbon into wood, leaves, roots and soil, making forests a major carbon sink. Trees release CO2 only when they decay or burn, not during photosynthesis.",
+      "takeaway": "Through photosynthesis, trees take CO2 out of the air and lock the carbon into wood, leaves, roots and soil, making forests a major carbon sink."
+    },
+    "source": {
+      "label": "woodwellclimate.org",
+      "url": "https://www.woodwellclimate.org/global-forest-carbon-storage-explained/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0111",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which of the following is considered a climate mitigation strategy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reducing greenhouse gas emissions"
+      },
+      {
+        "id": "b",
+        "text": "Building sea walls"
+      },
+      {
+        "id": "c",
+        "text": "Developing drought-resistant crops"
+      },
+      {
+        "id": "d",
+        "text": "Enhancing emergency response systems"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Mitigation means tackling the cause of climate change by cutting greenhouse gas emissions or removing them from the atmosphere. Sea walls, drought-resistant crops and emergency systems deal with the consequences, which is adaptation, not mitigation.",
+      "takeaway": "Mitigation means tackling the cause of climate change by cutting greenhouse gas emissions or removing them from the atmosphere."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/topics/in-depth/climate-change-mitigation-reducing-emissions#:~:text=Mitigating%20climate%20change%20means%20reducing,important%20part%20of%20the%20solution"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0124",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is the primary effect of climate change on polar bears?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increased food availability"
+      },
+      {
+        "id": "b",
+        "text": "Loss of sea ice habitat"
+      },
+      {
+        "id": "c",
+        "text": "Enhanced breeding grounds"
+      },
+      {
+        "id": "d",
+        "text": "Improved health conditions"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Polar bears hunt seals from the sea ice, so as Arctic ice forms later and melts earlier each year they have less time to feed and must swim or fast longer. The main threat to the species is therefore the loss of its sea-ice habitat, not any benefit from warmer conditions.",
+      "takeaway": "Polar bears hunt seals from the sea ice, so as Arctic ice forms later and melts earlier each year they have less time to feed and must swim or fast longer."
+    },
+    "source": {
+      "label": "Stern, H. L., & Laidre, K. L. (2016). Sea-ice indicators of polar bear habitat. The Cryosphere, 10(5), 2027-2041",
+      "url": "https://doi.org/10.5194/tc-10-2027-2016"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0126",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which of the following is a key indicator of climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Decreased global temperatures"
+      },
+      {
+        "id": "b",
+        "text": "Increased ozone layer thickness"
+      },
+      {
+        "id": "c",
+        "text": "Reduced volcanic activity"
+      },
+      {
+        "id": "d",
+        "text": "Rising global sea levels"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Rising global sea level is one of the clearest indicators of a warming planet, driven by melting glaciers and ice sheets and by the expansion of seawater as it warms. Global temperatures are rising, not falling, and ozone thickness and volcanic activity are not indicators of climate change.",
+      "takeaway": "Rising global sea level is one of the clearest indicators of a warming planet, driven by melting glaciers and ice sheets and by the expansion of seawater as it warms."
+    },
+    "source": {
+      "label": "sealevel.nasa.gov",
+      "url": "https://sealevel.nasa.gov/understanding-sea-level/key-indicators/global-mean-sea-level/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0152",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is ocean thermal expansion?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The expansion of ocean water as it warms, contributing to sea-level rise"
+      },
+      {
+        "id": "b",
+        "text": "The spreading of oceans due to tectonic plate movement"
+      },
+      {
+        "id": "c",
+        "text": "The increase in ocean salinity due to evaporation"
+      },
+      {
+        "id": "d",
+        "text": "The decrease in ocean volume due to cooling temperatures"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Water takes up more space as it warms, so as the ocean absorbs heat its volume grows and sea level rises. This thermal expansion has accounted for a large share of observed sea-level rise, alongside meltwater from glaciers and ice sheets. Tectonic movement and salinity changes are real processes, but they are not what thermal expansion means.",
+      "takeaway": "Water takes up more space as it warms, so as the ocean absorbs heat its volume grows and sea level rises."
+    },
+    "source": {
+      "label": "sealevel.nasa.gov",
+      "url": "https://sealevel.nasa.gov/understanding-sea-level/global-sea-level/thermal-expansion/#:~:text=The%20warming%20of%20Earth%20is,increase%20in%20global%20sea%20level"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0157",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is the difference between climate and weather?",
+    "options": [
+      {
+        "id": "a",
+        "text": "There is no difference; they are the same"
+      },
+      {
+        "id": "b",
+        "text": "Climate is about precipitation; weather is about temperature"
+      },
+      {
+        "id": "c",
+        "text": "Weather refers to short-term atmospheric conditions; climate is the average over long periods"
+      },
+      {
+        "id": "d",
+        "text": "Weather is global; climate is local"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Weather describes the conditions at a given place over hours or days, such as today's rain or heat. Climate is the statistical average and range of those conditions over decades, typically 30 years or more. This is why a single cold week does not contradict global warming: climate is judged by long-term trends, not individual days.",
+      "takeaway": "Weather describes the conditions at a given place over hours or days, such as today's rain or heat."
+    },
+    "source": {
+      "label": "usgs.gov",
+      "url": "https://www.usgs.gov/faqs/what-difference-between-weather-and-climate-change#:~:text=Weather%20refers%20to%20short%20term,refers%20to%20long%2Dterm%20changes"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0158",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "How does cloud cover influence climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clouds can both warm and cool the Earth depending on their type and altitude"
+      },
+      {
+        "id": "b",
+        "text": "Clouds always cool the Earth by reflecting sunlight"
+      },
+      {
+        "id": "c",
+        "text": "Clouds always warm the Earth by trapping heat"
+      },
+      {
+        "id": "d",
+        "text": "Clouds have no effect on Earth's climate"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Clouds have two opposite effects: they reflect incoming sunlight, which cools the surface, and they trap heat radiating up from the Earth, which warms it. Low, thick clouds mostly cool, while high, thin clouds mostly warm. How cloud cover will change in a warming world remains one of the biggest uncertainties in climate science.",
+      "takeaway": "Clouds have two opposite effects: they reflect incoming sunlight, which cools the surface, and they trap heat radiating up from the Earth, which warms it."
+    },
+    "source": {
+      "label": "climatekids.nasa.gov",
+      "url": "https://climatekids.nasa.gov/cloud-climate/#:~:text=Clouds%20within%20a%20mile%20or,Earth%20more%20than%20they%20cool"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0179",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which region has warmed nearly four times faster than the globe since 1979?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Equatorial regions"
+      },
+      {
+        "id": "b",
+        "text": "Mid-latitude oceans"
+      },
+      {
+        "id": "c",
+        "text": "The Arctic"
+      },
+      {
+        "id": "d",
+        "text": "The Antarctic"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The Arctic has warmed nearly four times faster than the global average since 1979, a phenomenon known as Arctic amplification. As sea ice and snow melt, they expose darker ocean and land that absorb more sunlight, creating a feedback that accelerates warming. This rapid change affects weather patterns far beyond the Arctic and threatens Indigenous communities and wildlife.",
+      "takeaway": "The Arctic has warmed nearly four times faster than the global average since 1979, a phenomenon known as Arctic amplification."
+    },
+    "source": {
+      "label": "Rantanen, M., Karpechko, A. Y., Lipponen, A., Nordling, K., Hyvärinen, O., Ruosteenoja, K., ... & Laaksonen, A. (2022). The Arctic has warmed nearly four times faster than the globe since 1979. Communications earth & environment, 3(1), 168",
+      "url": "https://doi.org/10.1038/s43247-022-00498-3"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0180",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is the largest source of carbon dioxide emissions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Volcanic eruptions"
+      },
+      {
+        "id": "b",
+        "text": "Burning fossil fuels"
+      },
+      {
+        "id": "c",
+        "text": "Deforestation"
+      },
+      {
+        "id": "d",
+        "text": "Wildfires"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Burning coal, oil and gas for electricity, heat, transport and industry is by far the largest source of CO2 emissions, releasing carbon that had been locked underground for millions of years. Deforestation is the second major source but much smaller. Volcanoes emit less than 1% of what human activities release each year.",
+      "takeaway": "Burning coal, oil and gas for electricity, heat, transport and industry is by far the largest source of CO2 emissions, releasing carbon that had been locked underground for millions of years."
+    },
+    "source": {
+      "label": "epa.gov",
+      "url": "https://www.epa.gov/ghgemissions/global-greenhouse-gas-overview#:~:text=Electricity%20and%20Heat%20Production%20(34,of%20global%20greenhouse%20gas%20emissions"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0182",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What are negative emissions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The removal of greenhouse gases from the atmosphere"
+      },
+      {
+        "id": "b",
+        "text": "Emissions that have no impact on the climate"
+      },
+      {
+        "id": "c",
+        "text": "The reduction of greenhouse gas emissions"
+      },
+      {
+        "id": "d",
+        "text": "Emissions from renewable energy sources"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Negative emissions mean actively removing greenhouse gases from the atmosphere, for example by planting forests, restoring wetlands or capturing CO2 directly from the air and storing it. This is different from simply reducing emissions, which slows the addition of gases but does not take any out. Most pathways to net zero rely on some negative emissions to balance hard-to-abate sectors.",
+      "takeaway": "Negative emissions mean actively removing greenhouse gases from the atmosphere, for example by planting forests, restoring wetlands or capturing CO2 directly from the air and storing it."
+    },
+    "source": {
+      "label": "consilium.europa.eu",
+      "url": "https://www.consilium.europa.eu/en/policies/carbon-removals/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0186",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which of the following is a proxy indicator used to study past climate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ice core samples"
+      },
+      {
+        "id": "b",
+        "text": "Satellite imagery"
+      },
+      {
+        "id": "c",
+        "text": "Thermometers"
+      },
+      {
+        "id": "d",
+        "text": "Barometers"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Proxy indicators are natural records that stand in for direct measurements of climates before instruments existed. Ice cores trap tiny bubbles of ancient air and layers of snow, revealing past temperatures and greenhouse gas levels going back hundreds of thousands of years. Thermometers, barometers and satellites are direct instruments that only cover recent history.",
+      "takeaway": "Proxy indicators are natural records that stand in for direct measurements of climates before instruments existed."
+    },
+    "source": {
+      "label": "ncei.noaa.gov",
+      "url": "https://www.ncei.noaa.gov/news/what-are-proxy-data#:~:text=Scientists%20drill%20through%20the%20deep,past%20climate%20of%20an%20area"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0223",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Melting polar ice caps contribute to rising sea levels.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "When land-based ice such as the Greenland and Antarctic ice sheets and mountain glaciers melts, the water flows into the ocean and raises sea levels. Together with the expansion of warming seawater, this is why global sea level has been rising at an accelerating rate.",
+      "takeaway": "When land-based ice such as the Greenland and Antarctic ice sheets and mountain glaciers melts, the water flows into the ocean and raises sea levels."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/understanding-climate-change/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0245",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "The greenhouse effect is a process that warms the Earth.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Greenhouse gases such as carbon dioxide and water vapour let sunlight in but trap part of the heat that the Earth radiates back, keeping the planet warm enough for life. Human emissions are strengthening this natural effect, which is why global temperatures are rising.",
+      "takeaway": "Greenhouse gases such as carbon dioxide and water vapour let sunlight in but trap part of the heat that the Earth radiates back, keeping the planet warm enough for life."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/understanding-climate-change/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0246",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Deforestation contributes to climate change by increasing CO2 levels.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Trees absorb CO2 as they grow and store carbon in their wood and soils. When forests are cut down or burned, that stored carbon is released and the land loses its capacity to absorb more, so deforestation adds to the greenhouse gases warming the planet.",
+      "takeaway": "Trees absorb CO2 as they grow and store carbon in their wood and soils."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/understanding-climate-change/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0250",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Planting trees helps reduce the amount of CO2 in the atmosphere.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Trees take in CO2 from the air through photosynthesis and store the carbon in their trunks, roots and surrounding soil, so growing forests act as a carbon sink. Planting trees is therefore a useful complement to cutting emissions, although it cannot replace the need to reduce fossil fuel use.",
+      "takeaway": "Trees take in CO2 from the air through photosynthesis and store the carbon in their trunks, roots and surrounding soil, so growing forests act as a carbon sink."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/understanding-climate-change/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0251",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What is the primary purpose of renewable energy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To increase carbon emissions"
+      },
+      {
+        "id": "b",
+        "text": "To reduce reliance on fossil fuels"
+      },
+      {
+        "id": "c",
+        "text": "To slow down technological development"
+      },
+      {
+        "id": "d",
+        "text": "To prevent energy storage"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Renewable sources such as wind, solar and hydro generate energy without burning coal, oil or gas, so their main purpose in climate policy is to replace fossil fuels. Because fossil fuel combustion is the largest source of human CO2 emissions, shifting to renewables is one of the most direct ways to cut emissions. Renewables do not slow technology or prevent storage; they actually drive innovation in batteries and grids.",
+      "takeaway": "Renewable sources such as wind, solar and hydro generate energy without burning coal, oil or gas, so their main purpose in climate policy is to replace fossil fuels."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/understanding-climate-change/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0253",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Rising ocean temperatures can harm marine ecosystems like coral reefs.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Corals live in close partnership with tiny algae that give them food and colour. When the water gets too warm, corals expel these algae and turn white (bleaching), and if the heat lasts they can starve and die. Marine heatwaves have already caused mass bleaching events on reefs around the world, so warming oceans are a real threat to these ecosystems.",
+      "takeaway": "Corals live in close partnership with tiny algae that give them food and colour."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/understanding-climate-change/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0254",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "What happens during ocean acidification?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The oceans become more alkaline"
+      },
+      {
+        "id": "b",
+        "text": "The oceans absorb more CO2, lowering their pH levels"
+      },
+      {
+        "id": "c",
+        "text": "Ocean water becomes less salty"
+      },
+      {
+        "id": "d",
+        "text": "Ocean temperatures decrease"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The oceans absorb roughly a quarter of the CO2 humans emit. When CO2 dissolves in seawater it forms carbonic acid, which lowers the water's pH, making it more acidic (less alkaline). This makes it harder for shellfish, corals and plankton to build their shells and skeletons, so acidification is a direct consequence of CO2 emissions, not of temperature or salinity changes.",
+      "takeaway": "The oceans absorb roughly a quarter of the CO2 humans emit."
+    },
+    "source": {
+      "label": "agoraclimatedisinfo.eu",
+      "url": "https://agoraclimatedisinfo.eu/courses/understanding-climate-change/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0258",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Rising sea levels are caused only by melting ice caps.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fact"
+      },
+      {
+        "id": "b",
+        "text": "Myth"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Melting glaciers and ice sheets are a major cause of sea level rise, but they are not the only one. Ocean water expands as it warms, and this thermal expansion has accounted for a large share of the observed rise, roughly a third to a half in recent decades according to NASA and the IPCC. Land water storage changes also play a smaller role, so the statement is a myth.",
+      "takeaway": "Melting glaciers and ice sheets are a major cause of sea level rise, but they are not the only one."
+    },
+    "source": {
+      "label": "sealevel.nasa.gov",
+      "url": "https://sealevel.nasa.gov/understanding-sea-level/global-sea-level/overview"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0261",
+    "categoryId": "climate-science",
+    "difficulty": "basic",
+    "prompt": "Which renewable energy source uses Earth’s heat for power?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wind energy"
+      },
+      {
+        "id": "b",
+        "text": "Geothermal energy"
+      },
+      {
+        "id": "c",
+        "text": "Solar energy"
+      },
+      {
+        "id": "d",
+        "text": "Hydropower"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Geothermal energy taps into heat stored beneath the Earth's surface, using hot water or steam from underground to generate electricity or heat buildings. Unlike wind and solar, it is available day and night regardless of weather. Hydropower uses flowing water and wind and solar use the atmosphere and sunlight, not the Earth's internal heat.",
+      "takeaway": "Geothermal energy taps into heat stored beneath the Earth's surface, using hot water or steam from underground to generate electricity or heat buildings."
+    },
+    "source": {
+      "label": "energy.ec.europa.eu",
+      "url": "https://energy.ec.europa.eu/topics/renewable-energy/geothermal-energy_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0119",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "Which country is the largest emitter of carbon dioxide as of 2023?",
+    "options": [
+      {
+        "id": "a",
+        "text": "United States"
+      },
+      {
+        "id": "b",
+        "text": "China"
+      },
+      {
+        "id": "c",
+        "text": "India"
+      },
+      {
+        "id": "d",
+        "text": "Germany"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "According to the IEA, China alone accounted for about 35% of global CO2 emissions in 2023, more than all advanced economies combined. The United States remains the second largest emitter and has much higher emissions per person, while India has overtaken the EU as the third largest.",
+      "takeaway": "According to the IEA, China alone accounted for about 35% of global CO2 emissions in 2023, more than all advanced economies combined."
+    },
+    "source": {
+      "label": "iea.org",
+      "url": "https://www.iea.org/reports/co2-emissions-in-2023/the-changing-landscape-of-global-emissions"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0120",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "What is extinction debt?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Financial losses due to climate disasters"
+      },
+      {
+        "id": "b",
+        "text": "Debt incurred by countries for climate mitigation"
+      },
+      {
+        "id": "c",
+        "text": "Loss of genetic diversity in crops"
+      },
+      {
+        "id": "d",
+        "text": "The future extinction of species due to past habitat loss"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Extinction debt describes species that are still present but doomed to disappear in the future because of habitat loss or degradation that has already happened. It matters because the full biodiversity impact of past damage, including climate change, shows up only years or decades later.",
+      "takeaway": "Extinction debt describes species that are still present but doomed to disappear in the future because of habitat loss or degradation that has already happened."
+    },
+    "source": {
+      "label": "Kuussaari, M., Bommarco, R., Heikkinen, R. K., Helm, A., Krauss, J., Lindborg, R., ... & Steffan-Dewenter, I. (2009). Extinction debt: a challenge for biodiversity conservation. Trends in ecology & evolution, 24(10), 564-571",
+      "url": "https://doi.org/10.1016/j.tree.2009.04.011"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0149",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "By what percentage has the global coverage of coral reef declined since 1950?",
+    "options": [
+      {
+        "id": "a",
+        "text": "50%"
+      },
+      {
+        "id": "b",
+        "text": "25%"
+      },
+      {
+        "id": "c",
+        "text": "5%"
+      },
+      {
+        "id": "d",
+        "text": "70%"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Research combining reef surveys worldwide found that the area covered by living coral has fallen by about half since the 1950s, due to warming, overfishing, pollution and coastal development. This loss has sharply reduced the fish, coastal protection and other services reefs provide.",
+      "takeaway": "Research combining reef surveys worldwide found that the area covered by living coral has fallen by about half since the 1950s, due to warming, overfishing, pollution and coastal development."
+    },
+    "source": {
+      "label": "Eddy, T. D., Lam, V. W., Reygondeau, G., Cisneros-Montemayor, A. M., Greer, K., Palomares, M. L. D., ... & Cheung, W. W. (2021). Global decline in capacity of coral reefs to provide ecosystem services. One Earth, 4(9), 1278-1285",
+      "url": "https://doi.org/10.1016/j.oneear.2021.08.016"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0151",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "What role do aerosols play in climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They always warm the atmosphere"
+      },
+      {
+        "id": "b",
+        "text": "They have no significant effect on climate"
+      },
+      {
+        "id": "c",
+        "text": "They can both cool and warm the atmosphere depending on their properties"
+      },
+      {
+        "id": "d",
+        "text": "They deplete the ozone layer"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Aerosols are tiny particles suspended in the air, and their climate effect depends on what they are made of. Light-coloured particles such as sulfates reflect sunlight and cool the surface, while dark particles such as black carbon absorb sunlight and warm the air. Because they can do both, aerosols are one of the largest sources of uncertainty in climate models.",
+      "takeaway": "Aerosols are tiny particles suspended in the air, and their climate effect depends on what they are made of."
+    },
+    "source": {
+      "label": "science.nasa.gov",
+      "url": "https://science.nasa.gov/science-research/earth-science/climate-science/aerosols-small-particles-with-big-climate-effects/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0153",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "What is black carbon and how does it affect climate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A greenhouse gas that traps heat"
+      },
+      {
+        "id": "b",
+        "text": "Fine particles from incomplete combustion that absorb sunlight and warm the atmosphere"
+      },
+      {
+        "id": "c",
+        "text": "A type of fossil fuel that releases CO₂ when burned"
+      },
+      {
+        "id": "d",
+        "text": "A cooling agent that reflects sunlight back into space"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Black carbon, or soot, consists of fine particles produced when fuels such as diesel, coal, wood and biomass burn incompletely. It is not a gas: it is a dark particle that absorbs sunlight, warms the surrounding air and, when it settles on snow and ice, speeds up melting. Because it only stays in the air for days to weeks, cutting black carbon can slow warming quickly.",
+      "takeaway": "Black carbon, or soot, consists of fine particles produced when fuels such as diesel, coal, wood and biomass burn incompletely."
+    },
+    "source": {
+      "label": "ccacoalition.org",
+      "url": "https://www.ccacoalition.org/short-lived-climate-pollutants/black-carbon#:~:text=Black%20carbon%2C%20commonly%20known%20as,monoxide%2C%20and%20volatile%20organic%20compounds"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0156",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "How can volcanic eruptions influence climate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By releasing greenhouse gases that warm the atmosphere"
+      },
+      {
+        "id": "b",
+        "text": "By increasing Earth's albedo permanently"
+      },
+      {
+        "id": "c",
+        "text": "By destroying ozone and causing warming"
+      },
+      {
+        "id": "d",
+        "text": "By emitting aerosols that reflect sunlight and cause temporary cooling"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Large eruptions inject sulfur dioxide high into the stratosphere, where it forms sulfate aerosols that reflect sunlight back to space. This cools the planet for a year or two, as happened after Mount Pinatubo in 1991, before the particles fall out. The CO2 released by volcanoes is tiny compared with human emissions, so eruptions do not drive long-term warming.",
+      "takeaway": "Large eruptions inject sulfur dioxide high into the stratosphere, where it forms sulfate aerosols that reflect sunlight back to space."
+    },
+    "source": {
+      "label": "science.nasa.gov",
+      "url": "https://science.nasa.gov/science-research/earth-science/climate-science/aerosols-small-particles-with-big-climate-effects/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0171",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "By how much have global average sea levels risen since the late 19th century?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 5 centimeters"
+      },
+      {
+        "id": "b",
+        "text": "About 1 meter"
+      },
+      {
+        "id": "c",
+        "text": "About 20 centimeters"
+      },
+      {
+        "id": "d",
+        "text": "About 5 meters"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Tide-gauge and satellite records show that global average sea level has risen about 21 to 24 centimetres since 1880, so roughly 20 centimetres is the right order of magnitude. The rise comes from ocean water expanding as it warms and from melting glaciers and ice sheets, and it is accelerating: about 10 centimetres of that total has occurred since 1993 alone. A rise of one metre or more is a projection for the coming century, not what has already happened.",
+      "takeaway": "Tide-gauge and satellite records show that global average sea level has risen about 21 to 24 centimetres since 1880, so roughly 20 centimetres is the right order of magnitude."
+    },
+    "source": {
+      "label": "climate.gov",
+      "url": "https://www.climate.gov/news-features/understanding-climate/climate-change-global-sea-level#:~:text=Global%20average%20sea%20level%20has,3.99%20inches)%20above%201993%20levels"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0183",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "What is ecological footprint?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of species in a habitat"
+      },
+      {
+        "id": "b",
+        "text": "The carbon emissions of a country"
+      },
+      {
+        "id": "c",
+        "text": "The impact of human activities on global warming"
+      },
+      {
+        "id": "d",
+        "text": "The total area of ecosystems required to support a population"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The ecological footprint measures how much biologically productive land and sea a population needs to produce what it consumes and to absorb its waste, including its CO2. It is broader than a carbon footprint, which counts only greenhouse gas emissions. Comparing footprint with available 'biocapacity' shows whether a population is living beyond the planet's means.",
+      "takeaway": "The ecological footprint measures how much biologically productive land and sea a population needs to produce what it consumes and to absorb its waste, including its CO2."
+    },
+    "source": {
+      "label": "sciencedirect.com",
+      "url": "https://www.sciencedirect.com/topics/earth-and-planetary-sciences/ecological-footprint#:~:text=Thus%2C%20the%20ecological%20footprint%20of,land%2Fwater%20may%20be%20located"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0193",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "What percentage of global greenhouse gas emissions is contributed by the aviation industry?",
+    "options": [
+      {
+        "id": "a",
+        "text": "30%"
+      },
+      {
+        "id": "b",
+        "text": "2.5%"
+      },
+      {
+        "id": "c",
+        "text": "10%"
+      },
+      {
+        "id": "d",
+        "text": "12.5%"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Aviation accounts for about 2.5% of global CO2 emissions, a small share because most people in the world never fly. Its total warming effect is larger, around 3.5 to 4%, once contrails and other high-altitude effects are included. Flying is one of the most carbon-intensive activities an individual can do, which is why frequent flyers have an outsized footprint.",
+      "takeaway": "Aviation accounts for about 2.5% of global CO2 emissions, a small share because most people in the world never fly."
+    },
+    "source": {
+      "label": "ourworldindata.org",
+      "url": "https://ourworldindata.org/global-aviation-emissions#:~:text=Flying%20is%20one%20of%20the,of%20the%20world's%20carbon%20emissions"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0197",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "As of 2023, how many electric cars are on the world's roads?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10 million"
+      },
+      {
+        "id": "b",
+        "text": "100 million"
+      },
+      {
+        "id": "c",
+        "text": "25 million"
+      },
+      {
+        "id": "d",
+        "text": "40 million"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "By the end of 2023 there were about 40 million electric cars on the world's roads, up from around 26 million in 2022, according to the IEA data used by Our World in Data. Sales have been growing very fast, led by China, Europe and the United States, and the total has continued to climb since. Even so, electric cars remain a small fraction of the roughly 1.4 billion cars in use worldwide.",
+      "takeaway": "By the end of 2023 there were about 40 million electric cars on the world's roads, up from around 26 million in 2022, according to the IEA data used by Our World in Data."
+    },
+    "source": {
+      "label": "ourworldindata.org",
+      "url": "https://ourworldindata.org/electric-car-sales#:~:text=The%20total%20number%20of%20electric,figure%20was%20just%2026%20million"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0252",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "Which region in Europe is experiencing a decrease in relative sea level due to post-glacial rebound?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Southern Baltic Sea"
+      },
+      {
+        "id": "b",
+        "text": "Northern Baltic Sea"
+      },
+      {
+        "id": "c",
+        "text": "Northern Mediterranean"
+      },
+      {
+        "id": "d",
+        "text": "Southern Norwegian Coast"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "During the last ice age, thick ice sheets pressed down the land around the northern Baltic Sea. Since the ice melted, the land has been slowly rising back (post-glacial rebound), and in that region the land is rising faster than the sea, so the relative sea level is falling. Elsewhere in Europe, including the Mediterranean and southern Baltic, relative sea level is rising.",
+      "takeaway": "During the last ice age, thick ice sheets pressed down the land around the northern Baltic Sea."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/analysis/indicators/global-and-european-sea-level-rise"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0642",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "According to IPCC AR6, what was the total human-caused radiative forcing in 2019 relative to 1750?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 0.27 W/m²"
+      },
+      {
+        "id": "b",
+        "text": "About 2.72 W/m²"
+      },
+      {
+        "id": "c",
+        "text": "About 27.2 W/m²"
+      },
+      {
+        "id": "d",
+        "text": "About 5.44 W/m²"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "IPCC AR6 assesses human-caused radiative forcing at 2.72 W/m² (likely range 1.96 to 3.48) in 2019 relative to 1750. This extra energy input is mainly due to higher greenhouse gas concentrations, partly offset by the cooling effect of aerosols.",
+      "takeaway": "IPCC AR6 assesses human-caused radiative forcing at 2.72 W/m² (likely range 1.96 to 3.48) in 2019 relative to 1750."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0645",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "Which of these ecosystems is NOT usually counted as a 'blue carbon' ecosystem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Coral reefs"
+      },
+      {
+        "id": "b",
+        "text": "Mangroves"
+      },
+      {
+        "id": "c",
+        "text": "Seagrass meadows"
+      },
+      {
+        "id": "d",
+        "text": "Salt marshes"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Blue carbon refers to carbon captured by coastal vegetated ecosystems: seagrasses, mangroves and salt marshes. Coral reefs are vital habitats but they are built by animals that produce calcium carbonate and do not store organic carbon in soils in the same way.",
+      "takeaway": "Blue carbon refers to carbon captured by coastal vegetated ecosystems: seagrasses, mangroves and salt marshes."
+    },
+    "source": {
+      "label": "oceanservice.noaa.gov",
+      "url": "https://oceanservice.noaa.gov/facts/bluecarbon.html"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0652",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "IPCC AR6 estimates that total human-caused CO₂ emissions between 1850 and 2019 amounted to roughly how much?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 240 GtCO₂"
+      },
+      {
+        "id": "b",
+        "text": "About 1,000 GtCO₂"
+      },
+      {
+        "id": "c",
+        "text": "About 2,390 GtCO₂"
+      },
+      {
+        "id": "d",
+        "text": "About 10,000 GtCO₂"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "AR6 estimates that 2,390 (±240) GtCO₂ of anthropogenic CO₂ was emitted over 1850–2019, causing about 1.07°C of warming. Because warming scales almost linearly with cumulative CO₂, this historical total is the starting point for calculating remaining carbon budgets.",
+      "takeaway": "AR6 estimates that 2,390 (±240) GtCO₂ of anthropogenic CO₂ was emitted over 1850–2019, causing about 1.07°C of warming."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0656",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "By roughly how much did lithium-ion battery prices fall between 2010 and 2023, according to the IEA?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 30%"
+      },
+      {
+        "id": "b",
+        "text": "About 50%"
+      },
+      {
+        "id": "c",
+        "text": "About 70%"
+      },
+      {
+        "id": "d",
+        "text": "About 90%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The IEA reports that lithium-ion battery prices fell from about USD 1,400 per kilowatt-hour in 2010 to less than USD 140 in 2023, a drop of around 90%. This is why batteries are now central to both electric vehicles and grid storage for wind and solar power.",
+      "takeaway": "The IEA reports that lithium-ion battery prices fell from about USD 1,400 per kilowatt-hour in 2010 to less than USD 140 in 2023, a drop of around 90%."
+    },
+    "source": {
+      "label": "iea.org",
+      "url": "https://www.iea.org/reports/batteries-and-secure-energy-transitions/executive-summary"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0657",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "According to the IEA's Renewables 2024 report, what share of global renewable capacity growth to 2030 is expected to come from solar PV?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 25%"
+      },
+      {
+        "id": "b",
+        "text": "About 50%"
+      },
+      {
+        "id": "c",
+        "text": "About 95%"
+      },
+      {
+        "id": "d",
+        "text": "About 80%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The IEA expects new solar capacity added up to 2030 to account for 80% of global renewable power growth, with wind providing most of the rest. Solar's rapid cost declines and short construction times make it the dominant technology in the expansion.",
+      "takeaway": "The IEA expects new solar capacity added up to 2030 to account for 80% of global renewable power growth, with wind providing most of the rest."
+    },
+    "source": {
+      "label": "iea.org",
+      "url": "https://www.iea.org/reports/renewables-2024/executive-summary"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0660",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "According to IPCC AR6, roughly what share of the extra heat accumulated in the climate system since 1971 has gone into the ocean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 25%"
+      },
+      {
+        "id": "b",
+        "text": "About 50%"
+      },
+      {
+        "id": "c",
+        "text": "About 75%"
+      },
+      {
+        "id": "d",
+        "text": "About 91%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "AR6 finds that ocean warming accounted for 91% of the heating of the climate system, with land warming about 5%, ice loss 3% and atmospheric warming only 1%. This is why ocean heat content is a more reliable indicator of global warming than surface air temperature alone.",
+      "takeaway": "AR6 finds that ocean warming accounted for 91% of the heating of the climate system, with land warming about 5%, ice loss 3% and atmospheric warming only 1%."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0661",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "According to the EEA, global mean surface seawater pH fell from 8.11 in 1985 to 8.04 in 2024. Roughly how much did acidity increase?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 2%"
+      },
+      {
+        "id": "b",
+        "text": "About 7%"
+      },
+      {
+        "id": "c",
+        "text": "About 18%"
+      },
+      {
+        "id": "d",
+        "text": "About 50%"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Because the pH scale is logarithmic, a fall of 0.07 pH units corresponds to about an 18% increase in acidity (hydrogen ion concentration). The ocean absorbs around a quarter of human CO₂ emissions, which is what drives this chemical change.",
+      "takeaway": "Because the pH scale is logarithmic, a fall of 0.07 pH units corresponds to about an 18% increase in acidity (hydrogen ion concentration)."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/analysis/indicators/ocean-acidification"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0664",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "IPCC SR1.5 projects coral reefs to decline by a further 70–90% at 1.5°C of warming. What loss is projected at 2°C?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 50%"
+      },
+      {
+        "id": "b",
+        "text": "About 70–90%, the same as at 1.5°C"
+      },
+      {
+        "id": "c",
+        "text": "More than 99%"
+      },
+      {
+        "id": "d",
+        "text": "About 95%"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "SR1.5 projects coral reefs to decline by 70–90% at 1.5°C of warming, with larger losses of more than 99% at 2°C. This half-degree difference illustrates why the Paris Agreement aims to pursue 1.5°C rather than just 2°C.",
+      "takeaway": "SR1.5 projects coral reefs to decline by 70–90% at 1.5°C of warming, with larger losses of more than 99% at 2°C."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/sr15/chapter/spm/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0667",
+    "categoryId": "climate-science",
+    "difficulty": "challenge",
+    "prompt": "What binding 2040 net greenhouse gas emissions reduction target, relative to 1990, did the EU adopt when amending the European Climate Law?",
+    "options": [
+      {
+        "id": "a",
+        "text": "55%"
+      },
+      {
+        "id": "b",
+        "text": "75%"
+      },
+      {
+        "id": "c",
+        "text": "90%"
+      },
+      {
+        "id": "d",
+        "text": "100%"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The European Climate Law originally set a 55% net reduction target for 2030 and climate neutrality by 2050. The amendment agreed in December 2025 added a legally binding intermediate target of a 90% net reduction by 2040 compared with 1990.",
+      "takeaway": "The European Climate Law originally set a 55% net reduction target for 2030 and climate neutrality by 2050."
+    },
+    "source": {
+      "label": "climate.ec.europa.eu",
+      "url": "https://climate.ec.europa.eu/eu-action/european-climate-law_en"
+    },
+    "validationStatus": "draft"
+  }
+]

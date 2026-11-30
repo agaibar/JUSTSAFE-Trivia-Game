@@ -1,8 +1,8 @@
 """
 The server's question content (MULTIPLAYER_TECHNICAL_DESIGN.md §2): the same JSON files the
-frontend bundles, so there is one source. Like the frontend (contentService.ts), the
-development server plays the artificial practice questions (src/content-dev) and
-production the real ones (src/content); mock and real content never mix.
+frontend bundles, so there is one source. Like the frontend (contentService.ts), it plays
+the real questions (src/content), in development and in production alike (2026-11-30: the
+artificial practice questions were removed).
 
 `PLAY_CONTENT_DIR` (settings) replaces both with one directory holding `categories.json`
 and `questions/*.json` (tests, or a deployment's own copy).
@@ -17,7 +17,9 @@ from django.conf import settings
 # Two, three or four answers, as the frontend (src/types/question.ts).
 MIN_OPTIONS = 2
 MAX_OPTIONS = 4
-FEEDBACK_KEYS = ('explanation', 'takeaway', 'resilienceConnection')
+FEEDBACK_KEYS = ('explanation', 'takeaway')
+# Optional (the question bank brings an explanation only), never empty when given.
+OPTIONAL_FEEDBACK_KEYS = ('resilienceConnection',)
 
 
 class ContentError(Exception):
@@ -31,8 +33,7 @@ def _paths() -> tuple[Path, Path]:
         root = Path(override)
         return root / 'categories.json', root / 'questions'
     src = Path(settings.BASE_DIR).parent / 'justsafe-trivia-app' / 'src'
-    questions = src / ('content-dev' if settings.DEBUG else 'content') / 'questions'
-    return src / 'content' / 'categories.json', questions
+    return src / 'content' / 'categories.json', src / 'content' / 'questions'
 
 
 def _question_errors(q) -> list[str]:
@@ -58,7 +59,14 @@ def _question_errors(q) -> list[str]:
         elif q.get('correctOptionId') not in ids:
             errors.append(f'{q["id"]}: the correct option is not among the options')
     feedback = q.get('feedback')
-    if not isinstance(feedback, dict) or any(not isinstance(feedback.get(k), str) for k in FEEDBACK_KEYS):
+    if (
+        not isinstance(feedback, dict)
+        or any(not isinstance(feedback.get(k), str) or not feedback[k].strip() for k in FEEDBACK_KEYS)
+        or any(
+            k in feedback and (not isinstance(feedback[k], str) or not feedback[k].strip())
+            for k in OPTIONAL_FEEDBACK_KEYS
+        )
+    ):
         errors.append(f'{q["id"]}: feedback incomplete')
     return errors
 

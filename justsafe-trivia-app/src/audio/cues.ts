@@ -29,6 +29,17 @@ export type SoundCue =
   | 'kitComplete'
   | 'yourTurn'
   | 'gameComplete'
+  // The start of a game with several players (GameStartIntro, 2026-11-30): one short step
+  // each time the names change places in the draw, rising and unresolved; the order shown
+  // resolves it; then the race start's pips, 3 and 2 alike, 1 a little higher.
+  | `drawStep${DrawStep}`
+  | 'drawSettle'
+  | 'countdown'
+  | 'countdownLast'
+
+// The draw's steps, in order: its four shuffles and the glide into the real order.
+export type DrawStep = 1 | 2 | 3 | 4 | 5
+export const DRAW_STEPS: readonly DrawStep[] = [1, 2, 3, 4, 5]
 
 // A layer starts `at` seconds after the cue starts and lasts `length`: a tone (an
 // oscillator, optionally gliding to `to` Hz), or filtered noise (`noise`: the filter;
@@ -384,7 +395,32 @@ const FIXED: Partial<Record<SoundCue, Layer[]>> = {
     frequency,
     wave: 'triangle' as const,
   })),
+  // The order shown (the draw's close): the open whole-tone climb resolves on a soft major
+  // chord, with a little air on top. Warm, not a fanfare: the game has not started yet.
+  drawSettle: [
+    ...[523, 659, 784].map((frequency) => ({ at: 0, length: 0.55, frequency, wave: 'triangle' as const, level: 0.5 })),
+    { at: 0.03, length: 0.45, frequency: 1047, level: 0.18, attack: 0.03 },
+  ],
+  // The race start (3, 2, 1): short, clean pips, a little bright — never the question's
+  // time-up sound (a soft falling pair). The last one a step higher: "now".
+  countdown: [
+    { at: 0, length: 0.13, frequency: 880, level: 0.6 },
+    { at: 0, length: 0.08, frequency: 1760, level: 0.1 },
+  ],
+  countdownLast: [
+    { at: 0, length: 0.18, frequency: 1175, level: 0.65 },
+    { at: 0, length: 0.1, frequency: 2350, level: 0.1 },
+  ],
 }
+
+// One step of the draw: a short rise of air (the names gliding) under a soft tick whose
+// pitch climbs by whole tones at each step (G, A, B, C#, D#): it builds, and stays open.
+const DRAW_PITCHES: Record<DrawStep, number> = { 1: 392, 2: 440, 3: 494, 4: 554, 5: 622 }
+const drawStep = (step: DrawStep): Layer[] => [
+  { at: 0, length: 0.4, noise: 'bandpass', frequency: 600 + step * 120, to: 1600 + step * 200, q: 1.4, level: 0.16, attack: 0.18 },
+  { at: 0.02, length: 0.16, frequency: DRAW_PITCHES[step], wave: 'triangle', level: 0.5 },
+  { at: 0.02, length: 0.1, frequency: DRAW_PITCHES[step] * 2, level: 0.08 },
+]
 
 export const CATEGORY_IDS = Object.keys(ACCENTS) as CategoryId[]
 
@@ -404,6 +440,10 @@ export const ALL_CUES: SoundCue[] = [
   'kitComplete',
   'yourTurn',
   'gameComplete',
+  ...DRAW_STEPS.map((step) => `drawStep${step}` as const),
+  'drawSettle',
+  'countdown',
+  'countdownLast',
 ]
 
 // The layers of a cue, with the variants in use.
@@ -414,6 +454,7 @@ export function cueLayers(cue: SoundCue): Layer[] {
   if (cue === 'kitComplete') return variant('kitComplete')
   if (cue.startsWith('land-')) return afterLanding(accent(cue.slice(5) as CategoryId))
   if (cue.startsWith('pick-')) return pick(cue.slice(5) as CategoryId)
+  if (cue.startsWith('drawStep')) return drawStep(Number(cue.slice(8)) as DrawStep)
   return FIXED[cue] ?? []
 }
 
