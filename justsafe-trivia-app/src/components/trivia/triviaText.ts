@@ -197,9 +197,10 @@ export const finalRolledText = (category: string) => `${FINAL_QUESTION_LABEL}: $
 // Under a Kit with the four pieces (a word, not only the gold core).
 export const FINAL_PENDING_STATUS = 'Final question to answer'
 export const FINAL_RIGHT_TITLE = 'Final question answered!'
-export const FINAL_RIGHT_DETAIL = 'Your Resilience Kit is complete.'
-export const FINAL_MISSED_TITLE = 'Your four pieces stay in your Kit'
-export const FINAL_MISSED_DETAIL = "Keep going: on your next turn, you'll get another final question."
+export const FINAL_RIGHT_DETAIL = 'Your Kit is complete.'
+// Short (2026-12-02): one line beside the learning content, no scroll.
+export const FINAL_MISSED_TITLE = 'Your pieces stay.'
+export const FINAL_MISSED_DETAIL = 'New final question next turn.'
 // Results: four pieces, but the final question was not answered right before the end.
 export const FINAL_NOT_ANSWERED = 'final question not answered'
 

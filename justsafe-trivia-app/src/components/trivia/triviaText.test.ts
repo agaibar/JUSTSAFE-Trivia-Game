@@ -156,12 +156,12 @@ describe('Kit row and reward in the learning state', () => {
   it('the final question: right completes the Kit; missed keeps the four pieces', () => {
     expect(triviaRewardLines({ kind: 'final', correct: true }, area)).toEqual({
       title: 'Final question answered!',
-      detail: 'Your Resilience Kit is complete.',
+      detail: 'Your Kit is complete.',
       complete: true,
     })
     expect(triviaRewardLines({ kind: 'final', correct: false }, area)).toEqual({
-      title: 'Your four pieces stay in your Kit',
-      detail: "Keep going: on your next turn, you'll get another final question.",
+      title: 'Your pieces stay.',
+      detail: 'New final question next turn.',
       complete: false,
     })
   })

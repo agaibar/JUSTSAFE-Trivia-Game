@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { LogOut, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { CircleAlert, CircleCheck, LogOut, Trash2 } from 'lucide-react'
 import { useAccount } from '@/account/accountContext'
 import {
   ACCOUNT_SECTION_TITLE,
@@ -22,7 +22,6 @@ import {
   PASSWORD_REQUIRED,
   PROFILE_TITLE,
   PROGRESS_UNAVAILABLE,
-  SAVE_CHANGES,
   SIGN_OUT,
   signedInAs,
   STATISTICS_TITLE,
@@ -31,7 +30,6 @@ import {
 import { countryOptions } from '@/account/countries'
 import { EXTRA_PROFILE_FIELDS } from '@/account/profileFields'
 import { useAccountStatistics } from '@/account/useAccountStatistics'
-import FormMessage from '@/components/account/FormMessage'
 import ProfileAvatar from '@/components/account/ProfileAvatar'
 import ProfilePhoto from '@/components/account/ProfilePhoto'
 import StatisticsCards from '@/components/account/StatisticsCards'
@@ -207,15 +205,19 @@ function ProfileContent({ account, onSignedOut, recent }: ProfileContentProps) {
   return (
     <div className={PROFILE_GRID}>
       <div className={`flex flex-col gap-5 lg:gap-4 ${PROFILE_AREA.identity}`}>
-        {!account.emailVerified && <VerificationNotice />}
-        {/* Desktop (2026-11-26): "Signed in as …" beside the avatar, not a line of its own. */}
+        {/* Desktop (2026-11-26): "Signed in as …" beside the avatar, not a line of its own.
+            An unverified email: a small notice right under it (2026-12-02), in the space
+            beside the avatar, so it adds almost no height. */}
         <div className="contents lg:flex lg:items-center lg:gap-4">
           {EXTRA_PROFILE_FIELDS ? (
             <ProfilePhoto name={name} />
           ) : (
             <ProfileAvatar name={name} className="size-20 shrink-0 text-3xl sm:size-24 sm:text-4xl" />
           )}
-          <p className="text-base text-muted-foreground lg:min-w-0 lg:[overflow-wrap:anywhere]">{signedInAs(account.email)}</p>
+          <div className="flex flex-col gap-1.5 lg:min-w-0">
+            <p className="text-base text-muted-foreground lg:[overflow-wrap:anywhere]">{signedInAs(account.email)}</p>
+            {!account.emailVerified && <VerificationNotice />}
+          </div>
         </div>
         <ProfileForm account={account} />
       </div>
@@ -230,61 +232,131 @@ function ProfileContent({ account, onSignedOut, recent }: ProfileContentProps) {
   )
 }
 
+type ProfileValues = { displayName: string; country: string; birthYear: string }
+
+const valuesOf = (account: Account): ProfileValues => ({
+  displayName: account.profile.displayName,
+  country: account.profile.country,
+  birthYear: account.profile.birthYear?.toString() ?? '',
+})
+
+const sameValues = (a: ProfileValues, b: ProfileValues) =>
+  a.displayName.trim() === b.displayName.trim() &&
+  (!EXTRA_PROFILE_FIELDS || (a.country === b.country && a.birthYear.trim() === b.birthYear.trim()))
+
+// The profile's fields save themselves (2026-12-02, no Save button): when the focus leaves
+// the form, on Enter, and when the Profile closes with a change not yet saved. Only a real
+// change is sent. "Changes saved." is a small status line under the fields.
 function ProfileForm({ account }: { account: Account }) {
   const { updateProfile } = useAccount()
+  // The latest one, so the save below never changes (it also runs as the panel closes).
+  const update = useRef(updateProfile)
+  useEffect(() => {
+    update.current = updateProfile
+  }, [updateProfile])
   const countries = useMemo(() => countryOptions(), [])
-  const [displayName, setDisplayName] = useState(account.profile.displayName)
-  const [country, setCountry] = useState(account.profile.country)
-  const [birthYear, setBirthYear] = useState(account.profile.birthYear?.toString() ?? '')
+  const [values, setValues] = useState(() => valuesOf(account))
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null)
-  const [busy, setBusy] = useState(false)
-  const formRef = useRef<HTMLFormElement>(null)
+  const [saved, setSaved] = useState(false)
+  const [formError, setFormError] = useState<string>()
+  // The values last saved, and those typed now: read by a save that runs as the panel
+  // closes (after the last render).
+  const lastSaved = useRef(values)
+  const typed = useRef(values)
+  const mounted = useRef(false)
+  useEffect(() => {
+    typed.current = values
+  }, [values])
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setMessage(null)
-    const year = parseBirthYear(birthYear)
-    const found: Record<string, string> = {}
-    if ('error' in year) found.birth_year = year.error
-    if (displayName.trim().length > DISPLAY_NAME_MAX) found.display_name = upToCharacters(DISPLAY_NAME_MAX)
-    setErrors(found)
-    if (Object.keys(found).length > 0 || 'error' in year) {
-      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
-      return
-    }
-    setBusy(true)
-    try {
-      // Only the fields shown are sent (the profile is updated field by field).
-      const profile = await updateProfile(
-        EXTRA_PROFILE_FIELDS
-          ? { displayName: displayName.trim(), country, birthYear: year.value }
-          : { displayName: displayName.trim() },
-      )
-      setDisplayName(profile.displayName)
-      setMessage({ tone: 'success', text: CHANGES_SAVED })
-    } catch (error) {
-      const messages = formErrors(error, ['display_name', 'country', 'birth_year'])
-      setErrors(messages.fields)
-      if (messages.form) setMessage({ tone: 'error', text: messages.form })
-    } finally {
-      setBusy(false)
-    }
+  const change = (field: keyof ProfileValues) => (value: string) => {
+    setValues((prev) => ({ ...prev, [field]: value }))
+    setSaved(false)
+    setFormError(undefined)
   }
 
+  const save = useCallback(async () => {
+    const current = typed.current
+    if (sameValues(current, lastSaved.current)) return
+    const year = parseBirthYear(current.birthYear)
+    const found: Record<string, string> = {}
+    if (EXTRA_PROFILE_FIELDS && 'error' in year) found.birth_year = year.error
+    if (current.displayName.trim().length > DISPLAY_NAME_MAX) found.display_name = upToCharacters(DISPLAY_NAME_MAX)
+    if (mounted.current) setErrors(found)
+    if (Object.keys(found).length > 0 || 'error' in year) return
+    const previous = lastSaved.current
+    // Marked saved at once, so a blur and a closing panel never send the same change twice.
+    lastSaved.current = current
+    try {
+      // Only the fields shown are sent (the profile is updated field by field).
+      const profile = await update.current(
+        EXTRA_PROFILE_FIELDS
+          ? { displayName: current.displayName.trim(), country: current.country, birthYear: year.value }
+          : { displayName: current.displayName.trim() },
+      )
+      if (!mounted.current) return
+      // The server's version of the name (trimmed), unless something new was typed meanwhile.
+      if (typed.current === current) setValues((prev) => ({ ...prev, displayName: profile.displayName }))
+      setSaved(true)
+    } catch (error) {
+      lastSaved.current = previous
+      if (!mounted.current) return
+      const messages = formErrors(error, ['display_name', 'country', 'birth_year'])
+      setErrors(messages.fields)
+      setFormError(messages.form)
+    }
+  }, [])
+
+  // The panel closes (or the page changes) with a change not yet saved: it is saved.
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      void save()
+    }
+  }, [save])
+
   return (
-    <form ref={formRef} noValidate onSubmit={submit} className="flex max-w-md flex-col gap-5 lg:gap-4">
-      <TextField
-        label={DISPLAY_NAME_LABEL}
-        hint={DISPLAY_NAME_HINT}
-        autoComplete="nickname"
-        value={displayName}
-        onChange={setDisplayName}
-        error={errors.display_name}
-        maxLength={DISPLAY_NAME_MAX}
-      />
+    <form
+      noValidate
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault()
+        void save()
+      }}
+      // Focus leaving the form (not moving between its fields).
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) void save()
+      }}
+      className="flex max-w-md flex-col gap-5 lg:gap-4"
+    >
+      <div className="flex flex-col gap-1">
+        <TextField
+          label={DISPLAY_NAME_LABEL}
+          hint={DISPLAY_NAME_HINT}
+          autoComplete="nickname"
+          enterKeyHint="done"
+          value={values.displayName}
+          onChange={change('displayName')}
+          error={errors.display_name}
+          maxLength={DISPLAY_NAME_MAX}
+        />
+        {/* Always present (a live region must exist before it speaks); empty, no room. */}
+        <p role="status" className="flex items-center gap-1.5 text-sm font-semibold text-success empty:-mt-1">
+          {saved && (
+            <>
+              <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+              {CHANGES_SAVED}
+            </>
+          )}
+        </p>
+        {formError && (
+          <p role="alert" className="flex items-start gap-1.5 text-sm font-semibold text-destructive">
+            <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            {formError}
+          </p>
+        )}
+      </div>
       {EXTRA_PROFILE_FIELDS && (
-        <CountrySelect value={country} onChange={setCountry} options={countries} error={errors.country} />
+        <CountrySelect value={values.country} onChange={change('country')} options={countries} error={errors.country} />
       )}
       {EXTRA_PROFILE_FIELDS && (
         <TextField
@@ -292,17 +364,13 @@ function ProfileForm({ account }: { account: Account }) {
           hint={BIRTH_YEAR_HINT}
           inputMode="numeric"
           autoComplete="bday-year"
-          value={birthYear}
-          onChange={setBirthYear}
+          value={values.birthYear}
+          onChange={change('birthYear')}
           error={errors.birth_year}
           maxLength={4}
           inputClassName="max-w-40"
         />
       )}
-      <Button type="submit" size="touch" disabled={busy} className="self-start sm:min-w-48">
-        {SAVE_CHANGES}
-      </Button>
-      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
     </form>
   )
 }

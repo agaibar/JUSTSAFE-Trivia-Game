@@ -110,12 +110,9 @@ function TriviaKitPiece({ category, piece, playerId, variant, highlight, active 
           </span>
           <span className="flex items-center gap-1 text-sm leading-tight font-bold lg:gap-1.5 lg:text-base 2xl:text-lg">
             <Parts piece={piece} />
-            {complete ? (
-              // The tick and the gold say it (2026-11-26): no word, so every name keeps one line.
-              <Check className="size-4 shrink-0" strokeWidth={3} />
-            ) : (
-              shortPieceProgress(piece)
-            )}
+            {/* Complete: the gold and the corner tick say it (2026-12-02: no second tick
+                beside the dots, no word, so every name keeps one line). */}
+            {!complete && shortPieceProgress(piece)}
           </span>
         </span>
       </span>

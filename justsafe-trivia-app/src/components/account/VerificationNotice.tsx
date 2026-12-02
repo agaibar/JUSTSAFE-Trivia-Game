@@ -29,16 +29,26 @@ function VerificationNotice() {
     }
   }
 
+  // Compact (2026-12-02): two short lines under "Signed in as …" (beside the avatar on
+  // desktop), no card, so it barely adds height and Recent games stays high. The action is
+  // a text link: its box (and focus outline) hugs the text, while an invisible extension
+  // (::after) keeps its tap area 44px tall without pushing the lines around it.
   return (
-    <div className="flex flex-col items-start gap-3 rounded-2xl border-2 border-learning-border bg-learning-surface p-4">
-      <p className="flex items-start gap-2 font-semibold text-learning">
-        <MailWarning aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+    <div className="flex flex-col items-start text-sm">
+      <p className="flex items-start gap-1.5 font-semibold text-learning">
+        <MailWarning aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {EMAIL_NOT_VERIFIED}
       </p>
-      <Button variant="outline" size="touch" disabled={busy} onClick={() => void resend()}>
+      <Button
+        variant="link"
+        disabled={busy}
+        onClick={() => void resend()}
+        className="relative mt-1 h-auto max-w-full rounded-sm px-0 py-0 text-left text-sm font-semibold whitespace-normal text-foreground underline underline-offset-2 after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] hover:decoration-2"
+      >
         {RESEND_VERIFICATION}
       </Button>
-      <p role="status" className="text-base">
+      {/* Always present (a live region must exist before it speaks); empty, it takes no room. */}
+      <p role="status" className="font-semibold not-empty:mt-1.5">
         {result}
       </p>
     </div>
