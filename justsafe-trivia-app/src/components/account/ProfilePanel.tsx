@@ -5,21 +5,16 @@ import {
   ACCOUNT_SECTION_TITLE,
   BIRTH_YEAR_HINT,
   BIRTH_YEAR_LABEL,
-  CANCEL,
   CHANGES_SAVED,
   COUNTRY_LABEL,
   COUNTRY_NOT_SET,
   DELETE_ACCOUNT,
-  DELETE_ACCOUNT_CONFIRM,
-  DELETE_ACCOUNT_EXPLANATION,
-  DELETE_PASSWORD_LABEL,
   DISPLAY_NAME_HINT,
   DISPLAY_NAME_LABEL,
   DISPLAY_NAME_MAX,
   formErrors,
   LOADING_PROGRESS,
   parseBirthYear,
-  PASSWORD_REQUIRED,
   PROFILE_TITLE,
   PROGRESS_UNAVAILABLE,
   SIGN_OUT,
@@ -32,6 +27,7 @@ import { countryOptions } from '@/account/countries'
 import { EXTRA_PROFILE_FIELDS } from '@/account/profileFields'
 import { useAccountStatistics } from '@/account/useAccountStatistics'
 import ProfileAvatar from '@/components/account/ProfileAvatar'
+import DeleteAccountDialog from '@/components/account/DeleteAccountDialog'
 import FormMessage from '@/components/account/FormMessage'
 import ProfilePhoto from '@/components/account/ProfilePhoto'
 import StatisticsCards from '@/components/account/StatisticsCards'
@@ -44,7 +40,7 @@ import GameRecordReview from '@/components/profile/GameRecordReview'
 import LocalProfileContent from '@/components/profile/LocalProfile'
 import { AllRecentGames, RecentGames, type OpenGame } from '@/components/profile/RecentGames'
 import { Button } from '@/components/ui/button'
-import { BACK_TO_PROFILE, BACK_TO_LAST_GAMES, LAST_GAMES_TITLE } from '@/history/historyText'
+import { profilePage, type ProfilePage } from '@/components/profile/profilePages'
 import { useLocalProfile } from '@/history/useLocalProfile'
 import type { Account } from '@/types/account'
 import type { GameRecord } from '@/types/gameRecord'
@@ -85,14 +81,17 @@ function ProfilePanel({ onSignedOut, openTo = null, onClosed }: ProfilePanelProp
       open={open}
       onOpenChange={(next) => !next && close()}
       title={page?.title ?? PROFILE_TITLE}
-      // Back (and Escape) return to the Profile's page when Last 10 games was opened from
-      // it; opened from Home, they close the panel: back to Home.
+      // Back (and Escape) return to the level the page was opened from (the Profile's page,
+      // or Last 10 games); opened from Home, they close the panel: back to Home.
       onBack={page?.back ?? undefined}
-      // Last 10 games opens at its top; Back finds the Profile where it was.
-      scrollKey={page ? 'last-games' : 'profile'}
+      backLabel={page?.backLabel}
+      // Phones: a long Back ("Back to last 10 games") never squeezes the title beside it.
+      titleBelowOnPhones={page?.backLabel !== undefined}
+      // Each page opens at its top; Back finds the Profile where it was.
+      scrollKey={page?.key ?? 'profile'}
       size="wide"
-      // Last 10 games on a short window (a laptop's, 2026-11-24): a little less air above
-      // and below its list, so its last row is seen whole; the text keeps its size.
+      // Last 10 games and Questions and answers on a short window (a laptop's, 2026-11-24):
+      // a little less air above and below, so more is seen at once; the text keeps its size.
       headerClassName={page ? 'h-short:lg:min-h-14' : undefined}
       bodyClassName={page ? 'h-short:lg:py-2' : undefined}
     >
@@ -104,11 +103,8 @@ function ProfilePanel({ onSignedOut, openTo = null, onClosed }: ProfilePanelProp
 // The page, then in its place the list of all recent games, then one game's questions
 // and answers. Each level stays mounted (hidden) under the next one, so going back finds
 // it as it was, with focus on the button that opened the next level.
-// A level opened straight from Home (no opener inside the Profile) has no back button of
-// its own: the panel's one Back returns to Home, the previous screen.
-// A page of the panel with its own title in the top bar, and where its Back goes (null:
-// it closes the panel).
-type ProfilePage = { title: string; back: (() => void) | null }
+// Every level has one Back, the panel's (profilePage): a level opened straight from Home
+// (no opener inside the Profile) returns to Home, the previous screen.
 type ProfileBodyProps = {
   account: Account | null
   onSignedOut: () => void
@@ -140,24 +136,22 @@ function ProfileBody({ account, onSignedOut, openTo, onPage }: ProfileBodyProps)
     returnFocus.current = null
   }, [all, reviewing])
 
-  // Last 10 games is a page of its own (2026-11-23): its title and its one Back in the
-  // panel's top bar, back to where it was opened from (the Profile's page, or Home).
-  // A game's questions and answers keep their own back button, under the panel's.
+  // Last 10 games (2026-11-23) and a game's questions and answers (2026-12-09) are pages
+  // of their own: their title and their one Back in the panel's top bar, back to where
+  // they were opened from (the Profile's page, Last 10 games, or Home).
   useEffect(() => {
-    if (!all || reviewing) {
-      onPage(null)
-      return
-    }
-    const { opener } = all
-    onPage({
-      title: LAST_GAMES_TITLE,
-      back: opener
-        ? () => {
-            setAll(null)
-            backTo(opener)
-          }
-        : null,
-    })
+    onPage(
+      profilePage(all, reviewing, {
+        closeAll: () => {
+          setAll(null)
+          backTo(all?.opener ?? null)
+        },
+        closeReview: () => {
+          setReviewing(null)
+          backTo(reviewing?.opener ?? null)
+        },
+      }),
+    )
   }, [all, reviewing, onPage])
   // The panel closes: its next opening starts on the Profile's title.
   useEffect(() => () => onPage(null), [onPage])
@@ -179,23 +173,7 @@ function ProfileBody({ account, onSignedOut, openTo, onPage }: ProfileBodyProps)
           <AllRecentGames games={games} onOpenGame={openGame} />
         </div>
       )}
-      {reviewing && (
-        <GameRecordReview
-          record={reviewing.game}
-          // Opened straight from Home (no opener): no back button of its own (the panel's
-          // Back goes home). Otherwise back to the level it was opened from: the last
-          // games, or the Profile's page.
-          backLabel={all ? BACK_TO_LAST_GAMES : BACK_TO_PROFILE}
-          onBack={
-            reviewing.opener
-              ? () => {
-                  setReviewing(null)
-                  backTo(reviewing.opener)
-                }
-              : undefined
-          }
-        />
-      )}
+      {reviewing && <GameRecordReview record={reviewing.game} />}
     </>
   )
 }
@@ -440,32 +418,9 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
   const [confirmingSignOut, setConfirmingSignOut] = useState(false)
   // Signing out did not work (refused or not reached): still signed in, and said so.
   const [signOutFailed, setSignOutFailed] = useState(false)
-  const [confirming, setConfirming] = useState(false)
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const passwordRef = useRef<HTMLInputElement>(null)
-  const deleteRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (confirming) passwordRef.current?.focus()
-  }, [confirming])
-
-  const confirmDelete = async (event: FormEvent) => {
-    event.preventDefault()
-    if (!password) {
-      setError(PASSWORD_REQUIRED)
-      return
-    }
-    setBusy(true)
-    try {
-      await deleteAccount(password)
-    } catch (failure) {
-      const messages = formErrors(failure, ['password'])
-      setError(messages.fields.password ?? messages.form)
-      setBusy(false)
-    }
-  }
+  // Deleting is confirmed in a window of its own, with the password (DeleteAccountDialog):
+  // the Profile underneath never changes size (2026-12-09).
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   return (
     <section aria-labelledby="profile-account" className="flex flex-col gap-4 border-t border-border pt-6 lg:gap-3 lg:pt-4">
@@ -478,12 +433,10 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
           <LogOut aria-hidden="true" />
           {SIGN_OUT}
         </Button>
-        {!confirming && (
-          <Button ref={deleteRef} variant="destructive" size="touch" className="lg:px-4" onClick={() => setConfirming(true)}>
-            <Trash2 aria-hidden="true" />
-            {DELETE_ACCOUNT}
-          </Button>
-        )}
+        <Button variant="destructive" size="touch" className="lg:px-4" aria-haspopup="dialog" onClick={() => setConfirmingDelete(true)}>
+          <Trash2 aria-hidden="true" />
+          {DELETE_ACCOUNT}
+        </Button>
       </div>
       <SignOutDialog
         open={confirmingSignOut}
@@ -501,43 +454,15 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
         }}
       />
       {signOutFailed && <FormMessage tone="error">{SIGN_OUT_FAILED}</FormMessage>}
-      {confirming && (
-        <form
-          noValidate
-          onSubmit={confirmDelete}
-          className="flex max-w-md flex-col gap-4 rounded-2xl border-2 border-destructive/50 bg-destructive/5 p-4"
-        >
-          <p className="font-semibold">{DELETE_ACCOUNT_EXPLANATION}</p>
-          <TextField
-            label={DELETE_PASSWORD_LABEL}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={setPassword}
-            error={error}
-            inputRef={passwordRef}
-            maxLength={128}
-          />
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit" variant="destructive" size="touch" disabled={busy}>
-              {DELETE_ACCOUNT_CONFIRM}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="touch"
-              onClick={() => {
-                setConfirming(false)
-                setPassword('')
-                setError(undefined)
-                requestAnimationFrame(() => deleteRef.current?.focus())
-              }}
-            >
-              {CANCEL}
-            </Button>
-          </div>
-        </form>
-      )}
+      <DeleteAccountDialog
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        // Deleted: the session ends with it, so on to the Welcome screen as after Sign out.
+        onDelete={async (password) => {
+          await deleteAccount(password)
+          onSignedOut()
+        }}
+      />
     </section>
   )
 }

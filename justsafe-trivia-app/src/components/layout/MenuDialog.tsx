@@ -2,6 +2,7 @@ import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { Dialog } from 'radix-ui'
 import { useDialogReturnFocus } from '@/components/layout/useDialogReturnFocus'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 type MenuDialogProps = {
   open: boolean
@@ -10,6 +11,11 @@ type MenuDialogProps = {
   description?: string
   // Lets an item reference the description (e.g. the exit confirmation).
   descriptionId?: string
+  // Over another dialog (the Profile's Sign out and Delete account confirmations,
+  // 2026-12-09): its veil and its panel above that dialog — otherwise the veil sits under
+  // it (both panels are z-50) and the confirmation blends into the Profile — and the panel
+  // drawn with the ink line and shadow, so it reads at once as a window of its own.
+  stacked?: boolean
   children: ReactNode
 }
 
@@ -22,6 +28,7 @@ export function MenuDialog({
   title,
   description,
   descriptionId,
+  stacked = false,
   children,
 }: MenuDialogProps) {
   const returnFocus = useDialogReturnFocus()
@@ -29,12 +36,15 @@ export function MenuDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/60" />
+        <Dialog.Overlay className={cn('fixed inset-0 bg-foreground/60', stacked ? 'z-[60] bg-foreground/70' : 'z-40')} />
         <Dialog.Content
           {...returnFocus}
           {...(description ? {} : { 'aria-describedby': undefined })}
           onPointerDownOutside={(event) => event.preventDefault()}
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xl outline-none sm:p-6"
+          className={cn(
+            'fixed top-1/2 left-1/2 flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-2xl bg-card p-5 text-card-foreground outline-none sm:p-6',
+            stacked ? 'z-[60] border-2 border-ink shadow-ink' : 'z-50 border border-border shadow-xl',
+          )}
         >
           <div className="flex flex-col gap-1">
             <Dialog.Title className="text-2xl font-bold">{title}</Dialog.Title>

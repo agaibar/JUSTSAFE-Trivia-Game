@@ -21,6 +21,8 @@ function SignOutDialog({ open, onOpenChange, onSignOut }: SignOutDialogProps) {
       title={SIGN_OUT_TITLE}
       description={SIGN_OUT_EXPLANATION}
       descriptionId={descriptionId}
+      // Over the Profile: its own veil above it, the ink-lined panel (2026-12-09).
+      stacked
     >
       <MenuItem icon={X} variant="default" onClick={() => onOpenChange(false)}>
         {CANCEL}

@@ -36,6 +36,23 @@ class AccountDeletionTests(ApiTestCase):
         response = client.delete('/api/account/', {'password': 'wrong-passphrase'}, format='json')
         self.assertEqual(response.status_code, 400)
         self.assertTrue(User.objects.exists())
+        # A wrong password changes nothing: still signed in.
+        self.assertTrue(client.get('/api/auth/session/').json()['authenticated'])
+
+    def test_the_session_ends_and_the_csrf_token_is_renewed(self):
+        # As when signing out (2026-12-09): nothing of the session is left on the device.
+        client = self.signed_in()
+        old_cookie = client.cookies['justsafe_sessionid'].value
+        before = client.token
+        response = client.delete('/api/account/', {'password': 'a-long-test-passphrase'}, format='json')
+        self.assertEqual(response.status_code, 204)
+        after = response['X-CSRFToken']
+        credentials = {'email': 'x@example.org', 'password': 'whatever-passphrase'}
+        self.assertEqual(client.post('/api/auth/login/', credentials, format='json', HTTP_X_CSRFTOKEN=before).status_code, 403)
+        self.assertEqual(client.post('/api/auth/login/', credentials, format='json', HTTP_X_CSRFTOKEN=after).status_code, 400)
+        replay = self.client_class()
+        replay.cookies['justsafe_sessionid'] = old_cookie
+        self.assertFalse(replay.get('/api/auth/session/').json()['authenticated'])
 
     def test_deleting_a_user_any_other_way_also_removes_the_photo_file(self):
         client = self.signed_in()

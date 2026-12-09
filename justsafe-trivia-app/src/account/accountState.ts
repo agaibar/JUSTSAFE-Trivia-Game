@@ -100,6 +100,15 @@ export function parseAccountLink(hash: string): AccountLink | null {
   return match ? { kind: match[1] as AccountLink['kind'], uid: match[2], token: match[3] } : null
 }
 
+// Signing out of this device (2026-12-09): the backend ends the session first; only then
+// is the account forgotten here and the Welcome shown for whoever comes next (`signedOut`).
+// A refusal or no answer rejects and changes nothing: the session goes on, and so does the
+// account on this device (the caller says so) — never a "guest" with a session still open.
+export async function signOutDevice(endSession: () => Promise<void>, signedOut: () => void): Promise<void> {
+  await endSession()
+  signedOut()
+}
+
 // The name an account brings to a game (One Device: Player 1), if any.
 export function holderName(state: AccountState): string | undefined {
   return state.status === 'authenticated' ? state.account.profile.displayName.trim() || undefined : undefined

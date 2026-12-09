@@ -1,7 +1,8 @@
 // Sign in and Create account when an account is already signed in on this device (a shared
-// computer, e.g. in a classroom, 2026-12-09): the dialog says who is signed in and offers
-// Continue or Sign out, instead of closing and returning to that account. Rendered to
-// markup (no DOM test library); the sign-out that follows is checked in the browser.
+// computer, e.g. in a classroom, 2026-12-09): the dialog says an account is active —
+// naming nobody — and offers Sign out (first) or Continue, instead of closing and returning
+// to that account. Rendered to markup (no DOM test library); the sign-out that follows is
+// checked in account.test.ts (signOutDevice) and in the browser.
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -20,15 +21,14 @@ vi.mock('radix-ui', async (original) => {
 })
 
 const noop = () => {}
-const signedIn = (displayName: string): AccountState => ({
+const ana: AccountState = {
   status: 'authenticated',
   account: {
-    email: 'ana@example.org',
+    email: 'ana.lopez@example.org',
     emailVerified: true,
-    profile: { displayName, country: '', birthYear: null, photoUrl: null },
+    profile: { displayName: 'Ana López', country: '', birthYear: null, photoUrl: null },
   },
-})
-const ana = signedIn('Ana')
+}
 
 const render = (state: AccountState, screen: AccountScreen) =>
   renderToStaticMarkup(
@@ -44,21 +44,26 @@ const buttons = (html: string) =>
 
 describe('Sign in / Create account with an account already signed in', () => {
   for (const screen of ['create-account', 'sign-in'] as const) {
-    it(`${screen}: says who is signed in, with Continue and Sign out — never the form`, () => {
+    it(`${screen}: an account is active, with Sign out first and Continue — never the form`, () => {
       const html = render(ana, screen)
-      expect(html).toContain('Signed in as Ana.')
-      expect(html).toContain('To use another account or create a new one, sign out first. Nothing is deleted.')
-      expect(buttons(html)).toEqual(expect.arrayContaining(['Continue as Ana', 'Sign out and use another account']))
-      // Continue comes first (the main action).
-      expect(html.indexOf('Continue as Ana')).toBeLessThan(html.indexOf('Sign out and use another account'))
+      expect(html).toContain('An account is already signed in')
+      expect(html).toContain('An account is currently active on this device.')
+      const labels = buttons(html)
+      expect(labels).toEqual(expect.arrayContaining(['Sign out and use another account', 'Continue with the current account']))
+      expect(labels.indexOf('Sign out and use another account')).toBeLessThan(labels.indexOf('Continue with the current account'))
+      // Each action says what it does (described by its line).
+      expect(html).toContain('End the current session and sign in or create another account.')
+      expect(html).toContain('If this is your account, you can continue playing.')
+      expect(html.match(/aria-describedby=/g)?.length).toBeGreaterThanOrEqual(2)
       expect(html).not.toContain('type="password"')
-      expect(html).not.toContain('Save your finished games and see your progress.')
+    })
+
+    it(`${screen}: names nobody — neither the account's name nor its email`, () => {
+      const html = render(ana, screen)
+      expect(html).not.toContain('Ana')
+      expect(html).not.toContain('example.org')
     })
   }
-
-  it('an account without a display name is named by its email', () => {
-    expect(render(signedIn('  '), 'sign-in')).toContain('Continue as ana@example.org')
-  })
 
   it('nobody signed in: the form, as before', () => {
     for (const screen of ['create-account', 'sign-in'] as const) {

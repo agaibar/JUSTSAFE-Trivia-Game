@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useAccount } from '@/account/accountContext'
 import { openedNotice, PRIVACY_ACKNOWLEDGEMENT_START, setAcknowledged } from '@/account/privacyAcknowledgementState'
 import {
   ACCOUNT_PURPOSE,
   ACCOUNTS_UNAVAILABLE,
-  ALREADY_SIGNED_IN_HINT,
-  continueAs,
+  ALREADY_SIGNED_IN,
+  ALREADY_SIGNED_IN_TITLE,
+  CONTINUE_WITH_CURRENT,
+  CONTINUE_WITH_CURRENT_HINT,
   SIGN_OUT_FAILED,
   SIGN_OUT_TO_SWITCH,
-  signedInAs,
+  SIGN_OUT_TO_SWITCH_HINT,
   BACK_TO_CREATE_ACCOUNT,
   BACK_TO_SIGN_IN,
   CHECK_EMAIL_PLAY,
@@ -137,12 +139,18 @@ function SignInPanel() {
     <ScreenDialog
       open={open}
       onOpenChange={(next) => !next && openScreen(null)}
-      title={reading ? PRIVACY_NOTICE_TITLE : panel ? TITLES[panel] : SIGN_IN_TITLE}
+      title={
+        reading ? PRIVACY_NOTICE_TITLE : alreadySignedIn ? ALREADY_SIGNED_IN_TITLE : panel ? TITLES[panel] : SIGN_IN_TITLE
+      }
       description={
         !reading && !alreadySignedIn && (panel === 'sign-in' || panel === 'create-account') ? ACCOUNT_PURPOSE : undefined
       }
       onBack={reading ? () => setReadingNotice(false) : undefined}
       backLabel={reading ? BACK_TO_CREATE_ACCOUNT : undefined}
+      // The forms (and Forgot your password?) close only through Back or a choice made in
+      // them, never by a stray click outside or Escape, which lost what was typed
+      // (2026-12-09). "Check your email", only read, closes as any panel.
+      dismissible={panel === 'check-email'}
       // The notice opens at its beginning, whatever the form was scrolled to; Back finds
       // the form where it was.
       scrollKey={reading ? 'privacy-notice' : (panel ?? undefined)}
@@ -157,9 +165,8 @@ function SignInPanel() {
     >
       {panel === 'check-email' ? (
         <CheckEmail onContinue={() => openScreen(null)} />
-      ) : alreadySignedIn && state.status === 'authenticated' ? (
+      ) : alreadySignedIn ? (
         <SignedInAlready
-          name={state.account.profile.displayName.trim() || state.account.email}
           onContinue={() => openScreen(null)}
           // The form follows: the focus goes to its Email field.
           onSignedOut={() => setSwitched(true)}
@@ -537,17 +544,22 @@ function CheckEmail({ onContinue }: { onContinue: () => void }) {
   )
 }
 
-// Sign in or Create account opened while an account is signed in on this device (a shared
-// computer, 2026-12-09): who it is, Continue with it, or sign out here and then use the
-// form for another account (signing out deletes nothing, as the hint says). The account
-// changes only once the backend has ended the session; otherwise it says so.
-type SignedInAlreadyProps = { name: string; onContinue: () => void; onSignedOut: () => void }
+// Sign in or Create account opened while an account is still signed in on this device (a
+// shared computer, 2026-12-09) — rare since signing out leads to the Welcome screen, but
+// possible (e.g. the device's storage cleared while the session lives on the server). It
+// names nobody, so the next person learns nothing of whose account it is. Signing out to
+// use another account comes first (it is what Sign in / Create account was opened for);
+// Continue is for the account's owner. The account changes only once the backend has
+// ended the session; otherwise it says so.
+type SignedInAlreadyProps = { onContinue: () => void; onSignedOut: () => void }
 
-function SignedInAlready({ name, onContinue, onSignedOut }: SignedInAlreadyProps) {
+function SignedInAlready({ onContinue, onSignedOut }: SignedInAlreadyProps) {
   const { signOut } = useAccount()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const failedRef = useRef<HTMLParagraphElement>(null)
+  const switchHintId = useId()
+  const continueHintId = useId()
 
   const switchAccount = async () => {
     setBusy(true)
@@ -563,15 +575,36 @@ function SignedInAlready({ name, onContinue, onSignedOut }: SignedInAlreadyProps
   }
 
   return (
-    <div className="flex max-w-md flex-col items-start gap-4">
-      <p className="text-lg font-semibold">{signedInAs(name)}</p>
-      <p className="text-muted-foreground">{ALREADY_SIGNED_IN_HINT}</p>
-      <Button size="touch" onClick={onContinue} className="sm:min-w-48">
-        {continueAs(name)}
-      </Button>
-      <Button variant="outline" size="touch" disabled={busy} onClick={() => void switchAccount()}>
-        {SIGN_OUT_TO_SWITCH}
-      </Button>
+    <div className="flex max-w-md flex-col items-start gap-5">
+      <p className="text-lg">{ALREADY_SIGNED_IN}</p>
+      <div className="flex flex-col items-start gap-2">
+        <Button
+          size="touch"
+          disabled={busy}
+          aria-describedby={switchHintId}
+          className="h-auto min-h-12 py-3 text-left whitespace-normal"
+          onClick={() => void switchAccount()}
+        >
+          {SIGN_OUT_TO_SWITCH}
+        </Button>
+        <p id={switchHintId} className="text-muted-foreground">
+          {SIGN_OUT_TO_SWITCH_HINT}
+        </p>
+      </div>
+      <div className="flex flex-col items-start gap-2">
+        <Button
+          variant="outline"
+          size="touch"
+          aria-describedby={continueHintId}
+          className="h-auto min-h-12 py-3 text-left whitespace-normal"
+          onClick={onContinue}
+        >
+          {CONTINUE_WITH_CURRENT}
+        </Button>
+        <p id={continueHintId} className="text-muted-foreground">
+          {CONTINUE_WITH_CURRENT_HINT}
+        </p>
+      </div>
       {failed && (
         <FormMessage ref={failedRef} tone="error">
           {SIGN_OUT_FAILED}

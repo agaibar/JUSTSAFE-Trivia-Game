@@ -198,3 +198,46 @@ class CsrfTokenTests(ApiTestCase):
         response = client.post('/api/auth/logout/', HTTP_X_CSRFTOKEN='y' * 32)
         self.assertEqual(response.status_code, 403)
         self.assertTrue(client.get('/api/auth/session/').json()['authenticated'])
+
+
+class SharedComputerSignOutTests(ApiTestCase):
+    """
+    Signing out on a shared computer (2026-12-09): the session ends on the server, not only
+    on the device, and nothing of it is left for the next person on the same browser.
+    """
+
+    def test_the_session_is_deleted_on_the_server_and_its_cookie_no_longer_works(self):
+        ana = self.signed_in('ana@example.org')
+        old_cookie = ana.cookies['justsafe_sessionid'].value
+        self.assertEqual(ana.post('/api/auth/logout/').status_code, 204)
+        # The very same cookie value, replayed by another client: nobody signed in.
+        replay = BrowserClient()
+        replay.cookies['justsafe_sessionid'] = old_cookie
+        self.assertEqual(replay.get('/api/auth/session/').json(), {'authenticated': False, 'account': None})
+        self.assertEqual(replay.get('/api/profile/').status_code, 403)
+
+    def test_signing_out_renews_the_csrf_token(self):
+        client = self.signed_in()
+        before = client.token
+        response = client.post('/api/auth/logout/')
+        after = response['X-CSRFToken']
+        self.assertNotEqual(before, after)
+        # The token of the session that ended no longer works; the new one does.
+        credentials = {'email': 'ana@example.org', 'password': PASSWORD}
+        stale = client.post('/api/auth/login/', credentials, format='json', HTTP_X_CSRFTOKEN=before)
+        self.assertEqual(stale.status_code, 403)
+        self.assertEqual(client.post('/api/auth/login/', credentials, format='json', HTTP_X_CSRFTOKEN=after).status_code, 200)
+
+    def test_the_next_person_on_the_same_browser_gets_only_their_own_account(self):
+        BrowserClient().register(email='bea@example.org')
+        browser = self.signed_in('ana@example.org', display_name='Ana')
+        self.assertEqual(browser.post('/api/auth/logout/').status_code, 204)
+        self.assertEqual(browser.login(email='bea@example.org').status_code, 200)
+        session = browser.get('/api/auth/session/').json()
+        self.assertEqual(session['account']['email'], 'bea@example.org')
+        self.assertNotEqual(browser.get('/api/profile/').json()['display_name'], 'Ana')
+
+    def test_a_refused_sign_out_leaves_the_session_as_it_was(self):
+        client = self.signed_in()
+        self.assertEqual(client.post('/api/auth/logout/', HTTP_X_CSRFTOKEN='z' * 32).status_code, 403)
+        self.assertTrue(client.get('/api/auth/session/').json()['authenticated'])

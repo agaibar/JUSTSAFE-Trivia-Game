@@ -7,6 +7,7 @@ import {
   initialAccountState,
   rememberEntryShown,
   rememberSignedIn,
+  signOutDevice,
   stateAfterSessionCheck,
   wasSignedInHere,
   type AccountLink,
@@ -108,20 +109,22 @@ function AccountProvider({ children }: { children: ReactNode }) {
         openScreen('check-email')
         return account
       },
-      signOut: async () => {
-        // Signed out only once the backend has ended the session (2026-12-09): if it
-        // refused or could not be reached, the session goes on and so does the account
-        // here (the caller says so) — never a "guest" whose session is still open, which a
-        // shared computer would then hand to the next person.
-        await api.signOut()
-        forgetAllTickets()
-        setState({ status: 'guest' })
-        setAnnouncement(SIGNED_OUT)
-      },
+      // Signed out: back to the Welcome screen (Continue as a guest, Sign in, Create
+      // account), never straight on as a guest — the next person on a shared computer
+      // chooses for themselves (2026-12-09). See signOutDevice.
+      signOut: () =>
+        signOutDevice(api.signOut, () => {
+          forgetAllTickets()
+          setState({ status: 'guest' })
+          setEntry(true)
+          setAnnouncement(SIGNED_OUT)
+        }),
       deleteAccount: async (password: string) => {
         await api.deleteAccount(password)
         forgetAllTickets()
         setState({ status: 'guest' })
+        // The session ended with the account: the Welcome screen, as after signing out.
+        setEntry(true)
         setAnnouncement(ACCOUNT_DELETED)
       },
       updateProfile: async (changes: api.ProfileChanges) => withProfile(await api.updateProfile(changes)),

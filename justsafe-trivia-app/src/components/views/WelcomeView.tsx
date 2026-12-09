@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { COMMON_TEXT, HOME_TEXT } from '@/app/appText'
 import FundingLineShort from '@/components/layout/FundingLineShort'
-import { EU_EMBLEM, EU_EMBLEM_ALT, FUNDING_LINE } from '@/legal/euFunding'
+import { EU_EMBLEM_ALT, EU_EMBLEM_TRANSPARENT, FUNDING_LINE } from '@/legal/euFunding'
 
 type WelcomeViewProps = {
   onSinglePlayer: () => void
@@ -177,8 +177,9 @@ function WelcomeView({
           the menu, and back as a small row under them on phones tall enough (48rem: the room
           is there, never a scroll for them). */}
       <footer className="flex flex-wrap items-center gap-x-6 gap-y-2 max-lg:grid max-lg:grid-cols-[auto_minmax(0,1fr)] max-lg:gap-x-3 max-lg:gap-y-1">
-        {/* The official emblem, unmodified (GA Art. 17.2): on white, as supplied. */}
-        <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-10 w-auto bg-white max-lg:max-w-none sm:h-12" />
+        {/* The official emblem, unmodified (GA Art. 17.2): its version without a background,
+            on the page's ground (2026-12-09). */}
+        <img src={EU_EMBLEM_TRANSPARENT} alt={EU_EMBLEM_ALT} className="h-10 w-auto max-lg:max-w-none sm:h-12" />
         <p className="max-w-md text-sm text-muted-foreground max-lg:hidden">{FUNDING_LINE}</p>
         <FundingLineShort className="min-w-0 text-muted-foreground" />
         <div className="flex flex-wrap gap-x-4 max-lg:hidden max-lg:col-span-full max-lg:gap-x-4 max-lg:text-sm max-lg:leading-tight [@media(width<40rem)_and_(height>=48rem)]:flex">

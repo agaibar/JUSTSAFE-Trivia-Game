@@ -54,14 +54,24 @@ function AboutPanel({ open, onOpenChange }: AboutPanelProps) {
           aria-labelledby="about-funding"
           className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
         >
-          {/* Large screens: the emblem (same size, unmodified) on the heading's row. */}
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-            <h3 id="about-funding" className="text-xl font-bold">
-              {T.fundingTitle}
-            </h3>
-            <img src={EU_EMBLEM} alt={EU_EMBLEM_ALT} className="h-16 w-auto shrink-0 self-start bg-white lg:self-auto" />
+          {/* The emblem with the heading and the grant beside it, as one block (2026-12-09:
+              the heading alone at the left, the emblem far right, looked apart). From 640px
+              the emblem leads on the left; phones: heading, grant, then the emblem. The
+              heading stays first in the reading order. The emblem keeps its proportions: at
+              most its 4rem height, narrower only if the column is (never stretched). */}
+          <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-end sm:gap-4">
+            <div className="flex flex-col gap-1 sm:min-w-0 sm:flex-1">
+              <h3 id="about-funding" className="text-xl font-bold">
+                {T.fundingTitle}
+              </h3>
+              <p className="text-base">{FUNDING_LINE}</p>
+            </div>
+            <img
+              src={EU_EMBLEM}
+              alt={EU_EMBLEM_ALT}
+              className="h-auto max-h-16 w-auto max-w-full shrink-0 self-start bg-white sm:self-auto"
+            />
           </div>
-          <p className="text-base">{FUNDING_LINE}</p>
           <p className="text-base">{EU_DISCLAIMER}</p>
         </section>
       </div>

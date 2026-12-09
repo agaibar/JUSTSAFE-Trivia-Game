@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { LogIn } from 'lucide-react'
+import { LogIn, UserPlus } from 'lucide-react'
 import { useAccount } from '@/account/accountContext'
-import { SIGN_IN_OR_CREATE } from '@/account/accountText'
+import { CREATE_ACCOUNT_BUTTON, SIGN_IN_BUTTON } from '@/account/accountText'
 import FormMessage from '@/components/account/FormMessage'
 import StatisticsCards from '@/components/account/StatisticsCards'
 import TextField from '@/components/account/TextField'
@@ -51,17 +51,32 @@ function LocalProfileContent({ recent }: { recent: ReactNode }) {
           {ACCOUNT_SECTION_TITLE}
         </h3>
         <p className="text-base text-muted-foreground">{ACCOUNT_OFFER}</p>
-        <Button
-          variant="outline"
-          size="touch"
-          aria-haspopup="dialog"
-          // Long labels wrap (Extra large text on phones) instead of overflowing.
-          className="self-start h-auto min-h-14 py-3 text-left whitespace-normal"
-          onClick={() => openScreen('sign-in')}
-        >
-          <LogIn aria-hidden="true" />
-          {SIGN_IN_OR_CREATE}
-        </Button>
+        {/* Both ways in, each opening its own form (2026-12-09): a guest never needs the
+            Welcome screen to sign in or to create an account. Signed in, the dialog closes
+            and the app is the account's; this device's guest games stay the guest's. */}
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="outline"
+            size="touch"
+            aria-haspopup="dialog"
+            // Long labels wrap (Extra large text on phones) instead of overflowing.
+            className="h-auto min-h-14 py-3 text-left whitespace-normal lg:px-4"
+            onClick={() => openScreen('sign-in')}
+          >
+            <LogIn aria-hidden="true" />
+            {SIGN_IN_BUTTON}
+          </Button>
+          <Button
+            variant="outline"
+            size="touch"
+            aria-haspopup="dialog"
+            className="h-auto min-h-14 py-3 text-left whitespace-normal lg:px-4"
+            onClick={() => openScreen('create-account')}
+          >
+            <UserPlus aria-hidden="true" />
+            {CREATE_ACCOUNT_BUTTON}
+          </Button>
+        </div>
       </section>
     </div>
   )

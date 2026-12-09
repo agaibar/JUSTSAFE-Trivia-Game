@@ -13,10 +13,14 @@ export const SIGN_IN_OR_CREATE = 'Sign in or create an account'
 export const signedInAs = (name: string) => `Signed in as ${name}.`
 // Sign in or Create account opened while an account is already signed in on this device:
 // said plainly, with the way to another account (a shared computer, e.g. in a classroom,
-// 2026-12-09), never a silent return to the account that was there.
-export const continueAs = (name: string) => `Continue as ${name}`
-export const ALREADY_SIGNED_IN_HINT = 'To use another account or create a new one, sign out first. Nothing is deleted.'
+// 2026-12-09), never a silent return to the account that was there. It names nobody: on a
+// shared computer the next person must not learn whose account it is.
+export const ALREADY_SIGNED_IN_TITLE = 'An account is already signed in'
+export const ALREADY_SIGNED_IN = 'An account is currently active on this device.'
 export const SIGN_OUT_TO_SWITCH = 'Sign out and use another account'
+export const SIGN_OUT_TO_SWITCH_HINT = 'End the current session and sign in or create another account.'
+export const CONTINUE_WITH_CURRENT = 'Continue with the current account'
+export const CONTINUE_WITH_CURRENT_HINT = 'If this is your account, you can continue playing.'
 export const CONTINUE_AS_GUEST = 'Continue as a guest'
 
 // The first access (no account session): the Welcome screen with the three ways in, never an
@@ -84,10 +88,13 @@ export const DELETE_ACCOUNT = 'Delete account'
 export const DELETE_ACCOUNT_EXPLANATION =
   'This deletes your account, your profile, your photo and all your saved games. It cannot be undone.'
 export const DELETE_ACCOUNT_CONFIRM = 'Delete my account'
+// The confirmation's title (a window of its own over the Profile, 2026-12-09).
+export const DELETE_ACCOUNT_TITLE = 'Delete your account?'
 export const DELETE_PASSWORD_LABEL = 'Your password, to confirm'
 export const CANCEL = 'Cancel'
 export const SIGNED_IN = 'You are signed in.'
-export const SIGNED_OUT = 'You are signed out. You can keep playing as a guest.'
+// Announced as the Welcome screen returns (signing out leads there, 2026-12-09).
+export const SIGNED_OUT = 'You are signed out.'
 export const ACCOUNT_DELETED = 'Your account and its data have been deleted.'
 
 // --- Email verification ---

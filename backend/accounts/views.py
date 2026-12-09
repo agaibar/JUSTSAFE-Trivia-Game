@@ -19,7 +19,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from django.utils.decorators import method_decorator
-from django.middleware.csrf import get_token
+from django.middleware.csrf import get_token, rotate_token
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, serializers, status
 from rest_framework.authentication import SessionAuthentication
@@ -123,7 +123,11 @@ class LogoutView(CsrfAlwaysMixin, APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
+        # The session ends on the server (its row is deleted), and the CSRF token is
+        # renewed too: nothing of this session is left on the device for the next person
+        # (a shared computer, 2026-12-09). The new token comes in the response header.
         logout(request)
+        rotate_token(request)
         return with_csrf_token(request, Response(status=status.HTTP_204_NO_CONTENT))
 
 
@@ -184,9 +188,11 @@ class AccountView(APIView):
         if not request.user.check_password(serializer.validated_data['password']):
             raise serializers.ValidationError({'password': ['The password is incorrect.']})
         user = request.user
+        # As when signing out: the session ends and the CSRF token is renewed (2026-12-09).
         logout(request)
+        rotate_token(request)
         services.delete_account(user)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return with_csrf_token(request, Response(status=status.HTTP_204_NO_CONTENT))
 
 
 class ProfileView(APIView):

@@ -20,6 +20,10 @@ type ScreenDialogProps = {
   // (`backLabel`, e.g. "Back to create account").
   onBack?: () => void
   backLabel?: string
+  // false: neither a click or tap outside nor Escape closes it — only Back or another
+  // deliberate action (Sign in and Create account, 2026-12-09: a stray click lost what was
+  // typed). With `onBack`, Escape still returns from the step, as Back does.
+  dismissible?: boolean
   // 'wide': the Profile uses most of the window, its content in columns, so it is seen at
   // once instead of scrolled (2026-11-20). 'reading': pages to read (How to play, About,
   // Privacy) in one wider column of text, ~75 characters a line, that scrolls naturally.
@@ -61,6 +65,7 @@ function ScreenDialog({
   done,
   onBack,
   backLabel,
+  dismissible = true,
   size = 'default',
   headerAction,
   className,
@@ -91,8 +96,11 @@ function ScreenDialog({
                   event.preventDefault()
                   onBack()
                 }
-              : undefined
+              : dismissible
+                ? undefined
+                : (event) => event.preventDefault()
           }
+          onInteractOutside={dismissible ? undefined : (event) => event.preventDefault()}
           className={cn(
             'fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-border sm:shadow-xl',
             size === 'wide' && 'sm:max-h-[calc(100svh-2rem)] sm:max-w-7xl',

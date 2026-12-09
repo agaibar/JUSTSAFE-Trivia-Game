@@ -57,3 +57,26 @@ describe('closing the panels', () => {
     expect(buttons(html).at(-1)).toBe('Done')
   })
 })
+
+describe("About's funding section", () => {
+  it('the heading, the grant and the emblem as one block, then the whole disclaimer', () => {
+    const html = renderToStaticMarkup(<AboutPanel open onOpenChange={noop} />)
+    const section = html.slice(html.indexOf('aria-labelledby="about-funding"'))
+    // Heading first in the reading order, the grant right under it, then the emblem.
+    const heading = section.indexOf('>Funding</h3>')
+    const grant = section.indexOf('Horizon Europe · Grant Agreement No. 101215174')
+    const emblem = section.indexOf('alt="Funded by the European Union"')
+    expect(heading).toBeGreaterThan(-1)
+    expect(heading).toBeLessThan(grant)
+    expect(grant).toBeLessThan(emblem)
+    // The official emblem on white, as supplied (not the Home treatment), and never
+    // stretched: its height follows its width.
+    expect(section).toMatch(/<img[^>]*class="h-auto max-h-16 w-auto max-w-full[^"]*bg-white/)
+    // The version on white: the one without a background is Home's only (2026-12-09).
+    expect(section).toContain('funded-by-eu-en.jpg')
+    expect(section).not.toContain('transparent')
+    // The disclaimer, verbatim, after the block.
+    expect(section).toContain('Neither the European Union nor the granting authority can be held responsible for them.')
+    expect(section.indexOf('Views and opinions expressed')).toBeGreaterThan(emblem)
+  })
+})

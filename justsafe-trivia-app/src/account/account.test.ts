@@ -4,6 +4,7 @@ import {
   initialAccountState,
   parseAccountLink,
   rememberSignedIn,
+  signOutDevice,
   stateAfterSessionCheck,
   wasSignedInHere,
 } from '@/account/accountState'
@@ -18,6 +19,7 @@ import {
   registrationErrors,
   signInErrors,
   SIGN_OUT_EXPLANATION,
+  SIGNED_OUT,
 } from '@/account/accountText'
 import { COUNTRY_CODES, countryName, countryOptions } from '@/account/countries'
 import { belongsToAccount, newClientGameId, RETRY_DELAY_MS, saveWithOneRetry } from '@/account/saveGame'
@@ -149,6 +151,30 @@ describe('error messages for people', () => {
 describe('signing out', () => {
   it('says that the account and saved games are not deleted', () => {
     expect(SIGN_OUT_EXPLANATION).toMatch(/account and saved game data will not be deleted/)
+  })
+
+  // 2026-12-09: the device forgets the account (and shows the Welcome screen) only once the
+  // backend has ended the session.
+  it('the session ended on the backend: then, and only then, signed out here', async () => {
+    const order: string[] = []
+    await signOutDevice(
+      async () => {
+        order.push('backend')
+      },
+      () => order.push('device'),
+    )
+    expect(order).toEqual(['backend', 'device'])
+  })
+
+  it('refused or not reached: still signed in here, and the caller is told', async () => {
+    const signedOut = vi.fn()
+    const refusal = new Error('refused')
+    await expect(signOutDevice(() => Promise.reject(refusal), signedOut)).rejects.toBe(refusal)
+    expect(signedOut).not.toHaveBeenCalled()
+  })
+
+  it('is announced without promising a guest game: the Welcome screen comes next', () => {
+    expect(SIGNED_OUT).toBe('You are signed out.')
   })
 })
 

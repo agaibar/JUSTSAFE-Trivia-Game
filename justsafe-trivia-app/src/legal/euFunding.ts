@@ -3,10 +3,15 @@
 // content. Its translations, when needed, follow the official versions (the EU provides
 // the emblem and the statement in each official language); never reworded here.
 import euEmblem from '@/assets/eu/funded-by-eu-en.jpg'
+import euEmblemTransparent from '@/assets/eu/funded-by-eu-en-transparent.png'
 
 // The official "Funded by the European Union" emblem (GA Art. 17.2), in English: never
 // redrawn or recoloured (high contrast must not alter it), shown on white as supplied.
 export const EU_EMBLEM = euEmblem
+// The same official emblem without a background (supplied by WP8, 2026-12-09), with its
+// own white border around the flag, for the page's ground: Home. About keeps the version
+// on white.
+export const EU_EMBLEM_TRANSPARENT = euEmblemTransparent
 export const EU_EMBLEM_ALT = 'Funded by the European Union'
 
 // The funding line (Grant Agreement facts), on Home, the Welcome screen and About.

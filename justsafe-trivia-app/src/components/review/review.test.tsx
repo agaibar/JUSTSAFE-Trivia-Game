@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import AccessibilityProvider from '@/accessibility/AccessibilityProvider'
 import StatisticsCards from '@/components/account/StatisticsCards'
+import GameRecordReview from '@/components/profile/GameRecordReview'
 import { AllRecentGames, RecentGames } from '@/components/profile/RecentGames'
 import TimeSlider from '@/components/quiz/TimeSlider'
 import { fromTimeValue, timeSliderSteps, timeValue } from '@/components/quiz/quizText'
@@ -254,6 +255,26 @@ describe('recent games in the Profile', () => {
     expect(all).not.toContain('Back to Profile')
   })
 
+  it("a game's questions and answers: no Back of its own, the game right at the top", () => {
+    const html = renderToStaticMarkup(<GameRecordReview record={one} />)
+    // Its one Back is the panel's top bar (profilePage): no button before the game.
+    expect(html).not.toContain('Back')
+    expect(html).not.toContain('Profile')
+    expect(html.indexOf('<h3')).toBeLessThan(html.indexOf('<button'))
+    // The game on the page itself, not in a card (2026-12-09): the Quiz mark of its Recent
+    // games card, the title and date in the heading (read "Quiz, 6 Nov 2026"), then the
+    // mode and result.
+    const summary = html.slice(0, html.indexOf('</h3>'))
+    expect(summary).not.toContain('border-border')
+    expect(summary).not.toMatch(/class="[^"]*border-2 border-border bg-card/)
+    expect(html.indexOf('bg-cs-soft')).toBeLessThan(html.indexOf('<h3'))
+    expect(html).toMatch(/<h3[^>]*>Quiz<span class="sr-only">, <\/span><span[^>]*>6 Nov 2026<\/span><\/h3>/)
+    expect(html).toContain('Single Player')
+    expect(html).toContain('of 5 correct')
+    // Its categories follow, closed, as before.
+    expect(count(html, 'aria-expanded="false"')).toBe(4)
+  })
+
   it('a facilitated session: told apart in words, no personal result, every player in its review', () => {
     const { record } = quiz([
       { id: 'p1', name: 'Ana' },
@@ -274,6 +295,15 @@ describe('recent games in the Profile', () => {
     )
     expect(review).toContain('Player 1 — Ana')
     expect(review).toContain('Player 2 — Juan')
+    // Its summary: the tag says it, no second line saying it again (as on its card).
+    const summary = renderToStaticMarkup(
+      <AccessibilityProvider>
+        <GameRecordReview record={session} />
+      </AccessibilityProvider>,
+    )
+    expect(summary).toContain('>Facilitator</span>')
+    expect(summary).toContain('Multiple devices · 2 players')
+    expect(summary).not.toContain('>Session you facilitated<')
     // Last 10 games, large screens (2026-11-26): the tag on the line the result leaves
     // free, one line high — beside the title it wrapped and every card grew.
     const list = renderToStaticMarkup(<AllRecentGames games={[session]} onOpenGame={noop} />)
