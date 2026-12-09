@@ -38,12 +38,31 @@ export class ApiError extends Error {
   }
 }
 
-// Django's CSRF cookie (set by GET /api/auth/session/), sent back as X-CSRFToken on
-// every request that changes something.
-export function readCookie(name: string, cookies = typeof document === 'undefined' ? '' : document.cookie) {
-  const entry = cookies.split('; ').find((c) => c.startsWith(`${name}=`))
-  return entry ? decodeURIComponent(entry.slice(name.length + 1)) : undefined
+// Django's CSRF token, sent back as X-CSRFToken on every request that changes something.
+// The API gives it in its own X-CSRFToken response header (the session check, signing in,
+// registering, signing out: backend/accounts/views.py) and it is kept here, in memory. It
+// is never read from the cookie: on a shared host another application may set a CSRF
+// cookie too, and the first one found was not always Django's (2026-12-09).
+export const CSRF_HEADER = 'X-CSRFToken'
+let currentCsrfToken: string | undefined
+
+export const csrfToken = () => currentCsrfToken
+
+export function rememberCsrfToken(token: string | null | undefined) {
+  if (token) currentCsrfToken = token
 }
+
+// Tests only: a fresh start.
+export function forgetCsrfToken() {
+  currentCsrfToken = undefined
+}
+
+// The backend's refusal for a missing or outdated CSRF token (Django REST Framework:
+// 403 {"detail": "CSRF Failed: …"}).
+export const isCsrfFailure = (error: unknown) =>
+  error instanceof ApiError && error.status === 403 && (error.fields.detail ?? []).some((m) => m.startsWith('CSRF Failed'))
+
+const SESSION_PATH = 'auth/session/'
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
@@ -58,24 +77,29 @@ type RequestOptions = {
 
 // A JSON request to the API. Resolves with the JSON body (undefined for 204). Throws
 // ApiError: 'unavailable' when the backend cannot be reached or fails, 'rejected' with
-// the reasons when it refuses.
-export async function apiRequest<T>(
+// the reasons when it refuses. A change refused for its CSRF token (an outdated one, or
+// none yet) asks the session check for the current token and is sent once more.
+export async function apiRequest<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await send<T>(method, path, options)
+  } catch (error) {
+    if (method === 'GET' || options.csrfToken || !isCsrfFailure(error)) throw error
+    await send<unknown>('GET', SESSION_PATH, { base: options.base, signal: options.signal, fetchImpl: options.fetchImpl })
+    return send<T>(method, path, options)
+  }
+}
+
+async function send<T>(
   method: Method,
   path: string,
-  {
-    body,
-    signal,
-    base,
-    fetchImpl = (...args) => fetch(...args),
-    csrfToken = () => readCookie('csrftoken'),
-  }: RequestOptions = {},
+  { body, signal, base, fetchImpl = (...args) => fetch(...args), csrfToken: token = csrfToken }: RequestOptions,
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') {
-    const token = csrfToken()
-    if (token) headers['X-CSRFToken'] = token
+    const value = token()
+    if (value) headers[CSRF_HEADER] = value
   }
 
   let response: Response
@@ -95,6 +119,8 @@ export async function apiRequest<T>(
     )
   }
 
+  // The current CSRF token, whenever the API gives it (see CSRF_HEADER).
+  rememberCsrfToken(response.headers?.get(CSRF_HEADER))
   if (response.status === 204) return undefined as T
   let data: unknown
   try {

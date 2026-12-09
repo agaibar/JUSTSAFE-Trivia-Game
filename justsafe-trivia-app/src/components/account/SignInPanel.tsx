@@ -4,6 +4,11 @@ import { openedNotice, PRIVACY_ACKNOWLEDGEMENT_START, setAcknowledged } from '@/
 import {
   ACCOUNT_PURPOSE,
   ACCOUNTS_UNAVAILABLE,
+  ALREADY_SIGNED_IN_HINT,
+  continueAs,
+  SIGN_OUT_FAILED,
+  SIGN_OUT_TO_SWITCH,
+  signedInAs,
   BACK_TO_CREATE_ACCOUNT,
   BACK_TO_SIGN_IN,
   CHECK_EMAIL_PLAY,
@@ -98,17 +103,30 @@ function SignInPanel() {
   useEffect(() => setReadingNotice(false), [panel])
   const reading = readingNotice && panel === 'create-account'
 
-  // Opening: ask the backend (availability, and the CSRF cookie the forms need).
+  // Opening: ask the backend (availability, and the CSRF token the forms need).
   useEffect(() => {
     if (open && panel !== 'check-email' && state.status !== 'authenticated') void check()
     // Only when it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  // Signed in: this dialog's work is done (registering goes on to "Check your email").
+  // This dialog's own form sent a sign-in or a registration (set before it is sent): the
+  // account that follows is the one asked for. Any other signed-in account was already
+  // here (2026-12-09): shown as such, with Continue or Sign out (SignedInAlready).
+  const [submittedHere, setSubmittedHere] = useState(false)
   useEffect(() => {
-    if ((panel === 'sign-in' || panel === 'create-account') && state.status === 'authenticated') openScreen(null)
-  }, [panel, state.status, openScreen])
+    if (!open) setSubmittedHere(false)
+  }, [open])
+  const alreadySignedIn =
+    (panel === 'sign-in' || panel === 'create-account') && state.status === 'authenticated' && !submittedHere
+
+  // Signed in from this form: this dialog's work is done (registering goes on to "Check
+  // your email").
+  useEffect(() => {
+    if ((panel === 'sign-in' || panel === 'create-account') && state.status === 'authenticated' && submittedHere) {
+      openScreen(null)
+    }
+  }, [panel, state.status, submittedHere, openScreen])
 
   const go = (next: PanelScreen) => {
     setSwitched(true)
@@ -120,7 +138,9 @@ function SignInPanel() {
       open={open}
       onOpenChange={(next) => !next && openScreen(null)}
       title={reading ? PRIVACY_NOTICE_TITLE : panel ? TITLES[panel] : SIGN_IN_TITLE}
-      description={!reading && (panel === 'sign-in' || panel === 'create-account') ? ACCOUNT_PURPOSE : undefined}
+      description={
+        !reading && !alreadySignedIn && (panel === 'sign-in' || panel === 'create-account') ? ACCOUNT_PURPOSE : undefined
+      }
       onBack={reading ? () => setReadingNotice(false) : undefined}
       backLabel={reading ? BACK_TO_CREATE_ACCOUNT : undefined}
       // The notice opens at its beginning, whatever the form was scrolled to; Back finds
@@ -137,6 +157,13 @@ function SignInPanel() {
     >
       {panel === 'check-email' ? (
         <CheckEmail onContinue={() => openScreen(null)} />
+      ) : alreadySignedIn && state.status === 'authenticated' ? (
+        <SignedInAlready
+          name={state.account.profile.displayName.trim() || state.account.email}
+          onContinue={() => openScreen(null)}
+          // The form follows: the focus goes to its Email field.
+          onSignedOut={() => setSwitched(true)}
+        />
       ) : state.status === 'checking' ? (
         <p role="status" className="text-muted-foreground">
           {CHECKING_ACCOUNT}
@@ -166,6 +193,7 @@ function SignInPanel() {
             go(next)
           }}
           onGuest={asGuest}
+          onSubmitting={() => setSubmittedHere(true)}
           readingNotice={reading}
           onReadNotice={setReadingNotice}
         />
@@ -182,12 +210,23 @@ type AccountFormProps = {
   // Moves to another step, taking the email typed so far.
   onSwitch: (screen: PanelScreen, email: string) => void
   onGuest: () => void
+  // Called just before a sign-in or a registration is sent.
+  onSubmitting: () => void
   // Creating an account: the Privacy Notice is shown instead of the form.
   readingNotice: boolean
   onReadNotice: (reading: boolean) => void
 }
 
-function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readingNotice, onReadNotice }: AccountFormProps) {
+function AccountForm({
+  mode,
+  initialEmail,
+  focusEmail,
+  onSwitch,
+  onGuest,
+  onSubmitting,
+  readingNotice,
+  onReadNotice,
+}: AccountFormProps) {
   const { signIn, register } = useAccount()
   const creating = mode === 'create-account'
   const [values, setValues] = useState({
@@ -258,6 +297,7 @@ function AccountForm({ mode, initialEmail, focusEmail, onSwitch, onGuest, readin
     setErrors(found)
     if (Object.keys(found).length > 0) return focusFirstError()
     setBusy(true)
+    onSubmitting()
     try {
       const email = values.email.trim()
       if (creating) await register(email, values.password, values.displayName.trim(), privacyNoticeAccepted)
@@ -493,6 +533,50 @@ function CheckEmail({ onContinue }: { onContinue: () => void }) {
         {RESEND_VERIFICATION}
       </Button>
       {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
+    </div>
+  )
+}
+
+// Sign in or Create account opened while an account is signed in on this device (a shared
+// computer, 2026-12-09): who it is, Continue with it, or sign out here and then use the
+// form for another account (signing out deletes nothing, as the hint says). The account
+// changes only once the backend has ended the session; otherwise it says so.
+type SignedInAlreadyProps = { name: string; onContinue: () => void; onSignedOut: () => void }
+
+function SignedInAlready({ name, onContinue, onSignedOut }: SignedInAlreadyProps) {
+  const { signOut } = useAccount()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const failedRef = useRef<HTMLParagraphElement>(null)
+
+  const switchAccount = async () => {
+    setBusy(true)
+    setFailed(false)
+    try {
+      await signOut()
+      onSignedOut()
+    } catch {
+      setFailed(true)
+      setBusy(false)
+      requestAnimationFrame(() => failedRef.current?.focus())
+    }
+  }
+
+  return (
+    <div className="flex max-w-md flex-col items-start gap-4">
+      <p className="text-lg font-semibold">{signedInAs(name)}</p>
+      <p className="text-muted-foreground">{ALREADY_SIGNED_IN_HINT}</p>
+      <Button size="touch" onClick={onContinue} className="sm:min-w-48">
+        {continueAs(name)}
+      </Button>
+      <Button variant="outline" size="touch" disabled={busy} onClick={() => void switchAccount()}>
+        {SIGN_OUT_TO_SWITCH}
+      </Button>
+      {failed && (
+        <FormMessage ref={failedRef} tone="error">
+          {SIGN_OUT_FAILED}
+        </FormMessage>
+      )}
     </div>
   )
 }

@@ -3,7 +3,8 @@
 //
 // Sockets go to the page's own origin under /ws/ — like /api/, the Vite server forwards
 // them to Django — so a phone that opened the app through the computer's LAN address
-// talks to the same place. VITE_WS_BASE_URL can point elsewhere if a deployment needs it.
+// talks to the same place. VITE_WS_BASE_URL can change it: a path on the page's own origin
+// (a deployment under a prefix, e.g. /justsafe-api/ws) or a full ws:// or wss:// address.
 
 type Location = Pick<globalThis.Location, 'protocol' | 'host'>
 
@@ -12,10 +13,9 @@ export function realtimeUrl(
   location: Location = window.location,
   configured: string | undefined = import.meta.env.VITE_WS_BASE_URL,
 ): string {
-  const base = configured?.trim()
-    ? configured.trim().replace(/\/+$/, '')
-    : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`
-  return `${base}/${path.replace(/^\/+/, '')}`
+  const base = (configured?.trim() || '/ws').replace(/\/+$/, '')
+  const origin = base.startsWith('/') ? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}` : ''
+  return `${origin}${base}/${path.replace(/^\/+/, '')}`
 }
 
 export type RealtimeHealth = { status: 'ok'; roundTripMs: number; serverTime: string } | { status: 'unavailable' }

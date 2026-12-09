@@ -31,7 +31,7 @@ function PrivacyNoticePage() {
       <header className="sticky top-0 z-10 border-b border-border bg-card">
         <div className="mx-auto flex min-h-16 max-w-prose items-center gap-3 px-4 sm:px-8">
           <a
-            href="/"
+            href={import.meta.env.BASE_URL}
             onClick={goBack}
             aria-label={APP_TEXT.backToApp}
             className={cn(buttonVariants({ variant: 'outline' }), 'h-12 gap-2 px-3 text-[1rem] font-semibold')}

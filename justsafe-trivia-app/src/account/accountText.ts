@@ -11,6 +11,12 @@ export const PROFILE_TITLE = 'Profile'
 export const ACCOUNT_PURPOSE = 'Save your finished games and see your progress. You can always play without an account.'
 export const SIGN_IN_OR_CREATE = 'Sign in or create an account'
 export const signedInAs = (name: string) => `Signed in as ${name}.`
+// Sign in or Create account opened while an account is already signed in on this device:
+// said plainly, with the way to another account (a shared computer, e.g. in a classroom,
+// 2026-12-09), never a silent return to the account that was there.
+export const continueAs = (name: string) => `Continue as ${name}`
+export const ALREADY_SIGNED_IN_HINT = 'To use another account or create a new one, sign out first. Nothing is deleted.'
+export const SIGN_OUT_TO_SWITCH = 'Sign out and use another account'
 export const CONTINUE_AS_GUEST = 'Continue as a guest'
 
 // The first access (no account session): the Welcome screen with the three ways in, never an
@@ -137,6 +143,11 @@ export const TRY_AGAIN_BUTTON = 'Try again'
 const TOO_MANY_ATTEMPTS = 'Too many attempts. Please wait a minute and try again.'
 const SESSION_ENDED = 'Your session has ended. Please sign in again.'
 const SOMETHING_WENT_WRONG = 'Something went wrong. Please try again.'
+// The backend refused a change for its security token (CSRF), even after the client asked
+// for a new one (apiClient): reloading starts the session over.
+export const SESSION_NOT_CONFIRMED = 'Your session could not be confirmed. Please reload the page and try again.'
+// Signing out refused or not reached: the session goes on, so the person is still signed in.
+export const SIGN_OUT_FAILED = 'You are still signed in: signing out did not work. Please try again.'
 
 export const GAME_NOT_SAVED = 'Your game could not be saved.'
 export const DISMISS = 'Dismiss'
@@ -157,7 +168,7 @@ export function formErrors(error: unknown, fields: readonly string[] = []): Form
   if (error.status === 429) return { form: TOO_MANY_ATTEMPTS, fields: {} }
   if (error.status === 403) {
     const csrf = error.fields.detail?.some((m) => m.startsWith('CSRF'))
-    return { form: csrf ? SOMETHING_WENT_WRONG : SESSION_ENDED, fields: {} }
+    return { form: csrf ? SESSION_NOT_CONFIRMED : SESSION_ENDED, fields: {} }
   }
   const byField: Record<string, string> = {}
   for (const name of fields) if (error.fields[name]) byField[name] = error.fields[name].join(' ')

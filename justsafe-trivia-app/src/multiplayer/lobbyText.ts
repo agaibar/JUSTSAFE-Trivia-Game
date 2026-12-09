@@ -1,6 +1,7 @@
 // What the room screens say, as data: the lobby's lines, announcements for changes, and
 // plain-language refusals. Shared by the screen, its read-aloud and the live region, so
 // they never differ. Functional wording for phase C1; the visual iteration comes later.
+import { SESSION_NOT_CONFIRMED } from '@/account/accountText'
 import { DIFFICULTY_LABELS, QUIZ_DESCRIPTION, timeLabel } from '@/components/quiz/quizText'
 import { TRIVIA_DESCRIPTION_ONE_DEVICE, TRIVIA_SETUP_DESCRIPTION_ONE_DEVICE } from '@/components/trivia/triviaText'
 import { spokenCode } from '@/multiplayer/roomCode'
@@ -181,7 +182,8 @@ export function eventAnnouncement(event: RoomEvent, before: RoomSnapshot | null,
 // The server's refusal codes, in plain words (join, leave, start). `detail`: the server's
 // own words for its refusal — shown for a code this app does not know yet (e.g. an older
 // copy of the app still open on a phone, 2026-11-26), never "Something went wrong" when
-// the server said exactly what happened.
+// the server said exactly what happened. A refused security token (CSRF, 2026-12-09) asks
+// to reload the page.
 export function refusalText(code: string | undefined, detail?: string): string {
   switch (code) {
     case 'not_found':
@@ -210,6 +212,7 @@ export function refusalText(code: string | undefined, detail?: string): string {
     case 'unavailable':
       return SERVER_UNAVAILABLE
     default:
+      if (detail?.startsWith('CSRF Failed')) return SESSION_NOT_CONFIRMED
       return code && detail ? detail : 'Something went wrong. Please try again.'
   }
 }

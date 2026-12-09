@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '@/services/accountApi'
-import { ApiError, readCookie } from '@/services/apiClient'
+import { ApiError, csrfToken, forgetCsrfToken, isCsrfFailure, rememberCsrfToken } from '@/services/apiClient'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -13,7 +13,11 @@ let fetchMock: ReturnType<typeof vi.fn>
 beforeEach(() => {
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
-  vi.stubGlobal('document', { cookie: 'other=1; csrftoken=token%2D123' })
+  // The token the API last gave (X-CSRFToken header). A cookie of the same name from
+  // another application is never read.
+  forgetCsrfToken()
+  rememberCsrfToken('token-123')
+  vi.stubGlobal('document', { cookie: 'csrftoken=another-application' })
 })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -234,9 +238,54 @@ describe('email verification and password reset', () => {
   })
 })
 
-describe('cookies', () => {
-  it('reads the CSRF token, decoded', () => {
-    expect(readCookie('csrftoken', 'a=1; csrftoken=abc%3D')).toBe('abc=')
-    expect(readCookie('csrftoken', 'a=1')).toBeUndefined()
+describe('CSRF token', () => {
+  const withToken = (response: Response, token: string) => {
+    response.headers.set('X-CSRFToken', token)
+    return response
+  }
+  const csrfRefused = () => json({ detail: "CSRF Failed: CSRF token from the 'X-Csrftoken' HTTP header incorrect." }, 403)
+  const sessionWith = (token: string) => withToken(json({ authenticated: true, account: accountJson }), token)
+
+  it('keeps the token the API gives and sends it with the next change', async () => {
+    fetchMock.mockResolvedValueOnce(withToken(json(accountJson), 'renewed-at-sign-in'))
+    await api.signIn({ email: 'maria@example.org', password: 'a-passphrase' })
+    expect(csrfToken()).toBe('renewed-at-sign-in')
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    await api.resendVerification()
+    expect(lastCall().headers['X-CSRFToken']).toBe('renewed-at-sign-in')
+  })
+
+  it('refused for its CSRF token: asks the session for the current one and sends once more', async () => {
+    fetchMock
+      .mockResolvedValueOnce(csrfRefused())
+      .mockResolvedValueOnce(sessionWith('current'))
+      .mockResolvedValueOnce(json(profileJson))
+    await expect(api.updateProfile({ country: 'PT' })).resolves.toMatchObject({ displayName: 'María' })
+    const calls = fetchMock.mock.calls.map(([url, init]) => [(init as RequestInit).method, url])
+    expect(calls).toEqual([
+      ['PATCH', '/api/profile/'],
+      ['GET', '/api/auth/session/'],
+      ['PATCH', '/api/profile/'],
+    ])
+    expect(lastCall().headers['X-CSRFToken']).toBe('current')
+    expect(JSON.parse(lastCall().init.body as string)).toEqual({ country: 'PT' })
+  })
+
+  it('refused again: the CSRF refusal reaches the caller, never a loop', async () => {
+    fetchMock
+      .mockResolvedValueOnce(csrfRefused())
+      .mockResolvedValueOnce(sessionWith('current'))
+      .mockResolvedValueOnce(csrfRefused())
+    const failure = await api.signOut().catch((error: unknown) => error)
+    expect(isCsrfFailure(failure)).toBe(true)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('other refusals are not sent again', async () => {
+    fetchMock.mockResolvedValue(json({ detail: 'Authentication credentials were not provided.' }, 403))
+    const failure = await api.resendVerification().catch((error: unknown) => error)
+    expect(failure).toMatchObject({ kind: 'rejected', status: 403 })
+    expect(isCsrfFailure(failure)).toBe(false)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

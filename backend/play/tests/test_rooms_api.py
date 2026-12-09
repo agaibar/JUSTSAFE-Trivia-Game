@@ -51,6 +51,24 @@ class RoomsApiTests(ApiTestCase):
                 room = self.create().json()['room']
                 self.assertEqual(room['join_url'], f'{frontend.rstrip("/")}/#join/{room["code"]}')
 
+    def test_a_signed_in_creator_creates_a_room_with_the_token_the_api_gave(self):
+        # 2026-12-09: a signed-in POST /rooms/ is CSRF-checked (a guest's is not); the
+        # deployment answered 403 when the token came from another application's cookie.
+        host = self.signed_in('host@example.org')
+        host.cookies['csrftoken'] = 'x' * 32
+        response = self.create(client=host)
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(response.json()['room']['players'][0]['has_account'], True)
+
+    def test_a_signed_in_creator_without_the_current_token_is_refused_as_csrf(self):
+        host = self.signed_in('host@example.org')
+        response = host.post(
+            '/api/rooms/', {'display_name': 'Host', 'config': TRIVIA}, format='json', HTTP_X_CSRFTOKEN='x' * 32
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(response.json()['detail'].startswith('CSRF Failed'))
+        self.assertFalse(Room.objects.exists())
+
     def test_a_signed_in_creator_and_player_are_linked_to_their_accounts(self):
         host = self.signed_in('host@example.org')
         code = self.create(client=host).json()['room']['code']

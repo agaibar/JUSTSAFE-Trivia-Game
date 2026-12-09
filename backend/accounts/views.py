@@ -19,6 +19,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from django.utils.decorators import method_decorator
+from django.middleware.csrf import get_token
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, serializers, status
 from rest_framework.authentication import SessionAuthentication
@@ -58,14 +59,26 @@ class CsrfAlwaysMixin:
             SessionAuthentication().enforce_csrf(request)
 
 
+# The response header that gives the frontend the current CSRF token, to send back in
+# X-CSRFToken. The frontend never reads it from the cookie: another application on the same
+# host may set a cookie of the same name (settings: CSRF_COOKIE_NAME). Given by the session
+# check and by every change of who is signed in (signing in renews the token).
+CSRF_TOKEN_HEADER = 'X-CSRFToken'
+
+
+def with_csrf_token(request, response: Response) -> Response:
+    response[CSRF_TOKEN_HEADER] = get_token(request)
+    return response
+
+
 @method_decorator(ensure_csrf_cookie, name='dispatch')
 class SessionView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
         if request.user.is_authenticated:
-            return Response({'authenticated': True, 'account': account_data(request.user)})
-        return Response({'authenticated': False, 'account': None})
+            return with_csrf_token(request, Response({'authenticated': True, 'account': account_data(request.user)}))
+        return with_csrf_token(request, Response({'authenticated': False, 'account': None}))
 
 
 class RegisterView(CsrfAlwaysMixin, APIView):
@@ -87,7 +100,7 @@ class RegisterView(CsrfAlwaysMixin, APIView):
             # The same email registered at the same moment by another request.
             raise serializers.ValidationError({'email': [DUPLICATE_EMAIL], 'code': [EMAIL_REGISTERED]})
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-        return Response(account_data(user), status=status.HTTP_201_CREATED)
+        return with_csrf_token(request, Response(account_data(user), status=status.HTTP_201_CREATED))
 
 
 class LoginView(CsrfAlwaysMixin, APIView):
@@ -103,7 +116,7 @@ class LoginView(CsrfAlwaysMixin, APIView):
             # One message for an unknown email and a wrong password.
             raise serializers.ValidationError({'non_field_errors': [INVALID_CREDENTIALS]})
         login(request, user)
-        return Response(account_data(user))
+        return with_csrf_token(request, Response(account_data(user)))
 
 
 class LogoutView(CsrfAlwaysMixin, APIView):
@@ -111,7 +124,7 @@ class LogoutView(CsrfAlwaysMixin, APIView):
 
     def post(self, request):
         logout(request)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return with_csrf_token(request, Response(status=status.HTTP_204_NO_CONTENT))
 
 
 class VerifyEmailView(CsrfAlwaysMixin, APIView):

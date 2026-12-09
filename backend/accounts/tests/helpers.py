@@ -13,20 +13,28 @@ PASSWORD = 'a-long-test-passphrase'
 
 
 class BrowserClient(APIClient):
-    """Gets the CSRF cookie from /api/auth/session/ and sends it back on every change."""
+    """
+    Like the frontend (src/services/apiClient.ts): keeps the CSRF token the API gives in its
+    X-CSRFToken response header (asking /api/auth/session/ for one when it has none) and
+    sends it back on every change. It never reads the CSRF cookie.
+    """
 
     def __init__(self, **kwargs):
         super().__init__(enforce_csrf_checks=True, **kwargs)
+        self.token = None
 
     def csrf_token(self):
-        if 'csrftoken' not in self.cookies:
+        if self.token is None:
             self.get('/api/auth/session/')
-        return self.cookies['csrftoken'].value
+        return self.token
 
     def generic(self, method, path, *args, **kwargs):
         if method not in ('GET', 'HEAD', 'OPTIONS'):
             kwargs.setdefault('HTTP_X_CSRFTOKEN', self.csrf_token())
-        return super().generic(method, path, *args, **kwargs)
+        response = super().generic(method, path, *args, **kwargs)
+        if response.has_header('X-CSRFToken'):
+            self.token = response['X-CSRFToken']
+        return response
 
     def register(self, email='ana@example.org', password=PASSWORD, **extra):
         data = {'email': email, 'password': password, 'privacy_notice_accepted': True, **extra}

@@ -88,8 +88,18 @@ origin (the Vite proxy in development, a reverse proxy when deployed), so:
 - the session cookie is **HttpOnly** (scripts cannot read it), `SameSite=Lax`, and
   `Secure` whenever debug is off;
 - `GET /api/auth/session/` tells the frontend whether someone is signed in and sets the
-  `csrftoken` cookie; every change sends it back as `X-CSRFToken`. CSRF is checked on
-  every change, also registration and sign-in (login CSRF); a foreign origin is refused;
+  CSRF cookie. The token comes back to the frontend in an `X-CSRFToken` **response header**
+  (session check, register, sign-in — which renews it — and sign-out); the frontend keeps
+  it in memory and sends it in `X-CSRFToken` with every change. It never reads the cookie.
+  After a CSRF refusal it asks the session check for the current token and sends the
+  change once more. CSRF is checked on every change, also registration and sign-in (login
+  CSRF); a foreign origin is refused;
+- the cookies have names of their own, `justsafe_sessionid` and `justsafe_csrftoken`
+  (`DJANGO_SESSION_COOKIE_NAME`, `DJANGO_CSRF_COOKIE_NAME`): a shared host may run other
+  Django applications whose default `sessionid`/`csrftoken` would otherwise collide
+  (2026-12-09, development.ibercivis.es: `403 CSRF token … incorrect` when signed in);
+- signing out happens only when the backend has ended the session: if it refuses, the
+  app says so and stays signed in;
 - passwords: Django's hashing and the four standard password rules;
 - sign-in and registration: at most 10 attempts per minute per client; one message for an
   unknown email or a wrong password.
@@ -508,11 +518,58 @@ absolute); separation between users; account deletion.
 
 Settings come from environment variables; none is needed locally (see `.env.example`):
 `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`,
-`DJANGO_SQLITE_PATH`, `DJANGO_MEDIA_ROOT`, the email settings above, and `REDIS_URL`
+`DJANGO_SQLITE_PATH`, `DJANGO_MEDIA_ROOT`, `DJANGO_MEDIA_URL`, `DJANGO_SESSION_COOKIE_NAME`,
+`DJANGO_CSRF_COOKIE_NAME`, the email settings above, and `REDIS_URL`
 (realtime, optional). The built-in defaults are for local development
 only — any shared environment must set its own secret key and turn debug off. With
 `DJANGO_DEBUG=false` and no `DJANGO_SECRET_KEY`, Django refuses to start rather than run
 with the development key.
+
+## Deployment under a prefix (development.ibercivis.es)
+
+The development server publishes the app at `https://development.ibercivis.es/justsafe/`
+and the backend at `/justsafe-api/`, behind nginx, on a host shared with other
+applications. Nothing in the code names that host: it is all configuration.
+
+**Frontend build** (`justsafe-trivia-app/`, values at build time, e.g. in `.env.production.local`):
+
+```text
+BASE_PATH=/justsafe/
+VITE_API_BASE_URL=/justsafe-api
+VITE_WS_BASE_URL=/justsafe-api/ws
+```
+
+`npm ci && npm run build`, then serve `dist/` at `/justsafe/` (any unknown path under it
+answers `index.html`, e.g. `/justsafe/privacy`). The manifest's id, start and scope and the
+service worker follow `BASE_PATH`.
+
+**Reverse proxy** (nginx): `/justsafe-api/ws/` → Django `/ws/` with the WebSocket upgrade
+(`Upgrade`, `Connection` headers, HTTP/1.1); `/justsafe-api/` → Django `/api/`. Keep the
+`Host` header and send `X-Forwarded-For` and `X-Forwarded-Proto`. Serve `DJANGO_MEDIA_ROOT`
+at `/justsafe-api/media/` (Django serves media only in debug).
+
+**Backend environment** (Daphne, one process; Redis only for several processes):
+
+```text
+DJANGO_DEBUG=false
+DJANGO_SECRET_KEY=…                                   (never in a committed file)
+DJANGO_ALLOWED_HOSTS=development.ibercivis.es
+DJANGO_CSRF_TRUSTED_ORIGINS=https://development.ibercivis.es
+DJANGO_FRONTEND_URL=https://development.ibercivis.es/justsafe
+DJANGO_MEDIA_URL=/justsafe-api/media/
+DJANGO_SQLITE_PATH=…   DJANGO_MEDIA_ROOT=…              (outside the code checkout)
+```
+
+plus the SMTP settings of "Later: a real SMTP server" — without them the default `console`
+backend only writes the emails into the server's log, and nobody receives them. The cookie
+names default to `justsafe_sessionid` and `justsafe_csrftoken`; nothing to set unless
+another JUSTSAFE instance shares the host. After an update: `pip install -r
+requirements.txt`, `python manage.py migrate`, restart Daphne. Changing the cookie names
+signs everyone out once (the old `sessionid` is no longer read).
+
+Try it locally the same way: Django as usual, then in `justsafe-trivia-app/` build with the
+three values above and `npm run preview` (it forwards `/justsafe-api` to Django's `/api`
+and `/justsafe-api/ws` to `/ws`); the app is at `http://localhost:4173/justsafe/`.
 
 ## Try the account flows by hand
 

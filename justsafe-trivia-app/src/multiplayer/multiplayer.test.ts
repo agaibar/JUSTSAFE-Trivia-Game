@@ -275,7 +275,14 @@ describe('lobby texts', () => {
     expect(refusalText('not_in_room')).toBe('This player is no longer in the room.')
     // A code this copy of the app does not know: the server's own words, not "went wrong".
     expect(refusalText('something_new', 'The server says why.')).toBe('The server says why.')
-    expect(refusalText(undefined, 'CSRF Failed')).toBe('Something went wrong. Please try again.')
+    // No code: never the server's technical words; a refused security token (CSRF) asks to
+    // reload instead (2026-12-09).
+    expect(refusalText(undefined, 'Authentication credentials were not provided.')).toBe(
+      'Something went wrong. Please try again.',
+    )
+    expect(refusalText(undefined, "CSRF Failed: CSRF token from the 'X-Csrftoken' HTTP header incorrect.")).toBe(
+      'Your session could not be confirmed. Please reload the page and try again.',
+    )
     expect(refusalText('account_in_room')).toBe(
       'This account is already in this game. Use another account or join as a guest.',
     )

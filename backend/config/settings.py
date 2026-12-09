@@ -120,8 +120,15 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# Session authentication: an HttpOnly session cookie, and a CSRF cookie the frontend reads
-# to send X-CSRFToken. Cookies are Secure whenever debug is off (HTTPS).
+# Session authentication: an HttpOnly session cookie and a CSRF cookie. The frontend never
+# reads the CSRF cookie: the API gives it the token in an X-CSRFToken response header
+# (accounts/views.py) and it sends it back in X-CSRFToken. Cookies are Secure whenever
+# debug is off (HTTPS).
+# Cookie names of their own (2026-12-09): a shared server (development.ibercivis.es) hosts
+# other applications whose Django sets the default "sessionid" and "csrftoken"; two CSRF
+# cookies of one name on a page made the check fail ("CSRF token … incorrect").
+SESSION_COOKIE_NAME = os.environ.get('DJANGO_SESSION_COOKIE_NAME', 'justsafe_sessionid')
+CSRF_COOKIE_NAME = os.environ.get('DJANGO_CSRF_COOKIE_NAME', 'justsafe_csrftoken')
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SECURE = not DEBUG
@@ -165,8 +172,10 @@ PLAY_CONTENT_DIR = os.environ.get('DJANGO_PLAY_CONTENT_DIR') or None
 # Uploaded files (profile photos) through Django's storage API: the local media/ folder
 # in development (git-ignored). An external object storage replaces it later in STORAGES,
 # without changing the models. Under /api/ so one proxy rule serves the whole backend.
+# A deployment whose API has another public address sets DJANGO_MEDIA_URL to match (e.g.
+# /justsafe-api/media/), and serves MEDIA_ROOT there itself: Django serves it only in debug.
 MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT', BASE_DIR / 'media'))
-MEDIA_URL = '/api/media/'
+MEDIA_URL = os.environ.get('DJANGO_MEDIA_URL', '/api/media/')
 
 
 # Django REST Framework: JSON, session authentication, and every endpoint private unless

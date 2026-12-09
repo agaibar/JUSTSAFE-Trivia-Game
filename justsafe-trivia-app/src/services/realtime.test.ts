@@ -20,6 +20,16 @@ describe('realtime address', () => {
       'wss://rt.example/ws/health/',
     )
   })
+
+  it('a configured path stays on the page’s own origin (a deployment under a prefix)', () => {
+    const page = { protocol: 'https:', host: 'development.ibercivis.es' }
+    expect(realtimeUrl('rooms/ABC123/', page, '/justsafe-api/ws')).toBe(
+      'wss://development.ibercivis.es/justsafe-api/ws/rooms/ABC123/',
+    )
+    expect(realtimeUrl('health/', { protocol: 'http:', host: '127.0.0.1:5200' }, '/justsafe-api/ws/')).toBe(
+      'ws://127.0.0.1:5200/justsafe-api/ws/health/',
+    )
+  })
 })
 
 // A scripted socket: what the server would send, and what the client sent.

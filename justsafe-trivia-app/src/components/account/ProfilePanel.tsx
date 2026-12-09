@@ -23,6 +23,7 @@ import {
   PROFILE_TITLE,
   PROGRESS_UNAVAILABLE,
   SIGN_OUT,
+  SIGN_OUT_FAILED,
   signedInAs,
   STATISTICS_TITLE,
   upToCharacters,
@@ -31,6 +32,7 @@ import { countryOptions } from '@/account/countries'
 import { EXTRA_PROFILE_FIELDS } from '@/account/profileFields'
 import { useAccountStatistics } from '@/account/useAccountStatistics'
 import ProfileAvatar from '@/components/account/ProfileAvatar'
+import FormMessage from '@/components/account/FormMessage'
 import ProfilePhoto from '@/components/account/ProfilePhoto'
 import StatisticsCards from '@/components/account/StatisticsCards'
 import SignOutDialog from '@/components/account/SignOutDialog'
@@ -436,6 +438,8 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
   const { signOut, deleteAccount } = useAccount()
   // Signing out is confirmed first (SignOutDialog): nothing is deleted.
   const [confirmingSignOut, setConfirmingSignOut] = useState(false)
+  // Signing out did not work (refused or not reached): still signed in, and said so.
+  const [signOutFailed, setSignOutFailed] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string>()
@@ -486,10 +490,17 @@ function AccountActions({ onSignedOut }: { onSignedOut: () => void }) {
         onOpenChange={setConfirmingSignOut}
         onSignOut={async () => {
           setConfirmingSignOut(false)
-          await signOut()
+          setSignOutFailed(false)
+          try {
+            await signOut()
+          } catch {
+            setSignOutFailed(true)
+            return
+          }
           onSignedOut()
         }}
       />
+      {signOutFailed && <FormMessage tone="error">{SIGN_OUT_FAILED}</FormMessage>}
       {confirming && (
         <form
           noValidate

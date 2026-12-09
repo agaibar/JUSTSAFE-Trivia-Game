@@ -109,14 +109,14 @@ function AccountProvider({ children }: { children: ReactNode }) {
         return account
       },
       signOut: async () => {
-        try {
-          await api.signOut()
-        } finally {
-          // Signed out on this device even if the backend could not be told.
-          forgetAllTickets()
-          setState({ status: 'guest' })
-          setAnnouncement(SIGNED_OUT)
-        }
+        // Signed out only once the backend has ended the session (2026-12-09): if it
+        // refused or could not be reached, the session goes on and so does the account
+        // here (the caller says so) — never a "guest" whose session is still open, which a
+        // shared computer would then hand to the next person.
+        await api.signOut()
+        forgetAllTickets()
+        setState({ status: 'guest' })
+        setAnnouncement(SIGNED_OUT)
       },
       deleteAccount: async (password: string) => {
         await api.deleteAccount(password)

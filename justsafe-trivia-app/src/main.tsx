@@ -33,9 +33,11 @@ applyDocumentLanguage(DEFAULT_LOCALE)
 void registerServiceWorker()
 
 // The Privacy Notice on a page of its own (/privacy), for a direct link (account creation
-// shows it inside the app).
+// shows it inside the app). Under the app's base path (BASE_PATH, e.g. /justsafe/privacy).
 const PrivacyNoticePage =
-  window.location.pathname === '/privacy' ? lazy(() => import('./components/info/PrivacyNoticePage.tsx')) : null
+  window.location.pathname === `${import.meta.env.BASE_URL}privacy`
+    ? lazy(() => import('./components/info/PrivacyNoticePage.tsx'))
+    : null
 
 const DevPage = ConnectionCheck ?? SoundLab
 
