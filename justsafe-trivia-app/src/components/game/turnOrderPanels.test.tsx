@@ -64,7 +64,8 @@ describe('Trivia, One device: the players in turn order', () => {
     expect(band).toContain('data-playing-mark')
   })
 
-  it('several devices: setup order, as before', () => {
+  // Several devices lead too since 2026-12-10 (triviaLead.test.tsx); the panel on its own.
+  it('without lead: setup order and the sliding turn bar', () => {
     const html = renderToStaticMarkup(<TriviaPlayersPanel players={kits} activePlayerId="2" />)
     expect(order(html)).toEqual(names)
     expect(html).toContain('trivia-turn-indicator')

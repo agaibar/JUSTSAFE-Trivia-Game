@@ -284,8 +284,10 @@ function TriviaGame({
   // Several devices: "Your turn" on the active player's own device.
   const turn = multiplayer ? (remote && yours ? YOUR_TURN_TITLE : turnLabel(player.name)) : undefined
   const lastAnswer = session.answers.at(-1)
-  // One device: the player whose turn it is leads the players (and their Kit carries their name).
-  const lead = multiplayer && !remote
+  // Every multiplayer game (One device, and Several devices since 2026-12-10): the player
+  // whose turn it is leads the players — their name on their Kit, one panel — and the others
+  // follow in the strip beside it, in the order they play next.
+  const lead = multiplayer
   // The four pieces: this turn rolls the final die (the final question). Once answered
   // right, the Kit is complete (its core lights up in gold).
   const finalTurn = session.turn?.final === true || (session.phase === 'roll' && isInFinal(session, player.id))
@@ -313,10 +315,10 @@ function TriviaGame({
       )}
     >
       {multiplayer && (
-        // One device (2026-11-24): in turn order from the player whose turn it is — the
-        // engine's own rotation (turnOrder, as the pre-game's Turn order) — who from 1024px
-        // is shown on their Kit, the others in the strip beside it. Several devices: setup
-        // order, across the top (the server may pass over a player away).
+        // In turn order from the player whose turn it is — the engine's own rotation
+        // (turnOrder, as the pre-game's Turn order) — who from 1024px is shown on their Kit,
+        // the others in the strip beside it (One device 2026-11-24; Several devices, the same
+        // since 2026-12-10: the server may still pass over a player away when the turn comes).
         <div
           className={cn(
             lead ? 'lg:col-start-2 lg:row-start-1' : 'lg:col-span-2',

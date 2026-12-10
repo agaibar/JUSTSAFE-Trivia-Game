@@ -33,16 +33,17 @@ export type TriviaPlayerKit = {
 }
 
 type TriviaPlayersPanelProps = {
-  // Never sorted by progress (not a ranking). Several devices: setup order. One device: turn
-  // order from the player whose turn it is (turnOrder, the engine's own rotation).
+  // Never sorted by progress (not a ranking). With `lead` (every multiplayer game since
+  // 2026-12-10): turn order from the player whose turn it is (turnOrder, the engine's own
+  // rotation); otherwise setup order.
   players: TriviaPlayerKit[]
   activePlayerId: string
   // One device (2026-11-24): the player whose turn it is leads the list, and from 1024px is
   // shown on their Kit (TriviaKitRow) instead of in this strip, which then lists the others,
   // in the order they play next. When the turn passes, the players glide to their new places.
   lead?: boolean
-  // Several devices (2026-11-25): below 1024px only, the player whose turn it is is on their
-  // Kit's band, under the others (as One device); desktop unchanged.
+  // Below 1024px only, the player whose turn it is is on their Kit's band, under the others
+  // (2026-11-25, Several devices before they took `lead` too, 2026-12-10).
   mobileLead?: boolean
 }
 

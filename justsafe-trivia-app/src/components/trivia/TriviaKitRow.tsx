@@ -10,6 +10,7 @@ import {
   KIT_ROW_LABEL,
   PLAYING_NOW,
   playerKitLabel,
+  REWARD_FLIGHT_KIT_NAME,
 } from '@/components/trivia/triviaText'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
@@ -27,8 +28,8 @@ type TriviaKitRowProps = {
   // every device but its player's, which then shows "Ana's Resilience Kit".
   // One device, `lead` (2026-11-24): from 1024px the player's name is the top of this card,
   // one block with their Kit, beside the other players' strip (TriviaPlayersPanel).
-  // Several devices, `mobileLead` (2026-11-25): the same band below 1024px only (desktop keeps
-  // its own composition: the players across the top).
+  // `mobileLead` (2026-11-25): the same band below 1024px only. Several devices now pass
+  // `lead` as One device does (2026-12-10), so the band is there at every size.
   owner?: {
     name: string
     number: number
@@ -145,7 +146,9 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
           <span className="sr-only">{playerKitLabel(owner.name)}</span>
           {owner.others ? (
             <span aria-hidden="true" className="min-w-0 [overflow-wrap:anywhere]">
-              {playerKitLabel(owner.name)}
+              {/* Lead (Several devices, 2026-12-10): the band above already names the
+                  player, so not twice — "Resilience Kit". */}
+              {owner.lead ? REWARD_FLIGHT_KIT_NAME : playerKitLabel(owner.name)}
             </span>
           ) : (
             <span aria-hidden="true" className="min-w-0">
