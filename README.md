@@ -28,3 +28,8 @@ Create an accessible climate resilience trivia game with:
 - Facilitator Mode
 - Resilience Kit progression
 - PWA deployment
+## Licence
+
+The source code is licensed under the **European Union Public Licence v. 1.2** (EUPL-1.2), the licence of the earlier AGORA Quiz; full text in [LICENSE](LICENSE).
+
+The question bank and other game content (texts in `docs/`, the bank's spreadsheet and the questions built from it) are written by the project partners: their licence is not decided yet and is not covered by this one.
