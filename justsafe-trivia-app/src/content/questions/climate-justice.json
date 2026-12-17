@@ -1,35 +1,369 @@
 [
   {
-    "id": "JS-0167",
+    "id": "JS-0001",
     "categoryId": "climate-justice",
-    "difficulty": "basic",
-    "prompt": "What is the significance of the per capita carbon footprint?",
+    "difficulty": "challenge",
+    "prompt": "How can climate change influence conflict and migration?",
     "options": [
       {
         "id": "a",
-        "text": "It measures a country's total emissions"
+        "text": "It is always the single cause of conflict and migration"
       },
       {
         "id": "b",
-        "text": "It has no relevance to climate policies"
+        "text": "It can increase existing pressures such as water scarcity, food insecurity and displacement"
       },
       {
         "id": "c",
-        "text": "It reflects the average individual's contribution to greenhouse gas emissions"
+        "text": "It prevents migration by making communities more stable"
       },
       {
         "id": "d",
-        "text": "It is used to compare emissions between industries"
+        "text": "It affects conflict but never migration"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Climate hazards can interact with livelihoods, conflict, poverty and other pressures to influence movement. Climate-related mobility is complex and usually has multiple causes.",
+      "takeaway": "Climate hazards can interact with livelihoods, conflict, poverty and other pressures to influence movement."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0012",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Which of these options contains phenomena that have \"INDIRECT EFFECTS\" on health?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Air pollution, floods and extreme temperatures"
+      },
+      {
+        "id": "b",
+        "text": "Extreme temperatures, vector-borne diseases and air pollution"
+      },
+      {
+        "id": "c",
+        "text": "Allergies and pollen, air pollution and vector-borne diseases"
       }
     ],
     "correctOptionId": "c",
     "feedback": {
-      "explanation": "A per capita carbon footprint divides a population's emissions by the number of people, giving the average contribution of one individual. This allows fair comparison between countries of very different sizes: a large country may have big total emissions but low emissions per person. It is therefore a key measure in debates about who bears responsibility for climate action.",
-      "takeaway": "A per capita carbon footprint divides a population's emissions by the number of people, giving the average contribution of one individual."
+      "explanation": "Direct health effects of climate change come from the events themselves, such as heat waves and floods injuring or killing people. Indirect effects work through changes in the environment: warmer conditions extend pollen seasons and worsen allergies, favour ozone and particulate pollution, and expand the range of mosquitoes and ticks that spread diseases. Option C is the only list made up entirely of these indirect pathways.",
+      "takeaway": "Direct health effects of climate change come from the events themselves, such as heat waves and floods injuring or killing people."
     },
     "source": {
-      "label": "scied.ucar.edu",
-      "url": "https://scied.ucar.edu/learning-zone/climate-solutions/carbon-footprint#:~:text=A%20carbon%20footprint%20is%20the,due%20to%20your%20individual%20activities"
+      "label": "climatechange.chicago.gov",
+      "url": "https://climatechange.chicago.gov/climate-impacts/climate-impacts-human-health#:~:text=The%20impacts%20of%20climate%20change,and%20the%"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0014",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "About 7 million people a year die from:",
+    "options": [
+      {
+        "id": "a",
+        "text": "Outdoor pollution (e.g. machines, factories, etc.)"
+      },
+      {
+        "id": "b",
+        "text": "Outdoor pollution and indoor pollution"
+      },
+      {
+        "id": "c",
+        "text": "Indoor pollution (e.g. household air pollution"
+      },
+      {
+        "id": "d",
+        "text": "Floods"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "WHO estimates that outdoor and indoor air pollution together cause about 7 million premature deaths every year; neither source alone reaches that figure. Outdoor pollution from traffic and industry and indoor smoke from cooking with solid fuels each account for millions of deaths. Burning fossil fuels drives both air pollution and climate change, so cleaner energy protects health and climate.",
+      "takeaway": "WHO estimates that outdoor and indoor air pollution together cause about 7 million premature deaths every year; neither source alone reaches that figure."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/health-topics/air-pollution#:~:text=The%20combined%20effects%20of%20ambient,7%20million%20premature%20deaths%20annually."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0053",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "How does climate change affect human health?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Decreased risk of infectious diseases"
+      },
+      {
+        "id": "b",
+        "text": "Increased exposure to heatwaves and related illnesses"
+      },
+      {
+        "id": "c",
+        "text": "Improved air quality and respiratory health"
+      },
+      {
+        "id": "d",
+        "text": "Reduced occurrences of natural disasters"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "As the planet warms, heatwaves become more frequent and intense, raising the risk of heat stroke, dehydration and worsening heart and lung conditions. Older people, outdoor workers and low-income communities are most at risk. Climate change also degrades air quality and expands the range of infectious diseases, so the other options describe the opposite.",
+      "takeaway": "As the planet warms, heatwaves become more frequent and intense, raising the risk of heat stroke, dehydration and worsening heart and lung conditions."
+    },
+    "source": {
+      "label": "cdc.gov",
+      "url": "https://www.cdc.gov/climate-health/php/effects/index.html#:~:text=The%20health%20effects%20of%20these,and%20threats%20to%20mental%20health."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0069",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What is a crucial aspect of community-based climate adaptation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enforcing top-down decisions without community involvement"
+      },
+      {
+        "id": "b",
+        "text": "Relying exclusively on international aid and support"
+      },
+      {
+        "id": "c",
+        "text": "Engaging local communities in decision-making and implementation"
+      },
+      {
+        "id": "d",
+        "text": "Implementing measures irrespective of community preferences"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Climate adaptation means adjusting systems, behaviour or infrastructure to reduce climate-related harm and strengthen resilience.",
+      "takeaway": "Climate adaptation means adjusting systems, behaviour or infrastructure to reduce climate-related harm and strengthen resilience."
+    },
+    "source": {
+      "label": "gca.org",
+      "url": "https://gca.org/wp-content/uploads/2020/12/Local_Adaptation_Paper_-_Global_Commission_on_Adaptation.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0104",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is climate justice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Legal actions against polluters"
+      },
+      {
+        "id": "b",
+        "text": "Addressing the ethical dimensions of climate change, ensuring fairness and equity"
+      },
+      {
+        "id": "c",
+        "text": "Increasing penalties for carbon emissions"
+      },
+      {
+        "id": "d",
+        "text": "Promoting renewable energy technologies"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Climate justice focuses on fairness: those who contributed least to climate change can face some of the greatest impacts and may have fewer resources to adapt.",
+      "takeaway": "Climate justice focuses on fairness: those who contributed least to climate change can face some of the greatest impacts and may have fewer resources to adapt."
+    },
+    "source": {
+      "label": "Walker, S. E., Smith, E. A., Bennett, N., Bannister, E., Narayana, A., Nuckols, T., ... & Bailey, K. M. (2024). Defining and conceptualizing equity and justice in climate adaptation. Global Environmental Change, 87, 102885."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0129",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What is the main function of the Green Climate Fund?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To regulate carbon markets"
+      },
+      {
+        "id": "b",
+        "text": "To assist developing countries in adapting to and mitigating climate change"
+      },
+      {
+        "id": "c",
+        "text": "To fund fossil fuel projects"
+      },
+      {
+        "id": "d",
+        "text": "To research climate science"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The question highlights that climate impacts and the capacity to respond are not distributed equally. The correct answer, 'To assist developing countries in adapting to and mitigating climate change', reflects the importance of fairness, vulnerability and access to resources.",
+      "takeaway": "The question highlights that climate impacts and the capacity to respond are not distributed equally."
+    },
+    "source": {
+      "label": "greenclimate.fund",
+      "url": "https://www.greenclimate.fund/about#:~:text=GCF%20is%20mandated%20to%20invest,LDCs%2C%20and%20African%20States)."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0133",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Which region is most vulnerable to the impacts of sea-level rise?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Small island nations and coastal cities"
+      },
+      {
+        "id": "b",
+        "text": "Mountainous regions"
+      },
+      {
+        "id": "c",
+        "text": "Desert areas"
+      },
+      {
+        "id": "d",
+        "text": "Inland agricultural zones"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Global sea level rises mainly because ocean water expands as it warms and because glaciers and ice sheets on land lose ice.",
+      "takeaway": "Global sea level rises mainly because ocean water expands as it warms and because glaciers and ice sheets on land lose ice."
+    },
+    "source": {
+      "label": "Mycoo, M. A. (2018). Beyond 1.5 C: vulnerabilities and adaptation strategies for Caribbean Small Island developing states. Regional environmental change, 18(8), 2341-2353."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0170",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "About how many people live in contexts that the IPCC describes as highly vulnerable to climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 3.3–3.6 billion people"
+      },
+      {
+        "id": "b",
+        "text": "About 300 million people"
+      },
+      {
+        "id": "c",
+        "text": "About 30 million people"
+      },
+      {
+        "id": "d",
+        "text": "Almost nobody"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The IPCC assesses published scientific evidence on climate change. It does not carry out all climate research itself; it synthesises evidence from the scientific literature.",
+      "takeaway": "The IPCC assesses published scientific evidence on climate change."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0174",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What is the concept of \"loss and damage\" in climate change discussions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The financial losses from economic recessions"
+      },
+      {
+        "id": "b",
+        "text": "The costs of renewable energy technologies"
+      },
+      {
+        "id": "c",
+        "text": "The decrease in biodiversity due to natural cycles"
+      },
+      {
+        "id": "d",
+        "text": "The impacts of climate change that cannot be avoided through mitigation or adaptation"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The question highlights that climate impacts and the capacity to respond are not distributed equally. The correct answer, 'The impacts of climate change that cannot be avoided through mitigation or adaptation', reflects the importance of fairness, vulnerability and access to resources.",
+      "takeaway": "The question highlights that climate impacts and the capacity to respond are not distributed equally."
+    },
+    "source": {
+      "label": "unep.org",
+      "url": "https://www.unep.org/topics/climate-action/loss-and-damage/about-loss-and-damage#:~:text=While%20mitigation%20addresses%20the%20causes,impacts%20of%20the%20climate%20crisis."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0175",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Which international fund was established to assist developing countries in climate adaptation and mitigation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The World Bank"
+      },
+      {
+        "id": "b",
+        "text": "The International Monetary Fund"
+      },
+      {
+        "id": "c",
+        "text": "The Green Climate Fund"
+      },
+      {
+        "id": "d",
+        "text": "The Fossil Fuel Subsidy Fund"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Mitigation tackles the causes of climate change by reducing emissions or increasing removals; adaptation reduces harm from climate impacts that are occurring or expected.",
+      "takeaway": "Mitigation tackles the causes of climate change by reducing emissions or increasing removals; adaptation reduces harm from climate impacts that are occurring or expected."
+    },
+    "source": {
+      "label": "greenclimate.fund",
+      "url": "https://www.greenclimate.fund/about#:~:text=The%20Green%20Climate%20Fund%20(GCF,emissions%2C%20climate%2Dresilient%20pathways."
     },
     "validationStatus": "draft"
   },
@@ -62,8 +396,302 @@
       "takeaway": "Green finance refers to loans, bonds, investments and other funding directed at projects with environmental benefits, such as renewable energy, clean transport or climate adaptation."
     },
     "source": {
-      "label": "Shi, Y., Zhu, Q., & Khan, M. A. (2024). The efficacy of green finance for environmental sustainability: Does control of corruption makes a difference?. Borsa Istanbul Review",
+      "label": "Shi, Y., Zhu, Q., & Khan, M. A. (2024). The efficacy of green finance for environmental sustainability: Does control of corruption makes a difference?. Borsa Istanbul Review.",
       "url": "https://doi.org/10.1016/j.bir.2024.07.002"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0319",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What does accessibility mean in climate change communication?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Accessibility has nothing to do with climate communication, only with the structure of buildings"
+      },
+      {
+        "id": "b",
+        "text": "Accessibility refers to the quantity of illustrations shown in a climate narrative"
+      },
+      {
+        "id": "c",
+        "text": "Making climate information understandable and available to all, regardless of ability or background"
+      },
+      {
+        "id": "d",
+        "text": "Climate impacts and responsibilities are distributed equally among all people."
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The correct answer reflects that accessibility means making climate information understandable and available to a wide range of people, regardless of their abilities or backgrounds. The question highlights that climate impacts and the capacity to respond are not distributed equally, which is why fairness, vulnerability and access to resources matter.",
+      "takeaway": "The correct answer reflects that accessibility means making climate information understandable and available to a wide range of people, regardless of their abilities or backgrounds."
+    },
+    "source": {
+      "label": "thegaiaproject.ca",
+      "url": "https://thegaiaproject.ca/en/accessibility-inclusivity-climate-change-action/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0348",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is the role of inclusivity in climate change narratives?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It ensures only scientists are involved in communication"
+      },
+      {
+        "id": "b",
+        "text": "It fosters engagement by making everyone feel represented and valued"
+      },
+      {
+        "id": "c",
+        "text": "It prevents people from participating"
+      },
+      {
+        "id": "d",
+        "text": "It focuses on creating exclusive strategies"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The question highlights that climate impacts and the capacity to respond are not distributed equally. The correct answer, 'It fosters engagement by making everyone feel represented and valued', reflects the importance of fairness, vulnerability and access to resources.",
+      "takeaway": "The question highlights that climate impacts and the capacity to respond are not distributed equally."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1016/j.erss.2020.101580"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0393",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is the link between indigenous people oral communication and climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Oral communication prevails in some indigenous languages; preserving it protects local records"
+      },
+      {
+        "id": "b",
+        "text": "The link has to do with the lack of knowledge about other languages."
+      },
+      {
+        "id": "c",
+        "text": "There is no link."
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Many Indigenous cultures pass environmental knowledge down orally rather than in writing. Keeping these oral traditions alive preserves long-term records of how local climates and ecosystems have changed, which are valuable for understanding and adapting to climate change.",
+      "takeaway": "Many Indigenous cultures pass environmental knowledge down orally rather than in writing."
+    },
+    "source": {
+      "label": "insideclimatenews.org",
+      "url": "https://insideclimatenews.org/news/02062024/todays-climate-indigenous-language-loss/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0500",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "In climate justice discussions, 'procedural justice' mainly refers to what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How carbon is measured in factories"
+      },
+      {
+        "id": "b",
+        "text": "Who decides and participates in climate decision-making"
+      },
+      {
+        "id": "c",
+        "text": "How fast emissions are cut each year"
+      },
+      {
+        "id": "d",
+        "text": "Which countries have the warmest climate"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The IPCC explains that climate justice generally includes three principles: distributive justice, procedural justice and recognition. Distributive justice is how burdens and benefits are shared, procedural justice is who decides and participates, and recognition is respect for diverse cultures and perspectives. Procedural justice is about fair participation, not measuring emissions.",
+      "takeaway": "The IPCC explains that climate justice generally includes three principles: distributive justice, procedural justice and recognition."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/downloads/report/IPCC_AR6_WGII_SummaryForPolicymakers.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0501",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Climate justice looks at the climate crisis through a human rights lens.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The United Nations describes climate justice as viewing the climate crisis through a human rights lens, since its impacts are not shared equally. Impacts differ between rich and poor, women and men, and older and younger generations. It is about fairness for present and future generations, not only about greenhouse gases and melting ice.",
+      "takeaway": "The United Nations describes climate justice as viewing the climate crisis through a human rights lens, since its impacts are not shared equally."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/sustainabledevelopment/blog/2019/05/climate-justice/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0502",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the IPCC, communities that have historically contributed least to climate change are generally...",
+    "options": [
+      {
+        "id": "a",
+        "text": "The least affected by its impacts"
+      },
+      {
+        "id": "b",
+        "text": "Unaffected by climate extremes"
+      },
+      {
+        "id": "c",
+        "text": "Disproportionately affected by its impacts"
+      },
+      {
+        "id": "d",
+        "text": "Affected only by sea-level rise"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The IPCC Synthesis Report states with high confidence that vulnerable communities who have historically contributed the least to current climate change are disproportionately affected. This mismatch between responsibility and harm is the core of climate justice.",
+      "takeaway": "The IPCC Synthesis Report states with high confidence that vulnerable communities who have historically contributed the least to current climate change are disproportionately affected."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0503",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Between 2010 and 2020, how did deaths from floods, droughts and storms in highly vulnerable regions compare with the least vulnerable regions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About the same"
+      },
+      {
+        "id": "b",
+        "text": "Slightly lower"
+      },
+      {
+        "id": "c",
+        "text": "Not recorded"
+      },
+      {
+        "id": "d",
+        "text": "Many times higher"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The IPCC found that human mortality from floods, droughts and storms was 15 times higher in highly vulnerable regions than in regions with very low vulnerability. Similar hazards cause far more deaths where poverty, weak infrastructure and limited services increase vulnerability.",
+      "takeaway": "The IPCC found that human mortality from floods, droughts and storms was 15 times higher in highly vulnerable regions than in regions with very low vulnerability."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0504",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the European Environment Agency, which groups tend to be more affected by high temperatures in Europe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The elderly, children and people in poor health"
+      },
+      {
+        "id": "b",
+        "text": "Only people living in mountain areas"
+      },
+      {
+        "id": "c",
+        "text": "Young adults with office jobs"
+      },
+      {
+        "id": "d",
+        "text": "Only professional athletes"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The EEA explains that climate impacts are not the same for everyone: the elderly, children and those in poor health are more adversely affected by high temperatures. People with lower incomes or less education are more exposed to environmental health hazards. Existing social inequalities translate into unequal climate risks.",
+      "takeaway": "The EEA explains that climate impacts are not the same for everyone: the elderly, children and those in poor health are more adversely affected by high temperatures."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/about/contact-us/faqs/are-climate-change-impacts-the-same-for-all-of-us"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0505",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the World Bank, roughly how many people could climate change push into extreme poverty by 2030?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A few thousand"
+      },
+      {
+        "id": "b",
+        "text": "Around one hundred thousand"
+      },
+      {
+        "id": "c",
+        "text": "More than one hundred million"
+      },
+      {
+        "id": "d",
+        "text": "Nobody, poverty is unaffected by climate"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "World Bank research estimates that climate change could push up to 132 million people into extreme poverty by 2030, mainly through higher food prices, crop losses, disasters and disease. Poor households spend most of their income on food, so even small shocks can be devastating.",
+      "takeaway": "World Bank research estimates that climate change could push up to 132 million people into extreme poverty by 2030, mainly through higher food prices, crop losses, disasters and disease."
+    },
+    "source": {
+      "label": "blogs.worldbank.org",
+      "url": "https://blogs.worldbank.org/en/climatechange/covid-climate-change-and-poverty-avoiding-worst-impacts"
     },
     "validationStatus": "draft"
   },
@@ -102,6 +730,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0507",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Roughly what share of historical fossil CO2 emissions (1850-2019) came from the world's least developed countries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About half"
+      },
+      {
+        "id": "b",
+        "text": "About a quarter"
+      },
+      {
+        "id": "c",
+        "text": "About 10%"
+      },
+      {
+        "id": "d",
+        "text": "Less than 1%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The IPCC reports that least developed countries contributed less than 0.4% of cumulative fossil-fuel CO2 emissions between 1850 and 2019, and small island states about 0.5%. Yet these are among the countries most exposed to climate impacts.",
+      "takeaway": "The IPCC reports that least developed countries contributed less than 0.4% of cumulative fossil-fuel CO2 emissions between 1850 and 2019, and small island states about 0.5%."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SummaryForPolicymakers.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0508",
     "categoryId": "climate-justice",
     "difficulty": "basic",
@@ -119,11 +781,79 @@
     "correctOptionId": "a",
     "feedback": {
       "explanation": "This is a myth. Carbon dioxide can stay in the atmosphere for centuries, so emissions released decades ago by early industrialisers still contribute to warming today. That is why historical contributions are central to debates about fair responsibility.",
-      "takeaway": "Carbon dioxide can stay in the atmosphere for centuries, so emissions released decades ago by early industrialisers still contribute to warming today."
+      "takeaway": "This is a myth."
     },
     "source": {
       "label": "ourworldindata.org",
       "url": "https://ourworldindata.org/co2-emissions-metrics"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0509",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "How do average CO2 emissions per person in the poorest Sub-Saharan African countries compare with those in the United States?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About the same"
+      },
+      {
+        "id": "b",
+        "text": "Far lower"
+      },
+      {
+        "id": "c",
+        "text": "Slightly higher"
+      },
+      {
+        "id": "d",
+        "text": "Far higher"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "In many of the poorest countries in Sub-Saharan Africa the average footprint is around 0.1 tonnes of CO2 per year, more than 160 times lower than in the USA, Australia or Canada. Per capita emissions are strongly linked to income levels.",
+      "takeaway": "In many of the poorest countries in Sub-Saharan Africa the average footprint is around 0.1 tonnes of CO2 per year, more than 160 times lower than in the USA, Australia or Canada."
+    },
+    "source": {
+      "label": "ourworldindata.org",
+      "url": "https://ourworldindata.org/per-capita-co2"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0510",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Globally, the 10% of households with the highest emissions per person contribute roughly what share of household emissions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Less than 5%"
+      },
+      {
+        "id": "b",
+        "text": "About 10%"
+      },
+      {
+        "id": "c",
+        "text": "More than a third"
+      },
+      {
+        "id": "d",
+        "text": "Exactly 90%"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The IPCC estimates that the top 10% of households by per capita emissions contribute 34-45% of global consumption-based household greenhouse gas emissions, while the bottom 50% contribute only 13-15%. Emissions inequality exists between and within countries.",
+      "takeaway": "The IPCC estimates that the top 10% of households by per capita emissions contribute 34-45% of global consumption-based household greenhouse gas emissions, while the bottom 50% contribute only 13-15%."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SummaryForPolicymakers.pdf"
     },
     "validationStatus": "draft"
   },
@@ -162,6 +892,168 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0512",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Small Island Developing States have contributed a large share of the world's historical CO2 emissions.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "This is a myth. Small Island Developing States contributed only about 0.5% of cumulative fossil CO2 emissions between 1850 and 2019, and their per capita emissions are well below the global average. Despite this, they face some of the most severe climate risks, including sea-level rise.",
+      "takeaway": "This is a myth."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SummaryForPolicymakers.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0513",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Which continent contributes very little to global emissions yet faces disproportionately high costs to adapt to climate change, according to WMO?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Europe"
+      },
+      {
+        "id": "b",
+        "text": "North America"
+      },
+      {
+        "id": "c",
+        "text": "Africa"
+      },
+      {
+        "id": "d",
+        "text": "Australia"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The WMO State of the Climate in Africa report notes that African countries lose 2-5% of GDP and many divert up to 9% of their budgets to respond to climate extremes. They do so despite contributing minimally to global emissions. Africa is also warming slightly faster than the global average.",
+      "takeaway": "The WMO State of the Climate in Africa report notes that African countries lose 2-5% of GDP and many divert up to 9% of their budgets to respond to climate extremes."
+    },
+    "source": {
+      "label": "wmo.int",
+      "url": "https://wmo.int/publication-series/state-of-climate-africa-2023"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0514",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "The UN climate convention says the specific needs of which countries should be given 'full consideration'?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Developing countries particularly vulnerable to climate impacts"
+      },
+      {
+        "id": "b",
+        "text": "Countries with the largest armies"
+      },
+      {
+        "id": "c",
+        "text": "Countries with the most coal mines"
+      },
+      {
+        "id": "d",
+        "text": "Countries with cold winters"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Article 3 of the UNFCCC says the special needs of developing countries, especially those particularly vulnerable to climate change, should be given full consideration. This recognises that vulnerability and capacity differ greatly between countries.",
+      "takeaway": "Article 3 of the UNFCCC says the special needs of developing countries, especially those particularly vulnerable to climate change, should be given full consideration."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/resource/docs/convkp/conveng.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0515",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the IPCC, vulnerability to climate change is higher in places with...",
+    "options": [
+      {
+        "id": "a",
+        "text": "More rainfall"
+      },
+      {
+        "id": "b",
+        "text": "More tourism"
+      },
+      {
+        "id": "c",
+        "text": "Larger forests"
+      },
+      {
+        "id": "d",
+        "text": "Poverty and governance challenges"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The IPCC states that vulnerability is higher in locations with poverty, governance challenges and limited access to basic services and resources, as well as in conflict-affected areas. Vulnerability depends on social and economic conditions, not just on the climate hazard itself.",
+      "takeaway": "The IPCC states that vulnerability is higher in locations with poverty, governance challenges and limited access to basic services and resources, as well as in conflict-affected areas."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/downloads/report/IPCC_AR6_WGII_SummaryForPolicymakers.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0516",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the UN, one main reason women and girls are hit harder by climate change is that they...",
+    "options": [
+      {
+        "id": "a",
+        "text": "Live mostly in cold regions"
+      },
+      {
+        "id": "b",
+        "text": "Make up the majority of the world's poor"
+      },
+      {
+        "id": "c",
+        "text": "Rarely work in agriculture"
+      },
+      {
+        "id": "d",
+        "text": "Are less exposed to weather"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The UN explains that women and girls face disproportionate impacts largely because they make up the majority of the world's poor, who depend heavily on local natural resources for their livelihoods. Existing inequalities in power, resources and care work amplify climate risks.",
+      "takeaway": "The UN explains that women and girls face disproportionate impacts largely because they make up the majority of the world's poor, who depend heavily on local natural resources for their livelihoods."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/climatechange/science/climate-issues/women"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0517",
     "categoryId": "climate-justice",
     "difficulty": "basic",
@@ -192,6 +1084,40 @@
     "source": {
       "label": "who.int",
       "url": "https://www.who.int/news/item/06-07-2023-women-and-girls-bear-brunt-of-water-and-sanitation-crisis---new-unicef-who-report"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0518",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "In rural areas of developing regions, what typically happens to women's workload during drought or erratic rainfall?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It stays the same"
+      },
+      {
+        "id": "b",
+        "text": "It disappears because farming stops"
+      },
+      {
+        "id": "c",
+        "text": "It increases as they walk farther for water and firewood"
+      },
+      {
+        "id": "d",
+        "text": "It shifts entirely to men"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The UN notes that in rural areas women and girls are often responsible for securing food, water and firewood. During drought and erratic rainfall they work harder, walk farther and spend more time securing resources. Climate change thus deepens existing gender burdens.",
+      "takeaway": "The UN notes that in rural areas women and girls are often responsible for securing food, water and firewood."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/climatechange/science/climate-issues/women"
     },
     "validationStatus": "draft"
   },
@@ -281,7 +1207,7 @@
     "correctOptionId": "a",
     "feedback": {
       "explanation": "This is a myth. UNICEF reports that children are more likely to suffer from air pollution than adults because they breathe faster, take in more air relative to their body weight and their bodies are still developing. Climate change and air pollution share many causes, such as burning fossil fuels.",
-      "takeaway": "UNICEF reports that children are more likely to suffer from air pollution than adults because they breathe faster, take in more air relative to their body weight and their bodies are still developing."
+      "takeaway": "This is a myth."
     },
     "source": {
       "label": "unicef.org",
@@ -324,6 +1250,236 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0523",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the UN, how are the world's 1.3 billion persons with disabilities affected by climate change and disasters?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are largely unaffected"
+      },
+      {
+        "id": "b",
+        "text": "They are affected disproportionately"
+      },
+      {
+        "id": "c",
+        "text": "They are affected only in cities"
+      },
+      {
+        "id": "d",
+        "text": "They are affected less than others"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "UN DESA states that persons with disabilities are disproportionately affected by climate change and natural disasters, as well as health crises and conflicts. Barriers to information, mobility and emergency services, combined with higher poverty rates, increase their risk.",
+      "takeaway": "UN DESA states that persons with disabilities are disproportionately affected by climate change and natural disasters, as well as health crises and conflicts."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/desa/we-need-do-better-13-billion-people-around-world"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0524",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? The Paris Agreement explicitly mentions the rights of persons with disabilities.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The Paris Agreement preamble says Parties should respect and consider their human rights obligations, including the rights of indigenous peoples, migrants, children and persons with disabilities. It also covers people in vulnerable situations, gender equality and intergenerational equity. Climate action is expected to be inclusive.",
+      "takeaway": "The Paris Agreement preamble says Parties should respect and consider their human rights obligations, including the rights of indigenous peoples, migrants, children and persons with disabilities."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/files/meetings/paris_nov_2015/application/pdf/paris_agreement_english_.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0525",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to WHO, which areas will be least able to cope with the health effects of climate change without assistance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Areas with weak health infrastructure, mostly in developing countries"
+      },
+      {
+        "id": "b",
+        "text": "Areas with many hospitals"
+      },
+      {
+        "id": "c",
+        "text": "Areas near the sea"
+      },
+      {
+        "id": "d",
+        "text": "Areas with cold climates"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "WHO states that areas with weak health infrastructure, mostly in developing countries, will be the least able to cope with climate-related health risks without assistance. The same countries often have contributed least to the problem, making health a key climate justice issue.",
+      "takeaway": "WHO states that areas with weak health infrastructure, mostly in developing countries, will be the least able to cope with climate-related health risks without assistance."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0526",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "WHO warns that climate change could undo decades of progress in which areas?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Space exploration"
+      },
+      {
+        "id": "b",
+        "text": "Internet access"
+      },
+      {
+        "id": "c",
+        "text": "Sports records"
+      },
+      {
+        "id": "d",
+        "text": "Global health and poverty reduction"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "WHO describes climate change as a fundamental threat to health and a threat multiplier that could undo the last 50 years of progress in development, global health and poverty reduction. Women, children, poor communities, migrants and older people are among those hit hardest.",
+      "takeaway": "WHO describes climate change as a fundamental threat to health and a threat multiplier that could undo the last 50 years of progress in development, global health and poverty reduction."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0527",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What does the term 'energy poverty' mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Households cannot afford the energy services they need, such as heating"
+      },
+      {
+        "id": "b",
+        "text": "A country has run out of oil"
+      },
+      {
+        "id": "c",
+        "text": "A home uses only renewable energy"
+      },
+      {
+        "id": "d",
+        "text": "Electricity is free but unreliable"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The European Commission explains that energy poverty occurs when households cannot afford or access the energy they need, or must cut consumption so much that it harms their health and wellbeing. In 2024, around 9% of the EU population could not keep their home adequately warm.",
+      "takeaway": "The European Commission explains that energy poverty occurs when households cannot afford or access the energy they need, or must cut consumption so much that it harms their health and wellbeing."
+    },
+    "source": {
+      "label": "energy.ec.europa.eu",
+      "url": "https://energy.ec.europa.eu/topics/markets-and-consumers/energy-consumers-and-prosumers/energy-poverty_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0528",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Besides low income and high energy costs, what does the EU identify as a main cause of energy poverty?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Too many public holidays"
+      },
+      {
+        "id": "b",
+        "text": "Poor energy performance of buildings and appliances"
+      },
+      {
+        "id": "c",
+        "text": "Living near the coast"
+      },
+      {
+        "id": "d",
+        "text": "Having a large garden"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The European Commission identifies three principal causes of energy poverty: a high share of household spending on energy, low income, and low energy performance of buildings and appliances. Renovating homes is therefore a key tool against energy poverty.",
+      "takeaway": "The European Commission identifies three principal causes of energy poverty: a high share of household spending on energy, low income, and low energy performance of buildings and appliances."
+    },
+    "source": {
+      "label": "energy.ec.europa.eu",
+      "url": "https://energy.ec.europa.eu/topics/markets-and-consumers/energy-consumers-and-prosumers/energy-poverty_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0529",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is the main purpose of the EU's Social Climate Fund?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To subsidise new coal power plants"
+      },
+      {
+        "id": "b",
+        "text": "To fund space research"
+      },
+      {
+        "id": "c",
+        "text": "To build luxury holiday resorts"
+      },
+      {
+        "id": "d",
+        "text": "To help vulnerable households cope with the costs of the green transition"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The Social Climate Fund, starting in 2026, is designed to make the green transition fair by supporting households struggling to keep warm, people who cannot afford transport and small businesses. It helps those hit by rising energy costs. It is financed by the new emissions trading system for buildings and road transport plus national contributions.",
+      "takeaway": "The Social Climate Fund, starting in 2026, is designed to make the green transition fair by supporting households struggling to keep warm, people who cannot afford transport and small businesses."
+    },
+    "source": {
+      "label": "employment-social-affairs.ec.europa.eu",
+      "url": "https://employment-social-affairs.ec.europa.eu/policies-and-activities/funding/social-climate-fund_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0530",
     "categoryId": "climate-justice",
     "difficulty": "basic",
@@ -358,6 +1514,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0531",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "In 2024, UN member states adopted a first-ever declaration committing to safeguard the needs and interests of whom?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Large corporations"
+      },
+      {
+        "id": "b",
+        "text": "Future generations"
+      },
+      {
+        "id": "c",
+        "text": "Professional sports leagues"
+      },
+      {
+        "id": "d",
+        "text": "Space travellers"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The Declaration on Future Generations, adopted with the Pact for the Future in September 2024, recognises that today's actions have an intergenerational multiplier effect. It commits states to act responsibly toward future generations, including by accelerating climate action.",
+      "takeaway": "The Declaration on Future Generations, adopted with the Pact for the Future in September 2024, recognises that today's actions have an intergenerational multiplier effect."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/pact-for-the-future/en/annex-ii-declaration-future-generations"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0532",
     "categoryId": "climate-justice",
     "difficulty": "basic",
@@ -375,11 +1565,71 @@
     "correctOptionId": "a",
     "feedback": {
       "explanation": "This is a myth. The UN stresses that young people are not only victims of climate change but also valuable contributors, agents of change, entrepreneurs and innovators. Youth mobilisation worldwide has helped hold decision-makers accountable.",
-      "takeaway": "The UN stresses that young people are not only victims of climate change but also valuable contributors, agents of change, entrepreneurs and innovators."
+      "takeaway": "This is a myth."
     },
     "source": {
       "label": "un.org",
       "url": "https://www.un.org/en/climatechange/youth-in-action"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0533",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Under the principle of 'common but differentiated responsibilities', who should take the lead in combating climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Developing countries"
+      },
+      {
+        "id": "b",
+        "text": "Small island states"
+      },
+      {
+        "id": "c",
+        "text": "Developed countries"
+      },
+      {
+        "id": "d",
+        "text": "Private companies only"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The UNFCCC states that all Parties share responsibility for protecting the climate system, but according to their common but differentiated responsibilities and capabilities. Developed country Parties should take the lead, which reflects their larger historical emissions and greater capacity to act.",
+      "takeaway": "The UNFCCC states that all Parties share responsibility for protecting the climate system, but according to their common but differentiated responsibilities and capabilities."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/resource/docs/convkp/conveng.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0534",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? The Paris Agreement abandoned the principle of common but differentiated responsibilities.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "This is a myth. Article 2 of the Paris Agreement states it will be implemented to reflect equity and the principle of common but differentiated responsibilities and respective capabilities, in the light of different national circumstances. The principle was kept, with more flexibility for how countries contribute.",
+      "takeaway": "This is a myth."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/files/meetings/paris_nov_2015/application/pdf/paris_agreement_english_.pdf"
     },
     "validationStatus": "draft"
   },
@@ -440,6 +1690,40 @@
     "source": {
       "label": "europarl.europa.eu",
       "url": "https://www.europarl.europa.eu/thinktank/en/document/EPRS_BRI(2021)698753"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0537",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the IPCC, which group of countries is disproportionately affected by displacement caused by climate and weather extremes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Landlocked countries in central Europe"
+      },
+      {
+        "id": "b",
+        "text": "Large oil-exporting countries"
+      },
+      {
+        "id": "c",
+        "text": "Small Island States"
+      },
+      {
+        "id": "d",
+        "text": "Countries with cold climates"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The IPCC finds that climate and weather extremes are increasingly driving displacement in all regions, with Small Island States disproportionately affected. Low-lying islands face storms, flooding and rising seas with little safe land to move to.",
+      "takeaway": "The IPCC finds that climate and weather extremes are increasingly driving displacement in all regions, with Small Island States disproportionately affected."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
     },
     "validationStatus": "draft"
   },
@@ -508,6 +1792,134 @@
     "source": {
       "label": "ec.europa.eu",
       "url": "https://ec.europa.eu/regional_policy/funding/just-transition-fund_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0540",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Which of these is a typical 'just transition' measure for workers in coal regions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cutting pensions to fund renewables"
+      },
+      {
+        "id": "b",
+        "text": "Banning new businesses from opening"
+      },
+      {
+        "id": "c",
+        "text": "Raising electricity prices for households"
+      },
+      {
+        "id": "d",
+        "text": "Reskilling workers and helping the region diversify its economy"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The EU Just Transition Mechanism supports people through employment and reskilling programmes and helps fossil-fuel-dependent regions diversify their economies. The goal is a fair transition, not one paid for by the most exposed workers.",
+      "takeaway": "The EU Just Transition Mechanism supports people through employment and reskilling programmes and helps fossil-fuel-dependent regions diversify their economies."
+    },
+    "source": {
+      "label": "commission.europa.eu",
+      "url": "https://commission.europa.eu/strategy-and-policy/priorities-2019-2024/european-green-deal/finance-and-green-deal/just-transition-mechanism_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0541",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Under the Paris Agreement, which countries are expected to provide financial resources to help developing countries act on climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the developing countries themselves"
+      },
+      {
+        "id": "b",
+        "text": "Developed countries"
+      },
+      {
+        "id": "c",
+        "text": "Only private charities"
+      },
+      {
+        "id": "d",
+        "text": "The countries with the smallest populations"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Article 9 of the Paris Agreement says developed country Parties shall provide financial resources to assist developing countries with both mitigation and adaptation. Other countries are encouraged to contribute voluntarily.",
+      "takeaway": "Article 9 of the Paris Agreement says developed country Parties shall provide financial resources to assist developing countries with both mitigation and adaptation."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/parisagreement_publication.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0542",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? International climate finance is only meant for cutting emissions, not for helping communities adapt to climate impacts.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Climate finance supports both mitigation (reducing emissions) and adaptation (coping with impacts such as droughts and floods). Funding for loss and damage is a third, more recent strand.",
+      "takeaway": "Climate finance supports both mitigation (reducing emissions) and adaptation (coping with impacts such as droughts and floods)."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/climatechange/raising-ambition/climate-finance"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0544",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "At the COP27 climate summit in 2022, governments agreed to create a new fund to help vulnerable countries with what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Losses and damage caused by climate disasters"
+      },
+      {
+        "id": "b",
+        "text": "Building new nuclear power plants"
+      },
+      {
+        "id": "c",
+        "text": "Buying carbon credits on the market"
+      },
+      {
+        "id": "d",
+        "text": "Launching weather satellites"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "In Sharm el-Sheikh, countries agreed to establish a fund for loss and damage aimed at developing nations most vulnerable to climate disasters that contributed little to the crisis. The UN Secretary-General called it an important step towards justice.",
+      "takeaway": "In Sharm el-Sheikh, countries agreed to establish a fund for loss and damage aimed at developing nations most vulnerable to climate disasters that contributed little to the crisis."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2022/11/1130832"
     },
     "validationStatus": "draft"
   },
@@ -614,6 +2026,100 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0549",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "How is the low-lying island nation of Tuvalu responding to rising seas, according to the UN?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Evacuating its whole population immediately"
+      },
+      {
+        "id": "b",
+        "text": "Reclaiming raised land so people can stay on their ancestral territory"
+      },
+      {
+        "id": "c",
+        "text": "Building a wall around the entire country"
+      },
+      {
+        "id": "d",
+        "text": "Moving its capital to another continent"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Tuvalu's coastal adaptation project has reclaimed land designed to stay above sea level beyond 2100, providing space for housing and public facilities. The aim is to let Tuvaluans remain at home and sustain their way of life.",
+      "takeaway": "Tuvalu's coastal adaptation project has reclaimed land designed to stay above sea level beyond 2100, providing space for housing and public facilities."
+    },
+    "source": {
+      "label": "pacific.un.org",
+      "url": "https://pacific.un.org/en/303495-ocean-land-tuvalu-reclaims-its-future-against-rising-seas"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0550",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Some measures intended to protect people from climate change can backfire and increase risks, a problem known as 'maladaptation'.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The IPCC warns that poorly planned responses can create new risks, for example hard flood defences that degrade ecosystems or actions that marginalise certain groups. Inclusive planning that draws on scientific, Indigenous and local knowledge helps prevent maladaptation.",
+      "takeaway": "The IPCC warns that poorly planned responses can create new risks, for example hard flood defences that degrade ecosystems or actions that marginalise certain groups."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0551",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "How does the IPCC regard Indigenous knowledge in climate adaptation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As irrelevant compared with modern science"
+      },
+      {
+        "id": "b",
+        "text": "As useful only for weather forecasting"
+      },
+      {
+        "id": "c",
+        "text": "As a valuable form of knowledge alongside scientific knowledge"
+      },
+      {
+        "id": "d",
+        "text": "As a full replacement for scientific research"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The IPCC explicitly recognises the value of diverse forms of knowledge, including Indigenous and local knowledge, for understanding and evaluating adaptation. Combining them with science leads to more legitimate and effective action.",
+      "takeaway": "The IPCC explicitly recognises the value of diverse forms of knowledge, including Indigenous and local knowledge, for understanding and evaluating adaptation."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0552",
     "categoryId": "climate-justice",
     "difficulty": "basic",
@@ -644,6 +2150,74 @@
     "source": {
       "label": "courier.unesco.org",
       "url": "https://courier.unesco.org/en/articles/sami-people-indispensable-guardians-climate-change"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0553",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "What is the purpose of the platform for local communities and Indigenous peoples created under the UN climate convention in 2017?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To share their knowledge and best practices on responding to climate change"
+      },
+      {
+        "id": "b",
+        "text": "To sell carbon credits from their lands"
+      },
+      {
+        "id": "c",
+        "text": "To replace national governments in climate negotiations"
+      },
+      {
+        "id": "d",
+        "text": "To fund fossil fuel exploration on Indigenous land"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The Local Communities and Indigenous Peoples Platform strengthens the knowledge, technologies and practices of these groups and facilitates exchange of experience on mitigation and adaptation. It was operationalised at COP23 in 2017.",
+      "takeaway": "The Local Communities and Indigenous Peoples Platform strengthens the knowledge, technologies and practices of these groups and facilitates exchange of experience on mitigation and adaptation."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/resource/docs/2017/cop23/eng/11a01.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0554",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Which right does the Aarhus Convention guarantee to the public in Europe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Free electricity for all households"
+      },
+      {
+        "id": "b",
+        "text": "The power to veto any construction project"
+      },
+      {
+        "id": "c",
+        "text": "Exemption from environmental taxes"
+      },
+      {
+        "id": "d",
+        "text": "Access to environmental information and participation in environmental decisions"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The Aarhus Convention rests on three pillars: access to environmental information, public participation in decision-making, and access to justice. Together they are often described as 'environmental democracy'.",
+      "takeaway": "The Aarhus Convention rests on three pillars: access to environmental information, public participation in decision-making, and access to justice."
+    },
+    "source": {
+      "label": "environment.ec.europa.eu",
+      "url": "https://environment.ec.europa.eu/law-and-governance/aarhus_en"
     },
     "validationStatus": "draft"
   },
@@ -716,6 +2290,142 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0558",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "In 2024 the European Court of Human Rights ruled that Switzerland's insufficient climate action violated the rights of which applicants?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A car manufacturer"
+      },
+      {
+        "id": "b",
+        "text": "A group of ski resorts"
+      },
+      {
+        "id": "c",
+        "text": "The Swiss armed forces"
+      },
+      {
+        "id": "d",
+        "text": "An association of older women concerned about heat and their health"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "In the KlimaSeniorinnen case, the Court found that Switzerland had violated the right to respect for private and family life by failing to act adequately on climate change. It was the first time the Court found a rights violation for weak climate action.",
+      "takeaway": "In the KlimaSeniorinnen case, the Court found that Switzerland had violated the right to respect for private and family life by failing to act adequately on climate change."
+    },
+    "source": {
+      "label": "echr.coe.int",
+      "url": "https://www.echr.coe.int/w/grand-chamber-rulings-in-the-climate-change-cases"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0559",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "In 2025 the International Court of Justice, the UN's top court, issued an advisory opinion saying that states...",
+    "options": [
+      {
+        "id": "a",
+        "text": "have no legal duties regarding climate change"
+      },
+      {
+        "id": "b",
+        "text": "may ignore the Paris Agreement if they wish"
+      },
+      {
+        "id": "c",
+        "text": "have an obligation to protect the environment from greenhouse gas emissions"
+      },
+      {
+        "id": "d",
+        "text": "must transfer all climate decisions to the UN"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The ICJ found that states are obliged to protect the environment from greenhouse gas emissions and that breaching this duty can trigger legal responsibility, including reparation. Advisory opinions are not binding but carry strong legal and moral authority.",
+      "takeaway": "The ICJ found that states are obliged to protect the environment from greenhouse gas emissions and that breaching this duty can trigger legal responsibility, including reparation."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2026/05/1167561"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0560",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the IPCC, observed climate impacts in cities are concentrated among which residents?",
+    "options": [
+      {
+        "id": "a",
+        "text": "People living in luxury high-rise apartments"
+      },
+      {
+        "id": "b",
+        "text": "Economically and socially marginalised residents, for example in informal settlements"
+      },
+      {
+        "id": "c",
+        "text": "Tourists staying in hotels"
+      },
+      {
+        "id": "d",
+        "text": "People living near airports"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The IPCC finds that urban climate impacts fall mostly on marginalised residents, especially in informal settlements with weak infrastructure and services. As cities grow, vulnerability is expected to concentrate further in such neighbourhoods.",
+      "takeaway": "The IPCC finds that urban climate impacts fall mostly on marginalised residents, especially in informal settlements with weak infrastructure and services."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0561",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the European Environment Agency, lower-income neighbourhoods in European cities tend to have...",
+    "options": [
+      {
+        "id": "a",
+        "text": "less green space, leaving residents more exposed to heat"
+      },
+      {
+        "id": "b",
+        "text": "more green space than wealthy areas"
+      },
+      {
+        "id": "c",
+        "text": "exactly the same green space as wealthy areas"
+      },
+      {
+        "id": "d",
+        "text": "no trees at all by law"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The EEA finds that poorer neighbourhoods generally have smaller and lower-quality green areas than affluent ones. Since vegetation cools streets, this leaves lower-income residents, including children and older people, more exposed to urban heat.",
+      "takeaway": "The EEA finds that poorer neighbourhoods generally have smaller and lower-quality green areas than affluent ones."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/publications/who-benefits-from-nature-in"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0562",
     "categoryId": "climate-justice",
     "difficulty": "basic",
@@ -746,6 +2456,74 @@
     "source": {
       "label": "un.org",
       "url": "https://www.un.org/sustainabledevelopment/cities/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0563",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "According to the IPCC, roughly what share of the world's population experiences severe water scarcity for at least part of the year?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 1 in 100 people"
+      },
+      {
+        "id": "b",
+        "text": "About 1 in 10 people"
+      },
+      {
+        "id": "c",
+        "text": "About half"
+      },
+      {
+        "id": "d",
+        "text": "Almost everyone"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The IPCC estimates that roughly half of the world's population currently faces severe water scarcity for at least some part of the year, due to both climatic and non-climatic drivers. Climate change is making dry seasons harder in many regions.",
+      "takeaway": "The IPCC estimates that roughly half of the world's population currently faces severe water scarcity for at least some part of the year, due to both climatic and non-climatic drivers."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0564",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Why does the melting of mountain glaciers threaten water supplies for people living downstream?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Glaciers release stored water in the hottest, driest months; losing them removes that supply"
+      },
+      {
+        "id": "b",
+        "text": "Glacier meltwater is too salty to drink"
+      },
+      {
+        "id": "c",
+        "text": "Glaciers are what makes rain fall"
+      },
+      {
+        "id": "d",
+        "text": "Meltwater carries dangerous radiation"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Glaciers store winter snow as ice and release it slowly during hot, dry periods, feeding rivers used by hundreds of millions of people. As glaciers shrink, that seasonal supply becomes unreliable, after a short-term rise in floods.",
+      "takeaway": "Glaciers store winter snow as ice and release it slowly during hot, dry periods, feeding rivers used by hundreds of millions of people."
+    },
+    "source": {
+      "label": "wmo.int",
+      "url": "https://wmo.int/news/media-centre/glacier-melt-will-unleash-avalanche-of-cascading-impacts"
     },
     "validationStatus": "draft"
   },
@@ -818,36 +2596,62 @@
     "validationStatus": "draft"
   },
   {
-    "id": "JS-0014",
+    "id": "JS-0567",
     "categoryId": "climate-justice",
-    "difficulty": "challenge",
-    "prompt": "About 7 million people a year die from:",
+    "difficulty": "basic",
+    "prompt": "According to the IPCC, sudden climate-related losses of food production have increased malnutrition especially among which groups?",
     "options": [
       {
         "id": "a",
-        "text": "Outdoor pollution (e.g. machines, factories, etc.)"
+        "text": "Large commercial farm owners"
       },
       {
         "id": "b",
-        "text": "Outdoor pollution and indoor pollution"
+        "text": "Indigenous Peoples, small-scale food producers and low-income households"
       },
       {
         "id": "c",
-        "text": "Indoor pollution (e.g. household air pollution"
+        "text": "Urban high-income households"
       },
       {
         "id": "d",
-        "text": "Floods"
+        "text": "Supermarket chains"
       }
     ],
     "correctOptionId": "b",
     "feedback": {
-      "explanation": "The World Health Organization estimates that the combined effects of outdoor (ambient) air pollution and indoor (household) air pollution cause about 7 million premature deaths every year. Neither source alone reaches that figure: outdoor pollution from traffic and industry and indoor smoke from cooking with solid fuels each account for millions of deaths. Burning fossil fuels drives both air pollution and climate change, so cleaner energy protects health and the climate at the same time.",
-      "takeaway": "The World Health Organization estimates that the combined effects of outdoor (ambient) air pollution and indoor (household) air pollution cause about 7 million premature deaths every year."
+      "explanation": "The IPCC finds that sudden losses of food production and access and less diverse diets have raised malnutrition, especially for Indigenous Peoples and low-income households. Small-scale food producers are also hit hard. Children, older people and pregnant women are particularly affected.",
+      "takeaway": "The IPCC finds that sudden losses of food production and access and less diverse diets have raised malnutrition, especially for Indigenous Peoples and low-income households."
     },
     "source": {
-      "label": "who.int",
-      "url": "https://www.who.int/health-topics/air-pollution#:~:text=The%20combined%20effects%20of%20ambient,7%20million%20premature%20deaths%20annually"
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0568",
+    "categoryId": "climate-justice",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Extreme weather has already exposed millions of people to acute food insecurity, with the largest impacts in Africa and Small Islands.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The IPCC states that increasing weather and climate extremes have exposed millions to acute food insecurity and reduced water security. The largest impacts are observed in Africa, Asia, Central and South America, Small Islands and the Arctic.",
+      "takeaway": "The IPCC states that increasing weather and climate extremes have exposed millions to acute food insecurity and reduced water security."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
     },
     "validationStatus": "draft"
   },
@@ -988,6 +2792,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0573",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The UN Adaptation Fund was originally financed mainly by a levy of what size on Clean Development Mechanism credits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5 per cent of certified emission reductions"
+      },
+      {
+        "id": "b",
+        "text": "2 per cent of certified emission reductions"
+      },
+      {
+        "id": "c",
+        "text": "10 per cent of certified emission reductions"
+      },
+      {
+        "id": "d",
+        "text": "0.5 per cent of certified emission reductions"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The Adaptation Fund receives a 2 per cent share of proceeds from certified emission reductions issued under the Clean Development Mechanism, plus other contributions. It funds adaptation in vulnerable developing countries.",
+      "takeaway": "The Adaptation Fund receives a 2 per cent share of proceeds from certified emission reductions issued under the Clean Development Mechanism, plus other contributions."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/Adaptation-Fund"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0574",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
@@ -1090,10 +2928,78 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0577",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "At COP26 in 2021, France, Germany, the UK, the US and the EU announced what for South Africa?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A USD 85 billion green hydrogen pact"
+      },
+      {
+        "id": "b",
+        "text": "A USD 8.5 billion partnership for a just transition away from coal"
+      },
+      {
+        "id": "c",
+        "text": "A USD 850 million adaptation grant"
+      },
+      {
+        "id": "d",
+        "text": "A USD 8.5 billion payment for historical emissions"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The first Just Energy Transition Partnership mobilised an initial USD 8.5 billion in grants, concessional loans, investments and risk-sharing instruments. It aimed to speed South Africa's move away from coal.",
+      "takeaway": "The first Just Energy Transition Partnership mobilised an initial USD 8.5 billion in grants, concessional loans, investments and risk-sharing instruments."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/en/climatechange/cop26-day-4-mobilizing-money"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0578",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What do climate-resilient debt clauses allow vulnerable borrowers to do after a qualifying natural disaster?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cancel their debt permanently"
+      },
+      {
+        "id": "b",
+        "text": "Cut loan interest rates to zero"
+      },
+      {
+        "id": "c",
+        "text": "Pause debt repayments for up to two years"
+      },
+      {
+        "id": "d",
+        "text": "Borrow unlimited amounts from private banks"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "These clauses let eligible countries defer principal and interest payments, freeing money for disaster response. They postpone debt service; they do not cancel the debt.",
+      "takeaway": "These clauses let eligible countries defer principal and interest payments, freeing money for disaster response."
+    },
+    "source": {
+      "label": "worldbank.org",
+      "url": "https://www.worldbank.org/en/news/factsheet/2023/06/22/comprehensive-toolkit-to-support-countries-after-natural-disasters"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0579",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
-    "prompt": "As of 2024, emerging and developing economies outside China hold two-thirds of world population but attract about what share of clean energy investment?",
+    "prompt": "In 2024, emerging and developing economies outside China held two-thirds of world population but drew about what share of clean energy investment?",
     "options": [
       {
         "id": "a",
@@ -1188,6 +3094,40 @@
     "source": {
       "label": "worldbank.org",
       "url": "https://www.worldbank.org/en/programs/funding-for-loss-and-damage/about"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0582",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What is the main role of the Santiago network, set up at COP25 in 2019 under the Warsaw International Mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Paying compensation after climate disasters"
+      },
+      {
+        "id": "b",
+        "text": "Auditing national emission inventories"
+      },
+      {
+        "id": "c",
+        "text": "Resettling people displaced by climate change"
+      },
+      {
+        "id": "d",
+        "text": "Catalysing technical assistance for vulnerable developing countries on loss and damage"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The network connects countries with organisations and experts able to provide technical help to avert, minimise and address loss and damage. It provides assistance, not compensation.",
+      "takeaway": "The network connects countries with organisations and experts able to provide technical help to avert, minimise and address loss and damage."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/santiago-network"
     },
     "validationStatus": "draft"
   },
@@ -1430,6 +3370,74 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0591",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In the 2019 Urgenda ruling, the Dutch Supreme Court upheld an order to cut emissions by at least what share by end-2020 versus 1990?",
+    "options": [
+      {
+        "id": "a",
+        "text": "15 per cent"
+      },
+      {
+        "id": "b",
+        "text": "25 per cent"
+      },
+      {
+        "id": "c",
+        "text": "40 per cent"
+      },
+      {
+        "id": "d",
+        "text": "55 per cent"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The courts found that a 25 per cent cut was needed to meet the state's duty of care under Articles 2 and 8 of the European Convention on Human Rights.",
+      "takeaway": "The courts found that a 25 per cent cut was needed to meet the state's duty of care under Articles 2 and 8 of the European Convention on Human Rights."
+    },
+    "source": {
+      "label": "leap.unep.org",
+      "url": "https://leap.unep.org/en/countries/nl/national-case-law/urgenda-foundation-vs-kingdom-netherlands"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0592",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In 2024 a Dutch appeal court reviewed the 2021 order that Shell cut emissions 45 per cent by 2030. What did it decide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It upheld the order in full"
+      },
+      {
+        "id": "b",
+        "text": "It raised the target to 60 per cent"
+      },
+      {
+        "id": "c",
+        "text": "It quashed the 45 per cent target but confirmed Shell's duty to counter dangerous climate change"
+      },
+      {
+        "id": "d",
+        "text": "It ruled that companies have no climate duties"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The Court of Appeal removed the specific percentage but kept the finding that Shell has an obligation to help prevent dangerous climate change.",
+      "takeaway": "The Court of Appeal removed the specific percentage but kept the finding that Shell has an obligation to help prevent dangerous climate change."
+    },
+    "source": {
+      "label": "fra.europa.eu",
+      "url": "https://fra.europa.eu/en/caselaw-reference/netherlands-hague-court-appeal-eclinlghdha20242100"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0593",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
@@ -1464,6 +3472,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0594",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In March 2023, how did the UN General Assembly adopt the Vanuatu-led resolution asking the ICJ for an advisory opinion on climate obligations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By consensus, without a vote"
+      },
+      {
+        "id": "b",
+        "text": "By a recorded vote opposed by major emitters"
+      },
+      {
+        "id": "c",
+        "text": "By a narrow majority after two rounds of voting"
+      },
+      {
+        "id": "d",
+        "text": "Through a Security Council resolution"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The resolution was adopted by consensus, led by Vanuatu and supported by a core group of countries. It asked about States' obligations and the consequences for harm to small island states and future generations.",
+      "takeaway": "The resolution was adopted by consensus, led by Vanuatu and supported by a core group of countries."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2023/03/1135142"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0595",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
@@ -1494,6 +3536,108 @@
     "source": {
       "label": "press.un.org",
       "url": "https://press.un.org/en/2022/ga12437.doc.htm"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0597",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In 2021 Germany's Constitutional Court found the Climate Protection Act insufficient. Whose freedoms did it say were unduly burdened after 2030?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Younger and future generations"
+      },
+      {
+        "id": "b",
+        "text": "Energy companies"
+      },
+      {
+        "id": "c",
+        "text": "Eastern German regions"
+      },
+      {
+        "id": "d",
+        "text": "Neighbouring EU states"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The Court held that postponing emission cuts left too heavy a burden on later generations, restricting their freedoms. This is the 'intertemporal' protection of freedom.",
+      "takeaway": "The Court held that postponing emission cuts left too heavy a burden on later generations, restricting their freedoms."
+    },
+    "source": {
+      "label": "ecb.europa.eu",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scplps/ecb.lwp21~f7a250787a.en.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0599",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Besides gender equality and women's empowerment, which equity concept does the Paris Agreement preamble say Parties should consider on climate action?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Territorial equity"
+      },
+      {
+        "id": "b",
+        "text": "Sectoral equity"
+      },
+      {
+        "id": "c",
+        "text": "Intergenerational equity"
+      },
+      {
+        "id": "d",
+        "text": "Ecological equity"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The preamble asks parties to respect and consider human rights, health, gender equality and intergenerational equity. Climate action thus involves duties to future generations.",
+      "takeaway": "The preamble asks parties to respect and consider human rights, health, gender equality and intergenerational equity."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/files/home/application/pdf/paris_agreement.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0600",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The Paris Agreement preamble cites the imperatives of a just transition for which group, linked to decent work and quality jobs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fossil fuel shareholders"
+      },
+      {
+        "id": "b",
+        "text": "Consumers in importing countries"
+      },
+      {
+        "id": "c",
+        "text": "Farmers only"
+      },
+      {
+        "id": "d",
+        "text": "The workforce"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "It mentions 'a just transition of the workforce and the creation of decent work and quality jobs'. Workers in high-emission sectors are central to just transition debates.",
+      "takeaway": "It mentions 'a just transition of the workforce and the creation of decent work and quality jobs'."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/files/home/application/pdf/paris_agreement.pdf"
     },
     "validationStatus": "draft"
   },
@@ -1566,6 +3710,202 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0603",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "To access the EU Just Transition Fund, Member States must first identify eligible territories in which document?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A National Energy and Climate Plan"
+      },
+      {
+        "id": "b",
+        "text": "A Long-term Renovation Strategy"
+      },
+      {
+        "id": "c",
+        "text": "A Territorial Just Transition Plan"
+      },
+      {
+        "id": "d",
+        "text": "A Social Climate Plan"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Territorial Just Transition Plans set out the territories most affected by the move to climate neutrality, their needs and the planned operations.",
+      "takeaway": "Territorial Just Transition Plans set out the territories most affected by the move to climate neutrality, their needs and the planned operations."
+    },
+    "source": {
+      "label": "ec.europa.eu",
+      "url": "https://ec.europa.eu/regional_policy/policy/what/glossary/just-transition-fund_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0604",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Myth or Fact? In Teitiota v New Zealand (2020), the UN Human Rights Committee ruled that climate change can never trigger protection against return.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Myth. The Committee rejected Mr Teitiota's individual claim, but it said that climate harm can, in principle, put the right to life at risk and trigger non-refoulement duties. This opened the door to future climate-related protection claims.",
+      "takeaway": "Myth."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2020/01/1055671"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0605",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The Kampala Convention protects people displaced in their country by conflict, disasters and climate change. Which regional body adopted it in 2009?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The African Union"
+      },
+      {
+        "id": "b",
+        "text": "The Association of Southeast Asian Nations"
+      },
+      {
+        "id": "c",
+        "text": "The Organization of American States"
+      },
+      {
+        "id": "d",
+        "text": "The Pacific Islands Forum"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The Kampala Convention was adopted by the African Union in 2009 and entered into force in 2012. States parties must protect and assist people internally displaced by natural or human-made disasters, including climate change.",
+      "takeaway": "The Kampala Convention was adopted by the African Union in 2009 and entered into force in 2012."
+    },
+    "source": {
+      "label": "au.int",
+      "url": "https://au.int/sites/default/files/treaties/36846-treaty-kampala_convention.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0606",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The Task Force on Displacement, created after the 2015 Paris conference, operates under which UN climate body?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Green Climate Fund Board"
+      },
+      {
+        "id": "b",
+        "text": "The Adaptation Fund Board"
+      },
+      {
+        "id": "c",
+        "text": "The Technology Executive Committee"
+      },
+      {
+        "id": "d",
+        "text": "The Warsaw International Mechanism for Loss and Damage"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "COP21 asked the Executive Committee of the Warsaw International Mechanism to set up the Task Force. Its job is to develop recommendations to avert, minimise and address climate-related displacement.",
+      "takeaway": "COP21 asked the Executive Committee of the Warsaw International Mechanism to set up the Task Force."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/process/bodies/constituted-bodies/WIMExCom/TFD"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0608",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Which three criteria does the UN Committee for Development Policy use to identify Least Developed Countries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Emissions per person, population size, and land area"
+      },
+      {
+        "id": "b",
+        "text": "Income per person, military spending, and trade openness"
+      },
+      {
+        "id": "c",
+        "text": "Income per person, human assets, and economic and environmental vulnerability"
+      },
+      {
+        "id": "d",
+        "text": "Life expectancy, renewable energy share, and debt level"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "LDC status combines gross national income per capita, a Human Assets Index (health and education) and an Economic and Environmental Vulnerability Index. Exposure to natural disasters and remoteness are part of the vulnerability index.",
+      "takeaway": "LDC status combines gross national income per capita, a Human Assets Index (health and education) and an Economic and Environmental Vulnerability Index."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/ohrlls/content/ldc-category"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0609",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What were National Adaptation Programmes of Action (NAPAs), created under the UN climate convention in 2001, designed to do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Identify the most urgent adaptation needs of Least Developed Countries"
+      },
+      {
+        "id": "b",
+        "text": "Set binding emission cuts for industrialised countries"
+      },
+      {
+        "id": "c",
+        "text": "Plan long-term adaptation for all developing countries"
+      },
+      {
+        "id": "d",
+        "text": "Certify carbon credits from forest projects"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "NAPAs were short-term plans for LDCs, backed by a dedicated fund. The broader National Adaptation Plan (NAP) process, launched in 2010 at Cancun, covers medium- and long-term planning.",
+      "takeaway": "NAPAs were short-term plans for LDCs, backed by a dedicated fund."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/topics/resilience/workstreams/national-adaptation-programmes-of-action/introduction"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0610",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
@@ -1596,6 +3936,40 @@
     "source": {
       "label": "blogs.worldbank.org",
       "url": "https://blogs.worldbank.org/en/climatechange/flood-risk-already-affects-181-billion-people-climate-change-and-unplanned"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0613",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "UNICEF's 2021 Children's Climate Risk Index found roughly how many children live in the 33 'extremely high-risk' countries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 1 billion"
+      },
+      {
+        "id": "b",
+        "text": "About 100 million"
+      },
+      {
+        "id": "c",
+        "text": "About 500 million"
+      },
+      {
+        "id": "d",
+        "text": "About 2 billion"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "That is nearly half of the world's 2.2 billion children. The index combines exposure to hazards such as cyclones and heatwaves with vulnerability due to weak access to water, health care and education.",
+      "takeaway": "That is nearly half of the world's 2.2 billion children."
+    },
+    "source": {
+      "label": "unicef.org",
+      "url": "https://www.unicef.org/press-releases/one-billion-children-extremely-high-risk-impacts-climate-crisis-unicef"
     },
     "validationStatus": "draft"
   },
@@ -1634,6 +4008,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0615",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "Under Article 7.5 of the Paris Agreement, adaptation action should follow which kind of approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Market-driven, technology-led and cost-minimising"
+      },
+      {
+        "id": "b",
+        "text": "Country-driven, gender-responsive, participatory and fully transparent"
+      },
+      {
+        "id": "c",
+        "text": "Expert-led, centralised and confidential"
+      },
+      {
+        "id": "d",
+        "text": "Donor-driven, sector-specific and time-limited"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Article 7.5 also says adaptation should take vulnerable groups and communities into account and draw on science and, as appropriate, traditional and Indigenous knowledge.",
+      "takeaway": "Article 7.5 also says adaptation should take vulnerable groups and communities into account and draw on science and, as appropriate, traditional and Indigenous knowledge."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/parisagreement_publication.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0618",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
@@ -1664,6 +4072,40 @@
     "source": {
       "label": "who.int",
       "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0620",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "WHO estimates climate change will cause about how many extra deaths per year in 2030-2050 from undernutrition, malaria, diarrhoea and heat stress?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 25,000"
+      },
+      {
+        "id": "b",
+        "text": "About 2.5 million"
+      },
+      {
+        "id": "c",
+        "text": "About 250,000"
+      },
+      {
+        "id": "d",
+        "text": "About 25 million"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "This WHO estimate counts only four causes and excludes other health impacts of climate change. It still shows that health effects fall most heavily on people in poorer regions.",
+      "takeaway": "This WHO estimate counts only four causes and excludes other health impacts of climate change."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health"
     },
     "validationStatus": "draft"
   },
@@ -1872,6 +4314,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0627",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "The 2007 UN Declaration on the Rights of Indigenous Peoples says states must consult them to obtain what before approving projects on their lands?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A majority vote in the national parliament"
+      },
+      {
+        "id": "b",
+        "text": "Their free and informed consent"
+      },
+      {
+        "id": "c",
+        "text": "A signed compensation agreement"
+      },
+      {
+        "id": "d",
+        "text": "An environmental impact certificate"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Article 32 requires good-faith consultation through Indigenous peoples' own institutions to obtain their free and informed consent. This 'free, prior and informed consent' principle is central to just climate and energy projects.",
+      "takeaway": "Article 32 requires good-faith consultation through Indigenous peoples' own institutions to obtain their free and informed consent."
+    },
+    "source": {
+      "label": "un.org",
+      "url": "https://www.un.org/development/desa/indigenouspeoples/wp-content/uploads/sites/19/2018/11/UNDRIP_E_web.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0629",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
@@ -1902,6 +4378,74 @@
     "source": {
       "label": "un.org",
       "url": "https://www.un.org/en/fight-racism/vulnerable-groups/indigenous-peoples"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0631",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "What is the name of the UN climate-process work on education, training, public awareness, public participation and access to information?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Global Stocktake"
+      },
+      {
+        "id": "b",
+        "text": "Action for Climate Empowerment"
+      },
+      {
+        "id": "c",
+        "text": "The Enhanced Transparency Framework"
+      },
+      {
+        "id": "d",
+        "text": "The Local Communities and Indigenous Peoples Platform"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Action for Climate Empowerment (ACE) covers Article 6 of the Convention and Article 12 of the Paris Agreement. Its six elements include public participation and international cooperation.",
+      "takeaway": "Action for Climate Empowerment (ACE) covers Article 6 of the Convention and Article 12 of the Paris Agreement."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/topics/education-and-youth/big-picture/ACE"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0632",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "How many NGO constituencies are recognised among observers at UN climate talks, including youth, women and gender, and Indigenous peoples?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Five"
+      },
+      {
+        "id": "b",
+        "text": "Seven"
+      },
+      {
+        "id": "c",
+        "text": "Nine"
+      },
+      {
+        "id": "d",
+        "text": "Twelve"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The nine constituencies are business and industry, environmental NGOs, farmers, Indigenous peoples, local governments, research NGOs, trade unions, women and gender, and youth.",
+      "takeaway": "The nine constituencies are business and industry, environmental NGOs, farmers, Indigenous peoples, local governments, research NGOs, trade unions, women and gender, and youth."
+    },
+    "source": {
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/constituencies_and_you.pdf"
     },
     "validationStatus": "draft"
   },
@@ -2008,36 +4552,36 @@
     "validationStatus": "draft"
   },
   {
-    "id": "JS-0638",
+    "id": "JS-0636",
     "categoryId": "climate-justice",
     "difficulty": "challenge",
-    "prompt": "As of 2024, about what share of the EU population could not keep their home adequately warm, according to Eurostat?",
+    "prompt": "The COP28 UAE Framework for Global Climate Resilience asks all Parties, by 2030, to have done what?",
     "options": [
       {
         "id": "a",
-        "text": "About 3%"
+        "text": "Relocated all communities living on coasts"
       },
       {
         "id": "b",
-        "text": "About 19%"
+        "text": "Eliminated the global adaptation finance gap"
       },
       {
         "id": "c",
-        "text": "About 29%"
+        "text": "Carried out up-to-date climate risk and vulnerability assessments and used them in planning"
       },
       {
         "id": "d",
-        "text": "About 9%"
+        "text": "Ended all fossil fuel use in agriculture"
       }
     ],
-    "correctOptionId": "d",
+    "correctOptionId": "c",
     "feedback": {
-      "explanation": "Eurostat reported 9.2% in 2024, down from 10.6% in 2023. Shares are much higher in some countries, such as Bulgaria and Greece at 19%.",
-      "takeaway": "Eurostat reported 9.2% in 2024, down from 10.6% in 2023."
+      "explanation": "The framework sets targets for water, food, health, ecosystems, infrastructure, livelihoods and cultural heritage. It also has 2027 targets, including multi-hazard early warning systems.",
+      "takeaway": "The framework sets targets for water, food, health, ecosystems, infrastructure, livelihoods and cultural heritage."
     },
     "source": {
-      "label": "ec.europa.eu",
-      "url": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260202-2"
+      "label": "unfccc.int",
+      "url": "https://unfccc.int/sites/default/files/resource/DRAFT_Technical_Note_-_Applying_the_UAE_Framework_for_global_climate_resilience_in_NAPs.pdf"
     },
     "validationStatus": "draft"
   },
@@ -2106,6 +4650,40 @@
     "source": {
       "label": "energy-poverty.ec.europa.eu",
       "url": "https://energy-poverty.ec.europa.eu/about"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0641",
+    "categoryId": "climate-justice",
+    "difficulty": "challenge",
+    "prompt": "In the EU's 2023 Recommendation on energy poverty, 'structural' measures tackle root causes mainly through which means?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Investments in energy efficiency or renewable energy"
+      },
+      {
+        "id": "b",
+        "text": "One-off rebates on household bills"
+      },
+      {
+        "id": "c",
+        "text": "Temporary bans on disconnections"
+      },
+      {
+        "id": "d",
+        "text": "Caps on fuel prices"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Structural measures reduce the need for energy, for example by renovating the worst-performing buildings, where vulnerable households often live. Bill rebates and disconnection bans only relieve symptoms.",
+      "takeaway": "Structural measures reduce the need for energy, for example by renovating the worst-performing buildings, where vulnerable households often live."
+    },
+    "source": {
+      "label": "eur-lex.europa.eu",
+      "url": "https://eur-lex.europa.eu/eli/reco/2023/2407/oj/eng"
     },
     "validationStatus": "draft"
   }

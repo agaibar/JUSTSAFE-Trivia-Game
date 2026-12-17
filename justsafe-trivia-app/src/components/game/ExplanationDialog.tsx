@@ -66,7 +66,7 @@ function ExplanationDialog({
       }
       size="reading"
       titleBelowOnPhones
-      backLabel={LEARNING_TEXT.backToQuestion}
+      backLabel={LEARNING_TEXT.readLess}
       onBack={() => onOpenChange(false)}
       headerAction={
         <ListenButton

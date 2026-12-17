@@ -76,9 +76,10 @@ describe('full loop on real content', () => {
   })
 })
 
-// The initial bank (2026-11-30): real questions selected from the Excel bank by
-// scripts/build_initial_bank.py, unedited. Provisional; replaced by the definitive bank.
-describe('the initial question bank', () => {
+// The provisional updated bank (2026-12-17): every playable question of
+// docs/justsafe_question_bank_actualizado.xlsx, written by scripts/build_question_bank.py,
+// unedited. Provisional; replaced by the definitive bank.
+describe('the question bank', () => {
   const bank = (
     Object.values(import.meta.glob('../content/questions/*.json', { eager: true, import: 'default' })) as Question[][]
   ).flat()
@@ -86,11 +87,10 @@ describe('the initial question bank', () => {
     (['basic', 'challenge'] as const).map((difficulty) => ({ categoryId, difficulty })),
   )
 
-  it('has every category and level, at most 47 each, every question draft and unique', () => {
+  it('has every category and level, every question draft and unique', () => {
     for (const { categoryId, difficulty } of groups) {
       const group = bank.filter((q) => q.categoryId === categoryId && q.difficulty === difficulty)
       expect(group.length, `${categoryId} ${difficulty}`).toBeGreaterThan(0)
-      expect(group.length, `${categoryId} ${difficulty}`).toBeLessThanOrEqual(47)
     }
     expect(new Set(bank.map((q) => q.id)).size).toBe(bank.length)
     expect(bank.every((q) => q.validationStatus === 'draft' && /^JS-\d{4}$/.test(q.id))).toBe(true)
@@ -108,28 +108,34 @@ describe('the initial question bank', () => {
     }
   })
 
-  it('keeps questions with two, three and four answers, one of them correct', () => {
+  it('keeps questions with two, three and four answers, none empty, one of them correct', () => {
     expect(new Set(bank.map((q) => q.options.length))).toEqual(new Set([2, 3, 4]))
     for (const q of bank) {
+      expect(q.options.every((o) => o.text.trim() !== ''), q.id).toBe(true)
       expect(q.options.filter((o) => o.id === q.correctOptionId), q.id).toHaveLength(1)
     }
   })
 
-  it('takes Remember from the explanation itself, shows the full explanation and a named source', () => {
+  it('shows the short explanation as Remember, the long one after it, and a named source', () => {
     for (const q of bank) {
-      expect(q.feedback.explanation.includes(q.feedback.takeaway), q.id).toBe(true)
-      expect(q.feedback.takeaway.length, q.id).toBeLessThanOrEqual(200)
+      expect(q.feedback.explanation.startsWith(q.feedback.takeaway), q.id).toBe(true)
       expect(q.feedback.resilienceConnection, q.id).toBeUndefined()
       expect(q.source?.label, q.id).toBeTruthy()
-      expect(URL.canParse(q.source?.url ?? ''), q.id).toBe(true)
+      // An address is a valid web link; a citation without one is shown as text.
+      if (q.source?.url !== undefined) expect(/^https?:\/\//.test(q.source.url) && URL.canParse(q.source.url), q.id).toBe(true)
     }
+    // Both kinds are there: with and without a long explanation, with and without an address.
+    expect(bank.some((q) => q.feedback.explanation === q.feedback.takeaway)).toBe(true)
+    expect(bank.some((q) => q.feedback.explanation !== q.feedback.takeaway)).toBe(true)
+    expect(bank.some((q) => q.source && !q.source.url)).toBe(true)
   })
 
-  it('keeps the length limits of the validated layout', () => {
+  it('keeps the length limits the bank was written to', () => {
     for (const q of bank) {
-      expect(q.prompt.length, q.id).toBeLessThanOrEqual(160)
-      const limit = q.options.length === 4 ? 100 : 150
-      expect(Math.max(...q.options.map((o) => o.text.length)), q.id).toBeLessThanOrEqual(limit)
+      expect(q.prompt.length, q.id).toBeLessThanOrEqual(150)
+      expect(Math.max(...q.options.map((o) => o.text.length)), q.id).toBeLessThanOrEqual(100)
+      expect(q.feedback.takeaway.length, q.id).toBeLessThanOrEqual(200)
+      expect(q.feedback.explanation.length - q.feedback.takeaway.length, q.id).toBeLessThanOrEqual(301)
     }
   })
 })

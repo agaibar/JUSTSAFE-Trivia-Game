@@ -1,35 +1,171 @@
 [
   {
-    "id": "JS-0049",
+    "id": "JS-0023",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
-    "prompt": "What are potential consequences of rising sea levels due to climate change?",
+    "prompt": "What is an extreme weather event?",
     "options": [
       {
         "id": "a",
-        "text": "Increased coastal erosion"
+        "text": "A weather event that is unusually severe or rare for a particular place and time"
       },
       {
         "id": "b",
-        "text": "Expansion of coastal wetlands"
+        "text": "Any weather event that happens every year"
       },
       {
         "id": "c",
-        "text": "Decreased impact on low-lying coastal areas"
+        "text": "Only a weather event that causes deaths"
       },
       {
         "id": "d",
-        "text": "Enhanced stability of marine ecosystems"
+        "text": "A long-term change in average climate"
       }
     ],
     "correctOptionId": "a",
     "feedback": {
-      "explanation": "Higher seas let waves and storm surges reach further inland, wearing away beaches, cliffs and dunes, so coastal erosion increases. Low-lying areas become more exposed to flooding, and saltwater can intrude into wetlands and freshwater supplies, harming rather than expanding coastal ecosystems. That is why rising sea levels are one of the main climate risks for coastal communities.",
-      "takeaway": "Higher seas let waves and storm surges reach further inland, wearing away beaches, cliffs and dunes, so coastal erosion increases."
+      "explanation": "Extreme weather is assessed using the severity, rarity and local context of an event. Climate change can alter the probability or intensity of some extremes, but the strength of evidence differs by event type.",
+      "takeaway": "Extreme weather is assessed using the severity, rarity and local context of an event."
     },
     "source": {
-      "label": "un.org",
-      "url": "https://www.un.org/en/climatechange/science/climate-issues/ocean-impacts"
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0048",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Which extreme is clearly becoming more frequent and intense in many regions because of human-caused climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Heatwaves"
+      },
+      {
+        "id": "b",
+        "text": "All hurricanes everywhere"
+      },
+      {
+        "id": "c",
+        "text": "Every type of flood everywhere"
+      },
+      {
+        "id": "d",
+        "text": "Cold waves"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Extreme weather is assessed using the severity, rarity and local context of an event. Climate change can alter the probability or intensity of some extremes, but the strength of evidence differs by event type.",
+      "takeaway": "Extreme weather is assessed using the severity, rarity and local context of an event."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0059",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Which statement best reflects current evidence on tropical cyclones (hurricanes and typhoons) in a warming climate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Warmer oceans can intensify rainfall and the strongest storms; global frequency is less certain"
+      },
+      {
+        "id": "b",
+        "text": "Climate change is proven to increase the number of every tropical cyclone everywhere"
+      },
+      {
+        "id": "c",
+        "text": "Climate change makes tropical cyclones weaker in all ocean basins"
+      },
+      {
+        "id": "d",
+        "text": "Tropical cyclones are unrelated to ocean temperature"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "A warmer climate can increase tropical-cyclone rainfall and the intensity of the strongest storms. Evidence for a global increase in the total number of storms is less certain.",
+      "takeaway": "A warmer climate can increase tropical-cyclone rainfall and the intensity of the strongest storms."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0106",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Which of the following best describes an urban heat island?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A tropical island affected by rising sea levels"
+      },
+      {
+        "id": "b",
+        "text": "A city area significantly warmer than its rural surroundings"
+      },
+      {
+        "id": "c",
+        "text": "A coastal region experiencing increased temperatures"
+      },
+      {
+        "id": "d",
+        "text": "A protected area with minimal human impact"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "An urban heat island is a built-up area noticeably warmer than the surrounding countryside because concrete, asphalt and buildings absorb heat and there is little vegetation. This makes heatwaves more dangerous in cities, which is why urban cooling is an adaptation priority.",
+      "takeaway": "An urban heat island is a built-up area noticeably warmer than the surrounding countryside because concrete, asphalt and buildings absorb heat and there is little vegetation."
+    },
+    "source": {
+      "label": "cambridge.org",
+      "url": "https://www.cambridge.org/core/books/climate-change-2022-impacts-adaptation-and-vulnerability/glossary/EB298BA71905BEC7462EA11BF4C4EA09"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0131",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Which climate-related condition can increase wildfire risk in many regions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hotter, drier conditions that create more fire-prone weather"
+      },
+      {
+        "id": "b",
+        "text": "More frequent snowfall everywhere"
+      },
+      {
+        "id": "c",
+        "text": "Lower temperatures in every season"
+      },
+      {
+        "id": "d",
+        "text": "Higher soil moisture in all regions"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Climate change can increase wildfire risk in many regions by making hot, dry and fire-prone conditions more likely or severe, although ignition and land management also matter.",
+      "takeaway": "Climate change can increase wildfire risk in many regions by making hot, dry and fire-prone conditions more likely or severe, although ignition and land management also matter."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/"
     },
     "validationStatus": "draft"
   },
@@ -63,7 +199,41 @@
     },
     "source": {
       "label": "environment.ec.europa.eu",
-      "url": "https://environment.ec.europa.eu/topics/nature-and-biodiversity/green-infrastructure_en#:~:text=Well-designed%20urban%20green%20spaces,well-being%20of%20urban%20residents"
+      "url": "https://environment.ec.europa.eu/topics/nature-and-biodiversity/green-infrastructure_en#:~:text=Well-designed%20urban%20green%20spaces,well-being%20of%20urban%20residents."
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0137",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "What role do early warning systems play in climate adaptation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They provide timely information to prepare for and respond to extreme weather events"
+      },
+      {
+        "id": "b",
+        "text": "They eliminate the need for disaster response"
+      },
+      {
+        "id": "c",
+        "text": "They predict economic growth"
+      },
+      {
+        "id": "d",
+        "text": "They control weather patterns"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Climate adaptation means adjusting systems, behaviour or infrastructure to reduce climate-related harm and strengthen resilience.",
+      "takeaway": "Climate adaptation means adjusting systems, behaviour or infrastructure to reduce climate-related harm and strengthen resilience."
+    },
+    "source": {
+      "label": "wmo.int",
+      "url": "https://wmo.int/topics/early-warning-system#:~:text=Early%20warning%20systems%20are%20put,assets%20of%20people%20at%20risk."
     },
     "validationStatus": "draft"
   },
@@ -97,75 +267,41 @@
     },
     "source": {
       "label": "energy.gov",
-      "url": "https://www.energy.gov/energysaver/cool-roofs#:~:text=A%20cool%20roof%20is%20designed,a%20sunny%20summer%20afternoon%2C%20sun"
+      "url": "https://www.energy.gov/energysaver/cool-roofs#:~:text=A%20cool%20roof%20is%20designed,a%20sunny%20summer%20afternoon%2C%20sun."
     },
     "validationStatus": "draft"
   },
   {
-    "id": "JS-0145",
+    "id": "JS-0247",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
-    "prompt": "How does rainwater harvesting contribute to climate adaptation?",
+    "prompt": "Which is an example of an extreme weather event?",
     "options": [
       {
         "id": "a",
-        "text": "By increasing dependence on groundwater"
+        "text": "A heatwave lasting several days"
       },
       {
         "id": "b",
-        "text": "By diverting water away from agricultural lands"
+        "text": "The average climate of a region over 30 years"
       },
       {
         "id": "c",
-        "text": "By increasing runoff during heavy rains"
+        "text": "The yearly change from winter to spring"
       },
       {
         "id": "d",
-        "text": "By collecting and storing rainwater for use during dry periods"
-      }
-    ],
-    "correctOptionId": "d",
-    "feedback": {
-      "explanation": "Rainwater harvesting collects rain from roofs or other surfaces and stores it for later use, giving households and farms a water reserve during droughts. It also reduces runoff during heavy rain and lowers dependence on overexploited groundwater.",
-      "takeaway": "Rainwater harvesting collects rain from roofs or other surfaces and stores it for later use, giving households and farms a water reserve during droughts."
-    },
-    "source": {
-      "label": "unfccc.int",
-      "url": "https://unfccc.int/climate-action/momentum-for-change/activity-database/rainwater-harvesting-system-to-reduce-climate-change-vulnerability"
-    },
-    "validationStatus": "draft"
-  },
-  {
-    "id": "JS-0188",
-    "categoryId": "extreme-weather",
-    "difficulty": "basic",
-    "prompt": "Which of the following is an example of climate change adaptation in coastal areas?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Building seawalls to prevent flooding"
-      },
-      {
-        "id": "b",
-        "text": "Increasing fossil fuel use"
-      },
-      {
-        "id": "c",
-        "text": "Deforesting mangroves"
-      },
-      {
-        "id": "d",
-        "text": "Ignoring rising sea levels"
+        "text": "A gradual rise in global mean sea level"
       }
     ],
     "correctOptionId": "a",
     "feedback": {
-      "explanation": "Adaptation means adjusting to climate impacts that are already happening or unavoidable. Seawalls, along with dykes, restored dunes and mangroves, protect coastal communities from flooding and storm surges made worse by sea-level rise. The other options would either increase emissions or remove natural protection, making the problem worse.",
-      "takeaway": "Adaptation means adjusting to climate impacts that are already happening or unavoidable."
+      "explanation": "Extreme weather is assessed using the severity, rarity and local context of an event. Climate change can alter the probability or intensity of some extremes, but the strength of evidence differs by event type.",
+      "takeaway": "Extreme weather is assessed using the severity, rarity and local context of an event."
     },
     "source": {
-      "label": "Kisacik, D., Tarakcioglu, G. O., & Cappietti, L. (2022). Adaptation measures for seawalls to withstand sea-level rise. Ocean Engineering, 250, 110958",
-      "url": "https://doi.org/10.1016/j.oceaneng.2022.110958"
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
     },
     "validationStatus": "draft"
   },
@@ -200,6 +336,32 @@
     "source": {
       "label": "wmo.int",
       "url": "https://wmo.int/topics/heatwave"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0711",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? Hot extremes, including heatwaves, have become more frequent and more intense across most land regions since the 1950s.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The IPCC states it is virtually certain that hot extremes have become more frequent and more intense across most land regions since the 1950s. Human-induced climate change is identified as the main driver of this change.",
+      "takeaway": "The IPCC states it is virtually certain that hot extremes have become more frequent and more intense across most land regions since the 1950s."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
     },
     "validationStatus": "draft"
   },
@@ -408,6 +570,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0719",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is the main reason cities are often hotter than the surrounding countryside?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cities are closer to the equator"
+      },
+      {
+        "id": "b",
+        "text": "Rain never falls on cities"
+      },
+      {
+        "id": "c",
+        "text": "City air contains more oxygen"
+      },
+      {
+        "id": "d",
+        "text": "Buildings, roads and pavements absorb and re-emit more of the sun's heat than natural landscapes"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Urban materials such as asphalt and roofing absorb and re-emit far more solar heat than trees, vegetation and soil. Less greenery, waste heat from vehicles and air conditioners, and dense building layouts add to the effect.",
+      "takeaway": "Urban materials such as asphalt and roofing absorb and re-emit far more solar heat than trees, vegetation and soil."
+    },
+    "source": {
+      "label": "epa.gov",
+      "url": "https://www.epa.gov/heatislands/learn-about-heat-islands"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0720",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
@@ -438,6 +634,74 @@
     "source": {
       "label": "epa.gov",
       "url": "https://www.epa.gov/heatislands/learn-about-heat-islands"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0721",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "How do trees help keep a city cooler during hot weather?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By reflecting sound"
+      },
+      {
+        "id": "b",
+        "text": "By providing shade and releasing water vapour that cools the air"
+      },
+      {
+        "id": "c",
+        "text": "By absorbing lightning"
+      },
+      {
+        "id": "d",
+        "text": "By blocking rainfall"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Trees lower temperatures in two ways: their canopy shades surfaces from direct sunlight, and evapotranspiration releases water through their leaves, using heat from the air to evaporate it. Urban forests are measurably cooler than built-up areas without greenery.",
+      "takeaway": "Trees lower temperatures in two ways: their canopy shades surfaces from direct sunlight, and evapotranspiration releases water through their leaves, using heat from the air to evaporate it."
+    },
+    "source": {
+      "label": "epa.gov",
+      "url": "https://www.epa.gov/heatislands/benefits-trees-and-vegetation"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0722",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is the idea behind 'cool pavements' used to reduce urban heat?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pavements that reflect more sunlight or let water evaporate so they stay cooler"
+      },
+      {
+        "id": "b",
+        "text": "Pavements made only of wood"
+      },
+      {
+        "id": "c",
+        "text": "Pavements that are frozen in summer"
+      },
+      {
+        "id": "d",
+        "text": "Pavements painted black to absorb heat"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Cool pavements are paving materials designed to reflect more solar energy, enhance water evaporation or otherwise stay cooler than conventional asphalt. Dark asphalt can become extremely hot at midday, so reflective or permeable surfaces help lower air and surface temperatures.",
+      "takeaway": "Cool pavements are paving materials designed to reflect more solar energy, enhance water evaporation or otherwise stay cooler than conventional asphalt."
+    },
+    "source": {
+      "label": "epa.gov",
+      "url": "https://www.epa.gov/heatislands/using-cool-pavements-reduce-heat-islands"
     },
     "validationStatus": "draft"
   },
@@ -476,6 +740,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0724",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is a heat–health action plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A diet plan for hot weather"
+      },
+      {
+        "id": "b",
+        "text": "A structured public plan linking heat warnings to actions that protect people's health"
+      },
+      {
+        "id": "c",
+        "text": "A holiday schedule for hospital staff"
+      },
+      {
+        "id": "d",
+        "text": "A map of the hottest beaches"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "A heat-health action plan is a structured public health plan that brings together health and non-health sectors to prepare for, warn about and respond to extreme heat. Core elements include warning systems, protecting vulnerable groups, communication and reducing heat exposure.",
+      "takeaway": "A heat-health action plan is a structured public health plan that brings together health and non-health sectors to prepare for, warn about and respond to extreme heat."
+    },
+    "source": {
+      "label": "who.int",
+      "url": "https://www.who.int/europe/activities/planning-heat-health-action"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0725",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
@@ -498,6 +796,40 @@
     "source": {
       "label": "who.int",
       "url": "https://www.who.int/europe/activities/planning-heat-health-action"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0726",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "In Europe, most wildfires are started by what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lightning strikes"
+      },
+      {
+        "id": "b",
+        "text": "Volcanic eruptions"
+      },
+      {
+        "id": "c",
+        "text": "Human activity, including negligence and arson"
+      },
+      {
+        "id": "d",
+        "text": "Wild animals"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "It is estimated that around 95% of wildfires in Europe are directly or indirectly caused by human behaviour, such as negligence and arson. Hotter, drier conditions then help these fires ignite and spread more easily.",
+      "takeaway": "It is estimated that around 95% of wildfires in Europe are directly or indirectly caused by human behaviour, such as negligence and arson."
+    },
+    "source": {
+      "label": "civil-protection-knowledge-network.europa.eu",
+      "url": "https://civil-protection-knowledge-network.europa.eu/eu-overview-risks/natural-disaster-risks/forest-fires-wildfires"
     },
     "validationStatus": "draft"
   },
@@ -600,6 +932,74 @@
     "source": {
       "label": "climate-adapt.eea.europa.eu",
       "url": "https://climate-adapt.eea.europa.eu/en/observatory/topics/health-impacts/wildfires"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0731",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What does creating 'defensible space' around a home in a fire-prone area mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Building a stone wall against neighbours"
+      },
+      {
+        "id": "b",
+        "text": "Clearing leaves, debris and flammable material from the area around the house"
+      },
+      {
+        "id": "c",
+        "text": "Installing security cameras"
+      },
+      {
+        "id": "d",
+        "text": "Painting the house red"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Defensible space is a zone around a home where leaves, dead vegetation and other flammable materials are removed, typically for at least 30 feet (about 10 metres). Combined with fire-resistant building materials, it lowers the chance that a wildfire reaches the house.",
+      "takeaway": "Defensible space is a zone around a home where leaves, dead vegetation and other flammable materials are removed, typically for at least 30 feet (about 10 metres)."
+    },
+    "source": {
+      "label": "ready.gov",
+      "url": "https://www.ready.gov/wildfires"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0732",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "According to the IPCC, how have cold extremes such as cold waves changed since the 1950s?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They have disappeared completely"
+      },
+      {
+        "id": "b",
+        "text": "They have become more frequent and more severe"
+      },
+      {
+        "id": "c",
+        "text": "They have stayed exactly the same"
+      },
+      {
+        "id": "d",
+        "text": "They have become less frequent and less severe"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The IPCC concludes that cold extremes, including cold waves, have become less frequent and less severe across most land regions since the 1950s, while hot extremes have increased. Cold spells still happen, but they are less common than in the past.",
+      "takeaway": "The IPCC concludes that cold extremes, including cold waves, have become less frequent and less severe across most land regions since the 1950s, while hot extremes have increased."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
     },
     "validationStatus": "draft"
   },
@@ -834,6 +1234,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0743",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "While driving, you reach a road covered by moving floodwater. What is the safest thing to do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wait in the water until it recedes"
+      },
+      {
+        "id": "b",
+        "text": "Drive through slowly in a low gear"
+      },
+      {
+        "id": "c",
+        "text": "Turn around and find another route"
+      },
+      {
+        "id": "d",
+        "text": "Follow the vehicle in front of you"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "It is never safe to drive or walk into floodwater: the road may have collapsed beneath it, and even shallow fast-moving water can carry a car away. Over half of flood drownings happen when a vehicle is driven into floodwater, so the rule is 'Turn Around, Don't Drown'.",
+      "takeaway": "It is never safe to drive or walk into floodwater: the road may have collapsed beneath it, and even shallow fast-moving water can carry a car away."
+    },
+    "source": {
+      "label": "weather.gov",
+      "url": "https://www.weather.gov/safety/flood-turn-around-dont-drown"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0744",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
@@ -928,6 +1362,74 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0747",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "How do natural features such as mangrove forests help protect coastal communities?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They lower the tide during storms"
+      },
+      {
+        "id": "b",
+        "text": "They warm the sea and weaken storms"
+      },
+      {
+        "id": "c",
+        "text": "They stabilise the coastline and reduce erosion from waves and storm surges"
+      },
+      {
+        "id": "d",
+        "text": "They block rain clouds from reaching land"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Mangrove roots slow moving water and trap sediment, stabilising the shoreline and reducing erosion from storm surges, currents, waves and tides. Protecting such natural buffers is a low-cost way to reduce coastal disaster risk.",
+      "takeaway": "Mangrove roots slow moving water and trap sediment, stabilising the shoreline and reducing erosion from storm surges, currents, waves and tides."
+    },
+    "source": {
+      "label": "oceanservice.noaa.gov",
+      "url": "https://oceanservice.noaa.gov/facts/mangroves.html"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0748",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is the difference between a hurricane, a typhoon and a tropical cyclone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Typhoons are always stronger than hurricanes"
+      },
+      {
+        "id": "b",
+        "text": "Hurricanes form over land while cyclones form over sea"
+      },
+      {
+        "id": "c",
+        "text": "Cyclones only occur in winter"
+      },
+      {
+        "id": "d",
+        "text": "They are the same type of storm, named differently depending on the ocean region"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "All three names describe the same phenomenon: a rotating tropical storm with very strong sustained winds. It is called a hurricane in the North Atlantic and northeast Pacific, a typhoon in the northwest Pacific, and a tropical cyclone in the South Pacific and Indian Ocean.",
+      "takeaway": "All three names describe the same phenomenon: a rotating tropical storm with very strong sustained winds."
+    },
+    "source": {
+      "label": "oceanservice.noaa.gov",
+      "url": "https://oceanservice.noaa.gov/facts/cyclone.html"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0749",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
@@ -958,6 +1460,40 @@
     "source": {
       "label": "oceanservice.noaa.gov",
       "url": "https://oceanservice.noaa.gov/facts/how-hurricanes-form.html"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0750",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Why is the name of a hurricane sometimes retired and never used again?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Because the storm was so deadly or costly that reusing the name would be insensitive"
+      },
+      {
+        "id": "b",
+        "text": "Because every name is used only once by law"
+      },
+      {
+        "id": "c",
+        "text": "Because the storm crossed into another ocean"
+      },
+      {
+        "id": "d",
+        "text": "Because the name was too hard to pronounce"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Storm names are drawn from lists maintained by a World Meteorological Organization committee. When a storm is especially deadly or costly, its name is retired out of sensitivity and replaced by a new one.",
+      "takeaway": "Storm names are drawn from lists maintained by a World Meteorological Organization committee."
+    },
+    "source": {
+      "label": "nhc.noaa.gov",
+      "url": "https://www.nhc.noaa.gov/aboutnames.shtml"
     },
     "validationStatus": "draft"
   },
@@ -1226,6 +1762,108 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0759",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is the goal of the United Nations 'Early Warnings for All' initiative?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To ensure everyone on Earth is protected by early warning systems for hazardous weather"
+      },
+      {
+        "id": "b",
+        "text": "To make all weather forecasts free of advertising"
+      },
+      {
+        "id": "c",
+        "text": "To ban building near coasts worldwide"
+      },
+      {
+        "id": "d",
+        "text": "To replace national weather services with one global agency"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Launched by the UN Secretary-General and led by WMO and UNDRR, the initiative aims for every person on the planet to be covered by life-saving early warning systems. Only about half of countries currently report having adequate multi-hazard systems.",
+      "takeaway": "Launched by the UN Secretary-General and led by WMO and UNDRR, the initiative aims for every person on the planet to be covered by life-saving early warning systems."
+    },
+    "source": {
+      "label": "wmo.int",
+      "url": "https://wmo.int/activities/early-warnings-all"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0760",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Over the past 50 years, weather disasters have become more frequent and costly, yet deaths have fallen. What is the main reason?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fewer disasters are being reported"
+      },
+      {
+        "id": "b",
+        "text": "Storms have become less intense"
+      },
+      {
+        "id": "c",
+        "text": "Better early warnings and disaster management"
+      },
+      {
+        "id": "d",
+        "text": "People have stopped living near coasts"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "WMO found that improved multi-hazard early warning systems and disaster management have led to a significant reduction in deaths. This happened even as the number of disasters and their economic losses rose sharply. Warnings give people time to act.",
+      "takeaway": "WMO found that improved multi-hazard early warning systems and disaster management have led to a significant reduction in deaths."
+    },
+    "source": {
+      "label": "wmo.int",
+      "url": "https://wmo.int/media/news/weather-related-disasters-increase-over-past-50-years-causing-more-damage-fewer-deaths"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0761",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Which of these is an essential part of an effective early warning system, beyond a good forecast?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keeping the warnings secret to avoid panic"
+      },
+      {
+        "id": "b",
+        "text": "Issuing warnings only after the event has begun"
+      },
+      {
+        "id": "c",
+        "text": "Sending warnings only to government officials"
+      },
+      {
+        "id": "d",
+        "text": "Making sure warnings reach people and they know how to respond"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Experts describe early warning systems as having four pillars: risk knowledge, monitoring and forecasting, warning dissemination and communication, and preparedness to respond. A forecast that never reaches people, or that they do not act on, saves no lives.",
+      "takeaway": "Experts describe early warning systems as having four pillars: risk knowledge, monitoring and forecasting, warning dissemination and communication, and preparedness to respond."
+    },
+    "source": {
+      "label": "wmo.int",
+      "url": "https://wmo.int/activities/early-warnings-all/wmo-and-early-warnings-all-initiative"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0762",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
@@ -1328,6 +1966,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0765",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What should a household emergency plan include?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A list of your neighbours' passwords"
+      },
+      {
+        "id": "b",
+        "text": "Only a plan for pets"
+      },
+      {
+        "id": "c",
+        "text": "The name of the next hurricane"
+      },
+      {
+        "id": "d",
+        "text": "A shared meeting place and how family members will contact each other"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "A good plan sets out how the household will contact one another if separated, where to meet, how you will receive alerts, and what to do about evacuation and any special needs. Practising it beforehand makes real emergencies less chaotic.",
+      "takeaway": "A good plan sets out how the household will contact one another if separated, where to meet, how you will receive alerts, and what to do about evacuation and any special needs."
+    },
+    "source": {
+      "label": "ready.gov",
+      "url": "https://www.ready.gov/plan"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0766",
     "categoryId": "extreme-weather",
     "difficulty": "basic",
@@ -1358,6 +2030,202 @@
     "source": {
       "label": "digital-strategy.ec.europa.eu",
       "url": "https://digital-strategy.ec.europa.eu/en/policies/112"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0767",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "During a hurricane, the wind suddenly drops and the sky clears. What should you do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Go outside to inspect the damage"
+      },
+      {
+        "id": "b",
+        "text": "Stay sheltered, because the calm eye will be followed by violent winds from the opposite direction"
+      },
+      {
+        "id": "c",
+        "text": "Drive to the coast to check the sea"
+      },
+      {
+        "id": "d",
+        "text": "Assume the storm is over and start cleaning up"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "If the eye of the storm passes over you, the brief calm is followed quickly by hurricane-force winds blowing from the opposite direction. Remain in an interior room away from windows until officials say the storm has passed.",
+      "takeaway": "If the eye of the storm passes over you, the brief calm is followed quickly by hurricane-force winds blowing from the opposite direction."
+    },
+    "source": {
+      "label": "weather.gov",
+      "url": "https://www.weather.gov/safety/hurricane-action"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0770",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What does the term 'insurance protection gap' mean in the context of extreme weather?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The difference between total economic losses from a disaster and the part covered by insurance"
+      },
+      {
+        "id": "b",
+        "text": "The distance between an insurer's office and the disaster area"
+      },
+      {
+        "id": "c",
+        "text": "A discount offered after a storm"
+      },
+      {
+        "id": "d",
+        "text": "The waiting period before an insurance policy starts"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The protection gap is the share of disaster losses that no insurance pays for, which households, businesses or governments must absorb themselves. In Europe, historically only about a quarter of losses from extreme weather have been insured.",
+      "takeaway": "The protection gap is the share of disaster losses that no insurance pays for, which households, businesses or governments must absorb themselves."
+    },
+    "source": {
+      "label": "eiopa.europa.eu",
+      "url": "https://www.eiopa.europa.eu/media/news/eiopas-dashboard-identifies-european-natural-catastrophe-insurance-protection-gap_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0771",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Myth or Fact? In Europe, most of the economic losses caused by weather and climate extremes are covered by insurance.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The European Environment Agency reports that only a small minority of the losses from weather and climate extremes since 1980 were insured, with large differences between countries. The uninsured majority falls on affected people and public budgets.",
+      "takeaway": "The European Environment Agency reports that only a small minority of the losses from weather and climate extremes since 1980 were insured, with large differences between countries."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/analysis/indicators/economic-losses-from-climate-related"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0772",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "What is the purpose of the EU Solidarity Fund?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To fund weather satellites"
+      },
+      {
+        "id": "b",
+        "text": "To compensate airlines for storm delays"
+      },
+      {
+        "id": "c",
+        "text": "To pay farmers for growing drought-resistant crops"
+      },
+      {
+        "id": "d",
+        "text": "To provide financial support to countries after severe natural disasters"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Created after the devastating central European floods of 2002, the EU Solidarity Fund gives financial aid to member and accession countries hit by major natural disasters. Examples are floods, storms and earthquakes. Aid is granted after an application process rather than as instant emergency relief.",
+      "takeaway": "Created after the devastating central European floods of 2002, the EU Solidarity Fund gives financial aid to member and accession countries hit by major natural disasters."
+    },
+    "source": {
+      "label": "ec.europa.eu",
+      "url": "https://ec.europa.eu/regional_policy/funding/solidarity-fund_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0773",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "How does a warmer climate increase the risk of river flooding in many regions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Warmer water takes up more space in riverbeds"
+      },
+      {
+        "id": "b",
+        "text": "Rivers flow faster in warm weather"
+      },
+      {
+        "id": "c",
+        "text": "Heavy rainfall events have become more frequent and intense"
+      },
+      {
+        "id": "d",
+        "text": "Snow no longer melts in spring"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "The IPCC finds that the frequency and intensity of heavy precipitation events have increased since the 1950s over most land areas with good data, and that human-caused warming is the main driver. More intense downpours mean rivers can rise faster and higher.",
+      "takeaway": "The IPCC finds that the frequency and intensity of heavy precipitation events have increased since the 1950s over most land areas with good data, and that human-caused warming is the main driver."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0774",
+    "categoryId": "extreme-weather",
+    "difficulty": "basic",
+    "prompt": "Under EU rules, what must countries do to manage flood risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ban all construction within 10 km of rivers"
+      },
+      {
+        "id": "b",
+        "text": "Assess flood-prone areas, draw up flood hazard and risk maps, and prepare management plans"
+      },
+      {
+        "id": "c",
+        "text": "Pay a yearly flood tax to Brussels"
+      },
+      {
+        "id": "d",
+        "text": "Build a dam on every major river"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The EU Floods Directive requires member states to identify areas at significant risk of flooding, map the hazards and their potential consequences, and take coordinated measures to reduce that risk. Good maps help people know whether their home is exposed.",
+      "takeaway": "The EU Floods Directive requires member states to identify areas at significant risk of flooding, map the hazards and their potential consequences, and take coordinated measures to reduce that risk."
+    },
+    "source": {
+      "label": "environment.ec.europa.eu",
+      "url": "https://environment.ec.europa.eu/topics/water/floods_en"
     },
     "validationStatus": "draft"
   },
@@ -1396,6 +2264,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0776",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "In IPCC AR6, what does each additional 0.5C of global warming do to hot extremes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raises their intensity but not their frequency"
+      },
+      {
+        "id": "b",
+        "text": "Causes clearly discernible increases in their intensity and frequency"
+      },
+      {
+        "id": "c",
+        "text": "Changes them only once 2C is passed"
+      },
+      {
+        "id": "d",
+        "text": "Affects only regions near the equator"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The IPCC finds that every additional 0.5C of global warming causes clearly discernible increases in the intensity and frequency of hot extremes, including heatwaves. Extremes keep growing with each increment of warming.",
+      "takeaway": "The IPCC finds that every additional 0.5C of global warming causes clearly discernible increases in the intensity and frequency of hot extremes, including heatwaves."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0777",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
@@ -1426,6 +2328,74 @@
     "source": {
       "label": "ipcc.ch",
       "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0778",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Which atmospheric condition typically causes a 'heat dome'?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A strong jet stream that sweeps hot desert air across the continent"
+      },
+      {
+        "id": "b",
+        "text": "A low-pressure system that pulls in moist tropical air"
+      },
+      {
+        "id": "c",
+        "text": "A rapid warming of the ocean surface beneath the region"
+      },
+      {
+        "id": "d",
+        "text": "A persistent high-pressure system whose sinking air warms by compression and suppresses clouds"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "In a heat dome, a persistent high-pressure ridge makes air sink and warm by compression, while clear skies let strong sunshine heat the ground. The pattern can stay in place for days or weeks.",
+      "takeaway": "In a heat dome, a persistent high-pressure ridge makes air sink and warm by compression, while clear skies let strong sunshine heat the ground."
+    },
+    "source": {
+      "label": "metoffice.gov.uk",
+      "url": "https://www.metoffice.gov.uk/blog/2026/what-are-heat-domes-and-are-they-getting-worse"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0779",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "How can very dry soils make a heatwave more intense?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dry soil absorbs and stores less sunlight, which raises air temperature"
+      },
+      {
+        "id": "b",
+        "text": "Little water is left to evaporate, so more sunlight heats the air instead of evaporating water"
+      },
+      {
+        "id": "c",
+        "text": "Dry soil releases carbon dioxide that traps extra heat locally"
+      },
+      {
+        "id": "d",
+        "text": "Dry soil blocks winds that would otherwise cool the area"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Evaporation cools the surface. When soils are dry, more of the incoming energy goes into heating the air, which can further dry the soil. This feedback links droughts and heatwaves.",
+      "takeaway": "Evaporation cools the surface."
+    },
+    "source": {
+      "label": "metoffice.gov.uk",
+      "url": "https://www.metoffice.gov.uk/blog/2026/what-are-heat-domes-and-are-they-getting-worse"
     },
     "validationStatus": "draft"
   },
@@ -1600,6 +2570,74 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0787",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Why do heatwaves often bring higher levels of ground-level ozone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sunlight and heat speed up reactions between nitrogen oxides and volatile organic compounds"
+      },
+      {
+        "id": "b",
+        "text": "Hot air traps ozone from the stratosphere near the ground"
+      },
+      {
+        "id": "c",
+        "text": "Heat releases ozone directly from soils"
+      },
+      {
+        "id": "d",
+        "text": "Heatwaves reduce the winds that clean the stratosphere"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Ground-level ozone forms when nitrogen oxides and volatile organic compounds react in sunlight, and hot, sunny, stagnant weather speeds this up. Ozone can harm lungs, especially in children and older adults.",
+      "takeaway": "Ground-level ozone forms when nitrogen oxides and volatile organic compounds react in sunlight, and hot, sunny, stagnant weather speeds this up."
+    },
+    "source": {
+      "label": "epa.gov",
+      "url": "https://www.epa.gov/ground-level-ozone-pollution/ground-level-ozone-basics"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0788",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "The WHO housing guidelines recommend a minimum indoor temperature of what value to protect health in cold seasons?",
+    "options": [
+      {
+        "id": "a",
+        "text": "18C"
+      },
+      {
+        "id": "b",
+        "text": "12C"
+      },
+      {
+        "id": "c",
+        "text": "15C"
+      },
+      {
+        "id": "d",
+        "text": "22C"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "The WHO Housing and health guidelines recommend at least 18C indoors in temperate or colder climates, mainly to protect older people and those with health conditions. Cold homes raise cardiovascular and respiratory risks.",
+      "takeaway": "The WHO Housing and health guidelines recommend at least 18C indoors in temperate or colder climates, mainly to protect older people and those with health conditions."
+    },
+    "source": {
+      "label": "apps.who.int",
+      "url": "https://apps.who.int/iris/bitstream/handle/10665/276001/9789241550376-eng.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0789",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
@@ -1630,6 +2668,40 @@
     "source": {
       "label": "apps.who.int",
       "url": "https://apps.who.int/iris/bitstream/handle/10665/276001/9789241550376-eng.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0790",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "A 'sudden stratospheric warming' can contribute to a cold air outbreak in Europe by doing what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cooling the stratosphere and strengthening the jet stream over Europe"
+      },
+      {
+        "id": "b",
+        "text": "Weakening the polar vortex, which can let cold polar air spill southward"
+      },
+      {
+        "id": "c",
+        "text": "Blocking sunlight with a layer of ice particles"
+      },
+      {
+        "id": "d",
+        "text": "Pushing warm tropical air toward the pole"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Sudden stratospheric warmings can weaken or reverse the polar vortex and later weaken the jet stream, letting cold polar air move into mid-latitudes. The link is not guaranteed in every event.",
+      "takeaway": "Sudden stratospheric warmings can weaken or reverse the polar vortex and later weaken the jet stream, letting cold polar air move into mid-latitudes."
+    },
+    "source": {
+      "label": "climate.gov",
+      "url": "https://www.climate.gov/news-features/understanding-climate/understanding-arctic-polar-vortex"
     },
     "validationStatus": "draft"
   },
@@ -1736,6 +2808,74 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0794",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "A 2018 study of the 2015-2017 Western Cape (Cape Town) drought found human-caused climate change had what effect on its likelihood?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About tripled it"
+      },
+      {
+        "id": "b",
+        "text": "Made it about 30% more likely"
+      },
+      {
+        "id": "c",
+        "text": "Had no detectable effect"
+      },
+      {
+        "id": "d",
+        "text": "Made it ten times more likely"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Otto et al. (2018) found human-induced climate change increased the likelihood of the 2015-2017 Western Cape drought by about a factor of three. The drought nearly led to Cape Town's 'Day Zero'.",
+      "takeaway": "Otto et al."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1088/1748-9326/aae9f9"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0795",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "According to the UNCCD, droughts have increased by about what share since 2000?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 3%"
+      },
+      {
+        "id": "b",
+        "text": "About 29%"
+      },
+      {
+        "id": "c",
+        "text": "About 9%"
+      },
+      {
+        "id": "d",
+        "text": "About 79%"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The UNCCD reports that droughts have increased by 29% since 2000, and that about 55 million people worldwide are affected by them each year.",
+      "takeaway": "The UNCCD reports that droughts have increased by 29% since 2000, and that about 55 million people worldwide are affected by them each year."
+    },
+    "source": {
+      "label": "unccd.int",
+      "url": "https://www.unccd.int/news-stories/press-releases/world-crossroads-drought-management-29-generation-and-worsening-says-un"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0796",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
@@ -1766,6 +2906,74 @@
     "source": {
       "label": "unccd.int",
       "url": "https://www.unccd.int/news-stories/press-releases/drought-data-shows-unprecedented-emergency-planetary-scale-un"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0797",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "A 2015 multi-model study estimated global wheat production would fall by about what share for each 1C of further warming?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 0.6%"
+      },
+      {
+        "id": "b",
+        "text": "About 16%"
+      },
+      {
+        "id": "c",
+        "text": "About 26%"
+      },
+      {
+        "id": "d",
+        "text": "About 6%"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Asseng et al. (2015), using 30 crop models, estimated a 6% fall in global wheat production per degree Celsius of further warming, if nothing else changed. Adaptation such as new varieties can offset part of this loss.",
+      "takeaway": "Asseng et al."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1038/nclimate2470"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0800",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "A 2015 global study found the average length of the fire weather season increased by about how much between 1979 and 2013?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 2%"
+      },
+      {
+        "id": "b",
+        "text": "About 19%"
+      },
+      {
+        "id": "c",
+        "text": "About 7%"
+      },
+      {
+        "id": "d",
+        "text": "About 45%"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Jolly et al. (2015) found that fire weather seasons lengthened across about a quarter of vegetated land, raising the global mean season length by 18.7%. This means more days when fires can spread easily.",
+      "takeaway": "Jolly et al."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1038/ncomms8537"
     },
     "validationStatus": "draft"
   },
@@ -1906,6 +3114,176 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0806",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Through which EU framework can a country hit by wildfires request firefighting aircraft and teams from other countries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The European Stability Mechanism"
+      },
+      {
+        "id": "b",
+        "text": "The EU Emissions Trading System"
+      },
+      {
+        "id": "c",
+        "text": "The European Solidarity Corps"
+      },
+      {
+        "id": "d",
+        "text": "The Union Civil Protection Mechanism"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Any country can request help through the EU Civil Protection Mechanism, and the Commission coordinates and co-finances deployments. The EU also keeps a rescEU reserve fleet of aircraft.",
+      "takeaway": "Any country can request help through the EU Civil Protection Mechanism, and the Commission coordinates and co-finances deployments."
+    },
+    "source": {
+      "label": "civil-protection-humanitarian-aid.ec.europa.eu",
+      "url": "https://civil-protection-humanitarian-aid.ec.europa.eu/what/civil-protection/wildfires_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0807",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Which land-use change has helped raise wildfire risk in parts of southern Europe, according to EU environmental analyses?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increased irrigation of farmland"
+      },
+      {
+        "id": "b",
+        "text": "Expansion of bare rocky terrain"
+      },
+      {
+        "id": "c",
+        "text": "Rural land abandonment, which lets flammable vegetation build up"
+      },
+      {
+        "id": "d",
+        "text": "Replacing forests with wetlands"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "When farming, grazing and forest management decline, dense continuous vegetation builds up and provides fuel. Mosaic landscapes with grazing, farmland and less-flammable stands help slow fires.",
+      "takeaway": "When farming, grazing and forest management decline, dense continuous vegetation builds up and provides fuel."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/analysis/publications/nature-based-solutions-for-fire-resilient-european-forests"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0808",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "As of 2025, EFFIS records show the EU burnt area in 2025 was the highest recorded since 2006 at about how much?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 100,000 hectares"
+      },
+      {
+        "id": "b",
+        "text": "About 300,000 hectares"
+      },
+      {
+        "id": "c",
+        "text": "About 1 million hectares"
+      },
+      {
+        "id": "d",
+        "text": "About 5 million hectares"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "EFFIS mapped about 1.08 million hectares burnt in EU Member States in 2025, nearly double the 2006-2024 average, helped by a prolonged August heatwave.",
+      "takeaway": "EFFIS mapped about 1.08 million hectares burnt in EU Member States in 2025, nearly double the 2006-2024 average, helped by a prolonged August heatwave."
+    },
+    "source": {
+      "label": "joint-research-centre.ec.europa.eu",
+      "url": "https://joint-research-centre.ec.europa.eu/jrc-news-and-updates/2025-was-eus-most-destructive-wildfire-season-record-2026-03-31_en"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0809",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "The 2004 study of the 2003 European heatwave found that human influence had done what to the risk of such a heatwave?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Very likely at least doubled it"
+      },
+      {
+        "id": "b",
+        "text": "Slightly reduced it"
+      },
+      {
+        "id": "c",
+        "text": "Made it exactly twice as likely"
+      },
+      {
+        "id": "d",
+        "text": "Had no clear effect"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Stott, Stone and Allen (2004) found it very likely that human influence at least doubled the risk of a heatwave as hot as 2003. It was among the first attribution studies of a single event.",
+      "takeaway": "Stott, Stone and Allen (2004) found it very likely that human influence at least doubled the risk of a heatwave as hot as 2003."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.1038/nature03089"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0810",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "The 2021 Pacific Northwest heatwave was described in a rapid attribution study as what, without human-caused climate change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About as likely as before"
+      },
+      {
+        "id": "b",
+        "text": "Only slightly less likely"
+      },
+      {
+        "id": "c",
+        "text": "Common every few years"
+      },
+      {
+        "id": "d",
+        "text": "Virtually impossible"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Temperatures broke records by several degrees, and the rapid attribution analysis found them virtually impossible without human-caused climate change.",
+      "takeaway": "Temperatures broke records by several degrees, and the rapid attribution analysis found them virtually impossible without human-caused climate change."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.5194/esd-13-1689-2022"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0811",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
@@ -1936,6 +3314,40 @@
     "source": {
       "label": "metoffice.gov.uk",
       "url": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2022/july-heat-review"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0812",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Event attribution studies typically compare the likelihood of an event in today's climate with which scenario?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The same climate ten years earlier"
+      },
+      {
+        "id": "b",
+        "text": "A counterfactual world without human-caused warming"
+      },
+      {
+        "id": "c",
+        "text": "The average of all past events"
+      },
+      {
+        "id": "d",
+        "text": "A future world with 4C of warming"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Attribution compares the observed climate with a counterfactual world without human influence, and expresses the change as a probability ratio. The result states how much more likely, or intense, the event became.",
+      "takeaway": "Attribution compares the observed climate with a counterfactual world without human influence, and expresses the change as a probability ratio."
+    },
+    "source": {
+      "label": "doi.org",
+      "url": "https://doi.org/10.5194/esd-13-1689-2022"
     },
     "validationStatus": "draft"
   },
@@ -2042,6 +3454,66 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0816",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Myth or Fact? Human influence was very likely the main driver of the global sea level rise observed since at least 1971.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Myth"
+      },
+      {
+        "id": "b",
+        "text": "Fact"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "IPCC AR6 states that human influence was very likely the main driver of the observed sea level rise since at least 1971, mainly through ocean warming and melting land ice.",
+      "takeaway": "IPCC AR6 states that human influence was very likely the main driver of the observed sea level rise since at least 1971, mainly through ocean warming and melting land ice."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0817",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "As of WMO's 2024 report, how fast was global sea level rising in 2015-2024 compared with 1993-2002?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 3.0 mm per year, about 50% faster"
+      },
+      {
+        "id": "b",
+        "text": "About 2.1 mm per year, unchanged"
+      },
+      {
+        "id": "c",
+        "text": "About 10 mm per year, five times faster"
+      },
+      {
+        "id": "d",
+        "text": "About 4.7 mm per year, roughly double the earlier rate"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The WMO State of the Global Climate 2024 reports a rise of about 4.7 mm per year in 2015-2024, compared with 2.1 mm per year in 1993-2002. Satellite records show the rate has roughly doubled.",
+      "takeaway": "The WMO State of the Global Climate 2024 reports a rise of about 4.7 mm per year in 2015-2024, compared with 2.1 mm per year in 1993-2002."
+    },
+    "source": {
+      "label": "wmo.int",
+      "url": "https://wmo.int/publication-series/state-of-global-climate-2024"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0818",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
@@ -2102,6 +3574,74 @@
     "feedback": {
       "explanation": "IPCC AR6 projects 2-3 m over 2000 years with 1.5C of warming and 2-6 m with 2C. With 5C of warming the figure reaches 19-22 m, so sea level stays elevated for millennia.",
       "takeaway": "IPCC AR6 projects 2-3 m over 2000 years with 1.5C of warming and 2-6 m with 2C."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0820",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Why does IPCC AR6 say sea level rise approaching 2 m by 2100 cannot be ruled out under very high emissions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tide gauges already show 2 m of rise in some cities"
+      },
+      {
+        "id": "b",
+        "text": "Thermal expansion is expected to accelerate tenfold"
+      },
+      {
+        "id": "c",
+        "text": "Deep uncertainty about ice-sheet processes, especially in Antarctica"
+      },
+      {
+        "id": "d",
+        "text": "Large volumes of freshwater are expected from rainfall over land"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "IPCC AR6 notes that rise approaching 2 m by 2100 and 5 m by 2150 under SSP5-8.5 cannot be ruled out, with low confidence, because of deep uncertainty in ice-sheet processes. It is a low-likelihood, high-impact outcome.",
+      "takeaway": "IPCC AR6 notes that rise approaching 2 m by 2100 and 5 m by 2150 under SSP5-8.5 cannot be ruled out, with low confidence, because of deep uncertainty in ice-sheet processes."
+    },
+    "source": {
+      "label": "ipcc.ch",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0821",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "IPCC AR6 projects that sea levels seen once per century in the recent past will occur how often at more than half of tide gauge locations by 2100?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Once per decade"
+      },
+      {
+        "id": "b",
+        "text": "Once every 50 years"
+      },
+      {
+        "id": "c",
+        "text": "Still once per century"
+      },
+      {
+        "id": "d",
+        "text": "At least once a year"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "AR6 projects that extreme sea level events that occurred once per century in the recent past will happen at least annually at more than half of tide gauge locations by 2100. Relative sea level rise makes coastal flooding more frequent and severe.",
+      "takeaway": "AR6 projects that extreme sea level events that occurred once per century in the recent past will happen at least annually at more than half of tide gauge locations by 2100."
     },
     "source": {
       "label": "ipcc.ch",
@@ -2174,6 +3714,40 @@
     "source": {
       "label": "ipcc.ch",
       "url": "https://www.ipcc.ch/srocc/chapter/summary-for-policymakers/"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0824",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Which Copernicus satellite, launched in November 2020, is the reference mission for radar altimetry measurements of sea level?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sentinel-1A"
+      },
+      {
+        "id": "b",
+        "text": "Sentinel-3A"
+      },
+      {
+        "id": "c",
+        "text": "Sentinel-6 Michael Freilich"
+      },
+      {
+        "id": "d",
+        "text": "Sentinel-5P"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Sentinel-6 Michael Freilich, launched on 21 November 2020, is the reference radar altimetry mission that extends the sea-surface height record. Sentinel-1 carries imaging radar and Sentinel-5P monitors air quality.",
+      "takeaway": "Sentinel-6 Michael Freilich, launched on 21 November 2020, is the reference radar altimetry mission that extends the sea-surface height record."
+    },
+    "source": {
+      "label": "esa.int",
+      "url": "https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-6"
     },
     "validationStatus": "draft"
   },
@@ -2280,6 +3854,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0830",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "According to the European State of the Climate 2024, about what portion of Europe's river network exceeded the 'high' flood threshold that year?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 5%"
+      },
+      {
+        "id": "b",
+        "text": "Almost one third"
+      },
+      {
+        "id": "c",
+        "text": "About 10%"
+      },
+      {
+        "id": "d",
+        "text": "More than 60%"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Copernicus and WMO reported the most widespread flooding in Europe since 2013, with almost one third of the river network exceeding the 'high' flood threshold. Storms and floods also caused heavy human and economic losses.",
+      "takeaway": "Copernicus and WMO reported the most widespread flooding in Europe since 2013, with almost one third of the river network exceeding the 'high' flood threshold."
+    },
+    "source": {
+      "label": "climate.copernicus.eu",
+      "url": "https://climate.copernicus.eu/european-state-climate-striking-east-west-contrast-and-widespread-flooding-europes-warmest-year"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0831",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
@@ -2314,6 +3922,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0832",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "WMO's atlas covering 1970-2021 recorded roughly how many deaths and how much economic loss from weather, climate and water extremes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 200,000 deaths and US$430 billion"
+      },
+      {
+        "id": "b",
+        "text": "About 20 million deaths and US$4.3 trillion"
+      },
+      {
+        "id": "c",
+        "text": "About 2 million deaths and US$430 billion"
+      },
+      {
+        "id": "d",
+        "text": "About 2 million deaths and US$4.3 trillion"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "WMO counted 11,778 reported disasters between 1970 and 2021, with just over 2 million deaths and US$4.3 trillion in economic losses. Over 90% of the deaths occurred in developing countries.",
+      "takeaway": "WMO counted 11,778 reported disasters between 1970 and 2021, with just over 2 million deaths and US$4.3 trillion in economic losses."
+    },
+    "source": {
+      "label": "wmo.int",
+      "url": "https://wmo.int/news/media-centre/economic-costs-of-weather-related-disasters-soars-early-warnings-save-lives"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0833",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
@@ -2344,6 +3986,40 @@
     "source": {
       "label": "wmo.int",
       "url": "https://wmo.int/news/media-centre/economic-costs-of-weather-related-disasters-soars-early-warnings-save-lives"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0834",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "UNDRR's Global Assessment Report 2022 projects that medium- to large-scale disasters could reach about how many per year by 2030?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 200"
+      },
+      {
+        "id": "b",
+        "text": "About 560"
+      },
+      {
+        "id": "c",
+        "text": "About 350"
+      },
+      {
+        "id": "d",
+        "text": "About 1,100"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "The report notes 350-500 medium to large disasters per year over the past two decades, and projects about 560 per year, or 1.5 per day, by 2030 if current trends continue.",
+      "takeaway": "The report notes 350-500 medium to large disasters per year over the past two decades, and projects about 560 per year, or 1.5 per day, by 2030 if current trends continue."
+    },
+    "source": {
+      "label": "news.un.org",
+      "url": "https://news.un.org/en/story/2022/04/1117022"
     },
     "validationStatus": "draft"
   },
@@ -2416,6 +4092,40 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0839",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Under the European Electronic Communications Code, by which year did EU states have to ensure public warnings could reach mobile phones?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2014"
+      },
+      {
+        "id": "b",
+        "text": "2018"
+      },
+      {
+        "id": "c",
+        "text": "2022"
+      },
+      {
+        "id": "d",
+        "text": "2025"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "Article 110 of the Code required member states to ensure, by 21 June 2022, that public warnings about major emergencies are transmitted via mobile services where public warning systems are in place. Cell broadcast is one technology used.",
+      "takeaway": "Article 110 of the Code required member states to ensure, by 21 June 2022, that public warnings about major emergencies are transmitted via mobile services where public warning systems are in place."
+    },
+    "source": {
+      "label": "interoperable-europe.ec.europa.eu",
+      "url": "https://interoperable-europe.ec.europa.eu/collection/rolling-plan-ict-standardisation/emergency-communication-and-public-warning-systems"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0840",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
@@ -2484,10 +4194,78 @@
     "validationStatus": "draft"
   },
   {
+    "id": "JS-0842",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "Which Saffir-Simpson categories are known as 'major hurricanes'?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Category 1 and higher"
+      },
+      {
+        "id": "b",
+        "text": "Category 3 and higher"
+      },
+      {
+        "id": "c",
+        "text": "Category 2 and higher"
+      },
+      {
+        "id": "d",
+        "text": "Category 5 only"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "Hurricanes rated Category 3 and above are called major hurricanes because of their devastating to catastrophic wind damage and risk to life.",
+      "takeaway": "Hurricanes rated Category 3 and above are called major hurricanes because of their devastating to catastrophic wind damage and risk to life."
+    },
+    "source": {
+      "label": "nhc.noaa.gov",
+      "url": "https://www.nhc.noaa.gov/aboutsshws.php"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0843",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "What is the definition of 'rapid intensification' of a tropical cyclone used by the US National Hurricane Center?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An increase of at least 10 knots in 24 hours"
+      },
+      {
+        "id": "b",
+        "text": "An increase of at least 30 knots in 6 hours"
+      },
+      {
+        "id": "c",
+        "text": "A drop in central pressure to below 900 hPa"
+      },
+      {
+        "id": "d",
+        "text": "An increase in maximum sustained winds of at least 30 knots in 24 hours"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "Rapid intensification is a rise of at least 30 knots (about 55 km/h) in maximum sustained winds within 24 hours. It is hard to forecast and gives communities little time to prepare.",
+      "takeaway": "Rapid intensification is a rise of at least 30 knots (about 55 km/h) in maximum sustained winds within 24 hours."
+    },
+    "source": {
+      "label": "nhc.noaa.gov",
+      "url": "https://www.nhc.noaa.gov/aboutgloss.shtml"
+    },
+    "validationStatus": "draft"
+  },
+  {
     "id": "JS-0844",
     "categoryId": "extreme-weather",
     "difficulty": "challenge",
-    "prompt": "How does El Nino typically affect the Atlantic hurricane season?",
+    "prompt": "How does El Niño typically affect the Atlantic hurricane season?",
     "options": [
       {
         "id": "a",
@@ -2508,8 +4286,8 @@
     ],
     "correctOptionId": "a",
     "feedback": {
-      "explanation": "El Nino disrupts atmospheric conditions over the Atlantic and increases vertical wind shear, which hinders the formation and organisation of major hurricanes. La Nina tends to do the opposite.",
-      "takeaway": "El Nino disrupts atmospheric conditions over the Atlantic and increases vertical wind shear, which hinders the formation and organisation of major hurricanes."
+      "explanation": "El Niño disrupts atmospheric conditions over the Atlantic and increases vertical wind shear, which hinders the formation and organisation of major hurricanes. La Niña tends to do the opposite.",
+      "takeaway": "El Niño disrupts atmospheric conditions over the Atlantic and increases vertical wind shear, which hinders the formation and organisation of major hurricanes."
     },
     "source": {
       "label": "aoml.noaa.gov",
@@ -2684,6 +4462,142 @@
     "source": {
       "label": "eea.europa.eu",
       "url": "https://www.eea.europa.eu/en/analysis/indicators/economic-losses-from-climate-related"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0850",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "How concentrated are EU weather- and climate-related losses, according to the EEA's 1980-2024 data?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The 5% of events with the biggest losses caused 20% of the total"
+      },
+      {
+        "id": "b",
+        "text": "Losses are spread evenly across events"
+      },
+      {
+        "id": "c",
+        "text": "The 5% of events with the biggest losses caused 59% of the total"
+      },
+      {
+        "id": "d",
+        "text": "The 25% of events with the biggest losses caused 30% of the total"
+      }
+    ],
+    "correctOptionId": "c",
+    "feedback": {
+      "explanation": "A few very costly events dominate the total: the largest 5% caused 59% of losses and the largest 1% caused 37%. Meanwhile 66% of events accounted for only 5%.",
+      "takeaway": "A few very costly events dominate the total: the largest 5% caused 59% of losses and the largest 1% caused 37%."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/analysis/indicators/economic-losses-from-climate-related"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0851",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "In the EU in 1980-2024, for which type of event was the insured share of losses highest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hydrological events such as floods (over 35% insured)"
+      },
+      {
+        "id": "b",
+        "text": "Climatological events such as heatwaves (over 35% insured)"
+      },
+      {
+        "id": "c",
+        "text": "All three were insured to a similar degree"
+      },
+      {
+        "id": "d",
+        "text": "Meteorological events such as storms (over 35% insured)"
+      }
+    ],
+    "correctOptionId": "d",
+    "feedback": {
+      "explanation": "The EEA reports that over 35% of losses from meteorological events were insured, compared with around 15% for hydrological and just over 10% for climatological events.",
+      "takeaway": "The EEA reports that over 35% of losses from meteorological events were insured, compared with around 15% for hydrological and just over 10% for climatological events."
+    },
+    "source": {
+      "label": "eea.europa.eu",
+      "url": "https://www.eea.europa.eu/en/analysis/indicators/economic-losses-from-climate-related"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0852",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "What is distinctive about parametric insurance, such as that offered by the Caribbean Catastrophe Risk Insurance Facility?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It pays out when a pre-agreed trigger, such as wind speed, is reached"
+      },
+      {
+        "id": "b",
+        "text": "It pays only after loss adjusters inspect each damaged property"
+      },
+      {
+        "id": "c",
+        "text": "It pays only after a government declares a national disaster"
+      },
+      {
+        "id": "d",
+        "text": "It pays premiums back when no disaster occurs"
+      }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+      "explanation": "Parametric insurance depends on the measured intensity of an event, such as wind speed or rainfall, so payouts are fast. CCRIF, formed in 2007, was the first multi-country risk pool to use it.",
+      "takeaway": "Parametric insurance depends on the measured intensity of an event, such as wind speed or rainfall, so payouts are fast."
+    },
+    "source": {
+      "label": "documents1.worldbank.org",
+      "url": "https://documents1.worldbank.org/curated/en/319251467999348409/pdf/97469-BRI-Box391476B-PUBLIC-study-CCRIF-Final.pdf"
+    },
+    "validationStatus": "draft"
+  },
+  {
+    "id": "JS-0853",
+    "categoryId": "extreme-weather",
+    "difficulty": "challenge",
+    "prompt": "What was notable about the Caribbean Catastrophe Risk Insurance Facility (CCRIF) when it was set up in 2007?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It was the first EU-wide flood insurance scheme"
+      },
+      {
+        "id": "b",
+        "text": "It was the first multi-country catastrophe risk pool in the world"
+      },
+      {
+        "id": "c",
+        "text": "It was the first fund to compensate households directly"
+      },
+      {
+        "id": "d",
+        "text": "It was a private reinsurer open only to companies"
+      }
+    ],
+    "correctOptionId": "b",
+    "feedback": {
+      "explanation": "CCRIF was launched in June 2007 under the guidance of the World Bank to give Caribbean governments quick liquidity after a catastrophic hurricane or earthquake. It later added excess rainfall cover.",
+      "takeaway": "CCRIF was launched in June 2007 under the guidance of the World Bank to give Caribbean governments quick liquidity after a catastrophic hurricane or earthquake."
+    },
+    "source": {
+      "label": "documents1.worldbank.org",
+      "url": "https://documents1.worldbank.org/curated/en/319251467999348409/pdf/97469-BRI-Box391476B-PUBLIC-study-CCRIF-Final.pdf"
     },
     "validationStatus": "draft"
   },

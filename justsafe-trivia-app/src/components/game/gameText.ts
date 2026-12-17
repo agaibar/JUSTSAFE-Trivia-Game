@@ -27,7 +27,8 @@ export const LEARNING_TEXT = {
   // Where the explanation comes from (Read more, 2026-11-30).
   source: 'Source',
   opensInNewTab: '(opens in a new tab)',
-  backToQuestion: 'Back to question',
+  // Closes Read more: back to the short explanation (Remember) on the result (2026-12-17).
+  readLess: 'Read less',
   nextQuestion: 'Next question',
   seeResults: 'See results',
 } as const

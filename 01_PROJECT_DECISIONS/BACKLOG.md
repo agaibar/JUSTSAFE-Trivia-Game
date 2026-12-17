@@ -33,3 +33,8 @@ Recorded on 2026-11-06 by the product owner. No decision of the current phases m
 - **Screen Wake Lock on HTTPS / production** — it cannot work on the plain-HTTP local network; verify it on phones once the app is served over HTTPS. *Reviewed 2026-11-10, unchanged; test matrix in TECHNICAL_PREPARATION_2026-11.md §7.*
 - **Final accessibility review** — the whole app, with the project guide when it arrives.
 - **Final voice + timer review** — reading aloud with the time per question (30 s is short for the longest questions at the slowest voice: MVP_DECISIONS §11) and the automatic continue, with the real bank. *Analysis and proposal (a shared reading allowance) and `npm run reading-report`: TECHNICAL_PREPARATION_2026-11.md §4–5.*
+
+## Noted with the provisional bank of 721 questions (2026-12-17)
+
+- **Bank fit, configurations not measured** — Large text on phones, small phones (360 × 740), desktop, and some four-player states (three answers on phones; four-answer learning states sideways at Extra Large): `scripts/check_bank_fit.mjs` one configuration at a time (the parallel runs exhausted the computer's memory). MVP_DECISIONS §21.
+- **Editorial review of the bank** — with the partners: the 49 tagged rows, JS-0001's note against its marked answer, the duplicate JS-0121 / JS-0178, JS-0023 / JS-0247; then the definitive bank and its licence (README: not decided).

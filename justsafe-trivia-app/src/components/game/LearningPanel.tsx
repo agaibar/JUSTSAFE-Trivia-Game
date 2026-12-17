@@ -17,6 +17,7 @@ import ContentCard from '@/components/game/ContentCard'
 import StickyAction from '@/components/game/StickyAction'
 import FeedbackCallout from '@/components/game/FeedbackCallout'
 import ExplanationDialog from '@/components/game/ExplanationDialog'
+import { hasMoreToRead } from '@/services/feedbackText'
 import KitReward, { type KitRewardContent } from '@/components/game/KitReward'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -187,7 +188,9 @@ function LearningPanel({
     </div>
   )
 
-  const readMore = (
+  // Only when there is more than Remember to read (hasMoreToRead): the long explanation, a
+  // connection or a source.
+  const readMore = hasMoreToRead(question) && (
     <>
       {/* Opens the full explanation (a dialog): a 44px target at the card's left, under
             the key message. A JUSTSAFE ochre (gold) pill with an arrow (2026-11-23), so it

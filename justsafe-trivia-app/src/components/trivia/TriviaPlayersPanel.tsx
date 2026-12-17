@@ -234,7 +234,7 @@ export function TriviaOthersStrip({ players }: { players: TriviaPlayerKit[] }) {
   const sorted = [...players].sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
   const initials = playerInitials(sorted.map((p) => p.name))
   const initialOf = (player: TriviaPlayerKit) => player.label ?? initials[sorted.indexOf(player)]
-  // Phones, two players (2026-12-18): the one other player, alone in the room beside the
+  // Phones, two players (2026-12-17): the one other player, alone in the room beside the
   // active card, a step larger than when three share it — still smaller than the active card.
   const single = players.length === 1
   return (

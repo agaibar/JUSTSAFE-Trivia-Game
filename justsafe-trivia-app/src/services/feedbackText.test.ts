@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { whyText } from '@/services/feedbackText'
+import { hasMoreToRead, whyText } from '@/services/feedbackText'
 import type { Feedback, Question } from '@/types/question'
 
 describe('whyText', () => {
@@ -15,21 +15,35 @@ describe('whyText', () => {
   })
 })
 
-// Every question of the bank: Remember and Why together are the whole explanation, word for
-// word, and Why never repeats Remember's sentence.
+// Read more is offered only when it adds something to Remember (2026-12-17).
+describe('hasMoreToRead', () => {
+  const feedback = { takeaway: 'A is so.', explanation: 'A is so.' }
+  it('the long explanation, a connection or a source: yes; Remember alone: no', () => {
+    expect(hasMoreToRead({ feedback })).toBe(false)
+    expect(hasMoreToRead({ feedback: { ...feedback, explanation: 'A is so. B follows.' } })).toBe(true)
+    expect(hasMoreToRead({ feedback: { ...feedback, resilienceConnection: 'Plan.' } })).toBe(true)
+    expect(hasMoreToRead({ feedback, source: { label: 'Smith (2020). A study.' } })).toBe(true)
+  })
+})
+
+// Every question of the bank: Remember (the short explanation) and Why (the long one, in
+// Read more) together are the whole explanation, word for word, and Why never repeats a
+// sentence of Remember — the long explanation continues the short one.
 describe('Remember and Why across the question bank', () => {
   const bank = (
     Object.values(import.meta.glob('../content/questions/*.json', { eager: true, import: 'default' })) as Question[][]
   ).flat()
   const words = (text: string) => text.split(/\s+/).filter(Boolean)
+  const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).map((s) => s.toLowerCase())
 
-  it('lose nothing of the explanation, never say the same sentence twice, and always leave a Why', () => {
+  it('lose nothing of the explanation and never say the same sentence twice', () => {
     expect(bank.length).toBeGreaterThan(0)
     for (const { id, feedback } of bank) {
       const why = whyText(feedback as Feedback)
-      expect(why, id).not.toBe('')
       expect(why.includes(feedback.takeaway), id).toBe(false)
       expect(words(why).length + words(feedback.takeaway).length, id).toBe(words(feedback.explanation).length)
+      const remembered = new Set(sentences(feedback.takeaway))
+      expect(sentences(why).some((s) => remembered.has(s)), id).toBe(false)
     }
   })
 })
