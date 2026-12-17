@@ -121,8 +121,11 @@ function TriviaKitRow({
       >
         {/* The other players (2026-12-17, every multiplayer game): from 640px centred on their
             own line, above the active player; phones: at the active player's right. */}
+        {/* Phones (2026-12-18): always the room three others take (two to a line, one under),
+            the chips centred in it — so the active player's card keeps one size whether
+            one, two or three others play. */}
         {aside && (
-          <div className="flex min-w-0 justify-center max-sm:col-start-2 max-sm:row-start-1 max-sm:max-w-[11.25rem] max-sm:flex-wrap max-sm:gap-1">
+          <div className="flex min-w-0 justify-center max-sm:col-start-2 max-sm:row-start-1 max-sm:w-[11.25rem] max-sm:flex-wrap max-sm:content-center max-sm:gap-1">
             {aside}
           </div>
         )}

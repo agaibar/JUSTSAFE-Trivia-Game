@@ -33,7 +33,12 @@ function AppShell({ children, onOpenMenu, wide = false, onHome, showAccount = tr
 
   return (
     // isolate: the world layer (z -1) stays above this page ground and below the content.
-    <div className="isolate flex min-h-svh flex-col bg-background text-foreground">
+    // data-ambient (experiment, Prisma Inmersivo): the ambient light of the neutral screens
+    // ('prisma') and of the common map ('map'); absent under a category world.
+    <div
+      className="isolate flex min-h-svh flex-col bg-background text-foreground"
+      data-ambient={scene === null ? 'prisma' : scene === 'common' ? 'map' : undefined}
+    >
       <CategoryWorld scene={scene} />
       <header className="border-b border-border bg-card">
         {/* Brand on the left: the official JUSTSAFE logo (V5.2), on every screen. On the

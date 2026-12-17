@@ -73,6 +73,8 @@ function WelcomeEntryScreen({ onOpenHowToPlay, onOpenAbout, onOpenPrivacy, child
   return (
     <div
       className={cn('welcome-entry isolate flex min-h-svh flex-col bg-background text-foreground', leaving && 'welcome-entry-leaving')}
+      // Experiment (Prisma Inmersivo): the common map's ambient light, as in AppShell.
+      data-ambient="map"
     >
       <CategoryWorld scene="common" />
       {/* Phones and tablets (mobile review, 2026-11-25): the logo and the three buttons on one

@@ -234,6 +234,9 @@ export function TriviaOthersStrip({ players }: { players: TriviaPlayerKit[] }) {
   const sorted = [...players].sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
   const initials = playerInitials(sorted.map((p) => p.name))
   const initialOf = (player: TriviaPlayerKit) => player.label ?? initials[sorted.indexOf(player)]
+  // Phones, two players (2026-12-18): the one other player, alone in the room beside the
+  // active card, a step larger than when three share it — still smaller than the active card.
+  const single = players.length === 1
   return (
     // Phones (2026-12-17): the list is no box of its own (contents) — each chip joins the
     // active player's row (TriviaKitRow), so they fill its right side, then wrap to the right.
@@ -245,19 +248,27 @@ export function TriviaOthersStrip({ players }: { players: TriviaPlayerKit[] }) {
           aria-hidden="true"
           // Not playing now: a step back (2026-12-17) — a little ghosted, never the ▶.
           // Desktop (2026-12-17): one size for every chip, whatever the name (lg:shrink-0).
-          className="flex min-w-0 items-center gap-2 rounded-full border-2 border-border bg-card py-1 pr-2 pl-1 opacity-90 shadow-sm saturate-[0.75] lg:shrink-0 max-sm:shrink-0 max-sm:gap-0.5 max-sm:py-0.5 max-sm:pr-0.5 max-sm:pl-0.5"
+          className={cn(
+            'flex min-w-0 items-center gap-2 rounded-full border-2 border-border bg-card py-1 pr-2 pl-1 opacity-90 shadow-sm saturate-[0.75] lg:shrink-0 max-sm:shrink-0 max-sm:gap-0.5 max-sm:py-0.5 max-sm:pr-0.5 max-sm:pl-0.5',
+            single && 'max-sm:gap-1 max-sm:py-1 max-sm:pr-1 max-sm:pl-1',
+          )}
         >
           <PlayerBadge
             number={player.number ?? index + 1}
             color={player.color}
             label={initialOf(player)}
-            className="size-7 text-sm max-sm:size-5 max-sm:text-[0.625rem]"
+            className={cn('size-7 text-sm max-sm:size-5 max-sm:text-[0.625rem]', single && 'max-sm:size-6 max-sm:text-xs')}
           />
           {/* Phones: the circle with the initial says who; the name is in its tooltip. */}
           {/* Desktop: the name has a fixed room (a short name keeps it, a long one ends in
               "…"), so the mini Kits line up from chip to chip; whole in the tooltip. */}
           <span className="max-w-[7.5rem] min-w-0 truncate text-base font-semibold text-foreground/85 max-sm:hidden lg:w-[6.5rem] lg:max-w-none lg:shrink-0 xl:w-[7.5rem]">{player.name}</span>
-          <ul className="flex shrink-0 items-center gap-1 max-sm:gap-0 [&_.trivia-kit-icon]:size-7 max-sm:[&_.trivia-kit-icon]:size-[0.9rem] max-sm:[&_.trivia-kit-icon]:border-[1.5px] max-sm:[&_.trivia-kit-icon_svg]:size-[0.6rem]">
+          <ul
+            className={cn(
+              'flex shrink-0 items-center gap-1 max-sm:gap-0 [&_.trivia-kit-icon]:size-7 max-sm:[&_.trivia-kit-icon]:size-[0.9rem] max-sm:[&_.trivia-kit-icon]:border-[1.5px] max-sm:[&_.trivia-kit-icon_svg]:size-[0.6rem]',
+              single && 'max-sm:gap-0.5 max-sm:[&_.trivia-kit-icon]:size-[1.15rem] max-sm:[&_.trivia-kit-icon_svg]:size-[0.75rem]',
+            )}
+          >
             {player.pieces.map(({ category, piece }) => (
               <TriviaKitPiece key={category.id} variant="mini" category={category} piece={piece} playerId={player.id} />
             ))}

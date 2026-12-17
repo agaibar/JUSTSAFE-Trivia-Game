@@ -1,0 +1,115 @@
+/* EXPERIMENT (branch experiment/prisma-inmersivo, 2026-12-17): A2 · Prisma solar
+   Inmersivo, from the JUSTSAFE Design Lab, integrated in the real app.
+
+   Depth through light, not drawing: a sky that deepens upwards, a sun with a soft bloom
+   and long faint rays, luminous warm horizons low on the screen, a few out-of-focus lights
+   and a gentle vignette. Static (no animation), CSS gradients only (no images).
+
+   Where it applies (never as a global filter):
+   - [data-ambient='prisma']: the neutral screens drawn by AppShell (no world: Home,
+     Multiplayer, set-up, the pre-game card, join a room, the lobby, results). Full
+     intensity.
+   - .category-world[data-category='common']: the common JUSTSAFE map (die before the roll,
+     Choose, Welcome). A softer light under the map's own drawing, the sun above the die.
+   - Category worlds: never (no selector here reaches them).
+   - High contrast: never (the plain ground, as for the worlds).
+   Dialogs and screens drawn as dialogs (Settings, Accessibility, Profile, How to play,
+   About, Privacy) have their own opaque ground and do not change.
+
+   Changes to the lab palette, for harmony with the four categories: the lab's rose
+   horizon (#FF8CAA, close to Disinformation's #EE7FAA) is warmed towards coral, and the
+   violet vignette becomes a deep sky blue, so no pink or purple competes with the
+   categories. */
+
+:root {
+  /* The sun, its bloom and its rays (landscape: top right). */
+  --prisma-sun-at: 74% 18%;
+  --prisma-sun: radial-gradient(circle at var(--prisma-sun-at), rgb(255 255 255 / 0.95) 0 2.2%, rgb(255 246 200 / 0.85) 4.5%, rgb(255 214 110 / 0.45) 14%, rgb(255 214 110 / 0) 34%);
+  --prisma-rays: repeating-conic-gradient(from 0deg at var(--prisma-sun-at), rgb(255 255 255 / 0.09) 0deg 2.5deg, rgb(255 255 255 / 0) 2.5deg 11deg);
+  /* Luminous horizons: the light seen through haze. */
+  --prisma-horizons:
+    radial-gradient(70% 26% at 30% 100%, rgb(255 154 146 / 0.62) 0%, rgb(255 154 146 / 0) 70%),
+    radial-gradient(60% 24% at 82% 96%, rgb(255 170 110 / 0.7) 0%, rgb(255 170 110 / 0) 70%),
+    radial-gradient(80% 30% at 50% 78%, rgb(255 236 170 / 0.8) 0%, rgb(255 236 170 / 0) 70%);
+  --prisma-sky: linear-gradient(180deg, #6fc6f2 0%, #a6dcf6 28%, #ffe9b8 62%, #ffd2b4 100%);
+  /* Out-of-focus lights and the vignette: depth, never noise. */
+  --prisma-depth:
+    radial-gradient(circle at 18% 30%, rgb(255 255 255 / 0.35) 0 2.2rem, rgb(255 255 255 / 0) 4.2rem),
+    radial-gradient(circle at 88% 58%, rgb(255 255 255 / 0.28) 0 1.6rem, rgb(255 255 255 / 0) 3.4rem),
+    radial-gradient(circle at 60% 88%, rgb(255 255 255 / 0.25) 0 2.8rem, rgb(255 255 255 / 0) 5.2rem),
+    radial-gradient(circle at 8% 78%, rgb(255 255 255 / 0.22) 0 1.2rem, rgb(255 255 255 / 0) 2.8rem),
+    radial-gradient(140% 110% at 55% 40%, rgb(25 60 110 / 0) 58%, rgb(25 60 110 / 0.16) 100%);
+}
+
+@media (orientation: portrait) {
+  :root {
+    /* Portrait: the sun at the top centre, its rays falling down the screen. */
+    --prisma-sun-at: 50% 9%;
+    --prisma-sun: radial-gradient(circle at var(--prisma-sun-at), rgb(255 255 255 / 0.95) 0 3.5%, rgb(255 246 200 / 0.85) 7%, rgb(255 214 110 / 0.45) 18%, rgb(255 214 110 / 0) 40%);
+    --prisma-rays: repeating-conic-gradient(from 90deg at var(--prisma-sun-at), rgb(255 255 255 / 0.09) 0deg 2.5deg, rgb(255 255 255 / 0) 2.5deg 11deg);
+    --prisma-horizons:
+      radial-gradient(110% 18% at 20% 100%, rgb(255 154 146 / 0.62) 0%, rgb(255 154 146 / 0) 70%),
+      radial-gradient(100% 16% at 90% 94%, rgb(255 170 110 / 0.7) 0%, rgb(255 170 110 / 0) 70%),
+      radial-gradient(120% 22% at 50% 80%, rgb(255 236 170 / 0.8) 0%, rgb(255 236 170 / 0) 70%);
+    --prisma-sky: linear-gradient(180deg, #6fc6f2 0%, #a6dcf6 24%, #ffe9b8 60%, #ffd2b4 100%);
+  }
+}
+
+/* --- Neutral screens: the full Prisma ground ---------------------------------------- */
+/* Fixed behind the header and content, like the category world (z -1 inside AppShell's
+   isolated stacking context: above its page ground, below everything else). */
+:root:not([data-contrast='high']) [data-ambient='prisma']::before,
+:root:not([data-contrast='high']) [data-ambient='prisma']::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+:root:not([data-contrast='high']) [data-ambient='prisma']::before {
+  background: var(--prisma-sun), var(--prisma-rays), var(--prisma-horizons), var(--prisma-sky);
+}
+:root:not([data-contrast='high']) [data-ambient='prisma']::after {
+  background: var(--prisma-depth);
+}
+
+/* --- The common map: the same light, softer, under the map's drawing ----------------- */
+/* The map's SVG has no paper of its own (the page ground shows through it): here the
+   ground is a paler Prisma sky, and the sun stands above the die's clearing, so the die
+   sits in the light. The map's places, route, river and clearing are drawn unchanged. */
+:root:not([data-contrast='high']) .category-world[data-category='common'] {
+  --prisma-map-sun-at: 58% 17%;
+  background:
+    repeating-conic-gradient(from 0deg at var(--prisma-map-sun-at), rgb(255 255 255 / 0.08) 0deg 2.5deg, rgb(255 255 255 / 0) 2.5deg 11deg),
+    radial-gradient(70% 24% at 28% 100%, rgb(255 154 146 / 0.32) 0%, rgb(255 154 146 / 0) 70%),
+    radial-gradient(60% 22% at 84% 98%, rgb(255 170 110 / 0.36) 0%, rgb(255 170 110 / 0) 70%),
+    radial-gradient(140% 110% at 55% 40%, rgb(25 60 110 / 0) 62%, rgb(25 60 110 / 0.1) 100%),
+    linear-gradient(180deg, #a3d9f4 0%, #cfeaf7 26%, #fff3d8 60%, #ffe4cd 100%);
+}
+/* The sun itself sits over the drawing (the die's clearing and the land would hide it),
+   translucent, in an empty part of the sky above the die. */
+:root:not([data-contrast='high']) .category-world[data-category='common']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--prisma-map-sun-at), rgb(255 255 255 / 0.85) 0 1.6%, rgb(255 246 200 / 0.6) 3.6%, rgb(255 214 110 / 0.22) 10%, rgb(255 214 110 / 0) 24%);
+}
+@media (orientation: portrait) {
+  :root:not([data-contrast='high']) .category-world[data-category='common'] {
+    --prisma-map-sun-at: 50% 24%;
+  }
+}
+
+/* --- Text and lines that sit on the ground ------------------------------------------ */
+/* The secondary grey (#5A4A60) and the ochre text fall below 4.5:1 on the bluest and
+   warmest parts of the sky (down to 3.4:1 and 2.9:1 in the vignette's corners): on these
+   screens they take a deeper tone of the same hue (≥ 6:1 on the sky, ≥ 4.8:1 even in the
+   vignette's corners, ≥ 11.4:1 on white). Decorative dividers become a translucent ink
+   line, visible on sky and on white alike. */
+:root:not([data-contrast='high']) [data-ambient] {
+  --muted-foreground: #45334c;
+  --ochre-foreground: #4d3300;
+  --reward-foreground: #4d3300;
+  --border: rgb(43 20 51 / 0.2);
+}

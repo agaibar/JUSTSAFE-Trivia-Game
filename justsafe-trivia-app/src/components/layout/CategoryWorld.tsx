@@ -1,5 +1,6 @@
 import type { Scene } from '@/components/layout/sceneContext'
 import { COMMON_WORLD, WORLDS } from '@/components/layout/worlds'
+import './prismaAmbient.css'
 
 type CategoryWorldProps = {
   scene: Scene

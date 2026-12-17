@@ -30,7 +30,7 @@
   <g id="stopw"><circle r="11" fill="#FFFFFF"/></g>
 </defs>
 
-<rect width="1600" height="1000" fill="#F7F3EB"/>
+<!-- No paper of its own: the page ground (paper, or the Prisma light) shows through. -->
 
 <!-- Soft land: small patches of the four worlds' palest tones, mixed across the map. -->
 <g opacity="0.95">
