@@ -1,15 +1,13 @@
 // The Privacy Notice of JUSTSAFE Trivia, as data (legal text layer, see i18n/locale.ts):
 // rendered by PrivacyNoticeContent, so it can be completed and translated without touching
-// the interface.
+// the interface. Email addresses and web addresses in the text become links there.
 //
-// It states only what the app really does and what Fundación Ibercivis has confirmed. It
-// deliberately does NOT state a legal basis, retention periods, a DPO, a postal address,
-// a hosting or storage location, processors or a parental-consent mechanism: those come
-// from the project's data protection review (BACKLOG: GDPR; MVP_DECISIONS §17). The
-// sections that review will complete are marked `toComplete` (internal only: nothing is
-// shown for it): the retention periods per kind of data go in `retention`, the conditions
-// for minors in `minors`. The contact address (`contact`): ethics@ibercivis.es (2026-12-15;
-// info@ibercivis.es until then), given by Fundación Ibercivis.
+// It states only what the app really does and what Fundación Ibercivis has confirmed
+// (controller details, DPO contact rgpd@ibercivis.es, the AEPD and Ibercivis' privacy
+// policy: 2026-12-17). It deliberately does NOT state yet a legal basis, retention
+// periods, a hosting location, processors or a parental-consent mechanism: those come from
+// the data protection review (BACKLOG: GDPR; MVP_DECISIONS §17). The sections that review
+// will complete are marked `toComplete` (internal only: nothing is shown for it).
 //
 // When the text changes, also change PRIVACY_NOTICE_VERSION in account/accountText.ts and
 // in backend/accounts/services.py (the version each account acknowledged is stored).
@@ -25,55 +23,76 @@ export type PrivacyNoticeSection = {
 }
 
 export const PRIVACY_NOTICE_INTRO =
-  'This notice explains which personal data JUSTSAFE Trivia uses, why, and the choices you have. You can play without an account.'
+  'This notice explains which personal data JUSTSAFE Trivia uses, why, and your rights. You can play without an account.'
+
+// Read after a web address that opens in a new tab (screen readers).
+export const PRIVACY_NOTICE_NEW_TAB = '(opens in a new tab)'
 
 export const PRIVACY_NOTICE_SECTIONS: readonly PrivacyNoticeSection[] = [
   {
     id: 'controller',
     heading: 'Who is responsible for your data',
     paragraphs: [
-      'Fundación Ibercivis is responsible for the personal data processed in JUSTSAFE Trivia. JUSTSAFE Trivia is developed by Fundación Ibercivis within the JUSTSAFE project, funded by the European Union.',
-    ],
-  },
-  {
-    id: 'data',
-    heading: 'The data we collect',
-    paragraphs: ['We collect only the personal data needed for each feature.'],
-    bullets: [
-      'If you create an account: your email address, your password (stored only in a protected, non-readable form) and, if you choose to add one, a display name.',
-      'The results of the games you finish while signed in: type of game, mode, date, number of players, difficulty, questions answered and correct answers per category, and whether you won. They do not include the texts of the questions or your individual answers.',
-      'Two technical cookies that the app needs to work: one keeps you signed in, the other protects the app’s forms against misuse. There are no advertising, analytics or tracking cookies.',
-      'The date on which you confirmed that you had read this notice, and which version of it you read.',
+      'Fundación Ibercivis (NIF G99330094), C. de la Corona de Aragón, 42, 50009 Zaragoza (Spain), is responsible for the personal data processed in JUSTSAFE Trivia. Fundación Ibercivis develops JUSTSAFE Trivia within the JUSTSAFE project, funded by the European Union.',
+      'Data Protection Officer: rgpd@ibercivis.es.',
     ],
   },
   {
     id: 'guest',
     heading: 'Playing as a guest',
     paragraphs: [
-      'As a guest you do not create an account and we do not ask for your name or email. Your nickname, statistics and recent games stay in this browser, on this device, and are not sent to us (except what a game on several devices needs, described below).',
+      'As a guest you do not create an account and we do not ask for your name or email. Your nickname, statistics and recent games stay in this browser, on this device, and are not sent to us, except what a game on several devices needs (see below).',
+    ],
+  },
+  {
+    id: 'account',
+    heading: 'If you create an account',
+    bullets: [
+      'Required: your email address and a password. The password is stored only in a protected, non-readable form.',
+      'Optional: a display name.',
+      'Recorded by the app: when the account was created and when you last signed in, whether your email address has been verified, and when you confirmed that you had read this notice and which version of it.',
+    ],
+  },
+  {
+    id: 'results',
+    heading: 'Your game results',
+    paragraphs: [
+      'When you are signed in, we save the results of your games: type of game, mode, date, number of players, difficulty, questions answered, correct answers per category and whether you won. They do not include the texts of the questions or your individual answers.',
+    ],
+    bullets: [
+      'Games on one device: saved when you finish the game. With several players on one device, only your results are saved; the other names typed stay on the device.',
+      'Games on several devices: saved by our server when the game in the room ends, if you answered at least one question.',
     ],
   },
   {
     id: 'rooms',
     heading: 'Playing on several devices',
     paragraphs: [
-      'To run a game on several devices, our server keeps the name you type to join the room, the questions asked and the answers given in that room, and when they were given. If you are signed in, your place in the room is linked to your account. A nickname is enough: your real name is not needed.',
+      'To run the game, our server keeps the name you type to join the room, the questions asked, the answers given and when they were given. If you are signed in, your place in the room is linked to your account. During the game, everyone in the room sees your name, your progress and the answers you give. A nickname is enough: your real name is not needed.',
     ],
   },
   {
     id: 'device',
     heading: 'What stays on your device',
     paragraphs: [
-      'This browser keeps your accessibility settings, your nickname, your statistics and your last games (with their questions, answers and the player names typed for them), so that you can review them, and, after you join a game on several devices, a code that lets this device return to that room. Anyone who uses this device and browser can see them.',
+      'This browser keeps your accessibility settings, your nickname, your statistics and your last games (with their questions, answers and the player names typed for them), so that you can review them, and, after you join a game on several devices, a code that lets this device return to that room. Anyone who uses this device and browser can see them. They stay until you delete them, for example by clearing this browser’s data for the app.',
+    ],
+  },
+  {
+    id: 'cookies',
+    heading: 'Cookies',
+    paragraphs: [
+      'JUSTSAFE Trivia uses two technical cookies that it needs to work: one keeps you signed in, the other protects its forms against misuse. There are no advertising, analytics or tracking cookies, and what this browser keeps for the app is not used to follow you.',
     ],
   },
   {
     id: 'purpose',
     heading: 'Why we use your data',
     bullets: [
-      'To create your account and let you sign in, recover your password and delete your account.',
+      'To create your account and let you sign in, verify your email address, recover your password and delete your account.',
       'To save your progress and results and show them in your profile.',
       'To run games on several devices.',
+      'To keep the service secure, for example by limiting repeated attempts and protecting its forms.',
       'To evaluate how the game is used within the JUSTSAFE project and report on it, only with aggregated figures that do not identify anyone (for example, how many games were played, or how many questions were answered correctly in each category).',
     ],
   },
@@ -97,7 +116,7 @@ export const PRIVACY_NOTICE_SECTIONS: readonly PrivacyNoticeSection[] = [
     id: 'minimisation',
     heading: 'Data we do not collect',
     paragraphs: [
-      'We do not ask for data simply because it would be easy to store: we do not ask for your age, your school or your real name. JUSTSAFE Trivia has no advertising, uses no analytics or tracking services from other companies, and does not use your data for profiling.',
+      'We do not ask for your age, your school or your real name. JUSTSAFE Trivia has no advertising, uses no analytics or tracking services from other companies, and does not use your data for profiling.',
     ],
   },
   {
@@ -106,18 +125,17 @@ export const PRIVACY_NOTICE_SECTIONS: readonly PrivacyNoticeSection[] = [
     bullets: [
       'Your password, and the code that lets a device return to a room, are stored on our server only in a protected, non-readable form.',
       'Repeated attempts to sign in, to create accounts or to join rooms are limited for a short time. The connection information used for this is not stored with your account or your games.',
-      'Figures used to evaluate the game are aggregated, so that they do not identify anyone.',
+      'Like most websites, the servers that host JUSTSAFE Trivia may record technical information about each connection, such as the IP address and the time, to keep the service running and secure.',
     ],
   },
   {
     id: 'retention',
     heading: 'How long we keep your data',
     paragraphs: [
-      'We do not keep personal data indefinitely: only for as long as it is needed for the purposes described in this notice and, where applicable, for the periods required by law and by the obligations of the project.',
+      'How long each kind of data is kept has not been set yet. For now, your account and the results saved with it are kept until you delete your account, and the data of games on several devices stay on our server: they are not deleted automatically yet.',
     ],
     bullets: [
-      'You can delete your account at any time from your profile: this deletes your account and the results saved with it.',
-      'What stays on your device is kept there until you delete it, for example by clearing this browser’s data for the app.',
+      'You can delete your account at any time from your profile: this deletes your account and the results saved with it. The names and answers you gave in rooms are no longer linked to your account.',
       'Aggregated figures that do not identify anyone are not personal data, and may be kept for the evaluation and reports of the project.',
     ],
     toComplete: true,
@@ -126,14 +144,16 @@ export const PRIVACY_NOTICE_SECTIONS: readonly PrivacyNoticeSection[] = [
     id: 'rights',
     heading: 'Your rights',
     paragraphs: [
-      'You can ask to access your personal data, to correct it, to delete it, to restrict or object to its processing, and to receive it in a portable format. You can also complain to the competent data protection authority.',
+      'You can ask to access your personal data, to correct or delete it, to restrict or object to its processing, and to receive it in a portable format, by writing to rgpd@ibercivis.es. You can also delete your account yourself from your profile.',
+      'If you think your data have not been handled properly, you can complain to the Spanish Data Protection Agency (AEPD, https://www.aepd.es/) or to the data protection authority where you live.',
     ],
   },
   {
     id: 'contact',
-    heading: 'Contact',
+    heading: 'Contact and more information',
     paragraphs: [
-      'To ask a question about your data or to exercise your rights, contact Fundación Ibercivis, the organisation responsible for JUSTSAFE Trivia, at ethics@ibercivis.es.',
+      'For any question about your data, write to the Data Protection Officer of Fundación Ibercivis at rgpd@ibercivis.es.',
+      'More about privacy at Fundación Ibercivis: https://ibercivis.es/politica-de-privacidad/',
     ],
   },
   {

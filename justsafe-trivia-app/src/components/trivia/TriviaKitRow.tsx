@@ -319,7 +319,9 @@ function TriviaKitRow({
       />
       {/* A new list per player: when the turn passes, the new player's Kit arrives.
           Desktop: two by two (2026-11-20), each piece keeping its icon, name and parts. */}
-      <ul key={playerId} className="trivia-kit-swap grid grid-cols-4 gap-1.5 sm:gap-2 lg:grid-cols-2 lg:gap-2">
+      {/* Every row as tall as the tallest tile (lg:auto-rows-fr): larger text reflows a tile,
+          and the four keep one size. */}
+      <ul key={playerId} className="trivia-kit-swap grid grid-cols-4 gap-1.5 sm:gap-2 lg:auto-rows-fr lg:grid-cols-2 lg:gap-2">
         {pieces.map(({ category, piece }) => (
           <TriviaKitPiece
             key={category.id}

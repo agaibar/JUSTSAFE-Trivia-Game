@@ -129,7 +129,8 @@ describe('the Privacy Notice within Create account', () => {
     const html = renderToStaticMarkup(<PrivacyNoticeContent headingLevel={3} />)
     expect(html).toContain('<h3')
     expect(html).not.toContain('<input')
-    expect(html).toContain('Fundación Ibercivis is responsible')
+    // The controller as Fundación Ibercivis identifies itself (2026-12-17).
+    expect(html).toContain('Fundación Ibercivis (NIF G99330094), C. de la Corona de Aragón, 42, 50009 Zaragoza (Spain), is responsible')
     // Minimisation: an account holds email, password and an optional display name only.
     expect(html).not.toMatch(/country|birth|photo/i)
     expect(html).toContain('Children and young people')
@@ -137,10 +138,18 @@ describe('the Privacy Notice within Create account', () => {
     expect(html).not.toMatch(/last updated/i)
     // Nothing of its drafting shows.
     expect(html).not.toMatch(/draft|mvp|to be confirmed|pending|version:/i)
-    // Contact: only the address Fundación Ibercivis gave (2026-11-27), nothing invented.
-    expect(html).toContain('contact Fundación Ibercivis, the organisation responsible for JUSTSAFE Trivia, at ethics@ibercivis.es.')
-    expect(html.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g)).toEqual(['ethics@ibercivis.es'])
-    expect(html).not.toMatch(/mailto:|tel:|\+\d/)
+    // Contact: only the Data Protection Officer's address Fundación Ibercivis gave
+    // (2026-12-17), a link; nothing invented (no phone).
+    expect(new Set(html.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g))).toEqual(new Set(['rgpd@ibercivis.es']))
+    expect(html).toContain('<a href="mailto:rgpd@ibercivis.es"')
+    expect(html).not.toMatch(/ethics@|tel:|\+\d/)
+    // The authority and Ibercivis' privacy policy: links that open in a new tab, said so.
+    expect(html).toContain('href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer"')
+    expect(html).toContain('href="https://ibercivis.es/politica-de-privacidad/" target="_blank"')
+    expect(html).toContain('(opens in a new tab)')
+    // A full stop or bracket after an address stays outside its link.
+    expect(html).toContain('rgpd@ibercivis.es</a>.')
+    expect(html).toContain('</a>)')
     // No "Changes to this notice" section (removed for the MVP).
     expect(html).not.toMatch(/changes to this notice|may update this notice/i)
     // Nothing the data protection review has not provided: no periods, legal bases,
@@ -166,15 +175,19 @@ describe('the Privacy Notice within Create account', () => {
     // Evaluation only with aggregated figures; no third-party analytics or tracking.
     expect(html).toContain('only with aggregated figures that do not identify anyone')
     expect(html).toMatch(/no advertising, analytics or tracking cookies/)
-    // Retention: never indefinite; aggregated figures told apart from personal data.
-    expect(html).toContain('We do not keep personal data indefinitely')
+    // Retention (2026-12-17): told as it is today — no periods set yet, rooms not purged;
+    // aggregated figures told apart from personal data.
+    expect(html).toContain('How long each kind of data is kept has not been set yet.')
+    expect(html).not.toMatch(/indefinitely|deleted automatically after/i)
     expect(html).toContain('Aggregated figures that do not identify anyone are not personal data')
   })
 
   it('on its own page (/privacy): one way back, at the top; nothing to confirm at the end', () => {
     const html = renderToStaticMarkup(<PrivacyNoticePage />)
-    expect(html.match(/<a /g)).toHaveLength(1)
-    expect(html).toContain('aria-label="Back to JUSTSAFE Trivia"')
+    // One way back; every other link is an address in the text (an email or a web page).
+    expect(html.match(/aria-label="Back to JUSTSAFE Trivia"/g)).toHaveLength(1)
+    const links = html.match(/<a [^>]*>/g) ?? []
+    expect(links.filter((a) => !/href="(mailto:|https:\/\/)/.test(a))).toHaveLength(1)
     expect(html).not.toContain('<button')
     expect(html).not.toMatch(/>(Done|OK|Accept|I agree)</)
   })

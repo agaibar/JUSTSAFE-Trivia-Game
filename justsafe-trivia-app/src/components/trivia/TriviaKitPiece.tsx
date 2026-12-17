@@ -119,23 +119,15 @@ function TriviaKitPiece({
       )}
     >
       <span className="sr-only">{kitPieceLabel(category.name, piece)}</span>
-      {/* Desktop 2×2 (2026-12-17): complete is a small gold seal with a dark tick over the
-          tile's top right corner — out of the flow (the four tiles keep one size), never on
-          the icon; no word (screen readers hear "complete" in the label above). */}
-      {complete && !compact && (
-        <span
-          aria-hidden="true"
-          data-kit-complete-seal=""
-          className="absolute -top-1.5 -right-1.5 z-[1] hidden size-5 place-items-center rounded-full border-2 border-ink bg-reward text-foreground shadow-[0_1px_0_var(--ink)] lg:grid"
-        >
-          <Check className="size-3" strokeWidth={3.5} />
-        </span>
-      )}
       <span
         aria-hidden="true"
         className={cn(
           'relative flex min-w-0 flex-wrap items-center justify-center gap-x-1 gap-y-0.5 sm:flex-nowrap sm:gap-2',
-          !compact && 'lg:grid lg:w-full lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-x-2 lg:gap-y-1',
+          // Desktop 2×2 tile (2026-12-17, the question's Kit bar as reference): the icon and its
+          // parts or "✓ Complete" on one line, the name under them. Larger text reflows (the
+          // state under the icon, the name on two lines), never cut: the four tiles share the
+          // tallest height (TriviaKitRow, auto-rows-fr).
+          !compact && 'lg:flex lg:h-full lg:w-full lg:flex-wrap lg:content-center lg:items-center lg:justify-start lg:gap-x-2 lg:gap-y-1',
         )}
       >
         {/* The category's own icon, in its colour on a white disc, in every state (2026-12-16):
@@ -177,14 +169,10 @@ function TriviaKitPiece({
               // The column's row: the name beside the icon, the parts at the row's end. Wraps
               // only with very large text, never out of the row.
               // One line box for every tile (whatever its text size), so the four keep one height.
+              // Sized to the tile and scaled by the text-size setting; whole words wrap rather
+              // than being cut (a single long word may break only at the very largest sizes).
               !compact &&
-                'lg:order-last lg:col-span-2 lg:block lg:min-w-0 lg:truncate lg:text-[clamp(0.75rem,10.5cqi,1.0625rem)] lg:leading-[calc(clamp(0.75rem,10.5cqi,1.0625rem)*1.25)] lg:max-xl:tracking-tight',
-              // Complete, desktop 2×2 (2026-12-17): the name a step larger, where the word
-              // "Complete" was — sized to the tile, so "Extreme Weather" stays whole.
-              // (The line box restated: a text size drops an earlier leading in cn.)
-              complete &&
-                !compact &&
-                'lg:text-[clamp(0.75rem,11cqi,1.125rem)] lg:leading-[calc(clamp(0.75rem,10.5cqi,1.0625rem)*1.25)]',
+                'lg:order-last lg:block lg:basis-full lg:min-w-0 lg:overflow-visible lg:text-[calc(var(--text-scale)*clamp(0.75rem,10.5cqi,1.0625rem))] lg:leading-tight lg:whitespace-normal lg:hyphens-auto lg:break-words lg:max-xl:tracking-tight large-text:lg:tracking-tight',
             )}
           >
             {category.name}
@@ -193,10 +181,11 @@ function TriviaKitPiece({
             className={cn(
               'flex items-center gap-1 text-sm leading-tight font-bold',
               !compact && 'lg:gap-1.5 lg:text-base',
-              // Phones: a complete piece says it with its ✓ badge only. Desktop 2×2 (2026-12-17):
-              // the word only, smaller, beside the icon — the corner seal is its tick.
+              // Phones: a complete piece says it with its ✓ badge only.
               complete && 'max-sm:hidden',
-              complete && !compact && 'lg:text-[clamp(0.75rem,10.5cqi,0.875rem)] lg:font-semibold',
+              // Desktop 2×2 (2026-12-17): "✓ Complete" as in the question's Kit bar, sized to the
+              // tile and scaled by the text-size setting.
+              complete && !compact && 'lg:min-w-0 lg:gap-1 lg:text-[calc(var(--text-scale)*clamp(0.6875rem,9.5cqi,0.875rem))]',
             )}
           >
             {!complete && <Parts piece={piece} />}
@@ -204,8 +193,8 @@ function TriviaKitPiece({
                 it (no corner tick), in words, never by the gold alone. */}
             {complete ? (
               <span className="inline-flex min-w-0 items-center gap-1">
-                <CircleCheck aria-hidden="true" className={cn('size-4 shrink-0', !compact && 'lg:hidden')} />
-                <span className="truncate">{PIECE_COMPLETE_SHORT}</span>
+                <CircleCheck aria-hidden="true" className={cn('size-4 shrink-0', !compact && 'lg:size-[1.15em]')} />
+                <span className={cn('truncate', !compact && 'lg:overflow-visible')}>{PIECE_COMPLETE_SHORT}</span>
               </span>
             ) : (
               shortPieceProgress(piece)
