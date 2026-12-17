@@ -39,7 +39,7 @@ def turn_order(state: dict) -> list[str]:
 
 
 def timeout(state: dict, questions: list[dict]) -> dict:
-    return quiz_game.timeout(state, questions) if is_quiz(state) else trivia_game.timeout(state)
+    return quiz_game.timeout(state, questions) if is_quiz(state) else trivia_game.timeout(state, questions)
 
 
 def after_feedback(state: dict, active: list[bool]) -> dict:

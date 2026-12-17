@@ -4,6 +4,7 @@ import {
   initialAccountState,
   parseAccountLink,
   rememberSignedIn,
+  signInDevice,
   signOutDevice,
   stateAfterSessionCheck,
   wasSignedInHere,
@@ -175,6 +176,34 @@ describe('signing out', () => {
 
   it('is announced without promising a guest game: the Welcome screen comes next', () => {
     expect(SIGNED_OUT).toBe('You are signed out.')
+  })
+})
+
+describe('signing in again after signing out (2026-12-15)', () => {
+  // Signed out, the Welcome screen comes back; signing in from it ends the Welcome, which
+  // remounts the account dialog elsewhere. The form must close in the same update, or the new
+  // dialog says "An account is already signed in" for the account just entered.
+  it('accepted: the account is signed in here, then the form closes — in that order', async () => {
+    const order: string[] = []
+    const account = await signInDevice(
+      async () => 'ana',
+      (a) => {
+        order.push(`signed in ${a}`)
+        return a
+      },
+      () => order.push('form closed'),
+    )
+    expect(account).toBe('ana')
+    expect(order).toEqual(['signed in ana', 'form closed'])
+  })
+
+  it('refused: nothing changes, the form stays open to say why', async () => {
+    const signedIn = vi.fn()
+    const closeForm = vi.fn()
+    const refusal = new Error('wrong password')
+    await expect(signInDevice(() => Promise.reject(refusal), signedIn, closeForm)).rejects.toBe(refusal)
+    expect(signedIn).not.toHaveBeenCalled()
+    expect(closeForm).not.toHaveBeenCalled()
   })
 })
 

@@ -111,10 +111,14 @@ function AnswerOption({ letter, children, choice, result, compact = false, spaci
     <label
       className={cn(
         base,
-        'group relative cursor-pointer text-card-foreground transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-        'shadow-[0_3px_0_var(--ink)]',
+        'group relative cursor-pointer text-card-foreground transition-[background-color,box-shadow,translate] duration-150 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
         spacing,
-        selected ? 'border-primary bg-primary/10 ring-2 ring-primary' : 'border-ink bg-card hover:bg-primary/5',
+        // Solid surfaces only (2026-12-16): the answers float on the world, so a translucent
+        // tint let the scene show through the text. The tint is mixed into the card colour.
+        // Hover: a lift and a deeper ink edge; selected: the primary outline and tint.
+        selected
+          ? 'border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] shadow-[0_3px_0_var(--primary)] ring-2 ring-primary'
+          : 'border-ink bg-card shadow-[0_3px_0_var(--ink)] hover:-translate-y-0.5 hover:bg-[color-mix(in_oklab,var(--primary)_5%,var(--card))] hover:shadow-[0_5px_0_var(--ink)] motion-reduce:hover:translate-y-0',
       )}
     >
       <input

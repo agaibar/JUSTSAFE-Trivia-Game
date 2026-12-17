@@ -8,8 +8,8 @@
 // from the project's data protection review (BACKLOG: GDPR; MVP_DECISIONS §17). The
 // sections that review will complete are marked `toComplete` (internal only: nothing is
 // shown for it): the retention periods per kind of data go in `retention`, the conditions
-// for minors in `minors`. The contact address (`contact`): info@ibercivis.es, given by
-// Fundación Ibercivis (2026-11-27).
+// for minors in `minors`. The contact address (`contact`): ethics@ibercivis.es (2026-12-15;
+// info@ibercivis.es until then), given by Fundación Ibercivis.
 //
 // When the text changes, also change PRIVACY_NOTICE_VERSION in account/accountText.ts and
 // in backend/accounts/services.py (the version each account acknowledged is stored).
@@ -133,7 +133,7 @@ export const PRIVACY_NOTICE_SECTIONS: readonly PrivacyNoticeSection[] = [
     id: 'contact',
     heading: 'Contact',
     paragraphs: [
-      'To ask a question about your data or to exercise your rights, contact Fundación Ibercivis, the organisation responsible for JUSTSAFE Trivia, at info@ibercivis.es.',
+      'To ask a question about your data or to exercise your rights, contact Fundación Ibercivis, the organisation responsible for JUSTSAFE Trivia, at ethics@ibercivis.es.',
     ],
   },
   {

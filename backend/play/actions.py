@@ -16,7 +16,7 @@ import random as system_random
 from datetime import datetime, timedelta
 
 from play import content
-from play.models import DeadlineKind, Outcome, Presence, Role, RoomAnswer, RoomQuestion, RoomStatus
+from play.models import DeadlineKind, Presence, Role, RoomQuestion, RoomStatus
 from play.rooms import (
     Change,
     RoomError,
@@ -26,6 +26,7 @@ from play.rooms import (
     continue_after_feedback,
     game_fields,
     quiz_turn_fields,
+    record_answer,
     start_question,
 )
 from play.rules import games, quiz_game, trivia_game
@@ -154,28 +155,10 @@ def act(code: str, participant_id: int, name: str, payload: dict, now: datetime,
             after = quiz_game.transition(state, {'type': 'ANSWER', 'optionId': option_id}, questions)
         else:
             after = trivia_game.transition(state, {'type': 'ANSWER', 'optionId': option_id}, questions, random)
-        answer = after['answers'][-1]
-        asked = room.questions.filter(outcome='').order_by('-position').first()
-        if asked is not None:
-            asked.outcome = Outcome.ANSWERED
-            asked.completed_at = now
-            asked.save(update_fields=['outcome', 'completed_at'])
-            RoomAnswer.objects.create(
-                room_question=asked,
-                participant_id=participant_id,
-                selected_option_id=option_id,
-                is_correct=answer['isCorrect'],
-                answered_at=now,
-            )
-        events = [
-            ('ANSWER_SUBMITTED', {'participant_id': participant_id}),
-            ('ANSWER_REVEALED', {'participant_id': participant_id, 'is_correct': answer['isCorrect']}),
-        ]
-        # The final question answered right (the Kit is complete) ends the game at once, for
-        # everyone. Otherwise its learning state starts the automatic continue.
-        if not games.is_quiz(after) and trivia_game.has_won(after, str(participant_id)):
-            after = trivia_game.finish(after, str(participant_id))
-            events.append(('GAME_FINISHED', {'winner_id': participant_id}))
+        # The final question answered right ends the game at once; otherwise its learning
+        # state starts the automatic continue.
+        events = []
+        after = record_answer(room, after, participant_id, now, events)
         _bump(room, **game_fields(after, now, revealed=True))
         return Change(room, events)
 

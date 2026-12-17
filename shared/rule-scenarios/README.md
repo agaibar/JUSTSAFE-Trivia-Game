@@ -43,6 +43,11 @@ A rule changed on one side only makes the other suite fail.
 | `kit` | each piece's parts and state from the answers, and whether the Kit is complete |
 | `game` | a game from its start through scripted actions (roll, continue, choose, answer) with scripted random numbers and a tiny inline bank: the final session (C2) |
 
+No question is asked twice in a game, to any player, until its category runs out (2026-12-15):
+the Quiz `plan_questions` deals one deck per category to all the players, and the Trivia
+`game` draws among the questions asked least in the whole game. Changing that rule changes
+the expected plans and games here: regenerate them from one side and check the other.
+
 Timeouts and skipped turns exist only on the server (the TypeScript engine has no timer in
 C2): they are tested in Python only (`backend/play/tests/test_trivia_game.py`). Quiz cases
 come with C5 (MULTIPLAYER_TECHNICAL_DESIGN.md §14).

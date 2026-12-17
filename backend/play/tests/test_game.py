@@ -402,14 +402,24 @@ class SnapshotTests(TestCase):
         for secret in self.SECRETS:
             self.assertNotIn(secret, text)
 
+    def test_the_next_player_gets_another_question_of_the_category(self):
+        room, ids, _ = game_room()
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'ANSWER', option_id='b')
+        send(room, ids['Host'], 'CONTINUE')
+        # None is asked twice in a game, to any player, until the category runs out.
+        to_question(room, ids['Ana'])
+        self.assertEqual(room.state['turn']['questionId'], 'climate-science-basic-2')
+
     def test_the_open_question_stays_secret_even_if_answered_earlier_by_someone_else(self):
         room, ids, _ = game_room()
         to_question(room, ids['Host'])
         send(room, ids['Host'], 'ANSWER', option_id='b')
         send(room, ids['Host'], 'CONTINUE')
-        # Ana gets the same question (the fewest asked are per player).
         to_question(room, ids['Ana'])
-        self.assertEqual(room.state['turn']['questionId'], 'climate-science-basic-1')
+        # Once a category runs out its questions come back: Ana gets the one Host answered.
+        room.state['turn']['questionId'] = 'climate-science-basic-1'
+        room.save(update_fields=['state'])
         text = json.dumps(room_snapshot(room))
         for secret in self.SECRETS:
             self.assertNotIn(secret, text)
@@ -644,15 +654,57 @@ class SelectionTests(TestCase):
         to_question(room, ids['Ana'])
         self.assertIsNone(self.selection(room))
 
-    def test_a_timeout_ignores_the_selection(self):
+    def test_a_timeout_confirms_the_selection_as_the_answer(self):
+        # 2026-12-15 (replacing D9): the option selected when the time runs out is the answer.
         room, ids, _ = game_room(time_per_question=30)
         to_question(room, ids['Host'])
-        send(room, ids['Host'], 'SELECT_OPTION', option_id=correct_option(room))
+        option = correct_option(room)
+        send(room, ids['Host'], 'SELECT_OPTION', option_id=option)
+        change = rooms.expire(room, at(31))
+        self.assertEqual([name for name, _ in change.events], ['ANSWER_SUBMITTED', 'ANSWER_REVEALED'])
+        room.refresh_from_db()
+        answer = room.state['answers'][-1]
+        self.assertEqual((answer['selectedOptionId'], answer['isCorrect']), (option, True))
+        self.assertNotIn('timedOut', answer)
+        self.assertEqual(room.state['phase'], 'feedback')
+        # One answer, ANSWERED: the same as confirming it in time.
+        self.assertEqual(RoomQuestion.objects.get(room=room).outcome, Outcome.ANSWERED)
+        self.assertEqual(list(RoomAnswer.objects.values_list('selected_option_id', 'is_correct')), [(option, True)])
+        # A correct answer keeps the turn, as always.
+        send(room, ids['Host'], 'CONTINUE', at(32))
+        self.assertEqual(room.state['playerIndex'], 0)
+
+    def test_a_confirmed_wrong_selection_passes_the_turn(self):
+        room, ids, _ = game_room(time_per_question=30)
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'SELECT_OPTION', option_id='b')
+        rooms.expire(room, at(31))
+        room.refresh_from_db()
+        answer = room.state['answers'][-1]
+        self.assertEqual((answer['selectedOptionId'], answer['isCorrect']), ('b', False))
+        change = send(room, ids['Host'], 'CONTINUE', at(32))
+        self.assertEqual(change.events, [('TURN_CHANGED', {'participant_id': ids['Ana'], 'reason': 'answer'})])
+
+    def test_a_late_confirm_after_the_auto_confirm_is_refused_and_counts_once(self):
+        room, ids, _ = game_room(time_per_question=30)
+        to_question(room, ids['Host'])
+        send(room, ids['Host'], 'SELECT_OPTION', option_id='b')
+        payload = {'turn': 0, 'phase': 'question', 'option_id': 'b'}
+        rooms.find_room(room.code, at(31))
+        refused(self, 'stale_turn', actions.act, room.code, ids['Host'], 'ANSWER', payload, at(31))
+        self.assertEqual(RoomAnswer.objects.count(), 1)
+        # Idempotent: a later expiry changes nothing.
+        self.assertEqual(rooms.expire(room, at(40)).events, [])
+        self.assertEqual(RoomAnswer.objects.count(), 1)
+
+    def test_with_nothing_selected_the_timeout_stays_a_miss(self):
+        room, ids, _ = game_room(time_per_question=30)
+        to_question(room, ids['Host'])
         rooms.expire(room, at(31))
         room.refresh_from_db()
         answer = room.state['answers'][-1]
         self.assertEqual((answer['selectedOptionId'], answer['timedOut']), (None, True))
-        self.assertIsNone(self.selection(room))
+        self.assertEqual(RoomQuestion.objects.get(room=room).outcome, Outcome.TIMED_OUT)
 
     def test_only_the_active_player_selects_and_only_a_real_option(self):
         room, ids, _ = game_room()
@@ -852,6 +904,19 @@ class FinalQuestionTests(TestCase):
         send(room, ids['Ana'], 'CONTINUE')
         send(room, ids['Host'], 'ROLL', random=fixed(0.0))
         self.assertTrue(room.state['turn']['final'])
+
+    def test_a_selected_right_option_at_zero_on_the_final_question_wins(self):
+        room, ids, _ = game_room(parts_per_piece=1, time_per_question=30)
+        to_question(room, ids['Host'])
+        to_final(room, ids['Host'])
+        room.refresh_from_db()
+        send(room, ids['Host'], 'SELECT_OPTION', at(1), option_id=correct_option(room))
+        change = rooms.expire(room, at(31))
+        self.assertEqual(
+            [name for name, _ in change.events], ['ANSWER_SUBMITTED', 'ANSWER_REVEALED', 'GAME_FINISHED']
+        )
+        room.refresh_from_db()
+        self.assertEqual((room.status, room.state['winnerId']), (RoomStatus.FINISHED, str(ids['Host'])))
 
     def test_a_timed_out_final_question_is_a_miss(self):
         room, ids, _ = game_room(parts_per_piece=1, time_per_question=30)

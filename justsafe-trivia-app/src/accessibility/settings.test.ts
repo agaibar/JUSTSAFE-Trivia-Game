@@ -25,6 +25,7 @@ describe('accessibility settings persistence', () => {
       speechRate: 'normal',
       gameSounds: true,
       autoContinue: true,
+      rollAutoContinue: true,
       simpleControls: false,
     })
   })
@@ -38,8 +39,8 @@ describe('accessibility settings persistence', () => {
   it('settings saved before the sound and continue options keep theirs and get the defaults', () => {
     const raw = JSON.stringify({ version: 1, settings: { highContrast: true, speechRate: 'slow' } })
     expect(parseSettings(raw)).toEqual({ ...DEFAULT_SETTINGS, highContrast: true, speechRate: 'slow' })
-    const off = JSON.stringify({ version: 1, settings: { gameSounds: false, autoContinue: false } })
-    expect(parseSettings(off)).toMatchObject({ gameSounds: false, autoContinue: false })
+    const off = JSON.stringify({ version: 1, settings: { gameSounds: false, autoContinue: false, rollAutoContinue: false } })
+    expect(parseSettings(off)).toMatchObject({ gameSounds: false, autoContinue: false, rollAutoContinue: false })
     expect(parseSettings(JSON.stringify({ version: 1, settings: { gameSounds: 'loud' } })).gameSounds).toBe(true)
   })
 

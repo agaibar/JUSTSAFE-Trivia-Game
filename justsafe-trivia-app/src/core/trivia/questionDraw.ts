@@ -5,9 +5,9 @@ import type { Random } from '@/core/random'
 import type { CategoryId, Question } from '@/types/question'
 import type { TriviaConfig } from '@/types/trivia'
 
-// A random question of the category and difficulty among those the player has been
-// asked the fewest times: no repetition until every question of the category has
-// been asked, then they start over. `askedIds` is the player's questions so far.
+// A random question of the category and difficulty among those asked the fewest times
+// in the game: no repetition until every question of the category has been asked, then
+// they start over. `askedIds` is every question asked so far in the game, to any player.
 export function drawTriviaQuestion(
   questions: Question[],
   config: Pick<TriviaConfig, 'difficulty'>,

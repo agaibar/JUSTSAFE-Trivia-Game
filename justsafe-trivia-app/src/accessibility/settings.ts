@@ -15,6 +15,10 @@ export interface AccessibilitySettings {
   // After an answer's explanation, the next step comes on its own (Single Player, One
   // device; see useFeedbackAutoAdvance). Several devices follow the room instead.
   autoContinue: boolean
+  // After the die lands on a category, the question opens on its own after a short
+  // countdown (ROLL_AUTO_CONTINUE_SECONDS; every mode, on the device whose turn it is). Its
+  // own setting (2026-12-17): never the answers' one, which gives time to read explanations.
+  rollAutoContinue: boolean
   // Settings with a scale of values (text size, voice speed, time per question...) shown
   // as one button per value instead of a slider (StepSlider): one press, nothing to drag.
   simpleControls: boolean
@@ -28,6 +32,7 @@ export const DEFAULT_SETTINGS: AccessibilitySettings = {
   speechRate: 'normal',
   gameSounds: true,
   autoContinue: true,
+  rollAutoContinue: true,
   simpleControls: false,
 }
 
@@ -70,6 +75,7 @@ export function parseSettings(raw: string | null): AccessibilitySettings {
       // Added later in the same version: settings saved before them get the defaults.
       gameSounds: pick(s.gameSounds, [true, false], DEFAULT_SETTINGS.gameSounds),
       autoContinue: pick(s.autoContinue, [true, false], DEFAULT_SETTINGS.autoContinue),
+      rollAutoContinue: pick(s.rollAutoContinue, [true, false], DEFAULT_SETTINGS.rollAutoContinue),
       simpleControls: pick(s.simpleControls, [true, false], DEFAULT_SETTINGS.simpleControls),
     }
   } catch {

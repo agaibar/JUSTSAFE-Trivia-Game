@@ -5,7 +5,8 @@ and randomness are passed in (`random` is a function returning a number in [0, 1
 
 The session has the same camelCase shape as the TypeScript `TriviaSession`, so the shared
 scenarios compare them directly. Server-only additions: an answer's `timedOut` (and its
-`selectedOptionId` null), and `winnerId` once the game is over.
+`selectedOptionId` null), `skippedIds` (questions shown to a player who was then skipped)
+and `winnerId` once the game is over.
 
 With the four Kit pieces a player's turns roll the final die (categories only; the turn and
 its answer carry `final: true`); answering that final question right wins.
@@ -71,9 +72,9 @@ def _final(state: dict) -> dict:
 
 def draw_question(questions: list[dict], difficulty: str, category_id: str, asked_ids: list[str], random) -> str | None:
     """
-    A random question of the category and difficulty among those the player has been asked
-    the fewest times (TS: drawTriviaQuestion). `asked_ids`: the player's questions so far.
-    The future "never twice in a game" rule (D3) changes only this function.
+    A random question of the category and difficulty among those asked the fewest times in
+    the game (TS: drawTriviaQuestion). `asked_ids`: every question asked so far in the game,
+    to any player, so none comes twice until the category runs out.
     """
     pool = [
         q for q in questions if q['categoryId'] == category_id and (difficulty == 'both' or q['difficulty'] == difficulty)
@@ -85,9 +86,16 @@ def draw_question(questions: list[dict], difficulty: str, category_id: str, aske
     return candidates[floor(random() * len(candidates))]['id']
 
 
+def asked_in_game(state: dict) -> list[str]:
+    """
+    Every question asked so far in the game, to any player (TS: askedInGame). Server
+    only: also those shown and then skipped (the player was gone), kept in `skippedIds`.
+    """
+    return [a['questionId'] for a in state['answers']] + state.get('skippedIds', [])
+
+
 def _to_question(state: dict, category_id: str, questions: list[dict], random) -> dict:
-    player_id = current_player_id(state)
-    asked = [a['questionId'] for a in state['answers'] if a['playerId'] == player_id]
+    asked = asked_in_game(state)
     question_id = draw_question(questions, state['config']['difficulty'], category_id, asked, random)
     if question_id is None or 'turn' not in state:
         return state
@@ -153,11 +161,20 @@ def transition(state: dict, action: dict, questions: list[dict], random) -> dict
 # --- Server-only: the timer, absences and the end ----------------------------------------
 
 
-def timeout(state: dict) -> dict:
-    """The question's time ran out: a wrong answer with no option, then its learning state."""
+def timeout(state: dict, questions: list[dict] = ()) -> dict:
+    """
+    The question's time ran out. An option the player had selected (SELECT_OPTION) but not
+    confirmed is their answer, exactly as if confirmed (decision of 2026-12-15, replacing
+    D9); with none, a wrong answer with no option. Then its learning state.
+    """
     if state['phase'] != 'question':
         return state
     turn = state['turn']
+    selected = turn.get('selectedOptionId')
+    if selected is not None:
+        answered = transition(state, {'type': 'ANSWER', 'optionId': selected}, list(questions), None)
+        if answered is not state:
+            return answered
     answer = {
         'playerId': current_player_id(state),
         'questionId': turn['questionId'],
@@ -187,6 +204,10 @@ def skip(state: dict, active: list[bool]) -> dict:
     """
     players = len(state['config']['players'])
     index = next_active_index((state['playerIndex'] + 1) % players, active)
+    question_id = state.get('turn', {}).get('questionId')
+    if question_id is not None and state['phase'] == 'question':
+        # Shown but never answered: it still counts as asked in this game.
+        state = {**state, 'skippedIds': [*state.get('skippedIds', []), question_id]}
     return _next_turn(state, state['playerIndex'] if index is None else index)
 
 

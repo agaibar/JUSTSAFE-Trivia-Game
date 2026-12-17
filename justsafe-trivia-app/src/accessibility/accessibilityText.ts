@@ -19,6 +19,7 @@ export const ACCESSIBILITY_TEXT = {
   gameSoundsHint:
     'Short sounds for the die, your answers, rewards and the end of the game. Everything they mark is also shown on screen.',
   autoContinue: 'Continue automatically after answers',
+  rollAutoContinue: 'Continue automatically after the die',
   resetHint: 'Restores all accessibility settings to their defaults.',
   reset: 'Reset accessibility settings',
   resetDone: 'Accessibility settings are back to their defaults.',
@@ -34,6 +35,9 @@ export const ACCESSIBILITY_TEXT = {
   off: 'Off',
   on: 'On',
 } as const
+
+export const rollAutoContinueHint = (seconds: number) =>
+  `When the die lands on a category, the question opens by itself after ${seconds} seconds. You can always continue sooner. Choosing a category is never timed.`
 
 export const autoContinueHint = (seconds: number) =>
   `After the explanation of each answer, the game goes on by itself after ${seconds} seconds (after reading aloud has finished). You can always continue sooner or stay. Games on several devices follow the room.`

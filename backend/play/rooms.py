@@ -33,6 +33,7 @@ from play.models import (
     RoomQuestion,
     RoomStatus,
 )
+from play.results import record_room_results
 from play.rules import games, quiz_game, trivia_game
 from play.rules.names import display_labels
 
@@ -186,11 +187,17 @@ def next_deadline(room: Room) -> datetime | None:
 
 
 def _bump(room: Room, **fields) -> None:
-    """Commit this change only if the room is still at the version that was read."""
+    """
+    Commit this change only if the room is still at the version that was read. The change
+    that finishes the game also records it in its players' accounts (play/results.py), in
+    the same transaction: every way a game ends comes through here.
+    """
     updated = Room.objects.filter(pk=room.pk, version=room.version).update(version=F('version') + 1, **fields)
     if not updated:
         raise StaleVersion()
     room.refresh_from_db()
+    if fields.get('status') == RoomStatus.FINISHED:
+        record_room_results(room)
 
 
 def _retrying(operation):
@@ -335,8 +342,40 @@ def _continue_if_due(room: Room, state: dict, now: datetime, events: list) -> di
     return state
 
 
+def record_answer(room: Room, after: dict, participant_id: int, now: datetime, events: list) -> dict:
+    """
+    An answer the server has just judged (`after`: the state with it): the open question is
+    ANSWERED with its one RoomAnswer, then revealed. Trivia: the final question answered
+    right (the Kit is complete) ends the game at once, for everyone. Shared by ANSWER and by
+    the timer when it confirms the selected option (the room's one answer per question).
+    """
+    answer = after['answers'][-1]
+    asked = open_question(room)
+    if asked is not None:
+        asked.outcome = Outcome.ANSWERED
+        asked.completed_at = now
+        asked.save(update_fields=['outcome', 'completed_at'])
+        RoomAnswer.objects.create(
+            room_question=asked,
+            participant_id=participant_id,
+            selected_option_id=answer['selectedOptionId'],
+            is_correct=answer['isCorrect'],
+            answered_at=now,
+        )
+    events.append(('ANSWER_SUBMITTED', {'participant_id': participant_id}))
+    events.append(('ANSWER_REVEALED', {'participant_id': participant_id, 'is_correct': answer['isCorrect']}))
+    if not games.is_quiz(after) and trivia_game.has_won(after, str(participant_id)):
+        after = trivia_game.finish(after, str(participant_id))
+        events.append(('GAME_FINISHED', {'winner_id': participant_id}))
+    return after
+
+
 def _time_out(room: Room, state: dict, now: datetime, events: list) -> dict:
-    """The question's time ran out: it counts as a wrong answer, and is revealed."""
+    """
+    The question's time ran out. The option the player had selected, if any, is confirmed
+    as their answer (2026-12-15, replacing D9); with none, it counts as a wrong answer. Either
+    way it is revealed.
+    """
     if (
         state.get('phase') != 'question'
         or room.deadline_kind != DeadlineKind.QUESTION
@@ -346,6 +385,8 @@ def _time_out(room: Room, state: dict, now: datetime, events: list) -> dict:
         return state
     state = games.timeout(state, content.questions())
     player_id = int(games.current_player_id(state))
+    if not state['answers'][-1].get('timedOut'):
+        return record_answer(room, state, player_id, now, events)
     question = open_question(room)
     if question is not None:
         question.outcome = Outcome.TIMED_OUT

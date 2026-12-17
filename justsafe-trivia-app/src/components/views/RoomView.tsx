@@ -483,13 +483,13 @@ function PlayerRow({ number, player, you, onRemove }: PlayerRowProps) {
       )}
     >
       <PlayerBadge number={number} color={entryColor(number - 1)} />
-      {/* The name and its tags side by side; in a narrow seat (phones and tablets, 2026-11-25)
-          the tags under the name, so the name keeps the seat's width. */}
-      <span className="flex min-w-0 flex-1 items-center gap-x-3 max-lg:@max-[13rem]:flex-col max-lg:@max-[13rem]:items-start">
+      {/* The name and its tags side by side, on one line at every width (2026-12-17: also in a
+          narrow seat — the name gives way first, "Adrians…", never the tags). */}
+      <span className="flex min-w-0 flex-1 items-center gap-x-3 max-lg:@max-[13rem]:gap-x-1.5">
       <span
         title={player.label}
         className={cn(
-          'min-w-0 flex-1 text-lg leading-snug font-semibold max-lg:@max-[13rem]:max-w-full max-lg:@max-[13rem]:flex-none max-lg:@max-[13rem]:text-base',
+          'min-w-0 flex-1 text-lg leading-snug font-semibold max-lg:@max-[13rem]:text-base',
           PLAYER_NAME_ONE_LINE,
           away && 'text-muted-foreground',
         )}
@@ -510,7 +510,15 @@ function PlayerRow({ number, player, you, onRemove }: PlayerRowProps) {
           <span aria-hidden="true" className="inline-flex items-center gap-1">
             {player.is_host && <Crown className="size-4 shrink-0" />}
             {away && <WifiOff className="size-4 shrink-0" />}
-            {[yours && ROOM_TEXT.youTag, away && ROOM_TEXT.connectionLostTag].filter(Boolean).join(' · ')}
+            {yours && ROOM_TEXT.youTag}
+            {/* A narrow seat: the crossed-out wifi alone says it (the words stay for screen
+                readers), so the tag never pushes the seat wider. */}
+            {away && (
+              <span className="max-lg:@max-[13rem]:hidden">
+                {yours ? ' · ' : ''}
+                {ROOM_TEXT.connectionLostTag}
+              </span>
+            )}
           </span>
         </span>
       )}

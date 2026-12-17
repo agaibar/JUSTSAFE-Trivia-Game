@@ -67,6 +67,8 @@ def validate_game(data: dict) -> None:
         raise ValidationError('A Single Player game has one player.')
     if play_mode == PlayMode.ONE_DEVICE and not 2 <= player_count <= MAX_PLAYERS:
         raise ValidationError(f'A One Device game has 2 to {MAX_PLAYERS} players.')
+    if play_mode == PlayMode.MULTI_DEVICE and not 2 <= player_count <= MAX_PLAYERS:
+        raise ValidationError(f'A game on several devices has 2 to {MAX_PLAYERS} players.')
 
     if game_type == GameType.TRIVIA and parts is None:
         raise ValidationError('A Trivia game needs parts_per_piece.')
@@ -102,6 +104,7 @@ def record_game(user, data: dict) -> tuple[GameRecord, bool]:
     """
     Stores a finished game for its account holder. Returns (game, created): a game sent
     again with the same client_game_id (a retried save) is returned, not duplicated.
+    `finished_at` (optional): when it ended (a room's game: the room's own time).
     """
     existing = GameRecord.objects.filter(user=user, client_game_id=data['client_game_id']).first()
     if existing:
@@ -116,6 +119,7 @@ def record_game(user, data: dict) -> tuple[GameRecord, bool]:
         difficulty=data['difficulty'],
         parts_per_piece=data.get('parts_per_piece'),
         won=data.get('won'),
+        **({'finished_at': data['finished_at']} if data.get('finished_at') else {}),
     )
     GameCategoryResult.objects.bulk_create(
         GameCategoryResult(game=game, category_id=c['category_id'], answered=c['answered'], correct=c['correct'])
@@ -141,8 +145,8 @@ def _answers(user, game_type) -> dict:
 def _breakdown(user, game_type, games) -> dict:
     """
     The same totals, broken down (counts only): games played per play mode (games on
-    several devices are not saved to accounts: always 0 here, kept for one shape with the
-    device's statistics), and questions answered / answered right per category.
+    several devices are recorded by the server when their room ends), and questions
+    answered / answered right per category.
     """
     rows = (
         GameCategoryResult.objects.filter(game__user=user, game__game_type=game_type)
@@ -154,7 +158,7 @@ def _breakdown(user, game_type, games) -> dict:
         'games_by_mode': {
             'single': games.filter(play_mode=PlayMode.SINGLE_PLAYER).count(),
             'one_device': games.filter(play_mode=PlayMode.ONE_DEVICE).count(),
-            'multi_device': 0,
+            'multi_device': games.filter(play_mode=PlayMode.MULTI_DEVICE).count(),
         },
         'answered_by_category': {r['category_id']: r['answered'] for r in rows if r['answered']},
         'correct_by_category': {r['category_id']: r['correct'] for r in rows if r['correct']},

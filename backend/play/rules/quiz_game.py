@@ -50,22 +50,27 @@ def _draw(questions: list[dict], count: int, random) -> list[str]:
 
 
 def plan_questions(questions: list[dict], config: dict, random) -> dict[str, list[str]]:
-    """Each player's questions, in asking order (TS: planQuizQuestions, the same draws)."""
+    """
+    Each player's questions, in asking order (TS: planQuizQuestions, the same draws). One
+    deck per category for the whole game, dealt to the players in seat order: no question
+    is asked twice in a game until the category runs out (then the least used come back).
+    """
     categories = config['categoryIds']
     if not available(questions, categories, config['difficulty']):
         raise ValueError('There are no questions for this Quiz configuration.')
     selected = pool(questions, categories, config['difficulty'])
+    players = config['players']
     per_player = config['questionsPerPlayer']
     base = per_player // len(categories)
     extras = set(shuffle(categories, random)[: per_player % len(categories)])
-    plan = {}
-    for player in config['players']:
-        ids: list[str] = []
-        for category_id in categories:
-            count = base + (1 if category_id in extras else 0)
-            ids.extend(_draw([q for q in selected if q['categoryId'] == category_id], count, random))
-        plan[player['id']] = shuffle(ids, random)
-    return plan
+    dealt: dict[str, list[str]] = {p['id']: [] for p in players}
+    for category_id in categories:
+        count = base + (1 if category_id in extras else 0)
+        deck = _draw([q for q in selected if q['categoryId'] == category_id], count * len(players), random)
+        for seat, player in enumerate(players):
+            dealt[player['id']].extend(deck[seat * count : (seat + 1) * count])
+    # Mix categories within each player's round.
+    return {player['id']: shuffle(dealt[player['id']], random) for player in players}
 
 
 def new_session(config: dict, questions: list[dict], random) -> dict:
@@ -169,7 +174,16 @@ def transition(state: dict, action: dict, questions: list[dict]) -> dict:
 
 
 def timeout(state: dict, questions: list[dict]) -> dict:
-    """The question's time ran out: not answered (no option, not correct), then its learning state."""
+    """
+    The question's time ran out. An option the player had selected (SELECT_OPTION) but not
+    confirmed is their answer, exactly as if confirmed (decision of 2026-12-15, replacing
+    D9); with none, not answered (no option, not correct). Then its learning state.
+    """
+    selected = (state.get('turn') or {}).get('selectedOptionId')
+    if selected is not None and state['phase'] == 'question':
+        answered = transition(state, {'type': 'ANSWER', 'optionId': selected}, questions)
+        if answered is not state:
+            return answered
     return transition(state, {'type': 'TIMEOUT'}, questions)
 
 

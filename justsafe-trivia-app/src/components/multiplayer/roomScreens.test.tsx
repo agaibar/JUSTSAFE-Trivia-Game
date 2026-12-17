@@ -160,6 +160,31 @@ describe("the active player's category, before Confirm", () => {
     expect(html).not.toContain('>Continue<')
   })
 
+  it('after a category result: a 5-second countdown to the question, on the device whose turn it is only', () => {
+    const faces = dieFaces(options.map((o) => o.category.id))
+    const die = (props: Partial<Parameters<typeof TriviaDieView>[0]>) =>
+      renderToStaticMarkup(
+        <TriviaDieView
+          faces={faces}
+          categories={options.map((o) => o.category)}
+          roll={{ kind: 'category', categoryId: 'climate-science' }}
+          onRoll={noop}
+          onContinue={noop}
+          autoContinue={{ seconds: 5, paused: false }}
+          {...props}
+        />,
+      )
+    expect(die({})).toContain('Continues in 5 seconds')
+    expect(die({})).toContain('>Continue<')
+    // Off in Accessibility, or another player's result: Continue only (no countdown).
+    expect(die({ autoContinue: undefined })).not.toContain('Continues in')
+    expect(die({ waitingFor: 'Ana' })).not.toContain('Continues in')
+    // "Choose a category" is never timed.
+    expect(
+      die({ roll: { kind: 'choose' }, choice: <TriviaChooseView options={options} afterRoll onConfirm={noop} /> }),
+    ).not.toContain('Continues in')
+  })
+
   it('on another device, says who rolled "Choose"', () => {
     expect(choose({ waitingFor: 'Ana', afterRoll: true })).toContain('<span class="sr-only">Ana rolled: </span>Choose a category')
   })

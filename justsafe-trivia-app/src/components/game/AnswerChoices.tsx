@@ -1,7 +1,6 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState } from 'react'
 import { Info } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
-import ListenButton from '@/components/accessibility/ListenButton'
 import AnswerOption from '@/components/game/AnswerOption'
 import { answerGridClass, threeAnswerSpacing } from '@/components/game/answerLayout'
 import { answerChoicesSpeech } from '@/components/game/questionChunks'
@@ -23,8 +22,6 @@ type AnswerChoicesProps = {
   // Each choice (several devices: shown on the other devices, never an answer).
   onSelect?: (optionId: string) => void
   onConfirm: (optionId: string) => void
-  // The time left (a timed game), beside Listen on the instruction's row (2026-11-23).
-  timer?: ReactNode
 }
 
 // Says that choosing is not answering: only Confirm answers.
@@ -40,7 +37,6 @@ function AnswerChoices({
   initialSelectedId = null,
   onSelect,
   onConfirm,
-  timer,
 }: AnswerChoicesProps) {
   const name = useId()
   const instructionId = `${name}-instruction`
@@ -61,21 +57,12 @@ function AnswerChoices({
 
   return (
     <div className={cn('flex flex-col gap-(--space-choices)', spacing.stack)}>
-      {/* Listen sits right before the options it reads, the time left (if any) beside it.
-          The minimum width scales with the text size: with larger text they move below
-          rather than squeezing the instruction into a narrow column. */}
-      {/* Phones and tablets (mobile review, 2026-11-24): the instruction for screen readers
-          only — the tiles, "Selected" and Confirm say it, and Confirm without a choice
-          explains it — Listen on the question card, the time left beside Confirm. */}
-      <div className="flex flex-wrap items-center gap-3 max-lg:contents">
-        <p id={instructionId} className="min-w-[9em] flex-1 font-medium text-muted-foreground max-lg:sr-only">
-          {INSTRUCTION}
-        </p>
-        <div className="flex items-center gap-3 max-lg:hidden">
-          {timer}
-          <ListenButton source="question" chunks={chunks} what="the question" />
-        </div>
-      </div>
+      {/* The instruction (2026-12-16): no row of its own — the tiles, "Selected" and Confirm
+          say it, and Confirm without a choice explains it — for screen readers, as the
+          answers' group name. Listen and the time left are on the question's card. */}
+      <p id={instructionId} className="sr-only">
+        {INSTRUCTION}
+      </p>
 
       <fieldset aria-labelledby={instructionId} className="flex flex-col gap-3">
         {/* Two columns only fit at the standard text size. A short window: the columns a
@@ -121,7 +108,7 @@ function AnswerChoices({
           {missingAttempts > 0 && (
             <p
               key={missingAttempts}
-              className="absolute top-0 left-4 flex -translate-y-[40%] items-center gap-1.5 rounded-full border-2 border-learning-border bg-card px-2.5 leading-tight font-semibold whitespace-nowrap text-learning max-sm:static max-sm:mt-2 max-sm:translate-y-0 max-sm:justify-center max-sm:rounded-xl max-sm:bg-learning-surface max-sm:py-2 max-sm:whitespace-normal sm:static sm:translate-y-0 sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:whitespace-normal"
+              className="absolute top-0 left-4 flex -translate-y-[40%] items-center gap-1.5 rounded-full border-2 border-learning-border bg-card px-2.5 leading-tight font-semibold whitespace-nowrap text-learning max-sm:static max-sm:mt-2 max-sm:translate-y-0 max-sm:justify-center max-sm:rounded-xl max-sm:bg-learning-surface max-sm:py-2 max-sm:whitespace-normal sm:static sm:w-fit sm:translate-y-0 sm:gap-2 sm:px-3 sm:py-1 sm:whitespace-normal"
             >
               <Info aria-hidden="true" className="size-5 shrink-0" />
               {QUESTION_TEXT.chooseFirst}

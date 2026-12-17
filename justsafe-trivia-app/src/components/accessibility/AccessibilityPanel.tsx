@@ -4,6 +4,7 @@ import { useAccessibility } from '@/accessibility/accessibilityContext'
 import {
   ACCESSIBILITY_TEXT as T,
   autoContinueHint,
+  rollAutoContinueHint,
   SPEECH_RATE_LABELS,
   SPEECH_SAMPLE,
   TEXT_SIZE_LABELS,
@@ -15,7 +16,11 @@ import OptionGroup, { type Option } from '@/components/accessibility/OptionGroup
 import StepSlider, { type SliderStep } from '@/components/accessibility/StepSlider'
 import ScreenDialog from '@/components/layout/ScreenDialog'
 import { Button } from '@/components/ui/button'
-import { FEEDBACK_AUTO_ADVANCE_ENABLED, FEEDBACK_AUTO_ADVANCE_SECONDS } from '@/core/feedbackTiming'
+import {
+  FEEDBACK_AUTO_ADVANCE_ENABLED,
+  FEEDBACK_AUTO_ADVANCE_SECONDS,
+  ROLL_AUTO_CONTINUE_SECONDS,
+} from '@/core/feedbackTiming'
 
 const TEXT_SIZE_STEPS: SliderStep<TextSize>[] = (['standard', 'large', 'extra-large'] as const).map((value) => ({
   value,
@@ -121,6 +126,16 @@ function AccessibilityPanel() {
             onChange={(value) => {
               setStatus('')
               updateSettings({ gameSounds: value === 'on' })
+            }}
+          />
+          <OptionGroup
+            legend={T.rollAutoContinue}
+            hint={rollAutoContinueHint(ROLL_AUTO_CONTINUE_SECONDS)}
+            options={ON_OFF_OPTIONS}
+            value={settings.rollAutoContinue ? 'on' : 'off'}
+            onChange={(value) => {
+              setStatus('')
+              updateSettings({ rollAutoContinue: value === 'on' })
             }}
           />
           {/* Only while the automatic continue exists (switched off for the MVP). */}

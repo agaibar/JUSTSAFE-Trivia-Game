@@ -441,6 +441,55 @@
   .auto-continue-grace { display: none; }
 }
 
+/* The last 10 seconds of the time per question (2026-12-15): a gentle pulse, on top of the
+   orange "learning" colours (timeText isRunningOut). Reduced motion: the colours only. */
+.time-running-out {
+  animation: time-running-out 1s ease-in-out infinite;
+}
+@keyframes time-running-out {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .time-running-out { animation: none; }
+}
+
+/* Several devices (2026-12-15): another player's turn. The waiting device's game blocks —
+   the die, the question card, the answers, the learning state's cards (marked data-dim) —
+   are dimmed and greyed (their controls are already gone; Listen stays usable); the waiting
+   message keeps its colours (2026-12-16), as do the players and the Menu. Text keeps AA
+   contrast (dark text on cream). */
+[data-turn='waiting'] :is([data-dim], .trivia-die-spot) {
+  filter: saturate(0.3);
+  opacity: 0.86;
+  transition: filter 300ms ease, opacity 300ms ease;
+}
+
+/* "Waiting for Ana…" (WaitingPill, 2026-12-16): the three dots rise one after another, and
+   the hourglass turns now and then. Reduced motion: both still. */
+.waiting-dots span {
+  display: inline-block;
+  animation: waiting-dot 1.4s ease-in-out infinite;
+}
+.waiting-dots span:nth-child(2) { animation-delay: 0.2s; }
+.waiting-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes waiting-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-0.2em); opacity: 1; }
+}
+.waiting-pill-glass svg {
+  animation: waiting-glass 2.4s ease-in-out infinite;
+}
+@keyframes waiting-glass {
+  0%, 70% { transform: rotate(0deg); }
+  85%, 100% { transform: rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .waiting-dots span,
+  .waiting-pill-glass svg { animation: none; }
+  .waiting-dots span { opacity: 1; }
+}
+
 /* No dedicated setting yet: follow the operating-system preference. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

@@ -7,6 +7,7 @@ import {
   initialAccountState,
   rememberEntryShown,
   rememberSignedIn,
+  signInDevice,
   signOutDevice,
   stateAfterSessionCheck,
   wasSignedInHere,
@@ -102,7 +103,9 @@ function AccountProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       check,
-      signIn: async (email: string, password: string) => signedIn(await api.signIn({ email, password })),
+      // Signed in from the form: its dialog closes in the same update (see signInDevice).
+      signIn: (email: string, password: string) =>
+        signInDevice(() => api.signIn({ email, password }), signedIn, () => openScreen(null)),
       register: async (email: string, password: string, displayName: string, privacyNoticeAccepted: boolean) => {
         const account = signedIn(await api.register({ email, password, displayName, privacyNoticeAccepted }))
         // Same update as the sign-in: the dialog goes straight to "Check your email".

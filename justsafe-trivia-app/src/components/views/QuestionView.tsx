@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { CircleCheck, Timer } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import { QUESTION_TEXT } from '@/components/game/gameText'
 import { answerChoicesSpeech, watchedSpeech } from '@/components/game/questionChunks'
@@ -11,12 +11,12 @@ import type { AutoContinue } from '@/components/game/autoContinueText'
 import type { KitRewardContent } from '@/components/game/KitReward'
 import ContentCard from '@/components/game/ContentCard'
 import HeaderTimer from '@/components/game/HeaderTimer'
-import NameText from '@/components/game/NameText'
+import WaitingPill from '@/components/game/WaitingPill'
 import LearningPanel from '@/components/game/LearningPanel'
 import QuestionPath from '@/components/game/QuestionPath'
-import { timeAnnouncement, timeLeftText } from '@/components/game/timeText'
+import { timeAnnouncement } from '@/components/game/timeText'
 import { useCategoryScene } from '@/components/layout/sceneContext'
-import { choiceOfLabel, waitingToAnswerText } from '@/components/trivia/triviaText'
+import { choiceOfLabel, FINAL_QUESTION_LABEL, waitingToAnswerText } from '@/components/trivia/triviaText'
 import { useFocusOnMount } from '@/hooks/useFocusOnMount'
 import { cn } from '@/lib/utils'
 import type { AnswerRecord } from '@/types/game'
@@ -30,6 +30,8 @@ export type ConfirmedAnswer = {
   isLastQuestion: boolean
   // Label of the button to continue, e.g. "Next: Luis's turn" (default "Next question").
   nextLabel?: string
+  // Next leads to the final question (Trivia): its button gets a gold detail.
+  nextFinal?: boolean
   // Overrides "Correct!" / "Not quite.", e.g. "You ran out of time." (several devices).
   verdict?: string
   // The player's name in `verdict` ("Ana ran out of time."): it gives way on one line.
@@ -70,9 +72,12 @@ type QuestionViewProps = {
   // One device: the players overview already shows every score, so the progress line
   // under the question path is left out (the learning state keeps its own).
   hidePathProgress?: boolean
-  // The position line ("Question 3 of 10"). Trivia shows its position in the category
-  // band instead.
+  // The position line ("Question 3 of 10"). Trivia shows `positionText` instead.
   showPath?: boolean
+  // Trivia (2026-12-15: its category on the question card, as the Quiz): its position
+  // ("Question 3"), and whether this is the final question (a gold label by the category).
+  positionText?: string
+  final?: boolean
   // The Quiz has no Resilience Kit: its learning state speaks of practice, not the Kit.
   withKit?: boolean
   confirmed?: ConfirmedAnswer
@@ -112,6 +117,8 @@ function QuestionView({
   progress,
   hidePathProgress = false,
   showPath = true,
+  positionText,
+  final = false,
   withKit = true,
   confirmed,
   waitingFor,
@@ -131,6 +138,8 @@ function QuestionView({
   useCategoryScene(question.categoryId)
   // After Confirm the updated progress line moves under the result.
   const progressLine = progress && !confirmed && !hidePathProgress
+  // Trivia's "Question 3" (positionText) is for screen readers only (2026-12-16: its place on
+  // the card is Listen's): read with the question's heading.
   const position = (showPath || progressLine) && (
     <>
       {showPath && <QuestionPath current={questionNumber} total={totalQuestions} results={pathResults} />}
@@ -141,11 +150,9 @@ function QuestionView({
   // row, beside the category, instead of a bar of its own above it (one block less, so
   // the question, its answers and Confirm fit the window).
   const positionOnCard = Boolean(category)
-  // Phones and tablets (mobile review, 2026-11-24): Listen to the open question at the top
-  // of what it reads — on the card's top row (with a category), floated at the question's
-  // top right otherwise — or on the screen's own header (listenOnHeader, Trivia). From
-  // 1024px it stays beside the answers (AnswerChoices).
-  // Watching another player (2026-11-25): there too, so the wait has its row's whole width.
+  // Listen to the open question at the top right of the question's own card, at every size
+  // (2026-12-16; phones since 2026-11-24): where a person who cannot or would not read finds
+  // it first. Floated at the question's top right when the card has no category row.
   const mobileListen = !confirmed && !listenOnHeader && (
     <ListenButton
       source="question"
@@ -159,12 +166,13 @@ function QuestionView({
     />
   )
 
-  // Phones and tablets (2026-11-25): the time left on the question's header, beside Listen
-  // (Trivia: on its own category band, timerOnHeader).
+  // The time left on the question's card, beside Listen, at every size (2026-12-16; phones
+  // since 2026-11-25).
   const headerTimer = !confirmed && !timerOnHeader && <HeaderTimer seconds={secondsLeft} />
 
   return (
-    <section aria-labelledby="question-prompt" className="flex flex-col gap-(--space-stack)">
+    // A little more air on a desktop window (2026-12-17) between the question and its answers.
+    <section aria-labelledby="question-prompt" className="flex flex-col gap-(--space-stack) lg:gap-[clamp(0.75rem,2.2svh,1.5rem)] h-short:lg:gap-2.5">
       {overview}
       {/* Every part of the screen sits on a solid surface, never on the world itself. */}
       {position && (
@@ -175,19 +183,30 @@ function QuestionView({
         </div>
       )}
 
+      {/* Dimmed on a device waiting for another player (index.css). */}
+      <div data-dim="">
       <ContentCard
         label={
           category && (
             <>
               <CategoryBadge category={category} tight={Boolean(headerTimer) && secondsLeft !== null} />
-              {/* Phones and tablets (2026-11-25): Listen at the right of the category, on its
-                  row; the position (and the score so far) on one compact row under them, at the
-                  left — never a row for Listen alone. */}
-              {/* The time left beside it (2026-11-25), never on a line of its own. */}
+              {final && (
+                <span className="eyebrow shrink-0 rounded-full bg-reward px-2 py-0.5 text-foreground">{FINAL_QUESTION_LABEL}</span>
+              )}
+              {/* The Quiz's path (and the score so far): beside Listen from 1024px; below, on one
+                  compact row under the category. */}
+              {position && (
+                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 max-lg:order-last max-lg:basis-full lg:ml-auto">
+                  {position}
+                </div>
+              )}
+              {/* Listen at the card's top right, the time left beside it — never a row of
+                  their own (2026-11-25; every size since 2026-12-16). */}
               {(mobileListen || headerTimer) && (
                 <div
                   className={cn(
-                    'ml-auto flex shrink-0 items-center gap-2 lg:hidden',
+                    'ml-auto flex shrink-0 items-center gap-2',
+                    position && 'lg:ml-0',
                     // Phones with the time beside it: Listen keeps its icon only (its name
                     // stays), so the category, the time and Listen keep one row (2026-11-25).
                     headerTimer && secondsLeft !== null && 'max-sm:-ml-1.5 max-sm:gap-1 max-sm:[&_button]:px-2.5 max-sm:[&_button>span]:sr-only',
@@ -198,11 +217,6 @@ function QuestionView({
                 </div>
               )}
               {confirmed && <div ref={setListenSlot} className="ml-auto shrink-0 lg:hidden" />}
-              {position && (
-                <div className="ml-auto flex min-w-0 flex-col gap-1 max-lg:ml-0 max-lg:basis-full max-lg:flex-row max-lg:flex-wrap max-lg:items-center max-lg:gap-x-3 max-lg:gap-y-0.5">
-                  {position}
-                </div>
-              )}
             </>
           )
         }
@@ -211,7 +225,7 @@ function QuestionView({
             its top right — the question flows around it, so it never takes a row. */}
         <div className="max-lg:flow-root">
         {(mobileListen || headerTimer) && !category && (
-          <div className="float-right -mt-1 -mr-1 mb-1 ml-2 flex items-center gap-2 lg:hidden">
+          <div className="float-right -mt-1 -mr-1 mb-1 ml-2 flex items-center gap-2">
             {headerTimer}
             {mobileListen}
           </div>
@@ -235,17 +249,22 @@ function QuestionView({
         >
           {/* Focus lands here: screen readers also hear whose turn it is. */}
           {turnLabel && <span className="sr-only">{turnLabel}. </span>}
+          {positionText && <span className="sr-only">{positionText}. </span>}
           {question.prompt}
         </h1>
         </div>
       </ContentCard>
+      </div>
 
       {/* The time left is announced from here; it is seen on the instruction's row, beside
           Listen (2026-11-23), so it never pushes the answers down. */}
       <TimeAnnouncer seconds={confirmed ? null : secondsLeft} />
 
-      {/* The answers and the learning state: one paper tray over the world. */}
-      <div className="@container rounded-3xl bg-background p-(--space-flow) shadow-ink-sm max-sm:p-2">
+      {/* No tray behind the answers nor the learning state (2026-12-15/16): each answer, the
+          verdict, Remember, the reward and Next are cards of their own on the world, and the
+          few words around them (instruction, wait, time) sit on small surfaces. The container
+          is still what the learning state's two columns measure. */}
+      <div className="@container">
         {confirmed ? (
           <LearningPanel
             question={question}
@@ -256,6 +275,7 @@ function QuestionView({
             progress={progress}
             isLastQuestion={confirmed.isLastQuestion}
             nextLabel={confirmed.nextLabel}
+            nextFinal={confirmed.nextFinal}
             verdict={confirmed.verdict}
             verdictName={confirmed.verdictName}
             answerLabel={confirmed.answerLabel}
@@ -273,7 +293,6 @@ function QuestionView({
             questionNumber={questionNumber}
             waitingFor={waitingFor}
             selectedId={selectedOptionId}
-            timer={<TimeLeft seconds={secondsLeft} />}
           />
         ) : (
           <AnswerChoices
@@ -284,7 +303,6 @@ function QuestionView({
             initialSelectedId={selectedOptionId}
             onSelect={onSelect}
             onConfirm={onAnswer}
-            timer={<TimeLeft seconds={secondsLeft} />}
           />
         )}
       </div>
@@ -309,58 +327,30 @@ function TimeAnnouncer({ seconds }: { seconds: number | null }) {
   )
 }
 
-// The time left as seen, on the instruction's row (nothing without a time limit).
-function TimeLeft({ seconds }: { seconds: number | null }) {
-  if (seconds === null) return null
-  return (
-    // Phones and tablets (2026-11-25): beside Confirm, as short as it can be ("25 s"), so the
-    // two always fit the answers' tray; the words stay for screen readers (and are announced
-    // by TimeAnnouncer at 30, 10 and 5 seconds).
-    // Below 1024px it is on the question's header (HeaderTimer, 2026-11-25).
-    <p className="flex shrink-0 items-center gap-2 rounded-lg border-2 border-input bg-card px-3 py-1 text-lg font-semibold tabular-nums max-lg:hidden">
-      <Timer aria-hidden="true" className="size-5 shrink-0" />
-      {timeLeftText(seconds)}
-    </p>
-  )
-}
-
 type WatchedChoicesProps = {
   question: Question
   questionNumber: number
   waitingFor: string
   selectedId: string | null
-  // The time left, beside Listen.
-  timer?: ReactNode
 }
 
 // Another player answers (several devices): the options as they see them, never
 // selectable here. The one they have chosen (not confirmed yet) is marked, and follows
 // each change; it is only an answer once they confirm it.
-function WatchedChoices({ question, questionNumber, waitingFor, selectedId, timer }: WatchedChoicesProps) {
+function WatchedChoices({ question, questionNumber, waitingFor, selectedId }: WatchedChoicesProps) {
   const waiting = waitingToAnswerText(waitingFor)
   const chunks = watchedSpeech(question, questionNumber, waitingFor)
   const spacing = threeAnswerSpacing(question.options.length)
   useAutoRead('question', chunks)
   return (
-    // Phones and tablets (2026-11-25): the wait on one line close to the answers, which keep
-    // their phone size (as AnswerChoices).
-    <div className="flex flex-col gap-5 max-lg:gap-3">
-      <div className="flex flex-wrap items-center gap-3 max-lg:flex-nowrap max-lg:gap-2">
-        {/* One line: a long name gives way ("…"), never the screen's height. */}
-        <p className="min-w-[9em] flex-1 text-lg font-semibold text-muted-foreground max-lg:min-w-0 max-sm:text-base">
-          <NameText text={waiting} name={waitingFor} />
-        </p>
-        <div className="flex items-center gap-3">
-          {timer}
-          {/* Phones and tablets: on the question's header (2026-11-25). */}
-          <span className="max-lg:hidden">
-            <ListenButton source="question" chunks={chunks} what="the question" />
-          </span>
-        </div>
-      </div>
+    // The wait (2026-12-16): the screen's one waiting message, between the question and the
+    // answers — where the active player's device shows nothing — never a row above the
+    // question. Listen and the time left are on the question's card.
+    <div className="flex flex-col gap-(--space-choices) max-lg:gap-3">
+      <WaitingPill text={waiting} name={waitingFor} className="self-start" />
       {/* Each row as tall as its own taller answer; two or three answers one under the
           other: the same layout as AnswerChoices (answerLayout, 2026-11-26). */}
-      <ul className={cn(answerGridClass(question.options.length), spacing.grid)}>
+      <ul data-dim="" className={cn(answerGridClass(question.options.length), spacing.grid)}>
         {question.options.map((option, index) => {
           const chosen = option.id === selectedId
           return (
@@ -373,7 +363,8 @@ function WatchedChoices({ question, questionNumber, waitingFor, selectedId, time
                 // Phones: as the answers on the active player's device (AnswerOption).
                 'max-sm:min-h-12 max-sm:gap-3 max-sm:px-3 max-sm:py-1.5 max-sm:h-tall:min-h-12 max-sm:h-tall:py-1.5',
                 spacing.tile,
-                chosen ? 'border-primary bg-primary/10 ring-2 ring-primary' : 'border-ink',
+                // Solid (2026-12-16): never the world through the text.
+                chosen ? 'border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] ring-2 ring-primary' : 'border-ink',
               )}
             >
               <span

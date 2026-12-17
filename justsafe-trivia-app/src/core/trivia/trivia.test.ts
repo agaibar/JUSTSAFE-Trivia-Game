@@ -224,6 +224,18 @@ describe('trivia session', () => {
     expect(triviaKit(s, 'p1').every((p) => p.parts === 0)).toBe(true)
   })
 
+  it('running out of time with an option selected confirms it, exactly as Confirm (2026-12-15)', () => {
+    let s = act(createTriviaSession(makeConfig({ timePerQuestion: 30 }), bank), { type: 'ROLL' }, face(1))
+    s = act(s, { type: 'CONTINUE' })
+    for (const optionId of [CORRECT, WRONG]) {
+      const timedOut = act(s, { type: 'TIMEOUT', selectedOptionId: optionId })
+      expect(timedOut).toEqual(act(s, { type: 'ANSWER', optionId }))
+      expect(timedOut.answers.at(-1)?.timedOut).toBeUndefined()
+      expect(act(timedOut, { type: 'ANSWER', optionId })).toBe(timedOut)
+    }
+    expect(act(s, { type: 'TIMEOUT', selectedOptionId: null }).answers.at(-1)?.timedOut).toBe(true)
+  })
+
   it('only an open question can run out of time', () => {
     const start = createTriviaSession(makeConfig(), bank)
     expect(act(start, { type: 'TIMEOUT' })).toBe(start)
@@ -388,6 +400,22 @@ describe('One device: turns and independent Kits', () => {
   const next = (s: TriviaSession) => triviaTransition(s, { type: 'CONTINUE' }, bank, seededRandom(1))
   const who = (s: TriviaSession) => getCurrentPlayer(s).id
   const parts = (s: TriviaSession, playerId: string) => triviaKit(s, playerId).map((p) => p.parts)
+
+  it('never asks a question twice in the game, to any player, until the category runs out', () => {
+    const players = playersOf(4)
+    let s = createTriviaSession(makeConfig({ players }), bank)
+    const asked: string[] = []
+    // Every turn a wrong answer on the same category: the turn goes round all four.
+    for (let turn = 0; turn < 6; turn++) {
+      s = play(s, 0, WRONG)
+      asked.push(s.answers.at(-1)!.questionId)
+      s = next(s)
+    }
+    const firstRound = asked.slice(0, 3)
+    expect(new Set(firstRound).size).toBe(3) // the 3 basic climate-science questions, once each
+    expect(new Set(asked.map((_, i) => s.answers[i].playerId)).size).toBe(4)
+    expect(new Set(asked.slice(3)).size).toBe(3) // then they come back, each once more
+  })
 
   it('2 players: a correct answer keeps the turn (the same player rolls again)', () => {
     let s = createTriviaSession(makeConfig({ players: playersOf(2) }), bank)

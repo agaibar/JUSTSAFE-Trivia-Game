@@ -65,6 +65,12 @@ export function getCurrentTriviaQuestion(session: TriviaSession, questions: Ques
   return id === undefined ? undefined : questions.find((q) => q.id === id)
 }
 
+// Every question asked so far in the game, to any player: none comes twice in a game
+// until its category runs out (server: trivia_game.asked_in_game).
+export function askedInGame(session: TriviaSession): string[] {
+  return session.answers.map((a) => a.questionId)
+}
+
 // The category is known: draw its question for the current player.
 function toQuestion(
   session: TriviaSession,
@@ -72,9 +78,7 @@ function toQuestion(
   questions: Question[],
   random: Random,
 ): TriviaSession {
-  const playerId = getCurrentPlayer(session).id
-  const asked = session.answers.filter((a) => a.playerId === playerId).map((a) => a.questionId)
-  const questionId = drawTriviaQuestion(questions, session.config, categoryId, asked, random)
+  const questionId = drawTriviaQuestion(questions, session.config, categoryId, askedInGame(session), random)
   if (questionId === undefined || !session.turn) return session
   return { ...session, phase: 'question', turn: { ...session.turn, categoryId, questionId } }
 }
@@ -124,8 +128,14 @@ export function triviaTransition(
       }
     }
     case 'TIMEOUT': {
-      // Only an open question runs out of time: it counts as a wrong answer, then its
-      // learning state (the correct answer is shown), like any wrong answer.
+      // An option selected but not confirmed is the answer, exactly as if confirmed.
+      if (action.selectedOptionId) {
+        const answer = { type: 'ANSWER', optionId: action.selectedOptionId } as const
+        const answered = triviaTransition(session, answer, questions, random)
+        if (answered !== session) return answered
+      }
+      // Otherwise only an open question runs out of time: it counts as a wrong answer, then
+      // its learning state (the correct answer is shown), like any wrong answer.
       if (session.phase !== 'question' || !session.turn?.questionId || !session.turn.categoryId) return session
       return {
         ...session,

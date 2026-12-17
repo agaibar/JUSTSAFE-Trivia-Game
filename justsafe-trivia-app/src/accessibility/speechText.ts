@@ -130,3 +130,11 @@ export function learningSpeech(
   const [said, ...learning] = feedbackSpeech(question, answer, verdict, connectionHeading)
   return [said, ...reward, ...learning]
 }
+
+// What the speech engine is given in place of a few written forms it reads badly
+// (2026-12-15): "CO2" / "CO₂" is said letter by letter, "C O 2" (engines say "cotwo").
+// Only the spoken text changes, never what is shown. Deliberately narrow: a general
+// pronunciation layer for chemistry or acronyms is out of scope.
+export function speakable(text: string): string {
+  return text.replace(/\bCO(?:2|₂)(?![\w₂])/g, 'C O 2')
+}

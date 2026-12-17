@@ -35,6 +35,7 @@ import type { QuizConfig } from '@/types/quiz'
 import type { RoomMembership } from '@/types/room'
 import { APP_TEXT, COMMON_TEXT } from '@/app/appText'
 import UpdateNotice from '@/pwa/UpdateNotice'
+import { ROLL_AUTO_CONTINUE_SECONDS } from '@/core/feedbackTiming'
 
 // Home → Single Player → set-up → Quiz → Result, or Home → Multiplayer → One device →
 // set-up (2–4 players) → the same Quiz with turns → Result per player. Multiplayer →
@@ -205,8 +206,15 @@ function App() {
           onAnswer={(optionId) => {
             if (!triviaTimer.expired) trivia.dispatch({ type: 'ANSWER', optionId })
           }}
+          // The time running out confirms the option selected (2026-12-15, replacing D9).
+          onSelect={(optionId) => {
+            if (trivia.state.status === 'playing') trivia.select(trivia.state.session, optionId)
+          }}
           secondsLeft={triviaTimer.secondsLeft}
           autoContinue={triviaAutoContinue}
+          rollAutoContinue={
+            settings.rollAutoContinue ? { seconds: ROLL_AUTO_CONTINUE_SECONDS, paused: dialogs.timerPaused } : undefined
+          }
           onPlayAgain={() => {
             if (trivia.state.status !== 'playing') return
             beginGame()
@@ -285,6 +293,9 @@ function App() {
           }}
           onAnswer={(optionId) => {
             if (!quizTimer.expired) quiz.dispatch({ type: 'ANSWER', optionId })
+          }}
+          onSelect={(optionId) => {
+            if (state.status === 'playing') quiz.select(state.session, optionId)
           }}
           secondsLeft={quizTimer.secondsLeft}
           autoContinue={quizAutoContinue}

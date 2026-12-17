@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
-import { Check, ChevronDown, CircleCheck, CircleCheckBig, Lightbulb } from 'lucide-react'
+import { ChevronDown, CircleCheck, CircleCheckBig, Lightbulb } from 'lucide-react'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import {
   answerVerdict,
@@ -109,12 +109,8 @@ function TriviaPieceReview({
             data-state={piece.state}
             className="trivia-kit-icon relative grid size-11 shrink-0 place-items-center rounded-full max-sm:size-9"
           >
+            {/* 2026-12-17: no tick over the icon — "✓ Complete" beside it says it once. */}
             <Icon className="relative size-6 max-sm:size-5" strokeWidth={2.25} />
-            {piece.state === 'complete' && (
-              <span className="absolute -right-1 -bottom-1 grid size-4.5 place-items-center rounded-full border border-reward-border bg-reward text-foreground">
-                <Check className="size-3" strokeWidth={4} />
-              </span>
-            )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-semibold [overflow-wrap:anywhere] max-sm:leading-snug">{category.name}</span>

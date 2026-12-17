@@ -83,6 +83,22 @@ class LoginLogoutTests(ApiTestCase):
         self.assertEqual(client.get('/api/auth/session/').json(), {'authenticated': False, 'account': None})
         self.assertEqual(client.get('/api/profile/').status_code, 403)
 
+    def test_signs_in_again_after_signing_out(self):
+        client = BrowserClient()
+        client.login()
+        self.assertEqual(client.post('/api/auth/logout/').status_code, 204)
+        self.assertFalse(client.get('/api/auth/session/').json()['authenticated'])
+        self.assertEqual(client.login().status_code, 200)
+        self.assertTrue(client.get('/api/auth/session/').json()['authenticated'])
+
+    def test_the_session_answer_is_never_cached(self):
+        # 2026-12-15: a browser or a proxy must never give back an old "signed in".
+        client = BrowserClient()
+        for response in (client.get('/api/auth/session/'), (client.login(), client.get('/api/auth/session/'))[1]):
+            cache = response['Cache-Control']
+            for directive in ('no-cache', 'no-store', 'must-revalidate', 'private'):
+                self.assertIn(directive, cache)
+
     def test_login_attempts_are_limited(self):
         client = BrowserClient()
         statuses = [client.login(password='wrong-passphrase').status_code for _ in range(11)]

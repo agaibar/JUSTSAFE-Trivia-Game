@@ -63,6 +63,7 @@ export type TriviaAction =
   | { type: 'ANSWER'; optionId: string }
   // After the die result, and after the learning state.
   | { type: 'CONTINUE' }
-  // The time per question ran out (sent by the clock, never by a player): a wrong answer
-  // with no option, as on the server (backend/play/rules/trivia_game.py `timeout`).
-  | { type: 'TIMEOUT' }
+  // The time per question ran out (sent by the clock, never by a player): the option
+  // selected but not confirmed, if any, is the answer (2026-12-15, replacing D9); with none,
+  // a wrong answer with no option, as on the server (backend/play/rules/trivia_game.py `timeout`).
+  | { type: 'TIMEOUT'; selectedOptionId?: string | null }

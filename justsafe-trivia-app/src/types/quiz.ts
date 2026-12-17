@@ -79,5 +79,6 @@ export type QuizAction =
   // Commits the current player's answer: sent on "Confirm answer", never on selection.
   | { type: 'ANSWER'; optionId: string }
   | { type: 'CONTINUE' }
-  // The time per question ran out (sent by the device's clock, never by a player).
-  | { type: 'TIMEOUT' }
+  // The time per question ran out (sent by the device's clock, never by a player). The
+  // option selected but not confirmed, if any, is the answer (2026-12-15, replacing D9).
+  | { type: 'TIMEOUT'; selectedOptionId?: string | null }

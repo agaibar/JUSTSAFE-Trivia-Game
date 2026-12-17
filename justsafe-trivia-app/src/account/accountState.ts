@@ -109,6 +109,18 @@ export async function signOutDevice(endSession: () => Promise<void>, signedOut: 
   signedOut()
 }
 
+// Signing in from the form (2026-12-15): once the backend accepts it, the account is this
+// device's (`signedIn`) and the form closes in the same update (`closeForm`). Signing in from
+// the Welcome screen (as after signing out) also ends the Welcome, which moves the account
+// dialog elsewhere in the page: a dialog mounted there anew, still on Sign in, would not know
+// the form was its own and would say "An account is already signed in". A refusal rejects
+// and changes nothing (the form says why).
+export async function signInDevice<A>(startSession: () => Promise<A>, signedIn: (account: A) => A, closeForm: () => void) {
+  const account = signedIn(await startSession())
+  closeForm()
+  return account
+}
+
 // The name an account brings to a game (One Device: Player 1), if any.
 export function holderName(state: AccountState): string | undefined {
   return state.status === 'authenticated' ? state.account.profile.displayName.trim() || undefined : undefined

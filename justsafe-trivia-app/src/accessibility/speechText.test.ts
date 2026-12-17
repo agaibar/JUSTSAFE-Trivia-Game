@@ -6,6 +6,7 @@ import {
   questionSpeech,
   rememberSpeech,
   resultSpeech,
+  speakable,
 } from '@/accessibility/speechText'
 import { CORRECT, makeElement, makeQuestion, WRONG } from '@/core/testFixtures'
 import type { Category } from '@/types/question'
@@ -129,5 +130,18 @@ describe('spoken text', () => {
       'Collected: Heat Plan.',
     ])
     expect(resultSpeech({ ...input, collectedElements: [] }).at(-1)).toBe('Play again.')
+  })
+})
+
+describe('speakable (what the speech engine is given)', () => {
+  it('says CO2 letter by letter, written either way', () => {
+    expect(speakable('Deforestation increases CO2 levels.')).toBe('Deforestation increases C O 2 levels.')
+    expect(speakable('CO₂ and CO2, (CO2)')).toBe('C O 2 and C O 2, (C O 2)')
+  })
+
+  it('leaves everything else as written', () => {
+    for (const text of ['COVID-19 and COP28', 'CO2e emissions', 'a CO2x code', 'co2 in lower case', 'Nothing here.', 'ECO2 brand']) {
+      expect(speakable(text)).toBe(text)
+    }
   })
 })

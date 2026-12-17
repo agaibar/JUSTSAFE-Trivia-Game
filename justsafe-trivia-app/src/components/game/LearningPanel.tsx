@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { Backpack, BookOpen, ChevronRight, ShieldCheck } from 'lucide-react'
+import { Backpack, BookOpen, ChevronRight, ShieldCheck, Sparkles } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { learningSpeech } from '@/accessibility/speechText'
 import { useAutoRead } from '@/accessibility/useAutoRead'
@@ -9,6 +9,7 @@ import { useSoundCue } from '@/audio/useSoundCue'
 import ListenButton from '@/components/accessibility/ListenButton'
 import { waitingToContinueText } from '@/components/trivia/triviaText'
 import NameText from '@/components/game/NameText'
+import WaitingPill from '@/components/game/WaitingPill'
 import AnswerOption, { type AnswerResult } from '@/components/game/AnswerOption'
 import AutoContinueNote from '@/components/game/AutoContinueNote'
 import type { AutoContinue } from '@/components/game/autoContinueText'
@@ -38,6 +39,9 @@ type LearningPanelProps = {
   isLastQuestion: boolean
   // Overrides "Next question", e.g. "Next: Luis's turn" (not on the last question).
   nextLabel?: string
+  // Next leads to the final question (Trivia, the four pieces): a discreet gold detail on the
+  // button says it is the important next step (2026-12-16).
+  nextFinal?: boolean
   // Overrides "Correct!" / "Not quite.", e.g. "You ran out of time." (several devices).
   verdict?: string
   // Overrides "Your answer", e.g. "Ana's answer" (several devices).
@@ -67,6 +71,16 @@ type RecapItem = { index: number; result: AnswerResult }
 // The question screen after "Confirm answer" (D-FLOW-01): what happened, the correct
 // answer, what to remember and why, how it builds resilience (in practice, in the
 // Quiz), and the Kit reward.
+// From 1024px (a desktop window): Next and the wait close the Remember card.
+const WIDE = '(min-width: 64rem)'
+function subscribeWide(onChange: () => void) {
+  const query = window.matchMedia(WIDE)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+const useWide = () =>
+  useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false)
+
 function LearningPanel({
   question,
   category,
@@ -76,6 +90,7 @@ function LearningPanel({
   progress,
   isLastQuestion,
   nextLabel = LEARNING_TEXT.nextQuestion,
+  nextFinal = false,
   verdict: verdictText,
   answerLabel = LEARNING_TEXT.yourAnswer,
   verdictName,
@@ -87,6 +102,7 @@ function LearningPanel({
   onNext,
 }: LearningPanelProps) {
   const nextRef = useRef<HTMLButtonElement>(null)
+  const wide = useWide()
   const sectionRef = useRef<HTMLElement>(null)
   const verdictRef = useRef<HTMLHeadingElement>(null)
   const recapRef = useRef<HTMLUListElement>(null)
@@ -137,6 +153,61 @@ function LearningPanel({
         { index: correctIndex, result: { tone: 'correct', label: LEARNING_TEXT.correctAnswer } },
       ]
 
+  // What comes next: Next (or See results), or the wait for the player who goes on — with
+  // the automatic continue's note when there is one.
+  const turnArea = (
+    <div className="flex flex-col gap-2 sm:flex-row-reverse sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-3">
+      {waitingFor ? (
+        // One line: a long name gives way ("…"), never the card's height (2026-11-25).
+        // The game's one waiting message (WaitingPill, 2026-12-16).
+        <WaitingPill text={waitingToContinueText(waitingFor)} name={waitingFor} className="self-start sm:self-auto" />
+      ) : (
+        <Button
+          ref={nextRef}
+          size="touch"
+          className={cn(
+            'w-full max-w-full shrink-0 max-sm:h-12 sm:w-auto lg:max-w-[17rem]',
+            // To the final question: a gold ring and a small gold mark, never loud.
+            nextFinal && !isLastQuestion && 'ring-3 ring-reward-border ring-offset-2 ring-offset-background',
+          )}
+          onClick={onNext}
+        >
+          {nextFinal && !isLastQuestion && <Sparkles aria-hidden="true" className="size-5 text-reward" />}
+          {/* A long name gives way ("Next: Adriansss…'s turn" → "…"); read whole. */}
+          <span title={isLastQuestion ? undefined : nextLabel} className="min-w-0 truncate">
+            {isLastQuestion ? LEARNING_TEXT.seeResults : nextLabel}
+          </span>
+        </Button>
+      )}
+      {autoContinue && (
+        <div className="min-w-0 max-w-full">
+          <AutoContinueNote autoContinue={autoContinue} onStayed={() => nextRef.current?.focus()} />
+        </div>
+      )}
+    </div>
+  )
+
+  const readMore = (
+    <>
+      {/* Opens the full explanation (a dialog): a 44px target at the card's left, under
+            the key message. A JUSTSAFE ochre (gold) pill with an arrow (2026-11-23), so it
+            reads as "there is more to open", lighter than the game's main buttons. */}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setExplanationOpen(true)}
+          // Phones and tablets (mobile review, 2026-11-24): at the card's top right, on
+          // Remember's row (still after the key message for screen readers and the keyboard),
+          // so the card is only as tall as its message.
+          className="group -my-1 inline-flex min-h-11 items-center gap-1.5 self-start max-lg:absolute max-lg:top-[clamp(0.25rem,0.8svh,0.625rem)] max-lg:right-[clamp(0.5rem,1.5svh,1rem)] max-lg:my-0 rounded-full border-2 border-ochre bg-ochre-surface px-3.5 font-bold text-ink shadow-[0_2px_0_var(--ochre)] transition-colors hover:border-reward-border hover:bg-[color-mix(in_oklab,var(--ochre)_25%,var(--card))] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <BookOpen aria-hidden="true" className="size-5 text-ochre-foreground" />
+          {LEARNING_TEXT.readMore}
+          <ChevronRight aria-hidden="true" className="size-5 text-ochre-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+        </button>
+    </>
+  )
+
   return (
     // One column where it is narrow; from 48rem of its own width (a container query: the
     // answer tray), two — the result (verdict, answers, Kit reward) on the left, what to
@@ -154,7 +225,7 @@ function LearningPanel({
       aria-labelledby="verdict"
       className="flex scroll-mt-4 flex-col gap-(--space-flow) @3xl:grid @3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @3xl:grid-rows-[auto_auto_1fr_auto] @3xl:items-start @3xl:gap-x-6"
     >
-      <div className="@3xl:col-start-1 @3xl:row-start-1">
+      <div data-dim="" className="@3xl:col-start-1 @3xl:row-start-1">
         <FeedbackCallout variant={answer.isCorrect ? 'correct' : 'learning'} compact>
           {/* The verdict and the progress, on one row when they fit; nothing else (2026-11-23:
               Listen moved to what to learn, so this card is as low as its words). */}
@@ -184,6 +255,7 @@ function LearningPanel({
       </div>
 
       <ul
+        data-dim=""
         ref={recapRef}
         // A little room above (pt-1.5) for the first answer's tag on its top edge.
         className={cn('flex flex-col gap-3 pt-1.5 max-sm:gap-2.5 @3xl:col-start-1 @3xl:row-start-2', !reward && '@3xl:row-span-3')}
@@ -221,25 +293,22 @@ function LearningPanel({
         >
           {/* In two columns, one step smaller (2026-11-20): still the largest text of the
               learning state, and the explanation beside it stays whole in the window. */}
-          <p className="text-xl leading-snug font-bold max-sm:text-lg sm:text-2xl @3xl:text-xl">
+          {/* 2026-12-16: one step lighter, so Read more reads as the action. */}
+          <p data-dim="" className="text-xl leading-snug font-semibold max-sm:text-lg sm:text-2xl @3xl:text-xl">
             {question.feedback.takeaway}
           </p>
-          {/* Opens the full explanation (a dialog): a 44px target at the card's left, under
-              the key message. A JUSTSAFE ochre (gold) pill with an arrow (2026-11-23), so it
-              reads as "there is more to open", lighter than the game's main buttons. */}
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setExplanationOpen(true)}
-            // Phones and tablets (mobile review, 2026-11-24): at the card's top right, on
-            // Remember's row (still after the key message for screen readers and the keyboard),
-            // so the card is only as tall as its message.
-            className="group -my-1 inline-flex min-h-11 items-center gap-1.5 self-start max-lg:absolute max-lg:top-[clamp(0.25rem,0.8svh,0.625rem)] max-lg:right-[clamp(0.5rem,1.5svh,1rem)] max-lg:my-0 rounded-full border-2 border-ochre bg-ochre-surface px-3.5 font-semibold text-ink transition-colors hover:border-reward-border hover:bg-ochre/25 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <BookOpen aria-hidden="true" className="size-5 text-ochre-foreground" />
-            {LEARNING_TEXT.readMore}
-            <ChevronRight aria-hidden="true" className="size-5 text-ochre-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-          </button>
+          {/* From 1024px (2026-12-17): the card ends with its footer — Read more at the left,
+              what comes next (Next, or the wait) at the right, over a thin divider — so the turn
+              is part of the card, never a control floating apart. Below, as before. */}
+          {wide ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-3">
+              {/* Centred on the row (the button's own alignment is for the card's column). */}
+              <div className="flex">{readMore}</div>
+              <div className="ml-auto max-w-[65%] min-w-0">{turnArea}</div>
+            </div>
+          ) : (
+            readMore
+          )}
         </ContentCard>
       </div>
 
@@ -256,7 +325,7 @@ function LearningPanel({
       {/* The Kit reward for a correct answer (beside what to learn in two columns: it is
           the result's reward). */}
       {reward && (
-        <div className="@3xl:col-start-1 @3xl:row-span-2 @3xl:row-start-3">
+        <div data-dim="" className="@3xl:col-start-1 @3xl:row-span-2 @3xl:row-start-3">
           <KitReward {...reward} />
         </div>
       )}
@@ -266,25 +335,9 @@ function LearningPanel({
           of the explanation. When
           the game goes on by itself (switched off for the MVP), the note sits to its left.
           Staying removes the note: the focus goes to Next. */}
-      <StickyAction className="@3xl:col-start-2 @3xl:row-start-4">
-      <div className="flex flex-col gap-2 sm:flex-row-reverse sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-3">
-        {waitingFor ? (
-          // One line: a long name gives way ("…"), never the card's height (2026-11-25).
-          <p className="min-w-0 text-lg font-semibold text-muted-foreground max-sm:text-base">
-            <NameText text={waitingToContinueText(waitingFor)} name={waitingFor} />
-          </p>
-        ) : (
-          <Button ref={nextRef} size="touch" className="w-full shrink-0 max-sm:h-12 sm:w-auto" onClick={onNext}>
-            {isLastQuestion ? LEARNING_TEXT.seeResults : nextLabel}
-          </Button>
-        )}
-        {autoContinue && (
-          <div className="min-w-0 max-w-full">
-            <AutoContinueNote autoContinue={autoContinue} onStayed={() => nextRef.current?.focus()} />
-          </div>
-        )}
-      </div>
-      </StickyAction>
+      {/* Phones and tablets: Next (or the wait) at the end, kept at hand (StickyAction).
+          From 1024px it closes the Remember card instead (2026-12-17). */}
+      {!wide && <StickyAction className="@3xl:col-start-2 @3xl:row-start-4">{turnArea}</StickyAction>}
     </section>
   )
 }

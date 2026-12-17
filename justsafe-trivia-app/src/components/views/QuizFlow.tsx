@@ -44,6 +44,8 @@ type QuizFlowProps = {
   onStart: Parameters<typeof QuizSetupView>[0]['onStart']
   onStartTrivia: NonNullable<Parameters<typeof QuizSetupView>[0]['onStartTrivia']>
   onAnswer: (optionId: string) => void
+  // Each choice before Confirm: the time running out confirms the last one.
+  onSelect?: (optionId: string) => void
   // The time per question: the whole seconds left (null: no limit).
   secondsLeft: number | null
   // When the learning state goes on by itself (absent: it waits for Next).
@@ -75,6 +77,7 @@ export default function QuizFlow({
   onStart,
   onStartTrivia,
   onAnswer,
+  onSelect,
   secondsLeft,
   autoContinue,
   onContinue,
@@ -170,6 +173,7 @@ export default function QuizFlow({
       secondsLeft={secondsLeft}
       autoContinue={autoContinue}
       onAnswer={onAnswer}
+      onSelect={onSelect}
       onContinue={onContinue}
     />
   )

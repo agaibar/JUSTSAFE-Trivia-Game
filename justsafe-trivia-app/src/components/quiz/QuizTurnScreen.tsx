@@ -33,6 +33,8 @@ type QuizTurnScreenProps = {
   secondsLeft: number | null
   autoContinue?: AutoContinue
   onAnswer: (optionId: string) => void
+  // One device: each choice before Confirm (the time running out confirms the last one).
+  onSelect?: (optionId: string) => void
   onContinue: () => void
   remote?: QuizRemote
 }
@@ -47,6 +49,7 @@ export function QuizTurnScreen({
   secondsLeft,
   autoContinue,
   onAnswer,
+  onSelect,
   onContinue,
   remote,
 }: QuizTurnScreenProps) {
@@ -112,7 +115,7 @@ export function QuizTurnScreen({
       // turn) watches the question; the learning state has no Next there.
       waitingFor={remote && !remote.canAct ? turn.player.name : undefined}
       selectedOptionId={remote?.selectedOptionId ?? null}
-      onSelect={remote?.onSelect}
+      onSelect={remote?.onSelect ?? onSelect}
       secondsLeft={secondsLeft}
       onAnswer={onAnswer}
       onNext={onContinue}

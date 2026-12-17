@@ -13,8 +13,10 @@ import {
 
 // The Kit's last piece (2026-11-25): it appears and flies quicker, with no pause (ms);
 // 2026-11-26: a little slower than that again, so the Kit is seen coming together.
-const KIT_APPEAR = 380
-const KIT_FLY = 640
+// 2026-12-17: the finale, a moment longer than a part — seen whole, still brisk.
+const KIT_APPEAR = 520
+const KIT_HOLD = 200
+const KIT_FLY = 900
 import type { Category } from '@/types/question'
 
 // A reward on its way to the Kit: whose Kit (the player who answered), which piece, and
@@ -86,7 +88,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
       animations.push(appear)
       await appear.finished
       // 2. A moment to see it.
-      if (!last) await new Promise((resolve) => setTimeout(resolve, MOTION.rewardHold))
+      await new Promise((resolve) => setTimeout(resolve, last ? KIT_HOLD : MOTION.rewardHold))
       if (cancelled) return
       const player = `[data-player-id="${CSS.escape(event.playerId)}"]`
       const owner = `${player}[data-category-id="${CSS.escape(event.category.id)}"]`
@@ -182,7 +184,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
       <div
         ref={ref}
         aria-hidden="true"
-        className="pointer-events-none fixed top-[60%] left-1/2 z-40 flex flex-col items-center gap-2 px-6 py-5 text-foreground opacity-0"
+        className="trivia-reward-flight pointer-events-none fixed top-[60%] left-1/2 z-40 flex flex-col items-center gap-2 px-6 py-5 text-foreground opacity-0"
       >
         <div ref={frameRef} className="absolute inset-0 rounded-3xl border-4 border-reward-border bg-reward shadow-2xl" />
         <div ref={shapeRef} className="trivia-reward-shape relative size-24 lg:size-28">
@@ -192,11 +194,11 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
           </svg>
         </div>
         <span data-caption className="relative flex flex-col items-center gap-1">
-          <span className="flex items-center gap-2 text-lg font-bold whitespace-nowrap lg:text-xl">
+          <span className="flex max-w-[min(20rem,80vw)] flex-wrap items-center justify-center gap-x-2 text-center text-lg font-bold [overflow-wrap:anywhere] lg:text-xl">
             <Backpack className="size-6 shrink-0 lg:size-7" />
             {REWARD_FLIGHT_KIT_NAME}
           </span>
-          <span className="text-base font-semibold">{REWARD_FLIGHT_KIT}</span>
+          <span className="max-w-[min(20rem,80vw)] text-center text-base font-semibold">{REWARD_FLIGHT_KIT}</span>
         </span>
       </div>
     )
@@ -205,7 +207,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed top-[60%] left-1/2 z-40 flex flex-col items-center gap-2 px-6 py-5 text-foreground opacity-0"
+      className="trivia-reward-flight pointer-events-none fixed top-[60%] left-1/2 z-40 flex flex-col items-center gap-2 px-6 py-5 text-foreground opacity-0"
     >
       {/* The card behind the part (fades as the part flies into the Kit map). */}
       <div ref={frameRef} className="absolute inset-0 rounded-3xl border-4 border-reward-border bg-reward shadow-2xl" />
@@ -214,7 +216,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
         <TriviaKitPartShape categoryId={event.category.id} index={event.index} part={event.part} className="w-full" />
       </div>
       <span data-caption className="relative flex flex-col items-center gap-1">
-        <span className="flex items-center gap-2 text-lg font-bold whitespace-nowrap lg:text-xl">
+        <span className="flex max-w-[min(20rem,80vw)] flex-wrap items-center justify-center gap-x-2 text-center text-lg font-bold [overflow-wrap:anywhere] lg:text-xl">
           <Icon className="size-6 shrink-0 lg:size-7" />
           {event.category.name}
           {complete && (
@@ -223,7 +225,7 @@ function TriviaRewardFlight({ event, onLanded }: TriviaRewardFlightProps) {
             </span>
           )}
         </span>
-        <span className="text-base font-semibold">{complete ? REWARD_FLIGHT_COMPLETE : REWARD_FLIGHT_PART}</span>
+        <span className="max-w-[min(20rem,80vw)] text-center text-base font-semibold">{complete ? REWARD_FLIGHT_COMPLETE : REWARD_FLIGHT_PART}</span>
       </span>
     </div>
   )

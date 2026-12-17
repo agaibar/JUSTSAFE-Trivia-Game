@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNow } from '@/hooks/useNow'
+import { usePageVisible } from '@/hooks/usePageVisible'
+import { useAccessibility } from '@/accessibility/accessibilityContext'
+import { ROLL_AUTO_CONTINUE_SECONDS } from '@/core/feedbackTiming'
 import { Info } from 'lucide-react'
 import LeaveRoomDialog from '@/components/multiplayer/LeaveRoomDialog'
 import RoomGameMenu from '@/components/multiplayer/RoomGameMenu'
@@ -63,6 +66,8 @@ function RoomTrivia({
 }: RoomGameProps) {
   // This device pressed "See results" after the winning answer (each device on its own).
   const [resultsSeen, setResultsSeen] = useState(false)
+  const { settings } = useAccessibility()
+  const pageVisible = usePageVisible()
   const [confirming, setConfirming] = useState(false)
   const [categories, setCategories] = useState<Category[] | null>(null)
   useEffect(() => {
@@ -129,6 +134,13 @@ function RoomTrivia({
         }}
         secondsLeft={seconds}
         autoContinue={autoContinue}
+        // This device's own step (as its Continue), so its own setting and pauses: the room's
+        // Menu or a hidden page.
+        rollAutoContinue={
+          settings.rollAutoContinue
+            ? { seconds: ROLL_AUTO_CONTINUE_SECONDS, paused: menu.open || !pageVisible }
+            : undefined
+        }
         onRoll={commands.roll}
         onContinue={() => (view.over ? setResultsSeen(true) : commands.continueTurn())}
         onChoose={commands.choose}

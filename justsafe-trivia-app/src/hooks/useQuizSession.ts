@@ -70,10 +70,19 @@ export function useQuizSession(random: Random = Math.random) {
 
   // The time ran out on the question open in `session`. A late call, after the game has moved
   // on (answered, next question, another game), changes nothing.
+  // The option selected but not confirmed on the question open in `session`
+  // (interface state, kept here only so the time running out can confirm it).
+  const selection = useRef<{ session: QuizSession; optionId: string } | null>(null)
+  const select = useCallback((session: QuizSession, optionId: string) => {
+    selection.current = { session, optionId }
+  }, [])
+
+  // An option selected then is confirmed as the answer (2026-12-15, replacing D9).
   const timeOut = useCallback((session: QuizSession) => {
+    const selectedOptionId = selection.current?.session === session ? selection.current.optionId : null
     setState((prev) =>
       prev.status === 'playing' && prev.session === session
-        ? { ...prev, session: quizTransition(prev.session, { type: 'TIMEOUT' }, prev.bank) }
+        ? { ...prev, session: quizTransition(prev.session, { type: 'TIMEOUT', selectedOptionId }, prev.bank) }
         : prev,
     )
   }, [])
@@ -99,5 +108,5 @@ export function useQuizSession(random: Random = Math.random) {
     setState({ status: 'idle' })
   }, [])
 
-  return { state, lastConfig, random, openSetup, start, dispatch, timeOut, continueFrom, backToSetup, exit }
+  return { state, lastConfig, random, openSetup, start, dispatch, select, timeOut, continueFrom, backToSetup, exit }
 }

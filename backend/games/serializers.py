@@ -19,7 +19,10 @@ class GameInputSerializer(serializers.Serializer):
 
     client_game_id = serializers.UUIDField()
     game_type = serializers.ChoiceField(choices=GameType.choices)
-    play_mode = serializers.ChoiceField(choices=PlayMode.choices)
+    # Only the games a device runs: a game on several devices is recorded by the server
+    # itself when its room ends (play/results.py), so a device can neither send it nor
+    # count it twice.
+    play_mode = serializers.ChoiceField(choices=[(PlayMode.SINGLE_PLAYER, 'Single Player'), (PlayMode.ONE_DEVICE, 'One Device')])
     player_count = serializers.IntegerField(min_value=1, max_value=MAX_PLAYERS)
     difficulty = serializers.ChoiceField(choices=Difficulty.choices)
     parts_per_piece = serializers.IntegerField(

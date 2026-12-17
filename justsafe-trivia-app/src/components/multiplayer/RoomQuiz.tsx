@@ -11,6 +11,7 @@ import { roomRecord } from '@/history/gameRecord'
 import { useRoomRecording } from '@/history/useLocalProfile'
 import { BACK_FROM_AWAY_TEXT, refusalText, ROOM_TEXT } from '@/multiplayer/lobbyText'
 import { quizViewFrom, secondsLeft } from '@/multiplayer/roomGame'
+import { roomTurn } from '@/multiplayer/roomTurn'
 import { getCategories } from '@/services/contentService'
 import type { Category } from '@/types/question'
 
@@ -47,6 +48,8 @@ function RoomQuiz({ room, you, clockOffset, announcement, error, backFromAway, c
   const autoContinue =
     continueIn === null ? undefined : { secondsLeft: continueIn, onStay: view.canAct ? commands.hold : undefined }
   const showError = error && !SILENT_REFUSALS.includes(error)
+  // Your turn / waiting, at a glance (a seated player's device only; not after the end).
+  const turn = view.over ? null : roomTurn(room, you)
 
   return (
     // The Quiz's reading column, as on one device (the room's own layout is the wide one).
@@ -75,6 +78,9 @@ function RoomQuiz({ room, you, clockOffset, announcement, error, backFromAway, c
           onExit={onLeave}
         />
       ) : (
+        <>
+        {/* Another player's turn: this device's question is dimmed (index.css). */}
+        <div data-turn={turn?.state === 'waiting' ? 'waiting' : undefined} className="flex flex-1 flex-col">
         <QuizTurnScreen
           session={view.session}
           bank={view.bank}
@@ -92,6 +98,8 @@ function RoomQuiz({ room, you, clockOffset, announcement, error, backFromAway, c
             away: view.away,
           }}
         />
+        </div>
+        </>
       )}
       {!view.over && (
         <>

@@ -5,6 +5,8 @@
 // platform-specific part, so a native speech engine could replace the browser one
 // (e.g. in a packaged Android/iOS app) without changing the UX.
 
+import { speakable } from '@/accessibility/speechText'
+
 export interface SpeechProvider {
   isSupported(): boolean
   // Reads the chunks in order; calls onEnd once when done or failed.
@@ -114,7 +116,8 @@ export function createBrowserSpeechProvider(): SpeechProvider {
         }
       }
       chunks.forEach((text, index) => {
-        const utterance = new SpeechSynthesisUtterance(text)
+        // Said as written, except the few forms engines misread ("CO2": speakable).
+        const utterance = new SpeechSynthesisUtterance(speakable(text))
         utterance.lang = lang
         utterance.rate = rate
         utterance.onerror = finish

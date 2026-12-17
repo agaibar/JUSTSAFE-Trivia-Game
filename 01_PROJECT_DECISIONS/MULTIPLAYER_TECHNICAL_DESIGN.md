@@ -31,7 +31,7 @@ next-question countdowns, bots.
 | D6 | Host: needed before the start; leaving the lobby closes the room (no host transfer). After the start the host is not needed: the server keeps the game going. |
 | D7 | **Facilitator** prepared in the model, roles and events (extra non-playing device; no seat; controls the flow; never answers or rolls; not a player in statistics). Interface not built in phase C. |
 | D8 | Trivia: everyone sees the shared state live; only the active player can act. This is a **server security rule**, not only a visual one: every command is validated on the server whatever the interface shows. |
-| D9 | Time per question: **No limit · 30 · 40 · 50 · 60 seconds**, every mode and category; the server is the clock in multiplayer. At zero: (1) interaction locked, (2) "You ran out of time.", (3) correct answer shown, (4) the flow continues; Trivia: the turn ends; Quiz: recorded as not answered. |
+| D9 | Time per question: **No limit · 30 · 40 · 50 · 60 seconds**, every mode and category; the server is the clock in multiplayer. At zero: (1) interaction locked, (2) "You ran out of time.", (3) correct answer shown, (4) the flow continues; Trivia: the turn ends; Quiz: recorded as not answered. **Since 2026-12-15 an option selected but not confirmed is confirmed at zero (§14.6, IB-1).** |
 | D10 | Next question: **Manual** in the MVP; **5 s / 10 s** countdowns prepared in the model only (most useful with the Facilitator). No "everyone must press Next" logic. |
 | D11 | Disconnections before and during the game are handled differently (§4); 30 s grace; INACTIVE after it; rejoin later from the next valid point; lost actions / turns never recovered; no bots. |
 | D12 | The database is the source of truth (`Room.state` + `version`, optimistic concurrency); Redis only fans out events; no write per timer tick or UI-only change. |
@@ -198,6 +198,8 @@ active player (D11).
   wrong. The countdown is text ("25 seconds left"), announced at a few thresholds, never
   colour alone.
 - **At zero:** lock interaction → "You ran out of time." → correct answer → flow continues.
+  Since 2026-12-15 (§14.6): an option the active player had selected (SELECT_OPTION) is
+  confirmed as their answer instead, with the normal verdict.
   Trivia: not correct; the turn ends. Quiz: RoomAnswer with no option (not answered).
 - **Next question:** Manual — the player whose turn it is goes on (Trivia "Roll again" /
   "Next turn", Quiz "Next"), as on One Device. If that player is absent, the 30 s grace
@@ -498,6 +500,16 @@ The product owner's decisions for B9 (preparation for the Demo 4 pilots). They r
 | B9-5 | **No block list.** A removed player may join again with the code; the host can remove them again. No extra identifiers are stored to prevent it (data protection is a later step). |
 | B9-6 | **Interface**: only what makes this clear in the current design: the option and its explanation on the set-up ("Players: not counting you"), "With a facilitator" in the room's summary; the facilitator shown apart from the players ("Facilitator", with the name if one was typed — the name is optional in this mode — and "does not play"), never in the players' list or count ("0 / 2 players"); Remove on each other player's row for the host. Announced to screen readers; How to play explains both. No visual redesign of the multiplayer screens. |
 
+**Update 2026-12-15 (Ibercivis internal session, PO-approved).** These apply to every room,
+with or without a facilitator:
+
+| # | Decision |
+|---|---|
+| IB-1 | **A selected option is confirmed at zero** (replaces D9's discard). When the question's deadline expires and `state.turn.selectedOptionId` names one of its options, `rooms._time_out` judges it as an ANSWER (`games.timeout` → `ANSWER` transition; `rooms.record_answer`, shared with the ANSWER command): `RoomQuestion` ANSWERED, one `RoomAnswer` with that option, `ANSWER_SUBMITTED` + `ANSWER_REVEALED`, `TURN_CHANGED reason=answer` on Continue, and the final Trivia question answered right wins (`GAME_FINISHED`). With no selection: the time out as before (`QUESTION_TIMED_OUT`). A Confirm handled afterwards is refused `stale_turn`; the unique `one_answer_per_question` keeps one answer. |
+| IB-2 | **No question twice in a game.** Trivia: `trivia_game.asked_in_game` (every answer's question, plus `state.skippedIds`: questions shown to a player who was then skipped). Quiz: `plan_questions` deals one deck per category to all the players. Least used first once a category runs out. Shared scenarios regenerated (`shared/rule-scenarios/quiz.json`). |
+| IB-3 | **Account statistics**: when the room's game ends (`_bump` writing `status = FINISHED`), `play/results.record_room_results` records one `GameRecord` (`play_mode = multi_device`, `client_game_id = uuid5(room)`, idempotent) per seated player with an account and at least one answer. Never the facilitator (B9-3) or a guest. No backfill. |
+| IB-4 | **Turn state on the devices**: a seated player's device says "Your turn" or "Waiting for NAME…"; while waiting the game area is dimmed and has no controls (the server already refuses `not_your_turn`). The facilitator's screen is not dimmed. The approved layout (the active player with their Kit, the others in a compact strip) is unchanged. |
+
 ### 14.7 Automatic continue after an answer (2026-11-08)
 
 | # | Decision |
@@ -506,6 +518,7 @@ The product owner's decisions for B9 (preparation for the Demo 4 pilots). They r
 | AC-2 | **HOLD** (new command, phase `feedback`, the active connected player only — never another player or the facilitator): clears the FEEDBACK deadline; event `AUTO_CONTINUE_HELD`. Continue stays with the active player. |
 | AC-3 | The snapshot carries `continue_at` in the learning state (null when held, after the winning answer, and in other phases). Devices show the countdown from the server's clock (`clockOffset`); **no device's local timer ever sends CONTINUE**. The per-device setting "Continue automatically" does not apply to rooms. |
 | AC-4 | The winning answer has no automatic continue: the game is over at once (C2-10) and each device opens its results. |
+| AC-5 | **Exception, after the die (2026-12-17, PO-approved).** When a roll shows a category, the active player's own device shows "Continues in 5 seconds" and, at zero, sends the same Continue the player would press (to the question); the server validates it as any Continue (`not_your_turn` for another device). Only that device counts down — never a waiting device, the facilitator, or "Choose a category" (no timer). It follows the device's setting "Continue automatically after the die" (on by default) and pauses while its Menu is open or the page is hidden. No server deadline and no change to the API. AC-3 still holds for the learning state. |
 
 ### 14.8 The final Kit question (2026-11-08)
 

@@ -30,6 +30,9 @@ export type TriviaPlayerKit = {
   pieces: { category: Category; piece: TriviaPiece }[]
   // Several devices: this player cannot act now (connection lost, away too long, gone).
   away?: keyof typeof PLAYER_AWAY_TEXT
+  // Their initial as the whole game shows it ("A2": the same on every screen); else worked
+  // out from the players listed.
+  label?: string
 }
 
 type TriviaPlayersPanelProps = {
@@ -121,7 +124,8 @@ function TriviaPlayersPanel({ players, activePlayerId, lead = false, mobileLead 
                 active
                   ? // The tint is mixed opaque, so the world behind never shows through.
                     'trivia-turn-in min-h-10 border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]'
-                  : 'border-transparent bg-card',
+                  : // Not playing now (2026-12-17): a step back, a little ghosted.
+                    'border-transparent bg-card opacity-90 saturate-[0.75]',
                 // From 1024px on the Kit's band; below, on the Kit's own band too (2026-11-24).
                 onKit && 'sr-only',
                 // Several devices (2026-11-25): below 1024px only, on the Kit's band under
@@ -145,7 +149,8 @@ function TriviaPlayersPanel({ players, activePlayerId, lead = false, mobileLead 
                   <AwayIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground lg:hidden @min-[13rem]:hidden" />
                 )}
                 <span className="flex min-w-0 flex-1 items-baseline gap-x-1.5 leading-snug max-lg:@max-[13rem]:sr-only lg:text-lg 2xl:text-xl">
-                  <span title={player.name} className={cn('min-w-0 font-semibold', PLAYER_NAME_ONE_LINE, dim)}>
+                  {/* A long name gives way ("Adriansss…", 2026-12-17); read whole. */}
+                  <span title={player.name} className={cn('max-w-[10rem] min-w-0 font-semibold', PLAYER_NAME_ONE_LINE, dim)}>
                     {player.name !== defaultPlayerName(number) && (
                       <span className="sr-only">{defaultPlayerName(number)}: </span>
                     )}
@@ -218,3 +223,47 @@ function TriviaPlayersPanel({ players, activePlayerId, lead = false, mobileLead 
 }
 
 export default TriviaPlayersPanel
+
+// One device, while a question is open (2026-12-16/17): the other players on their own line
+// above the player answering — each with their colour, their name (a long one gives way,
+// "Adriansss…") and their mini Kit (the four category icons, no words) — a step quieter than
+// the player answering. Decorative: the full list (TriviaPlayersPanel) stays for screen
+// readers.
+export function TriviaOthersStrip({ players }: { players: TriviaPlayerKit[] }) {
+  // By setup number, as the list is sorted for them (it shows in turn order).
+  const sorted = [...players].sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
+  const initials = playerInitials(sorted.map((p) => p.name))
+  const initialOf = (player: TriviaPlayerKit) => player.label ?? initials[sorted.indexOf(player)]
+  return (
+    // Phones (2026-12-17): the list is no box of its own (contents) — each chip joins the
+    // active player's row (TriviaKitRow), so they fill its right side, then wrap to the right.
+    <ul aria-hidden="true" className="flex max-w-full min-w-0 flex-wrap items-center justify-center gap-2 max-sm:contents lg:gap-3">
+      {players.map((player, index) => (
+        <li
+          key={player.id}
+          title={player.name}
+          aria-hidden="true"
+          // Not playing now: a step back (2026-12-17) — a little ghosted, never the ▶.
+          // Desktop (2026-12-17): one size for every chip, whatever the name (lg:shrink-0).
+          className="flex min-w-0 items-center gap-2 rounded-full border-2 border-border bg-card py-1 pr-2 pl-1 opacity-90 shadow-sm saturate-[0.75] lg:shrink-0 max-sm:shrink-0 max-sm:gap-0.5 max-sm:py-0.5 max-sm:pr-0.5 max-sm:pl-0.5"
+        >
+          <PlayerBadge
+            number={player.number ?? index + 1}
+            color={player.color}
+            label={initialOf(player)}
+            className="size-7 text-sm max-sm:size-5 max-sm:text-[0.625rem]"
+          />
+          {/* Phones: the circle with the initial says who; the name is in its tooltip. */}
+          {/* Desktop: the name has a fixed room (a short name keeps it, a long one ends in
+              "…"), so the mini Kits line up from chip to chip; whole in the tooltip. */}
+          <span className="max-w-[7.5rem] min-w-0 truncate text-base font-semibold text-foreground/85 max-sm:hidden lg:w-[6.5rem] lg:max-w-none lg:shrink-0 xl:w-[7.5rem]">{player.name}</span>
+          <ul className="flex shrink-0 items-center gap-1 max-sm:gap-0 [&_.trivia-kit-icon]:size-7 max-sm:[&_.trivia-kit-icon]:size-[0.9rem] max-sm:[&_.trivia-kit-icon]:border-[1.5px] max-sm:[&_.trivia-kit-icon_svg]:size-[0.6rem]">
+            {player.pieces.map(({ category, piece }) => (
+              <TriviaKitPiece key={category.id} variant="mini" category={category} piece={piece} playerId={player.id} />
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  )
+}

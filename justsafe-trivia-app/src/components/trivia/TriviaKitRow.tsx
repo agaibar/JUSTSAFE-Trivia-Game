@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Backpack, CircleHelp } from 'lucide-react'
 import PlayerBadge from '@/components/quiz/PlayerBadge'
 import PlayingMark from '@/components/quiz/PlayingMark'
@@ -11,6 +11,7 @@ import {
   PLAYING_NOW,
   playerKitLabel,
   REWARD_FLIGHT_KIT_NAME,
+  YOUR_TURN_TITLE,
 } from '@/components/trivia/triviaText'
 import type { TriviaPiece } from '@/core/trivia/triviaProgress'
 import { cn } from '@/lib/utils'
@@ -35,6 +36,11 @@ type TriviaKitRowProps = {
     number: number
     color?: PlayerColor
     others?: boolean
+    // Several devices: this device's own turn — the compact bar says "Your turn".
+    yourTurn?: boolean
+    // The turn's soft pulse on the active player's card: One device, and the device whose
+    // turn it is (never a device waiting for another player).
+    pulse?: boolean
     lead?: boolean
     mobileLead?: boolean
     label?: string
@@ -45,6 +51,16 @@ type TriviaKitRowProps = {
   core?: Exclude<KitCore, 'none'>
   // Its place in the game's layout (TriviaGame).
   className?: string
+  // While a question or its learning state is open (2026-12-15): only the small progress
+  // bar at the top, at every size (the phone's bar) — no large Kit. The large Kit shows
+  // for a moment when a part is won (TriviaKitSpotlight).
+  compact?: boolean
+  // Compact, One device (2026-12-17): the other players, small, at the right of the active
+  // player's card (TriviaOthersStrip); the pieces then take their own row under them.
+  aside?: ReactNode
+  // Compact: the large Kit is in the spotlight (a part was won) — the piece receiving the
+  // part is marked; the four pieces keep their size and place.
+  receivingCategoryId?: CategoryId
 }
 
 // The Resilience Kit of the player who is playing, always visible during a Trivia game:
@@ -52,7 +68,18 @@ type TriviaKitRowProps = {
 // moment (also while scrolling the learning state). Narrow screens show icon + progress;
 // the name appears from 640px. Every piece has a full accessible name. Desktop: the Kit
 // itself (V5.2) above the pieces, which then name each part of it.
-function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, core, className }: TriviaKitRowProps) {
+function TriviaKitRow({
+  playerId,
+  pieces,
+  highlight,
+  owner,
+  activeCategoryId,
+  core,
+  className,
+  compact = false,
+  aside,
+  receivingCategoryId,
+}: TriviaKitRowProps) {
   const ref = useRef<HTMLElement>(null)
 
   // Tells the page how tall the sticky bar is (scroll-padding-top in index.css), so
@@ -63,7 +90,9 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
     if (!element) return
     const root = document.documentElement
     const side = window.matchMedia('(min-width: 64rem)')
-    const update = () => root.style.setProperty('--sticky-top', side.matches ? '0px' : `${element.offsetHeight}px`)
+    // Compact (a question, 2026-12-16): not stuck — it flows with the question.
+    const update = () =>
+      root.style.setProperty('--sticky-top', side.matches || compact ? '0px' : `${element.offsetHeight}px`)
     update()
     const observer = new ResizeObserver(update)
     observer.observe(element)
@@ -71,7 +100,104 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
       observer.disconnect()
       root.style.removeProperty('--sticky-top')
     }
-  }, [])
+  }, [compact])
+
+  if (compact) {
+    // While a question or its learning state is open (2026-12-15/16): no card behind it — the
+    // pieces float on the world, in the same column as the question and its answers (the
+    // caller places it). Multiplayer: only the player answering, their pieces at the right
+    // (the other players are left to screen readers here). The final question is said on
+    // the question card only (not here). Phones: the player's card above the pieces.
+    const lead = owner && (owner.lead || owner.mobileLead)
+    return (
+      <section
+        ref={ref}
+        aria-labelledby="kit-row-title"
+        data-kit-bar=""
+        // Phones (2026-12-17): one top block — the active player's card at the left, the others
+        // at its right (two to a line, a third centred under them, the block centred against
+        // the card), the active player's pieces right under both.
+        className="trivia-kit-row trivia-kit-bar flex min-w-0 flex-col gap-2 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-x-2 lg:gap-3 h-short:lg:gap-2"
+      >
+        {/* The other players (2026-12-17, every multiplayer game): from 640px centred on their
+            own line, above the active player; phones: at the active player's right. */}
+        {aside && (
+          <div className="flex min-w-0 justify-center max-sm:col-start-2 max-sm:row-start-1 max-sm:max-w-[11.25rem] max-sm:flex-wrap max-sm:gap-1">
+            {aside}
+          </div>
+        )}
+        {/* Then the player answering and their Kit, one line: [player] [their Kit]. Desktop
+            (2026-12-17): no card around the five — each floats on the world with its own. */}
+        <div
+          className={cn(
+            // Phones: its parts join the block above (the card at the left, the pieces under).
+            'flex min-w-0 flex-col gap-2 max-sm:contents sm:flex-row sm:items-center sm:gap-3',
+            lead && 'lg:gap-2',
+          )}
+        >
+        {lead && (
+          <>
+            {/* Decorative: the players' list (for screen readers) says whose turn it is. */}
+            <div
+              key={`lead-${playerId}`}
+              aria-hidden="true"
+              data-kit-lead=""
+              className={cn(
+                'trivia-lead-in flex max-w-full min-w-0 items-center gap-2 self-start rounded-full border-2 border-ink bg-[color-mix(in_oklab,var(--primary)_12%,var(--card))] py-1 pr-2 pl-1 shadow-[0_3px_0_var(--ink)] sm:max-w-[42%] sm:shrink-0 sm:self-auto',
+                // Desktop: a card of its own beside their pieces (its ink outline and lift), as
+                // tall as them.
+                'lg:self-stretch lg:rounded-2xl lg:pr-3 lg:pl-1.5',
+                // Phones (2026-12-17): the column's width, two lines — the name, then the turn
+                // and ▶ — as tall as the others beside it.
+                'max-sm:col-start-1 max-sm:row-start-1 max-sm:w-full max-sm:self-center max-sm:py-1.5 max-sm:@container',
+                owner.pulse && 'trivia-active-pulse',
+              )}
+            >
+              <PlayerBadge number={owner.number} color={owner.color} active label={owner.label} className="size-8 lg:size-10" />
+              <span className="flex min-w-0 items-center gap-2 max-sm:flex-1 max-sm:flex-col max-sm:items-start max-sm:gap-0">
+                {/* A long name gives way ("Adriansss…"); read whole, and whole in its tooltip. */}
+                <span
+                  title={owner.name}
+                  className={cn('min-w-0 max-w-[14rem] text-lg leading-tight font-bold max-sm:max-w-full lg:max-w-[9.5rem] lg:text-xl', PLAYER_NAME_ONE_LINE)}
+                >
+                  {owner.name}
+                </span>
+                <span className="flex shrink-0 items-center gap-2 max-sm:gap-1">
+                  {/* Phones: only where it fits beside a readable name; else ▶ alone says it. */}
+                  <span className="shrink-0 text-base font-semibold whitespace-nowrap text-primary max-sm:text-sm max-sm:@max-[9.25rem]:hidden">
+                    {owner.yourTurn ? YOUR_TURN_TITLE : PLAYING_NOW}
+                  </span>
+                  <PlayingMark className="size-6 max-sm:size-5" />
+                </span>
+              </span>
+            </div>
+          </>
+        )}
+        <h2 id="kit-row-title" className="sr-only">
+          {owner ? playerKitLabel(owner.name) : KIT_ROW_LABEL}
+        </h2>
+        <ul
+          key={playerId}
+          className="trivia-kit-swap trivia-kit-bar-pieces grid min-w-0 flex-1 grid-cols-4 gap-1.5 max-sm:col-span-2 max-sm:row-start-2 sm:gap-2"
+        >
+          {pieces.map(({ category, piece }) => (
+            <TriviaKitPiece
+              key={category.id}
+              variant="full"
+              category={category}
+              piece={piece}
+              playerId={playerId}
+              highlight={highlight?.categoryId === category.id ? highlight.kind : undefined}
+              active={category.id === activeCategoryId}
+              compact
+              receiving={category.id === receivingCategoryId}
+            />
+          ))}
+        </ul>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section
@@ -86,7 +212,14 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
         // (never taller than the window: it stays stuck while a long learning state
         // scrolls), its content centred in it; the Kit itself takes what the title and the
         // four pieces leave.
-        'lg:top-6 lg:mx-0 lg:flex lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:justify-center lg:self-stretch lg:rounded-2xl lg:border-2 lg:bg-card lg:p-4 xl:p-5 h-short:lg:top-3 h-short:lg:max-h-[calc(100svh-5rem)] h-short:xl:p-4',
+        // 2026-12-16: only as tall as its content (no tall empty card on a tall window), its
+        // top level with the game's; the Kit's size comes from the window (trivia.css).
+        'lg:top-6 lg:mx-0 lg:flex lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:self-start lg:rounded-2xl lg:border-2 lg:p-4 xl:p-5 h-short:lg:top-3 h-short:lg:max-h-[calc(100svh-5rem)] h-short:xl:p-4',
+        // 2026-12-16: a lighter surface than a white card — a warm wash of the reward's gold
+        // fading into the card, a soft lift — so the Kit, in relief (trivia.css), leads.
+        // 2026-12-16 (review): the white card stays — it reads well, with the player's band —
+        // with only a hint of gold at its top and a soft lift.
+        'lg:border-[color-mix(in_oklab,var(--reward-border)_35%,var(--border))] lg:bg-[linear-gradient(180deg,color-mix(in_oklab,var(--reward-surface)_40%,var(--card))_0%,var(--card)_35%)] lg:shadow-[0_8px_24px_-12px_rgb(43_20_51/0.45)]',
         // One device: the players' tracker is above it, so the same Kit in every phase.
         // One device, lead: the card starts at the strip's top, its name band inside it.
         owner && !owner.lead && 'lg:max-h-[calc(100svh-15rem)] h-short:lg:max-h-[calc(100svh-8.75rem)]',
@@ -105,6 +238,7 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
           className={cn(
             'trivia-lead-in hidden items-center gap-2.5 rounded-t-[calc(1rem-2px)] border-b-2 border-ink bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] lg:-mx-4 lg:-mt-4 lg:mb-3 lg:px-4 lg:py-2.5',
             owner.lead && 'lg:flex',
+            owner.pulse && 'trivia-active-pulse trivia-active-pulse-inset',
             // Phones and tablets (mobile review, 2026-11-24): the same band, compact, right
             // above the Kit — "Ana · Playing now" replaces "Your Resilience Kit".
             'max-lg:mb-1 max-lg:flex max-lg:gap-2 max-lg:rounded-lg max-lg:border-2 max-lg:px-2 max-lg:py-0.5 sm:max-lg:mb-1.5',
@@ -116,7 +250,9 @@ function TriviaKitRow({ playerId, pieces, highlight, owner, activeCategoryId, co
           <span title={owner.name} className={cn('min-w-0 flex-1 text-lg leading-tight font-bold max-lg:flex-initial max-lg:text-base 2xl:text-xl', PLAYER_NAME_ONE_LINE)}>
             {owner.name}
           </span>
-          <span className="shrink-0 text-sm font-semibold whitespace-nowrap text-primary lg:hidden">{PLAYING_NOW}</span>
+          {/* From 1024px too (2026-12-17): "Playing now" beside ▶, at the band's right; a long
+              name gives way first ("Adrians…"), never these two. */}
+          <span className="shrink-0 text-sm font-semibold whitespace-nowrap text-primary lg:text-base">{PLAYING_NOW}</span>
           <PlayingMark className="max-lg:ml-auto max-lg:size-6" />
         </div>
       )}

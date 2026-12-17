@@ -92,7 +92,12 @@ export function quizTransition(
       }
     }
     case 'TIMEOUT': {
-      // The question is not answered: no option, not correct; its learning state follows.
+      // An option selected but not confirmed is the answer, exactly as if confirmed.
+      if (action.selectedOptionId) {
+        const answered = quizTransition(session, { type: 'ANSWER', optionId: action.selectedOptionId }, questions)
+        if (answered !== session) return answered
+      }
+      // Otherwise the question is not answered: no option, not correct; its learning state follows.
       if (session.phase !== 'question') return session
       const question = getCurrentQuizQuestion(session, questions)
       if (!question) return session

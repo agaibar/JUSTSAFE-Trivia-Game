@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import NameText from '@/components/game/NameText'
-import { CircleCheck, Dices, Sparkles } from 'lucide-react'
+import WaitingPill from '@/components/game/WaitingPill'
+import { CircleCheck, Dices, Hourglass, Sparkles } from 'lucide-react'
+import { continueAnnouncement, continuesInText } from '@/components/game/autoContinueText'
+import { useQuestionTimer } from '@/hooks/useQuestionTimer'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import { afterCue, landingCue } from '@/audio/cues'
 import { useSoundCue } from '@/audio/useSoundCue'
-import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import { useCategoryScene } from '@/components/layout/sceneContext'
 import TriviaDie from '@/components/trivia/TriviaDie'
@@ -56,10 +58,14 @@ type TriviaDieViewProps = {
   final?: boolean
   onRoll: () => void
   onContinue: () => void
+  // After a category result, on the device whose turn it is (2026-12-17): the question opens
+  // by itself after `seconds` (paused while the game is). Absent: the player's setting is
+  // off, or the result is another player's — Continue only.
+  autoContinue?: { seconds: number; paused: boolean }
 }
 
 // The die as a game screen: the cube, whose turn it is, and one action (Roll, then
-// Continue), with Listen beside it. The same view stays mounted for the whole turn so the
+// Continue). The same view stays mounted for the whole turn so the
 // cube can spin from its resting pose to the result. The result is revealed only when the
 // die stops (at once with reduced motion): then the heading says it, takes the focus
 // (screen readers) and automatic reading starts. A category result waits for Continue;
@@ -75,6 +81,7 @@ function TriviaDieView({
   final = false,
   onRoll,
   onContinue,
+  autoContinue,
 }: TriviaDieViewProps) {
   // Already revealed if the view appears with a result (e.g. after a re-mount).
   const [revealed, setRevealed] = useState(roll !== undefined)
@@ -151,6 +158,18 @@ function TriviaDieView({
     onContinue()
   }, [toChoice, onContinue])
 
+  // A category result on this device: a short countdown, then the question — as if Continue
+  // had been pressed (once: the countdown is disposed with the result). Never "Choose" (it
+  // opens the untimed choice) and never on a device waiting for another player.
+  const [countdownKey] = useState(() => ({}))
+  const counting = status === 'revealed' && roll?.kind === 'category' && !waitingFor && autoContinue !== undefined
+  const { secondsLeft: continueIn } = useQuestionTimer({
+    questionKey: counting ? countdownKey : null,
+    seconds: counting ? autoContinue.seconds : null,
+    paused: autoContinue?.paused ?? false,
+    onTimeout: () => onContinue(),
+  })
+
   const category = roll?.kind === 'category' ? categories.find((c) => c.id === roll.categoryId) : undefined
   const categoryName = category?.name ?? null
   // Before the roll and while it spins (also on the other devices): the common JUSTSAFE
@@ -168,10 +187,11 @@ function TriviaDieView({
     `${turn}.`,
     ...(final ? [`${FINAL_ROLL_TITLE}.`, finalHint] : []),
   ]
-  // Listen reads the screen as it is: whose turn, then the result once it is shown.
   const rolled = final && categoryName ? `${finalRolledText(categoryName)}.` : rolledSpeech(categoryName, waitingFor)
-  const listenChunks = status === 'revealed' ? [`${turn}.`, rolled] : readyChunks
   const waitingText = waitingFor && (status === 'ready' ? waitingToRollText(waitingFor) : waitingToContinueText(waitingFor))
+  // Another player's turn, before the roll (2026-12-16): no card — the waiting message itself,
+  // on one line (2026-12-17: no Listen on the die’s screens).
+  const waitingReady = Boolean(waitingFor) && status === 'ready' && !final
 
   return (
     <section
@@ -184,28 +204,53 @@ function TriviaDieView({
         // "Choose": the die steps back a little (trivia.css) so the choice and Confirm fit.
         // Desktop: the die is the protagonist, its panel compact (2026-11-20).
         choice ? 'trivia-die-choosing gap-2 sm:gap-3' : 'gap-3 sm:gap-5 lg:gap-6 h-short:lg:gap-3',
+        waitingReady && 'trivia-die-waiting',
       )}
     >
       <div className={cn('trivia-die-spot', choice ? 'sm:py-1' : 'sm:py-4 h-short:lg:py-1')}>
         <TriviaDie faces={faces} categories={categories} result={roll} settled={revealed} mystery={final} />
       </div>
+      {/* Another player's turn, before the roll (2026-12-17, review): the wait on one line
+          under the die, with a clear space between them — the die and the wait one group,
+          centred (a little above the middle, trivia.css). */}
+      {waitingReady && (
+        <div className="trivia-die-wait flex max-w-[min(40rem,calc(100vw-2rem))] min-w-0 items-center gap-2">
+          <h1
+            key={status}
+            id="die-title"
+            ref={headingRef}
+            tabIndex={-1}
+            className="flex min-w-0 text-2xl font-bold outline-none"
+          >
+            <span className="sr-only">{turn}. </span>
+            <WaitingPill as="span" size="lg" text={waitingText || ''} name={waitingFor ?? ''} className="whitespace-nowrap" />
+          </h1>
+        </div>
+      )}
       {/* "Choose": the die stays on its face; the categories to choose from below it. */}
       {choice && <div className="trivia-die-side w-full text-left lg:max-w-2xl">{choice}</div>}
       {/* The text and actions on a solid panel (the category world appears behind once
           the die lands); its edge takes the category's colour with the result. */}
-      {!choice && (
+      {!choice && !waitingReady && (
         <div
           className={cn(
-            'trivia-die-panel trivia-die-side card-game flex w-full max-w-2xl flex-col items-center gap-3 px-4 py-5 max-sm:gap-2 max-sm:py-3 sm:gap-4 sm:px-8 sm:py-6 lg:max-w-md lg:gap-3 lg:px-6 lg:py-5 [@media(max-height:32rem)]:py-3',
-            status === 'revealed' && 'trivia-cat',
+            // Compact (2026-12-16): the turn as the title, its action centred under it,
+            // the result in a small card, never a card for Roll alone.
+            'trivia-die-panel trivia-die-side relative flex w-full flex-col items-center',
+            'card-game max-w-xs gap-2.5 px-11 py-3.5 max-sm:gap-2 max-sm:py-3 sm:px-12 lg:py-4 [@media(max-height:32rem)]:py-2.5',
+            // The result: room for a category's name on one line.
+            status === 'revealed' && 'trivia-cat max-w-lg',
             // The final die: room for its "Final question" banner.
-            final && 'lg:max-w-xl',
+            final && 'max-w-xl',
           )}
           data-category={status === 'revealed' ? (category?.id ?? 'choose') : undefined}
           data-final={final || undefined}
         >
+          {/* No Listen on the die's screens (2026-12-17): their words are a short status, read
+              automatically (AutoReading) and in the focused heading; the category comes back
+              whole on the question, which keeps Listen. */}
           {/* Fixed minimum height: the actions below do not jump while the die spins. */}
-          <div className="flex min-h-12 max-w-full flex-col items-center justify-center sm:min-h-16">
+          <div className="flex min-h-12 max-w-full min-w-0 flex-col items-center justify-center">
             {status === 'ready' && rollAgain && (
               <p aria-hidden="true" className="trivia-roll-again mb-1 inline-flex items-center gap-1.5 text-base font-semibold text-success lg:text-lg">
                 <CircleCheck className="size-5 shrink-0" />
@@ -217,7 +262,7 @@ function TriviaDieView({
               id="die-title"
               ref={headingRef}
               tabIndex={-1}
-              className="flex max-w-full flex-col items-center text-3xl font-bold outline-none md:text-4xl 2xl:text-5xl"
+              className="flex max-w-full min-w-0 flex-col items-center text-2xl font-bold outline-none sm:text-3xl"
             >
               {/* Screen readers hear "Roll again!" with the turn, in the focused heading. */}
               {status === 'ready' && rollAgain && <span className="sr-only">{ROLL_AGAIN_ANNOUNCEMENT} </span>}
@@ -247,9 +292,6 @@ function TriviaDieView({
                       {YOUR_TURN_TITLE}
                     </span>
                   </>
-                ) : waitingFor ? (
-                  // Several devices, another player's turn: one line ("Luis Alejandro Fe…'s turn").
-                  <NameText text={turn} name={waitingFor} />
                 ) : (
                   turn
                 ))}
@@ -303,39 +345,37 @@ function TriviaDieView({
           </div>
           {/* While the die rolls: the actions' room, so the panel keeps its size. */}
           {status === 'rolling' && <div aria-hidden="true" className="h-12 lg:h-16" />}
-          {status !== 'rolling' && (
-            // One row, even on a phone: the main action first and wide, Listen beside it.
-            // Phones, another player's turn (2026-11-25): on a narrow row Listen keeps its icon
-            // only (its name stays), so the wait keeps the name readable on one line.
-            <div
-              className={cn(
-                'flex w-full items-center justify-center gap-3 sm:w-auto',
-                waitingFor && 'max-sm:@container',
-              )}
-            >
+          {status !== 'rolling' && !(waitingFor && status === 'ready') && (
+            // The main action, centred under the title.
+            <div className="flex w-full items-center justify-center gap-3 sm:w-auto">
               {waitingFor ? (
-                // One line: a long name gives way ("…"), never the panel's height (2026-11-25).
-                // One run of text with one "…" (2026-11-26): sized to its words here, a name in
-                // a piece of its own could lose a fraction of a pixel (a 125% screen) and show
-                // its own "…" before the message's — "Waiting for Adrian… …".
-                <p className="min-w-0 flex-1 text-lg font-semibold text-muted-foreground max-sm:text-base sm:flex-none">
-                  <span title={waitingText} className="block truncate text-center">
-                    {waitingText}
-                  </span>
-                </p>
+                // The result shown, another player's turn: the wait, small, under it. One run
+                // of text with one "…" (2026-11-26), never the panel's height.
+                <WaitingPill text={waitingText || ''} name={waitingFor} />
               ) : status === 'ready' ? (
                 <Button size="touch" className="trivia-press flex-1 gap-2 sm:flex-none md:h-16 md:px-10 md:text-xl" onClick={onRoll}>
                   <Dices aria-hidden="true" className="size-5 md:size-6" />
                   {ROLL_BUTTON}
                 </Button>
               ) : (
-                <Button size="touch" className="trivia-press flex-1 sm:flex-none md:h-16 md:px-10 md:text-xl" onClick={onContinue}>
-                  {CONTINUE_BUTTON}
-                </Button>
+                <span className="flex flex-1 flex-col items-center gap-1.5 sm:flex-none">
+                  <Button size="touch" className="trivia-press w-full sm:w-auto md:h-16 md:px-10 md:text-xl" onClick={onContinue}>
+                    {CONTINUE_BUTTON}
+                  </Button>
+                  {continueIn !== null && (
+                    // The countdown, seen (each second) and heard once, as it starts.
+                    <>
+                      <span aria-hidden="true" className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground tabular-nums">
+                        <Hourglass className="size-4 shrink-0" />
+                        {continuesInText(continueIn)}
+                      </span>
+                      <span role="status" className="sr-only">
+                        {continueAnnouncement(autoContinue?.seconds ?? continueIn, true)}
+                      </span>
+                    </>
+                  )}
+                </span>
               )}
-              <span className={cn('shrink-0', waitingFor && '@max-[20rem]:[&_button]:px-2.5 @max-[20rem]:[&_button>span]:sr-only')}>
-                <ListenButton source="die" chunks={listenChunks} what="the die" />
-              </span>
             </div>
           )}
         </div>

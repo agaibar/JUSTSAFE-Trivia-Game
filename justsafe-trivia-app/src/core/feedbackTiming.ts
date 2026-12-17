@@ -13,3 +13,9 @@ export const FEEDBACK_AUTO_ADVANCE_SECONDS = 15
 // Before that countdown starts: a moment to read the beginning of the learning state, with
 // nothing counting yet (2026-11-20). Next and "Stay on this screen" work during it.
 export const FEEDBACK_GRACE_SECONDS = 5
+
+// After the die (2026-12-17): the result screen of a category roll goes on to its question
+// by itself after this countdown — a short transitional screen, on the device whose turn it
+// is, in every mode; Continue works sooner. Its own setting (rollAutoContinue), separate
+// from the answers' automatic continue. Never on "Choose a category" (no time limit).
+export const ROLL_AUTO_CONTINUE_SECONDS = 5

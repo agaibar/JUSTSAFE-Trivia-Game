@@ -66,12 +66,20 @@ function PlayersOverview({ players, activePlayerId }: PlayersOverviewProps) {
               'flex min-h-11 items-center gap-2 rounded-xl border-2 px-2 py-1',
               active ? 'max-lg:order-last max-lg:col-span-full' : '@container max-lg:gap-1.5 max-lg:px-1.5',
               // Opaque surfaces: the category world behind never shows through.
+              // 2026-12-16: the active player leads (a little taller, larger name); the others
+              // step back — a greyer surface and colours, still fully legible (AA).
               active
-                ? 'border-ink bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] shadow-[0_3px_0_var(--ink)]'
-                : 'border-border bg-card',
+                ? 'min-h-12 border-ink bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] text-lg shadow-[0_3px_0_var(--ink)]'
+                : 'border-border bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] text-foreground/85',
             )}
           >
-            <PlayerBadge number={number} color={player.color} active={active} label={labelOf(player.id)} className={cn('size-7 text-sm', dim)} />
+            <PlayerBadge
+              number={number}
+              color={player.color}
+              active={active}
+              label={labelOf(player.id)}
+              className={cn('size-7 text-sm', !active && 'saturate-[0.45]', active && 'size-8', dim)}
+            />
             {player.away && <AwayIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
             {/* One line, the same in every row and at every size (2026-11-24): the name, then
                 the score beside it. When both do not fit, the name gives way — as many

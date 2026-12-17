@@ -7,7 +7,7 @@ import { PLAYER_NAME_ONE_LINE } from '@/components/quiz/playerNames'
 import { reducedMotion } from '@/components/trivia/motion'
 import { useReorderAnimation } from '@/hooks/useReorderAnimation'
 import { cn } from '@/lib/utils'
-import { DRAW_TEXT, ROOM_TEXT, STARTS_WORD, startsText, turnOrderSpoken } from '@/multiplayer/lobbyText'
+import { DRAW_TEXT, ROOM_TEXT, startsText, turnOrderSpoken } from '@/multiplayer/lobbyText'
 import type { PlayerColor } from '@/types/quiz'
 import './gameStartIntro.css'
 
@@ -192,17 +192,12 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
   return (
     <>
       <div className="flex flex-col gap-0.5">
-        <p className="eyebrow text-muted-foreground">{ROOM_TEXT.turnOrder}</p>
+        {!settled && <p className="eyebrow text-muted-foreground">{ROOM_TEXT.turnOrder}</p>}
         <Dialog.Title className="flex min-h-10 min-w-0 items-center gap-2 text-3xl leading-tight font-black max-sm:min-h-9 max-sm:text-2xl">
+          {/* Settled (2026-12-16): only "Turn order" — the list says who starts (the first
+              row, lit in gold, with its "Starts" mark) — never said twice. */}
           {settled ? (
-            <span className="game-start-starts flex min-w-0 items-center gap-2">
-              <PlayerBadge number={1} color={first.color} className="size-9 max-sm:size-8" />
-              {/* The name on one line ("…" if it must), "starts!" always whole. */}
-              <span title={first.name} className={cn('min-w-0', PLAYER_NAME_ONE_LINE)}>
-                {first.name}
-              </span>
-              <span className="shrink-0">{STARTS_WORD}</span>
-            </span>
+            <span className="game-start-starts">{ROOM_TEXT.turnOrder}</span>
           ) : (
             <span className="game-start-drawing">{DRAW_TEXT.drawing}</span>
           )}
@@ -225,7 +220,9 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
               data-reorder-key={player.id}
               className={cn(
                 'flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-1.5 shadow-[0_4px_0_var(--ink)] transition-colors duration-300 motion-reduce:transition-none [transform-style:preserve-3d] max-sm:min-h-12 max-sm:px-3',
-                starts ? 'game-start-first border-ink bg-reward-surface' : 'border-ink bg-card',
+                starts
+                  ? 'game-start-first border-reward-border bg-reward-surface shadow-[0_4px_0_var(--reward-border)] ring-2 ring-reward-border'
+                  : 'border-ink bg-card',
               )}
             >
               {/* Its place in the order of play, once it is the order of play. */}
@@ -245,6 +242,13 @@ export function DrawBody({ order, startsAt, clockOffset, onDone }: GameStartIntr
               >
                 {player.name}
               </span>
+              {/* Who starts: a gold mark on the first row (seen; screen readers hear it in
+                  the status above). */}
+              {starts && (
+                <span aria-hidden="true" className="game-start-tag shrink-0 rounded-full border-2 border-ink bg-reward px-2.5 text-base font-black uppercase">
+                  {DRAW_TEXT.firstTag}
+                </span>
+              )}
             </li>
           )
         })}

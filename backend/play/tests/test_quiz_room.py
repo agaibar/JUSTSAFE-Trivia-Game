@@ -12,6 +12,7 @@ from django.test import TestCase, override_settings
 from play import actions, content, rooms
 from play.models import Outcome, Presence, RoomQuestion, RoomStatus
 from play.rooms import START_INTRO, RoomError
+from play.rules import quiz_game
 from play.serializers import iso, room_snapshot
 from play.tests.helpers import T0, at, connect, quiz_config, trivia_config
 
@@ -106,6 +107,42 @@ class QuizStartTests(TestCase):
         question = room_snapshot(room)['game']['question']
         self.assertNotIn('correctOptionId', question)
         self.assertNotIn('feedback', question)
+
+
+class QuizNoRepeatTests(TestCase):
+    """One deck per category for the whole game: no question twice in a game, to any player."""
+
+    def bank(self, category, count):
+        options = [{'id': 'a', 'text': 'A'}, {'id': 'b', 'text': 'B'}]
+        return [
+            {'id': f'{category}-{i}', 'categoryId': category, 'difficulty': 'basic', 'options': options, 'correctOptionId': 'a'}
+            for i in range(count)
+        ]
+
+    def plan(self, players, per_player, bank, seed=0.37):
+        config = {
+            'players': [{'id': str(i), 'name': f'P{i}'} for i in range(players)],
+            'questionsPerPlayer': per_player,
+            'categoryIds': ['cs', 'ew'],
+            'difficulty': 'basic',
+        }
+        numbers = iter([(seed * (n + 1) * 7.31) % 1 for n in range(1000)])
+        return quiz_game.plan_questions(bank, config, lambda: next(numbers))
+
+    def test_four_players_never_share_a_question(self):
+        plan = self.plan(4, 10, self.bank('cs', 30) + self.bank('ew', 30))
+        every = [q for ids in plan.values() for q in ids]
+        self.assertEqual(len(every), 40)
+        self.assertEqual(len(set(every)), 40)
+        self.assertTrue(all(len(ids) == 10 for ids in plan.values()))
+
+    def test_a_short_category_repeats_only_after_every_question_was_used(self):
+        plan = self.plan(2, 6, self.bank('cs', 4) + self.bank('ew', 4))
+        every = [q for ids in plan.values() for q in ids]
+        for category in ('cs', 'ew'):
+            used = [every.count(q) for q in {q for q in every if q.startswith(category)}]
+            self.assertEqual(len(used), 4)  # all four asked before any comes back
+            self.assertLessEqual(max(used) - min(used), 1)
 
 
 @override_settings(PLAY_CONTENT_DIR=str(CONTENT))
@@ -232,6 +269,22 @@ class QuizTimerAndAbsenceTests(TestCase):
         rooms.expire(room, at(600))
         room.refresh_from_db()
         self.assertEqual(room.state['phase'], 'feedback')
+
+    def test_a_selection_at_zero_is_confirmed_as_the_answer(self):
+        room, ids = quiz_room()
+        option = wrong(room)
+        send(room, ids['Host'], 'SELECT_OPTION', option_id=option)
+        change = rooms.expire(room, T0 + START_INTRO + timedelta(seconds=30))
+        self.assertEqual(names(change), ['ANSWER_SUBMITTED', 'ANSWER_REVEALED'])
+        room.refresh_from_db()
+        last = room.state['answers'][-1]
+        self.assertEqual((last['selectedOptionId'], last['isCorrect']), (option, False))
+        self.assertNotIn('timedOut', last)
+        self.assertNotIn('turn', room.state)
+        self.assertEqual(RoomQuestion.objects.get(room=room).outcome, Outcome.ANSWERED)
+        self.assertEqual(room.questions.get().answers.count(), 1)
+        # A Confirm that arrives afterwards is refused: never a second answer.
+        refused(self, 'stale_turn', send, room, ids['Host'], 'ANSWER', option_id=option, phase='question', turn=0)
 
     def test_no_limit_never_runs_out(self):
         room, ids = quiz_room(time_per_question=None)

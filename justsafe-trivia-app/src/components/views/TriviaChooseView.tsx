@@ -1,12 +1,12 @@
+import WaitingPill from '@/components/game/WaitingPill'
+import ListenButton from '@/components/accessibility/ListenButton'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
-import NameText from '@/components/game/NameText'
 import { CheckCircle2, CircleCheck, Info } from 'lucide-react'
 import { useAccessibility } from '@/accessibility/accessibilityContext'
 import { speech } from '@/accessibility/speech'
 import { useAutoRead } from '@/accessibility/useAutoRead'
 import { afterCue } from '@/audio/cues'
 import { useSoundCue } from '@/audio/useSoundCue'
-import ListenButton from '@/components/accessibility/ListenButton'
 import { CATEGORY_ICONS, FALLBACK_CATEGORY_ICON } from '@/components/game/categoryIcons'
 import { useCategoryScene } from '@/components/layout/sceneContext'
 import {
@@ -85,6 +85,9 @@ function TriviaChooseView({
   ]
   // After the die: once its landing's sound is over.
   const { settings } = useAccessibility()
+  // Listen (2026-12-17, kept here only among the die's screens): the categories and how many
+  // parts of each the player has.
+  const listenChunks = [...(turnLabel ? [`${turnLabel}.`] : []), ...readChunks]
   useAutoRead('choose', readChunks, afterRoll && settings.gameSounds ? afterCue('landChoose') : 0)
   // Selecting a category plays its short accent (on every device of a room, from the
   // shared choice); confirming it plays it again, unless that same accent has just played
@@ -106,7 +109,6 @@ function TriviaChooseView({
     if (selectedId && selectedId !== picked.current) playPick(selectedId)
     picked.current = selectedId
   }, [selectedId, playPick])
-  const listenChunks = [...(turnLabel ? [`${turnLabel}.`] : []), ...readChunks]
 
   const confirm = () => {
     if (selectedId) {
@@ -126,7 +128,10 @@ function TriviaChooseView({
       aria-labelledby="choose-title"
       className="card-game flex flex-col gap-4 p-4 max-lg:p-(--m-card-pad) max-sm:gap-3 sm:gap-5 sm:p-5 md:gap-6 md:p-6 h-short:md:gap-4 h-short:md:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 max-lg:flex-nowrap max-lg:gap-2">
+      <div className="flex min-w-0 items-center gap-3 max-lg:gap-2">
+        {/* Phones and tablets (2026-12-17): the place of the die, which shows "Choose", right
+            before the title — the die itself is set here by the stage (trivia.css). */}
+        {afterRoll && <span aria-hidden="true" className="trivia-choose-die-slot size-12 shrink-0 lg:hidden" />}
         <h1
           id="choose-title"
           ref={headingRef}
@@ -138,10 +143,13 @@ function TriviaChooseView({
           {afterRoll && <span className="sr-only">{rolledChooseSpeech(waitingFor).replace(`${CHOOSE_TITLE}.`, '')}</span>}
           {CHOOSE_TITLE}
         </h1>
-        <ListenButton source="choose" chunks={listenChunks} what="the categories" />
+        {/* At the title's right; phones: the speaker alone (its name stays for screen readers). */}
+        <span className="ml-auto shrink-0 max-sm:[&_button]:px-2.5 max-sm:[&_button>span]:sr-only">
+          <ListenButton source="choose" chunks={listenChunks} what="the categories" />
+        </span>
       </div>
 
-      <fieldset className="flex min-w-0 flex-col">
+      <fieldset data-dim="" className="flex min-w-0 flex-col">
         {/* The group's name for screen readers; the visible heading above says the same. */}
         <legend className="sr-only">{CHOOSE_TITLE}</legend>
         {/* minmax(0, 1fr): tiles may shrink, so the page never scrolls sideways. */}
@@ -236,9 +244,7 @@ function TriviaChooseView({
       </fieldset>
 
       {waitingFor ? (
-        <p className="min-w-0 text-lg font-semibold text-muted-foreground max-sm:text-base">
-          <NameText text={waitingToChooseText(waitingFor)} name={waitingFor} />
-        </p>
+        <WaitingPill text={waitingToChooseText(waitingFor)} name={waitingFor} className="self-start" />
       ) : (
         <div className="flex flex-col gap-3">
           {/* Never silently disabled: pressing it without a choice explains why. */}

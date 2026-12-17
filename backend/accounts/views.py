@@ -20,6 +20,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from django.utils.decorators import method_decorator
 from django.middleware.csrf import get_token, rotate_token
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, serializers, status
 from rest_framework.authentication import SessionAuthentication
@@ -72,6 +73,9 @@ def with_csrf_token(request, response: Response) -> Response:
 
 
 @method_decorator(ensure_csrf_cookie, name='dispatch')
+# Who is signed in changes with every sign-in and sign-out: never kept by a browser or a
+# proxy (2026-12-15), so an old "signed in" can never come back after signing out.
+@method_decorator(never_cache, name='dispatch')
 class SessionView(APIView):
     permission_classes = [permissions.AllowAny]
 

@@ -12,10 +12,11 @@ export const MOTION = {
   emphasis: 500,
   // The die: crouch, launch, tumble, land, settle.
   roll: 1600,
-  // The reward: appears in the centre, holds, flies to the Kit.
+  // The reward: appears in the centre, holds, flies to the Kit (2026-12-17: the flight
+  // 0.1 s longer, so the part is followed into its piece).
   rewardAppear: 400,
   rewardHold: 300,
-  rewardFly: 700,
+  rewardFly: 800,
 } as const
 
 // Moments of the die's throw, as shares of MOTION.roll: the spin starts after the crouch,

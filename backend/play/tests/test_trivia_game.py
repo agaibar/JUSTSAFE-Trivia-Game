@@ -119,6 +119,43 @@ class DrawTests(TestCase):
         self.assertEqual(game.draw_question(BANK, 'basic', 'climate-science', ['cs1', 'cs2'], fixed(0.0)), 'cs1')
 
 
+class NoRepeatInAGameTests(TestCase):
+    """No question is asked twice in a game, to any player, until its category runs out."""
+
+    def test_the_next_player_never_gets_a_question_another_player_was_asked(self):
+        state = to_question(session())
+        self.assertEqual(state['turn']['questionId'], 'cs1')
+        state = step(state, {'type': 'ANSWER', 'optionId': 'b'})  # wrong: the turn passes
+        state = step(state, {'type': 'CONTINUE'})
+        self.assertEqual(game.current_player_id(state), '2')
+        self.assertEqual(to_question(state)['turn']['questionId'], 'cs2')
+
+    def test_four_players_see_every_question_once_before_any_comes_back(self):
+        players = [{'id': str(i), 'name': f'P{i}'} for i in range(1, 5)]
+        bank = [question(f'cs{i}', 'climate-science') for i in range(1, 9)]
+        state = game.new_session(players, ['climate-science'], 'basic', 9)
+        asked = []
+        for _ in range(8):
+            state = game.transition(state, {'type': 'ROLL'}, bank, fixed(0.0))
+            state = game.transition(state, {'type': 'CONTINUE'}, bank, fixed(0.5))
+            asked.append(state['turn']['questionId'])
+            state = game.transition(state, {'type': 'ANSWER', 'optionId': 'b'}, bank, fixed())
+            state = game.transition(state, {'type': 'CONTINUE'}, bank, fixed())
+        self.assertEqual(sorted(asked), sorted(q['id'] for q in bank))
+        self.assertEqual(len({a['playerId'] for a in state['answers']}), 4)
+
+    def test_a_question_shown_to_a_skipped_player_still_counts_as_asked(self):
+        state = to_question(session())
+        skipped = game.skip(state, [True, True])
+        self.assertEqual(skipped['skippedIds'], ['cs1'])
+        self.assertEqual(game.asked_in_game(skipped), ['cs1'])
+        self.assertEqual(to_question(skipped)['turn']['questionId'], 'cs2')
+
+    def test_a_skip_before_the_question_records_nothing(self):
+        state = step(session(), {'type': 'ROLL'}, 0.0)
+        self.assertNotIn('skippedIds', game.skip(state, [True, True]))
+
+
 class TimeoutAndSkipTests(TestCase):
     def test_running_out_of_time_is_a_wrong_answer_with_no_option(self):
         state = game.timeout(to_question(session()))
@@ -136,6 +173,18 @@ class TimeoutAndSkipTests(TestCase):
         )
         # Continue passes the turn, as after any wrong answer.
         self.assertEqual(step(state, {'type': 'CONTINUE'})['playerIndex'], 1)
+
+    def test_running_out_of_time_with_a_selection_answers_with_it(self):
+        state = to_question(session())
+        state = {**state, 'turn': {**state['turn'], 'selectedOptionId': 'a'}}
+        answered = game.timeout(state, BANK)
+        self.assertEqual(answered, step(state, {'type': 'ANSWER', 'optionId': 'a'}))
+        self.assertTrue(answered['answers'][-1]['isCorrect'])
+
+    def test_a_selection_that_is_not_an_option_is_still_a_timeout(self):
+        state = to_question(session())
+        state = {**state, 'turn': {**state['turn'], 'selectedOptionId': 'z'}}
+        self.assertTrue(game.timeout(state, BANK)['answers'][-1]['timedOut'])
 
     def test_timeout_outside_a_question_changes_nothing(self):
         state = session()

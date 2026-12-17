@@ -33,6 +33,9 @@ class GameType(models.TextChoices):
 class PlayMode(models.TextChoices):
     SINGLE_PLAYER = 'single', 'Single Player'
     ONE_DEVICE = 'one_device', 'One Device'
+    # Several devices (a room): recorded by the server when the room's game ends, for each
+    # player with an account who answered (play/results.py), never sent by a device.
+    MULTI_DEVICE = 'multi_device', 'Multiple devices'
 
 
 # The set-up's difficulty (frontend QuizDifficulty).
@@ -49,7 +52,8 @@ class GameRecord(models.Model):
     client_game_id = models.UUIDField(default=uuid.uuid4)
     game_type = models.CharField(max_length=10, choices=GameType.choices)
     play_mode = models.CharField(max_length=12, choices=PlayMode.choices)
-    # Players at the table (One Device: 2–4). Only the account holder's result is stored.
+    # Players at the table (One Device, several devices: 2–4). Only the account holder's
+    # result is stored.
     player_count = models.PositiveSmallIntegerField()
     difficulty = models.CharField(max_length=10, choices=Difficulty.choices)
     # Trivia: correct answers that complete one Kit piece. Quiz: none.
@@ -66,7 +70,11 @@ class GameRecord(models.Model):
             models.UniqueConstraint(fields=['user', 'client_game_id'], name='game_saved_once'),
             models.CheckConstraint(
                 condition=(Q(play_mode=PlayMode.SINGLE_PLAYER) & Q(player_count=1))
-                | (Q(play_mode=PlayMode.ONE_DEVICE) & Q(player_count__gte=2) & Q(player_count__lte=MAX_PLAYERS)),
+                | (
+                    Q(play_mode__in=[PlayMode.ONE_DEVICE, PlayMode.MULTI_DEVICE])
+                    & Q(player_count__gte=2)
+                    & Q(player_count__lte=MAX_PLAYERS)
+                ),
                 name='game_player_count_matches_mode',
             ),
             models.CheckConstraint(

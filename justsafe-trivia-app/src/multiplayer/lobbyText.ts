@@ -326,6 +326,8 @@ export const STARTS_WORD = 'starts!'
 // The start's draw of the order (2026-11-25), on every device as the game starts.
 export const DRAW_TEXT = {
   drawing: 'Drawing the order…',
+  // The first row of the settled order (2026-12-16).
+  firstTag: 'Starts',
 } as const
 export const startsText = (name: string) => `${name} ${STARTS_WORD}`
 

@@ -82,6 +82,8 @@ class SaveGameTests(ApiTestCase):
             'trivia won without every piece': trivia_game(
                 play_mode='one_device', player_count=2, counts=[(2, 2), (2, 2), (2, 2), (2, 1)], won=True
             ),
+            # Recorded by the server when a room ends (play/results.py), never sent by a device.
+            'a game on several devices': quiz_game(play_mode='multi_device', player_count=2),
             'unknown game type': quiz_game(game_type='chess'),
             'unknown difficulty': quiz_game(difficulty='hard'),
             'not a category id': quiz_game(counts=[(1, 1)]) | {'categories': [{'category_id': 'a b', 'answered': 1, 'correct': 1}]},

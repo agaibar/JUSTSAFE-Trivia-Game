@@ -41,8 +41,10 @@ function draw(questions: Question[], count: number, random: Random): string[] {
 // Each player's questions, in asking order. Every player gets the same number of
 // questions per category: questionsPerPlayer shared as evenly as possible across the
 // categories, with the remainder going to categories chosen at random once per game
-// (the same for all players), so no category is systematically favoured. Each player's
-// questions are drawn independently, so players may get the same question.
+// (the same for all players), so no category is systematically favoured. One deck per
+// category for the whole game is dealt to the players in seat order: no question is
+// asked twice in a game until the category runs out (then the least used come back).
+// Mirrored by the server (backend/play/rules/quiz_game.py plan_questions).
 export function planQuizQuestions(
   questions: Question[],
   config: QuizConfig,
@@ -53,20 +55,20 @@ export function planQuizQuestions(
   }
   const pool = filterQuizPool(questions, config)
   const categories = config.categoryIds
+  const { players } = config
   const base = Math.floor(config.questionsPerPlayer / categories.length)
   const extras = new Set(shuffle(categories, random).slice(0, config.questionsPerPlayer % categories.length))
 
-  return Object.fromEntries(
-    config.players.map((player) => {
-      const ids = categories.flatMap((categoryId: CategoryId) =>
-        draw(
-          pool.filter((q) => q.categoryId === categoryId),
-          base + (extras.has(categoryId) ? 1 : 0),
-          random,
-        ),
-      )
-      // Mix categories within the player's round.
-      return [player.id, shuffle(ids, random)]
-    }),
-  )
+  const dealt: Record<string, string[]> = Object.fromEntries(players.map((p) => [p.id, []]))
+  categories.forEach((categoryId: CategoryId) => {
+    const count = base + (extras.has(categoryId) ? 1 : 0)
+    const deck = draw(
+      pool.filter((q) => q.categoryId === categoryId),
+      count * players.length,
+      random,
+    )
+    players.forEach((player, seat) => dealt[player.id].push(...deck.slice(seat * count, (seat + 1) * count)))
+  })
+  // Mix categories within each player's round.
+  return Object.fromEntries(players.map((player) => [player.id, shuffle(dealt[player.id], random)]))
 }

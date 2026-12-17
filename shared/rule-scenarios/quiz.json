@@ -50,7 +50,7 @@
    ]
   },
   {
-   "name": "5 questions each over 2 categories: 2 + 2, one extra drawn once for every player",
+   "name": "5 questions each over 2 categories: 2 + 2, one extra drawn once for every player, one deck per category dealt to both",
    "rule": "plan_questions",
    "input": {
     "config": {
@@ -300,18 +300,18 @@
    },
    "expected": {
     "1": [
-     "ew1",
      "cs1",
      "cs2",
      "cs2",
+     "ew1",
      "ew2"
     ],
     "2": [
      "cs1",
-     "cs2",
-     "cs2",
      "ew1",
-     "ew2"
+     "cs2",
+     "ew2",
+     "cs1"
     ]
    }
   },
@@ -567,28 +567,28 @@
    },
    "expected": {
     "1": [
+     "cj1",
      "ew2",
+     "ew2",
+     "ew1",
+     "cj1",
+     "cj1",
      "cs2",
-     "cj1",
-     "cj1",
      "cs3",
      "cs1",
-     "cj1",
-     "ew1",
-     "ew1",
      "cj1"
     ],
     "2": [
-     "cj1",
-     "cs3",
      "ew1",
-     "ew2",
+     "ew1",
+     "cs2",
      "cs1",
      "cj1",
-     "ew1",
+     "ew2",
      "cj1",
      "cj1",
-     "cs2"
+     "cs3",
+     "cj1"
     ]
    }
   },
@@ -1562,8 +1562,8 @@
       "ew2"
      ],
      "2": [
-      "cs2",
-      "ew1"
+      "ew1",
+      "cs1"
      ]
     },
     "turnIndex": 3,
@@ -1571,8 +1571,8 @@
     "answers": [
      {
       "playerId": "2",
-      "questionId": "cs2",
-      "categoryId": "climate-science",
+      "questionId": "ew1",
+      "categoryId": "extreme-weather",
       "selectedOptionId": "a",
       "isCorrect": true
      },
@@ -1585,8 +1585,8 @@
      },
      {
       "playerId": "2",
-      "questionId": "ew1",
-      "categoryId": "extreme-weather",
+      "questionId": "cs1",
+      "categoryId": "climate-science",
       "selectedOptionId": null,
       "isCorrect": false,
       "timedOut": true
@@ -1897,8 +1897,8 @@
       "cs2"
      ],
      "2": [
-      "ew2",
-      "cs1"
+      "cs1",
+      "ew1"
      ]
     },
     "turnIndex": 1,
@@ -2235,20 +2235,20 @@
     },
     "questionIdsByPlayer": {
      "1": [
-      "cs2",
-      "ew2"
+      "ew1",
+      "cs2"
      ],
      "2": [
       "ew2",
-      "cs2"
+      "cs1"
      ],
      "3": [
-      "cs1",
-      "ew1"
+      "cs2",
+      "ew2"
      ],
      "4": [
       "cs1",
-      "ew2"
+      "ew1"
      ]
     },
     "turnIndex": 4,
@@ -2256,7 +2256,7 @@
     "answers": [
      {
       "playerId": "3",
-      "questionId": "cs1",
+      "questionId": "cs2",
       "categoryId": "climate-science",
       "selectedOptionId": "a",
       "isCorrect": true
@@ -2270,8 +2270,8 @@
      },
      {
       "playerId": "1",
-      "questionId": "cs2",
-      "categoryId": "climate-science",
+      "questionId": "ew1",
+      "categoryId": "extreme-weather",
       "selectedOptionId": "a",
       "isCorrect": true
      },
@@ -2285,10 +2285,10 @@
      },
      {
       "playerId": "3",
-      "questionId": "ew1",
+      "questionId": "ew2",
       "categoryId": "extreme-weather",
       "selectedOptionId": "a",
-      "isCorrect": true
+      "isCorrect": false
      }
     ]
    }

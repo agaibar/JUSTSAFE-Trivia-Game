@@ -4,7 +4,7 @@ import { triviaReview } from '@/components/trivia/triviaReview'
 import { createQuizSession, getCurrentQuizQuestion, getCurrentTurn, quizTransition } from '@/core/quiz/quizEngine'
 import { playerScore } from '@/core/quiz/quizProgress'
 import type { Random } from '@/core/random'
-import { CORRECT, makeQuestion } from '@/core/testFixtures'
+import { CORRECT, makeQuestion, WRONG } from '@/core/testFixtures'
 import { createTriviaSession, getCurrentPlayer, triviaTransition } from '@/core/trivia/triviaEngine'
 import { localTimerPaused, timedQuestion, type LocalGame } from '@/hooks/useLocalQuestionTimer'
 import { createQuestionTimer } from '@/hooks/useQuestionTimer'
@@ -34,9 +34,14 @@ const quizAct = (s: QuizSession, action: QuizAction) => quizTransition(s, action
 
 // A local game on this device, wired as App wires it: the game's open question decides
 // the countdown (timedQuestion → useQuestionTimer's timer), and the time out reaches the
-// game only if it is still at the question that was timed (the session hooks' guard).
-function table<G extends LocalGame>(start: G, transition: (game: G, action: { type: string }) => G) {
+// game only if it is still at the question that was timed (the session hooks' guard), with
+// the option selected on that question, if any (the session hooks' `select`).
+function table<G extends LocalGame>(
+  start: G,
+  transition: (game: G, action: { type: string; selectedOptionId?: string | null }) => G,
+) {
   let game = start
+  let selection: { game: G; optionId: string } | null = null
   let paused = false
   const seen: number[] = []
   const timeOuts: G[] = []
@@ -46,7 +51,8 @@ function table<G extends LocalGame>(start: G, transition: (game: G, action: { ty
   }
   const timeOut = (timed: G) => {
     timeOuts.push(timed)
-    if (game === timed) game = transition(game, { type: 'TIMEOUT' })
+    const selectedOptionId = selection?.game === timed ? selection.optionId : null
+    if (game === timed) game = transition(game, { type: 'TIMEOUT', selectedOptionId })
     follow()
   }
   const timer = createQuestionTimer({ onSecond: (_key, s) => seen.push(s), onTimeout: (key) => timeOut(key as G) })
@@ -58,6 +64,9 @@ function table<G extends LocalGame>(start: G, transition: (game: G, action: { ty
     seen,
     timeOuts,
     timeOut,
+    select(optionId: string) {
+      selection = { game, optionId }
+    },
     act(action: { type: string } & Record<string, unknown>) {
       game = transition(game, action)
       follow()
@@ -128,6 +137,45 @@ describe('Single Player Trivia with a time per question', () => {
     vi.advanceTimersByTime(30_000)
     const reviewed = triviaReview(t.game, BANK, 'p1').flatMap((c) => c.questions)
     expect(reviewed).toEqual([expect.objectContaining({ selected: TIMED_OUT_ANSWER, isCorrect: false })])
+  })
+})
+
+describe('An option selected when the time runs out (2026-12-15, replacing D9)', () => {
+  it('Trivia: the selection is confirmed as the answer, once', () => {
+    const t = trivia(triviaGame(2, 30))
+    toQuestion(t)
+    t.select(WRONG)
+    t.select(CORRECT) // the last choice counts
+    vi.advanceTimersByTime(30_000)
+    expect(t.timeOuts).toHaveLength(1)
+    expect(t.game.answers).toHaveLength(1)
+    expect(t.game.answers[0]).toMatchObject({ selectedOptionId: CORRECT, isCorrect: true })
+    expect(t.game.answers[0].timedOut).toBeUndefined()
+    // A Confirm that comes too late is not a second answer.
+    const after = t.game
+    t.act({ type: 'ANSWER', optionId: WRONG })
+    expect(t.game).toBe(after)
+  })
+
+  it('a selection on an earlier question never answers the next one', () => {
+    const t = trivia(triviaGame(2, 30))
+    toQuestion(t)
+    t.select(CORRECT)
+    t.act({ type: 'ANSWER', optionId: WRONG })
+    t.act({ type: 'CONTINUE' })
+    toQuestion(t)
+    vi.advanceTimersByTime(30_000)
+    expect(t.game.answers.at(-1)).toMatchObject({ playerId: 'p2', selectedOptionId: null, timedOut: true })
+  })
+
+  it('Quiz: the selection is confirmed; with none, the time out stands', () => {
+    const q = quiz(quizGame(2, 30))
+    q.select(WRONG)
+    vi.advanceTimersByTime(30_000)
+    expect(q.game.answers[0]).toMatchObject({ playerId: 'p1', selectedOptionId: WRONG, isCorrect: false })
+    q.act({ type: 'CONTINUE' })
+    vi.advanceTimersByTime(30_000)
+    expect(q.game.answers[1]).toMatchObject({ playerId: 'p2', selectedOptionId: null, timedOut: true })
   })
 })
 

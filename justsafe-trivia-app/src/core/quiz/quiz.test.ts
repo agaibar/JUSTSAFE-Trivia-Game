@@ -147,7 +147,15 @@ describe('question plan', () => {
     expect(new Set(repeated).size).toBe(5)
   })
 
-  it('lets players get the same questions (4 players from a 5-question category)', () => {
+  it('never gives two players the same question while the category allows (4 players)', () => {
+    const bank = makeBank(20)
+    const plan = planQuizQuestions(bank, makeConfig({ questionsPerPlayer: 10, players: playersOf(4) }), seededRandom(4))
+    const every = Object.values(plan).flat()
+    expect(every).toHaveLength(40)
+    expect(new Set(every).size).toBe(40)
+  })
+
+  it('a short category comes back only once every question was used (4 players, 5 questions)', () => {
     const bank = makeBank(5)
     const plan = planQuizQuestions(
       bank,
@@ -155,7 +163,9 @@ describe('question plan', () => {
       seededRandom(9),
     )
     expect(Object.values(plan).every((ids) => ids.length === 5)).toBe(true)
-    expect(new Set(Object.values(plan).flat()).size).toBe(5)
+    const every = Object.values(plan).flat()
+    // 20 questions from 5: each one exactly four times in the game.
+    expect([...new Set(every)].map((id) => every.filter((x) => x === id).length)).toEqual([4, 4, 4, 4, 4])
   })
 })
 
@@ -211,6 +221,20 @@ describe('quiz session', () => {
     expect(answer(s, 'nope')).toBe(s)
     const answered = answer(s)
     expect(answer(answered)).toBe(answered)
+  })
+
+  it('running out of time with an option selected confirms it, exactly as Confirm (2026-12-15)', () => {
+    const s = createQuizSession(makeConfig({ players: playersOf(2), timePerQuestion: 30 }), bank, seededRandom(5))
+    for (const optionId of [CORRECT, WRONG]) {
+      const timedOut = quizTransition(s, { type: 'TIMEOUT', selectedOptionId: optionId }, bank)
+      expect(timedOut).toEqual(answer(s, optionId))
+      expect(timedOut.answers.at(-1)?.timedOut).toBeUndefined()
+      // Never a second answer: a late Confirm or another time out changes nothing.
+      expect(answer(timedOut)).toBe(timedOut)
+      expect(quizTransition(timedOut, { type: 'TIMEOUT', selectedOptionId: optionId }, bank)).toBe(timedOut)
+    }
+    // An option that is not this question's: still a time out.
+    expect(quizTransition(s, { type: 'TIMEOUT', selectedOptionId: 'nope' }, bank).answers.at(-1)?.timedOut).toBe(true)
   })
 
   it('running out of time leaves the question not answered: no option, not correct', () => {
